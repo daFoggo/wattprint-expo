@@ -43,7 +43,7 @@ Work records: `docs/superpowers/HANDOFF.md` (gates, standing rules), `specs/`, `
   no invented numbers; end with Checklist, Anti-patterns, Sources. Lines near 110 characters (`docs/` is not checked by Prettier).
 - `scripts/docs-links.test.ts` fails on a broken relative link, a backticked repo path that does not exist, or a skill in the
   routing table above that is neither under `.claude/skills` nor listed as global in that test. Fenced code blocks, URLs, globs and
-  `<placeholders>` are ignored; `docs/superpowers/plans/` is historical and skipped. Keep `wattprint-base` in step with the docs.
+  `<placeholders>` and historical plans are ignored. Keep `wattprint-base` in step with the docs.
 - Open items go to `docs/superpowers/backlog/` (facts versus ideas), finished chunks to `docs/superpowers/reports/`.
 
 ## Code rules

@@ -2,7 +2,7 @@
 
 Date: 2026-10-26. Commits: `git log --oneline 11739ea..HEAD` (Task 1 `dea1298` to Task 8 `62166b9`, plus this report). Closes the spec
 [smarthome-ui-demo-design](../specs/2026-10-26-smarthome-ui-demo-design.md) and the plan
-`docs/superpowers/plans/2026-10-26-smarthome-ui-demo.md`.
+[original demo plan](https://github.com/daFoggo/wattprint-expo/blob/381ca61f7715e058eac6e4780ef203f919ec3b1d/docs/superpowers/plans/2026-10-26-smarthome-ui-demo.md).
 
 ## Status
 

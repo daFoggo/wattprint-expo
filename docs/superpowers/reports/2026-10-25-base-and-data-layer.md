@@ -3,7 +3,7 @@
 Date: 2026-10-25. Range: `git log --oneline 6b7d880..b762681` (80 commits after the Expo scaffold commit `6b7d880`, up to the last commit on
 `main` before the documentation branch; use `git log --oneline --root` for the whole history, 82 commits on `main`). Closes the specs
 `../specs/2026-10-24-expo-base-design.md` and `../specs/2026-10-25-data-architecture-design.md` and the plan
-`../plans/2026-10-24-expo-base.md` (goals G1 to G5 in [HANDOFF.md](../HANDOFF.md)).
+[original Expo base plan](https://github.com/daFoggo/wattprint-expo/blob/381ca61f7715e058eac6e4780ef203f919ec3b1d/docs/superpowers/plans/2026-10-24-expo-base.md) (goals G1 to G5 in [HANDOFF.md](../HANDOFF.md)).
 
 ## Status
 
