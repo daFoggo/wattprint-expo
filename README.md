@@ -49,6 +49,11 @@ phone is ARM, so an x86 apk does not install on the phone.
 Device check (debug app id `com.dafoggo.wattprint.dev`): start Metro, relaunch the app, take a screenshot
 (`adb -s 3C081JEKB17021 exec-out screencap -p`) and read `adb -s 3C081JEKB17021 logcat -d ReactNativeJS:V *:S`; there must be no `E` lines.
 
+## Shared documentation
+
+- See the [WattPrint project background and source material](https://github.com/daFoggo/wattprint-backend/blob/main/docs/PROJECT_CONTEXT.md).
+- [wattprint-backend](https://github.com/daFoggo/wattprint-backend) owns the API. See the running version's OpenAPI schema in [FastAPI Docs](http://localhost:11093/docs).
+
 ## Structure
 
 ```
