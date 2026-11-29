@@ -6,7 +6,7 @@ import { root, walk } from './guard-utils';
 // Docs link guard: every relative markdown link (inline or reference style, with its #anchor) and every
 // backticked repo path in the docs resolves, and every skill named in the AGENTS.md routing table exists.
 //
-// Checked files: AGENTS.md, README.md, CLAUDE.md, docs/**/*.md, and everything under .claude/skills
+// Checked files: AGENTS.md, README.md, CLAUDE.md, docs/**/*.md, and everything under .claude/skills or .agents/skills
 // (markdown, plus the backticked paths inside evals.json strings).
 // Ignored on purpose: fenced and indented code blocks (they show hypothetical paths and command output),
 // URLs, globs and placeholders (`*`, `<name>`, `{a,b}`, `$VAR`, `YYYY`), absolute and home paths, anything
@@ -239,6 +239,7 @@ const docFiles = (): string[] => {
   };
   add('docs', /\.md$/);
   add('.claude/skills', /\.(md|json)$/);
+  add('.agents/skills', /\.(md|json)$/);
   return files.filter((f) => !isHistorical(f));
 };
 

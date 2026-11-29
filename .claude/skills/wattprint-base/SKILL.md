@@ -1,12 +1,6 @@
 ---
 name: wattprint-base
-description: >
-  Use when creating or changing code, styling, data fetching, state, packages or config in the wattprint-expo repo
-  (Expo SDK 58, React Native 0.88, Android dev build): features and routes under src/app or src/features, screens,
-  components and gluestack-ui parts, Uniwind classes and tokens, colours, dark mode, touch targets, TanStack Query,
-  createApiClient, Zod schemas, staleTime, offline, loading/empty/error states, Zustand stores, MMKV, SecureStore,
-  FlashList, expo-image, installing a package (expo install, pnpm), forwardRef or ref props, import boundary lint
-  errors, device checks on the phone, or "what is the project convention for X", even when the user does not name the repo.
+description: Find WattPrint Expo conventions when planning, investigating, or changing mobile routes, API data, auth, components, state, or Android tooling.
 ---
 
 # wattprint-base: conventions and decision router
