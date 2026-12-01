@@ -2,15 +2,16 @@
 
 ## What this is
 
-A base, not an app. It is an Expo SDK 58 / React Native 0.88 (New Architecture) project that runs as an
-Android development build (no Expo Go, no web) and wires the core tooling: Expo Router with native tabs,
-Uniwind (Tailwind CSS v4) and gluestack-ui v5 components, TanStack Query/Form/Pacer, Zustand with MMKV
-persistence, expo-secure-store, i18next, a validated env module, lint/format/typecheck/test, git hooks,
-EAS config (no builds yet) and GitHub Actions CI. Build features on top of it.
+WattPrint's Android app: Expo SDK 58 / React Native 0.88 (New Architecture), run as a development build (no Expo Go, no web).
+Stack: Expo Router with native tabs, Uniwind (Tailwind CSS v4) and gluestack-ui v5 components, TanStack Query/Form/Pacer,
+Zustand with MMKV persistence, expo-secure-store, i18next, a validated env module, lint/format/typecheck/test, git hooks,
+EAS config (no builds yet) and GitHub Actions CI.
 
 The app has four tabs: **Home** (smart-home dashboard), **Devices**, **Energy** (a victory-native chart) and **Settings**.
-Home, Devices and Energy run on static mock data validated by Zod (no backend yet; real data is the next step). The
-base checks (theme buttons, modal, sample form, secure storage, i18n) live in the Settings tab (`src/screens/settings`).
+Sign-in is real: Keycloak with Google (`src/lib/auth-service.ts`), then a profile read from FastAPI `GET /users/me`
+(`src/features/profile`). That is the only backend call. Home, Devices and Energy run on static mock data validated by Zod.
+Settings shows the profile card, the template checks (theme buttons, modal, sample form, secure storage, i18n) and sign-out
+(`src/screens/settings`).
 
 ## Requirements
 
@@ -51,7 +52,6 @@ Device check (debug app id `com.dafoggo.wattprint.dev`): start Metro, relaunch t
 
 ## Shared documentation
 
-- See the [WattPrint project background and source material](https://github.com/daFoggo/wattprint-backend/blob/main/docs/PROJECT_CONTEXT.md).
 - [wattprint-backend](https://github.com/daFoggo/wattprint-backend) owns the API. See the running version's OpenAPI schema in [FastAPI Docs](http://localhost:11093/docs).
 
 ## Structure
@@ -113,21 +113,21 @@ Resolved from `pnpm-lock.yaml` (`pnpm list --depth 0`).
 
 | Package                        | Version | Package                    | Version          |
 | ------------------------------ | ------- | -------------------------- | ---------------- |
-| expo                           | 58.0.19 | uniwind                    | 1.13.0           |
-| react-native                   | 0.88.0  | tailwindcss                | 4.3.3            |
+| expo                           | 58.0.23 | uniwind                    | 1.13.0           |
+| react-native                   | 0.88.1  | tailwindcss                | 4.3.3            |
 | react                          | 19.3.0  | @gluestack-ui/core         | 5.0.15           |
-| expo-router                    | 58.0.26 | @gluestack-ui/utils        | 5.0.6            |
-| expo-dev-client                | 58.0.15 | @tanstack/react-query      | 5.104.5          |
+| expo-router                    | 58.0.30 | @gluestack-ui/utils        | 5.0.6            |
+| expo-dev-client                | 58.0.18 | @tanstack/react-query      | 5.104.5          |
 | react-native-reanimated        | 4.7.1   | @tanstack/react-form       | 1.33.5           |
 | react-native-worklets          | 0.13.0  | @tanstack/react-pacer      | 0.24.1 (pre-1.0) |
 | react-native-gesture-handler   | 3.3.0   | zustand                    | 5.0.16           |
-| react-native-screens           | 4.30.0  | react-native-mmkv          | 4.3.2            |
-| react-native-safe-area-context | 5.10.1  | react-native-nitro-modules | 0.37.1           |
+| react-native-screens           | 4.30.1  | react-native-mmkv          | 4.3.2            |
+| react-native-safe-area-context | 5.11.1  | react-native-nitro-modules | 0.37.1           |
 | react-native-svg               | 15.16.0 | expo-secure-store          | 58.0.2           |
 | zod                            | 4.6.7   | expo-localization          | 58.0.5           |
 | i18next                        | 26.5.6  | react-i18next              | 17.1.4           |
 | typescript                     | 6.0.3   | eslint                     | 9.39.5           |
-| prettier                       | 3.9.10  | jest / jest-expo           | 30.5.2 / 58.0.12 |
+| prettier                       | 3.9.10  | jest / jest-expo           | 30.5.2 / 58.0.14 |
 | @testing-library/react-native  | 14.1.0  | husky / lint-staged        | 9.1.7 / 17.6.0   |
 | @commitlint/cli                | 21.2.4  | eas-cli (global)           | 25.3.0           |
 | @shopify/react-native-skia     | 2.14.0  | victory-native             | 42.0.1           |
@@ -268,8 +268,8 @@ resolves for all three profiles. The display name changes the native app label o
    colours `#E6F4FE` / `#208AEF`). Replace before the first store or preview distribution; they do not block
    `eas build` development builds.
 
-Further open items (persistence spike, auth, chat streaming, per-tab ErrorBoundary, production-env build check,
-first-frame theme flash, design-system findings, victory-native 43 upgrade) are listed in `docs/superpowers/backlog/`.
+Further open items (persistence spike, chat streaming, per-tab ErrorBoundary, production-env build check,
+first-frame theme flash, design-system findings, victory-native 43 upgrade) are listed in `docs/superpowers/backlog/`. The backlog note `2026-10-25-auth-session-store.md` is out of date: auth is done.
 
 Accepted without action (owner decision): `vi` stays as the second locale; pnpm 12.14.0 support on EAS build images stays
 unverified until the first `eas build`.

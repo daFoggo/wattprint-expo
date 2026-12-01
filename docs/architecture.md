@@ -45,8 +45,11 @@ no `<feature>/queries.ts` yet, because no backend contract exists; `mock-data.ts
 `DeviceStatesProvider` (`src/features/devices/device-states.tsx`), mounted in `src/app/(app)/_layout.tsx` above `NativeTabs` so
 Home and Devices share it; the root layout may import it because `src/app` is allowed to import features
 (verified: `src/features/devices/device-states.tsx`, `src/app/(app)/_layout.tsx`, `eslint.boundaries.js`). `src/screens/home` is the only
-screen composing two features; `src/screens/settings` holds the base checks. When a backend contract exists, add
+screen composing two features; `src/screens/settings` holds the profile card and the base checks. When a backend contract exists, add
 `<feature>/api.ts` and `<feature>/queries.ts` and make the provider read from them.
+
+`profile` is the first backend-backed slice: `api.ts` (GET `/users/me`), `schemas.ts`, `queries.ts`, `hooks/`, `components/`.
+`auth` holds `auth-error.ts` and `hooks/`; the Keycloak flow itself is in `src/lib/auth-service.ts`.
 
 ## Example feature
 
