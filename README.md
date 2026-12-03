@@ -8,7 +8,7 @@ Zustand with MMKV persistence, expo-secure-store, i18next, a validated env modul
 EAS config (no builds yet) and GitHub Actions CI.
 
 The app has four tabs: **Home** (smart-home dashboard), **Devices**, **Energy** (a victory-native chart) and **Settings**.
-Sign-in is real: Keycloak with Google (`src/lib/auth-service.ts`), then a profile read from FastAPI `GET /users/me`
+Sign-in is real: Keycloak with Google (`src/lib/auth-service.ts`), then a profile read from `GET /users/me` (served by the backend's account service behind its Envoy gateway)
 (`src/features/profile`). That is the only backend call. Home, Devices and Energy run on static mock data validated by Zod.
 Settings shows the profile card, the template checks (theme buttons, modal, sample form, secure storage, i18n) and sign-out
 (`src/screens/settings`).
@@ -52,7 +52,7 @@ Device check (debug app id `com.dafoggo.wattprint.dev`): start Metro, relaunch t
 
 ## Shared documentation
 
-- [wattprint-backend](https://github.com/daFoggo/wattprint-backend) owns the API. See the running version's OpenAPI schema in [FastAPI Docs](http://localhost:11093/docs).
+- [wattprint-backend](https://github.com/daFoggo/wattprint-backend) owns the API. It is five services behind one Envoy gateway (account, energy, copilot, notification, text2sql); see the running version's OpenAPI schema at http://localhost:11093/docs.
 
 ## Structure
 
@@ -101,7 +101,7 @@ app.config.ts, app.json, eas.json, metro.config.js, eslint.config.js, jest.setup
 ## Environment
 
 `src/env.ts` validates `EXPO_PUBLIC_APP_ENV` (`development` | `preview` | `production`, default
-`development`) and optional `EXPO_PUBLIC_API_URL` (FastAPI, with the `/api/v1` prefix, default `https://api.wattprint.ptitai.org/api/v1`) and
+`development`) and optional `EXPO_PUBLIC_API_URL` (the Envoy gateway, with the `/api/v1` prefix, default `https://api.wattprint.ptitai.org/api/v1`) and
 `EXPO_PUBLIC_KEYCLOAK_URL` (the Keycloak realm URL, default `https://auth.wattprint.ptitai.org/realms/wattprint`; it must equal the
 API's `KEYCLOAK_ISSUER`, so set both only for a local stack with its own issuer) at startup. `EXPO_PUBLIC_*` values are inlined into the
 bundle and are never secret. Read them only through static dot access (`process.env.EXPO_PUBLIC_X`),
