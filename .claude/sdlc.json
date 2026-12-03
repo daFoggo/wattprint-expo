@@ -67,10 +67,75 @@
   "debt": "docs/debt.md",
   "providers": {},
   "skills": [
-    { "glob": "src/**/*.{ts,tsx}", "skill": "wattprint-base" },
+    {
+      "glob": "src/**/*.{ts,tsx}",
+      "skill": "wattprint-base",
+      "label": "Edit any app code"
+    },
     {
       "glob": "{app.config.ts,app.json,eas.json,metro.config.js,eslint.config.js,eslint.boundaries.js,package.json,plugins/**}",
-      "skill": "wattprint-base"
+      "skill": "wattprint-base",
+      "label": "Edit app config files"
+    },
+    {
+      "glob": "src/app/**/*.{ts,tsx}",
+      "skill": "expo-router",
+      "label": "Add or edit a screen (route)"
+    },
+    {
+      "glob": "src/app/**/*.{ts,tsx}",
+      "skill": "expo-project-structure",
+      "label": "Add or edit a screen (route)"
+    },
+    {
+      "glob": "src/{lib,hooks}/**/*.{ts,tsx}",
+      "skill": "expo-data-fetching",
+      "label": "Call APIs, write hooks and libraries"
+    },
+    {
+      "glob": "src/features/*/hooks/**/*.{ts,tsx}",
+      "skill": "expo-data-fetching",
+      "label": "Call APIs, write hooks and libraries"
+    },
+    {
+      "glob": "src/{components,features,screens}/**/*.tsx",
+      "skill": "vercel-composition-patterns",
+      "label": "Build screens and components"
+    },
+    {
+      "glob": "src/{components,features,screens}/**/*.tsx",
+      "skill": "uniwind",
+      "label": "Build screens and components"
+    },
+    {
+      "glob": "src/global.css",
+      "skill": "uniwind",
+      "label": "Change the theme and colors"
+    },
+    {
+      "glob": "src/global.css",
+      "skill": "expo-design-system",
+      "label": "Change the theme and colors"
+    },
+    {
+      "glob": "src/components/**/*.tsx",
+      "skill": "expo-design-system",
+      "label": "Build shared components"
+    },
+    {
+      "glob": "src/components/ui/**/*.tsx",
+      "skill": "gluestack-ui-v5",
+      "label": "Edit prebuilt gluestack UI"
+    },
+    {
+      "glob": "src/{components,features,screens}/**/*.tsx",
+      "skill": "vercel-react-native-skills",
+      "label": "Build screens and components"
+    },
+    {
+      "glob": "{eas.json,app.config.ts,app.json}",
+      "skill": "expo-dev-client",
+      "label": "Configure local dev builds"
     }
   ]
 }

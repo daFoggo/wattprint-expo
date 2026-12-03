@@ -299,8 +299,13 @@ describe('AGENTS.md routing table skills', () => {
     expect(names).toContain('wattprint-base');
   });
 
-  test('a project skill is not also listed as global', () => {
-    for (const g of GLOBAL_SKILLS) expect(exists(`.claude/skills/${g}`)).toBe(false);
+  test('a tracked project skill is not also listed as global', () => {
+    // A link to the global copy is allowed (not tracked); a real directory here is a project skill.
+    for (const g of GLOBAL_SKILLS) {
+      const dir = path.join(root, '.claude/skills', g);
+      const real = fs.existsSync(dir) && !fs.lstatSync(dir).isSymbolicLink();
+      expect(real).toBe(false);
+    }
   });
 });
 
