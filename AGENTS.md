@@ -17,7 +17,7 @@ Process: follow the `sdlc:sdlc` skill (`.claude/sdlc.json`, rule cards in `.clau
 
 Open the matching doc first; it holds the rules and the reasons. The project skill `wattprint-base`
 (`.claude/skills/wattprint-base`, tracked in git) is a router and digest of these docs with evals; use it to find the right doc
-fast. The skill column names the other skills to consult after the doc (global ones, installed in `~/.claude/skills`); the doc wins
+fast. The skill column names the other skills to consult after the doc (shared ones, linked untracked from `~/.agents/skills-library` into `.claude/skills`; `.claude/sdlc.json` `skills` makes the agent load them before editing matching files); the doc wins
 when they differ.
 
 | Working on                                         | Read                                     | Skill                                            |
