@@ -16,11 +16,11 @@ Pick the first row that fits.
 
 | State is...                                                       | Home                                 | In this repo                                                                  |
 | ----------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------- |
-| Data owned by the FastAPI backend                                 | TanStack Query cache                 | a feature's `<feature>/queries.ts` (no feature has one yet; the mock slices do not call a backend); never copy it into a store |
+| Data owned by the FastAPI backend                                 | TanStack Query cache                 | a feature's `<feature>/queries.ts` (`src/features/profile/queries.ts`; the mock slices do not call a backend); never copy it into a store |
 | Which item or filter a screen shows, and must survive a deep link | Route params, `useLocalSearchParams` | a `[id]` route reading `useLocalSearchParams` (no example in the repo since 2026-10-26) |
 | Draft or toggle used by one component tree                        | `useState` / `useReducer`            | `showModal` in `src/screens/settings/index.tsx`; TanStack Form for form fields (`sample-form.tsx`); lifted: `DeviceStatesProvider` in `src/features/devices/device-states.tsx`, mounted above `NativeTabs` in `src/app/(app)/_layout.tsx` so Home and Devices share one `useState` (verified: those files) |
 | Client preference that must survive app restarts, read by several screens | Zustand + MMKV              | `src/stores/preferences-store.ts` (theme)                                    |
-| Secret (refresh token, API key)                                   | `expo-secure-store`                  | the FastAPI refresh token (key `wattprint.refresh-token`) in `src/lib/auth-client.ts` (verified: file); base-check in `src/screens/settings/index.tsx` |
+| Secret (refresh token, API key)                                   | `expo-secure-store`                  | the Keycloak refresh token (key `wattprint.refresh-token`) in `src/lib/auth-client.ts` (verified: file); base-check in `src/screens/settings/index.tsx` |
 
 Notes:
 
@@ -177,8 +177,8 @@ Auth is Keycloak (OIDC authorization code + PKCE in the system browser, public c
 `wattprint-fastapi/keycloak/realm`); FastAPI verifies the access token and serves `/users/me`. Three places hold session state:
 
 - **Refresh token**: SecureStore, one key `wattprint.refresh-token`, written only by `src/lib/auth-service.ts` through the
-  storage built in `src/lib/auth-client.ts`. Keycloak reuses it unless the realm turns rotation on; a rotated one is persisted
-  before the new access token is returned, and refreshes are single-flight. A 400 `invalid_grant` from the token endpoint
+  storage built in `src/lib/auth-client.ts`. The realm has rotation on; a rotated token is saved
+  before the new access token is returned (kept in memory and rewritten later if the save fails), and refreshes are single-flight. A 400 `invalid_grant` from the token endpoint
   removes it; a network error or 5xx keeps it.
 - **Access token** (15 min, Keycloak): memory only, in `createTokenProvider` (`src/lib/auth-token.ts`); never persisted or logged.
 - **Session status**: `src/stores/auth-store.ts`, an in-memory Zustand store (`unknown | signedIn | signedOut`, optional user),

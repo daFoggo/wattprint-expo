@@ -1,19 +1,19 @@
 # HANDOFF: wattprint-expo (refreshed 2026-10-26)
 
 Read this first after a compaction or in a new session. It holds goals, standing rules, state and next steps. Keep it short;
-details live in specs, plans, reports and the backlog. Update it when goals move.
+details live in specs, reports and the backlog. Update it when goals move.
 
 ## Product and stack
 
 Expo SDK 58 / RN 0.88 base for a future app: **energy tracking, dashboard and chatbot**. Android only for now. Backend: **external
-FastAPI** (no Expo `+api` routes). Test API for data-fetching experiments: **dummyjson.com**.
+FastAPI** (no Expo `+api` routes).
 
 Stack in the repo: Expo Router (typed routes, Native Tabs), Uniwind (Tailwind v4) and gluestack v5 (hand-copied components),
 TanStack Query/Form/Pacer, Zustand and MMKV, expo-secure-store, i18next (en, vi), Zod env, jest-expo and RNTL,
 ESLint/Prettier/Husky/commitlint, EAS config, GitHub Actions CI. `README.md` and `AGENTS.md` are binding; the docs named in
 the `AGENTS.md` routing table are the rules per area.
 
-Repo: `D:\Dev_Projects\wattprint-expo`, origin `https://github.com/daFoggo/wattprint-expo`. Reference-only project (never copy):
+Repo: `D:\Dev_Projects\project-wattprint\wattprint-expo`, origin `https://github.com/daFoggo/wattprint-expo`. Reference-only project (never copy):
 `D:\Dev_Projects\noi-that-khanh-linh` (Next.js monorepo with feature slices).
 
 ## Standing rules
@@ -25,13 +25,13 @@ Repo: `D:\Dev_Projects\wattprint-expo`, origin `https://github.com/daFoggo/wattp
 - Model convention (global `CLAUDE.md`): plan and design go to `planner` (Opus); code to `implementer` (Sonnet); review to `reviewer`
   (Opus); exploration and logs to `scout` or `runner`. Always pass `model` explicitly. Never use Fable models.
 - Debug device: the **physical phone** (Pixel 8a, adb serial `3C081JEKB17021`, app id `com.dafoggo.wattprint.dev`), changed by the
-  user on 2026-10-26. Always `adb -s 3C081JEKB17021 ...`; Metro through `adb -s 3C081JEKB17021 reverse tcp:8081 tcp:8081` and a
-  deep link with `localhost:8081` (`AGENTS.md` "Device verification"). The emulator `Medium_Phone_API_37.0` (`emulator-5554`) is an
+  user on 2026-10-26. Always `adb -s 3C081JEKB17021 ...`; Metro through `adb -s 3C081JEKB17021 reverse tcp:11094 tcp:11094` and a
+  deep link with `localhost:11094` (`AGENTS.md` "Device verification"). The emulator `Medium_Phone_API_37.0` (`emulator-5554`) is an
   optional fallback: its builds are x86 and the phone is ARM, so an x86 apk does not install on the phone. Restart the emulator:
   `Start-Process "$env:ANDROID_HOME\emulator\emulator.exe" -ArgumentList '-avd','Medium_Phone_API_37.0','-no-snapshot-save'`.
 - Progress rule: if a subagent task runs longer than about 5 to 10 minutes, check real evidence (git log, newest files, processes,
   adb) instead of waiting. `expo run:android` and `expo start` never exit (Metro); an agent "waiting on background work" for that is
-  stuck. Tell it to proceed and kill Metro (listener on :8081). Never block on non-terminating processes.
+  stuck. Tell it to proceed and kill Metro (listener on :11094). Never block on non-terminating processes.
 - Evidence over claims: run commands, show results; measure before claiming "fast" (method: `docs/performance.md` section 8).
 - Documentation rule (`AGENTS.md`): change the rule, the doc and the skill in one commit; a spec lists the docs it touches.
 - Commits: conventional (commitlint), hooks run (lint-staged, commitlint), never bypass them.
@@ -56,6 +56,7 @@ Guards inside gate 2 (each has self-tests that fail first when you break the rul
 | ------------------------------- | -------------------------------------------------------------------------------------------- |
 | `scripts/boundaries.test.ts`    | import boundaries (`eslint.boundaries.js`)                                                   |
 | `scripts/uniwind-guard.test.ts` | classes Uniwind ignores on native, missing `*ClassName` colour bindings                      |
+| `scripts/contrast.test.ts`      | a token pair below its contrast threshold                                                    |
 | `scripts/design-guard.test.ts`  | hex and `rgb()`/`hsl()` literals, `dark:` colour pairs outside `src/components/ui`            |
 | `scripts/docs-links.test.ts`    | broken relative doc links, backticked repo paths that do not exist, routing-table skills that are neither project nor listed global |
 | `scripts/config-guard.test.ts`  | web imports, NativeWind or template leftovers, Metro and Uniwind wiring                      |
@@ -78,7 +79,7 @@ item), Next. Reference report: `reports/2026-10-25-base-and-data-layer.md`.
   `performance.md`, the routing table in `AGENTS.md`, `scripts/design-guard.test.ts`, reports and backlog folders.
 - **Smarthome UI demo (mock data) done** (`reports/2026-10-26-smarthome-ui-demo.md`): Home, Devices, Energy and Settings tabs, `devices` and `energy` mock-backed slices,
   victory-native chart, hand-copied gluestack parts; verified on the physical phone in light, dark, vi and font scale 2.0.
-- **Open items** (each a file in `backlog/`): query persistence spike, auth and session store, chat streaming, per-tab
+- **Open items** (each a file in `backlog/`): query persistence spike, chat streaming, per-tab
   ErrorBoundary, production-env build check, first-frame theme flash in a release build, design-system findings (contrast, Input
   touch target), victory-native 43 upgrade, font-scale and dark-Switch findings, CMake policy variable.
 - Open for the owner (`README.md`): `vi` stays the second locale; app icon and splash are Expo placeholders; pnpm 12.14.0 on EAS
@@ -87,7 +88,7 @@ item), Next. Reference report: `reports/2026-10-25-base-and-data-layer.md`.
 
 ## Next
 
-Define the backend contract (FastAPI `/openapi.json`) and replace the mock data of `devices` and `energy` with
+Take the backend contract (FastAPI `/openapi.json`) and replace the mock data of `devices` and `energy` with
 `<feature>/api.ts` and `<feature>/queries.ts` (see `docs/architecture.md`). Pick the next backlog item only when its "Start when" is
 true.
 
@@ -103,7 +104,7 @@ true.
 - The gluestack CLI forces NativeWind when `android/` exists and installs alpha packages: never run it; components are hand-copied
   (stable core 5.0.15, utils 5.0.6).
 - Skills are installed globally with `npx skills add <repo> --skill '*' -g -y` in PowerShell (Windows junctions from
-  `~/.claude/skills` to `~/.agents/skills`). Git Bash symlinks are not readable by native Windows tools. The only repo-local skill is
-  `wattprint-base` (`.claude/skills/wattprint-base`, tracked); the routing table names it and the global ones.
+  `~/.claude/skills` to `~/.agents/skills`). Git Bash symlinks are not readable by native Windows tools. The only tracked repo skill is
+  `wattprint-base` (`.claude/skills/wattprint-base`); shared ones are linked untracked into `.claude/skills` (`AGENTS.md`).
 - Bash heredocs with unbalanced quotes can break the tool: write files with the Write tool.
 - `docs/` is in `.prettierignore`, so Prettier does not check Markdown there; keep lines near 110 characters by hand.

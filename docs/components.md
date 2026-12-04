@@ -173,9 +173,9 @@ function useFilter() {
 
 - `ref` is a regular prop in React 19 and `forwardRef` "will be deprecated in a future release"
   (verified: <https://react.dev/reference/react/forwardRef>, fetched 2026-10-25). Our own code does not use
-  `forwardRef`: `function Field({ ref, ...props }: Props & { ref?: React.Ref<TextInput> })`. This is a convention;
-  no lint rule enforces it today (verified: `eslint.config.js` has no such rule, and `no-deprecated` does not flag
-  `forwardRef` while it is not marked deprecated).
+  `forwardRef`: `function Field({ ref, ...props }: Props & { ref?: React.Ref<TextInput> })`. `no-restricted-syntax` in
+  `eslint.config.js` bans importing `forwardRef` from `react` outside `src/components/ui`; it does not catch
+  `React.forwardRef` (verified: file).
 - `use(Context)` replaces `useContext(Context)` and can be called conditionally; it still must run in a component or
   hook (verified: <https://react.dev/reference/react/use>).
 - React Compiler is on (`experiments.reactCompiler: true` in `app.json`), so do not add `useMemo`/`useCallback`
@@ -204,8 +204,8 @@ Exactly these files use `forwardRef` today, all under `src/components/ui` (verif
 | `src/components/ui/text/index.tsx`    | `Text`                                                                                                |
 
 `gluestack-ui-provider/index.tsx` does not use it. Several vendored parts also expose boolean look props (`Text` and `Heading`:
-`bold`, `italic`, `underline`, `isTruncated`, ...). Our code passes only `bold` (`Text` in `home/index.tsx` and `usage-summary-card.tsx`); it
-never passes `italic`, `underline`, `isTruncated` or `strikeThrough` (verified: grep of `src` outside `components/ui`, 2026-10-26).
+`bold`, `italic`, `underline`, `isTruncated`, ...). Our code passes only `bold` (`Text` in `home/index.tsx` and `usage-summary-card.tsx`; `Heading` in
+`screen-header.tsx`, `detail-header.tsx`, `collapsing-scroll-view.tsx` and `screens/auth/sign-in.tsx`); it never passes `italic`, `underline`, `isTruncated` or `strikeThrough` (verified: grep of `src` outside `components/ui`, 2026-10-26).
 `bold` is a weight toggle, not a layout mode (opinion: tolerated; a new look should be a `size` or class instead). Keep these as upstream so a later re-copy diffs cleanly; do not
 convert them piecemeal. Add new components next to them only when they are gluestack parts; everything else is ours.
 
