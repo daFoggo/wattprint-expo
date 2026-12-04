@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView } from 'react-native';
 
+import { CollapsingScrollView } from '@/components/collapsing-scroll-view';
 import {
   EnergyChart,
   EnergyChartAxis,
@@ -40,7 +40,7 @@ export function EnergyScreen() {
     : t('energy.chartSummaryEmpty', { range: rangeName });
 
   return (
-    <ScrollView className="bg-background flex-1" contentContainerClassName="gap-4 p-4">
+    <CollapsingScrollView title={t('tabs.energy')} contentContainerClassName="gap-4 p-4">
       <EnergyRangeSwitch value={range} onChange={setRange} />
       <EnergyChart points={summary.points} accessibilityLabel={chartLabel}>
         <EnergyChartBars />
@@ -50,6 +50,6 @@ export function EnergyScreen() {
       </EnergyChart>
       <UsageSummaryCard summary={summary} />
       <TopDevicesList devices={topN(summary.topDevices, 3)} total={total} />
-    </ScrollView>
+    </CollapsingScrollView>
   );
 }

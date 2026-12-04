@@ -188,13 +188,13 @@ Radius: `rounded-3xl` Card (24 dp), `rounded-2xl` Button and Input (16 dp) since
   follows the device (verified: <https://docs.uniwind.dev/theming/basics.md>). `app.json` has `userInterfaceStyle: automatic`.
   Whether the first release frame flashes the wrong theme is open (backlog, "T4").
 - **Status bar:** `<StatusBar style="auto" />` from `expo-status-bar` in the root layout (verified: `src/app/_layout.tsx`).
-- **Safe areas:** screens with the native header (Energy, Settings) rely on it for the top inset; `NativeTabs` handles the bottom
+- **Safe areas:** Settings relies on its native header for the top inset; `NativeTabs` handles the bottom
   (opinion: not verified for edge-to-edge in this documentation change). Screens that hide the native header start with
   `ScreenHeader`, which adds the top inset with `useSafeAreaInsets` from `react-native-safe-area-context` (a dependency;
-  see "Headers and tab bar" in section 6).
+  see "Headers and tab bar" in section 6). The headerless sign-in screen wraps its scroll view in `SafeAreaView`
+  (verified: `src/screens/auth/sign-in.tsx`).
 - **Predictive back** is off (`predictiveBackGestureEnabled: false`, verified: `app.json`).
-- **Keyboard:** lists and scroll views with inputs set `keyboardShouldPersistTaps="handled"`
-  (verified: `screens/settings/index.tsx`).
+- **Keyboard:** set `keyboardShouldPersistTaps="handled"` on scroll views that contain inputs (opinion).
 
 ## 6. Component usage
 
@@ -215,6 +215,23 @@ Detailed composition rules: [components.md](components.md). The components are v
 
 Disabled looks like `opacity-40` through `data-[disabled=true]`. Label text is always a `ButtonText` child (an i18n key).
 
+### Actions: size, hierarchy, icons
+
+- Use the default Gluestack button size for screen actions and keep every touch target at least 48 dp wide and tall.
+  Reserve `sm` for dense rows and `lg` for a standalone call to action. Align controls in the same group.
+- Use at most one primary (`variant="default"`) action per screen. Use `outline` for secondary actions and
+  `ghost` for Cancel and Back. Confirm destructive actions before proceeding, and state what will be lost.
+- Use the shared `actionIcons` map in `src/components/action-icons.tsx` for familiar actions. Add new familiar
+  icons there once and reuse them. Put `ButtonIcon` before the label, and use consistent icons across peer actions.
+  Cancel, Save and actions without a familiar icon use text alone. Give every icon-only action a translated
+  accessibility label.
+- Use one segmented row for a small set of mutually exclusive choices. Expose the active selection to assistive
+  technology, and allow the segments to wrap at large text sizes.
+- Align stacked sections to the same column and padding. Show each action and title once. Put rare and
+  destructive actions last.
+- For every screen backed by asynchronous data, use the shared loading, error and empty states wherever those
+  outcomes are possible. Follow the [data fetching rules](data-fetching.md#rules) for offline and refresh states.
+
 ### Input
 
 `Input` (frame) + `InputField` (the `TextInput`) + optional `InputIcon`/`InputSlot`. The frame is a filled `bg-secondary`
@@ -226,8 +243,9 @@ Placeholder, cursor and selection colours come from `*ClassName` bindings alread
 
 ### Headers and tab bar
 
-The Home and Devices tabs hide the native header (`<Stack screenOptions={{ headerShown: false }}>`, verified:
-`src/app/(app)/(home)/_layout.tsx`, `src/app/(app)/(devices)/_layout.tsx`) and render their scroll content in
+The Home, Devices and Energy tabs hide the native header (`<Stack screenOptions={{ headerShown: false }}>`, verified:
+`src/app/(app)/(home)/_layout.tsx`, `src/app/(app)/(devices)/_layout.tsx`, `src/app/(app)/(energy)/_layout.tsx`)
+and render their scroll content in
 `CollapsingScrollView` (`src/components/collapsing-scroll-view.tsx`), the Sense pattern: a large title (`ScreenHeader`,
 `src/components/screen-header.tsx`: `text-3xl` bold, optional subtitle and action) at the top of the content that scrolls away,
 and a flat compact bar (`bg-background`, no blur, border or shadow) with the centred title that fades in between 16 and 48 dp of
@@ -241,7 +259,7 @@ global Reanimated mock in `jest.setup.ts` (the official mock does not load witho
 `DetailHeader` (`src/components/detail-header.tsx`) is the same idea for a detail screen: a `RoundIconButton`
 (`src/components/round-icon-button.tsx`, 48 dp, `bg-card`, no border or shadow) for back, an optional centred title and a
 trailing slot. No screen uses `DetailHeader` yet because there is no detail route; add `headerShown: false` to that screen.
-The Energy and Settings tabs still use the native header (opinion: move it when its screen is restyled).
+Settings uses the native header as its single title (verified: `src/app/(app)/(settings)/_layout.tsx`).
 
 The tab bar stays a real `NativeTabs` (Material 3 on Android). `useTabBarTheme` (`src/hooks/use-tab-bar-theme.ts`, pure part
 `src/lib/tab-bar-theme.ts`) passes token colours as props: `backgroundColor` is `card`, `indicatorColor` and `rippleColor` are
@@ -293,8 +311,8 @@ The whole row is the control: a `Pressable` with `accessibilityRole="switch"`, `
 (verified: `src/features/devices/components/device-row.tsx`, `device-row.test.tsx`). Colour bindings are inside `Switch`:
 `trackColorOnClassName="accent-primary"`, `trackColorOffClassName="accent-input"`, `thumbColorClassName="accent-switch-thumb"`
 (verified: `src/components/ui/switch/index.tsx`); the contrast pairs are in section 2 (the dark thumb is white since 2026-10-26, so the old off-track limit is gone). An
-offline device sets `disabled` on the row `Pressable`, which dims the row once (`opacity-40` through `data-[disabled=true]`) and
-blocks the press; the inner `Switch` is not given `disabled`, so it does not dim a second time.
+offline device disables the row `Pressable` and keeps its text and status badge at full opacity. The
+disabled `Switch` indicates that the device cannot be toggled.
 
 ### Badge
 

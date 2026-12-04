@@ -38,6 +38,18 @@ describe('Settings sign-out', () => {
   });
 });
 
+test('the theme selector exposes one checked option and updates when pressed', async () => {
+  await render(
+    <GluestackUIProvider>
+      <Settings />
+    </GluestackUIProvider>,
+  );
+  expect(screen.getAllByRole('radio', { checked: true })).toHaveLength(1);
+  await fireEvent.press(screen.getByRole('radio', { name: en.settings.themes.dark }));
+  expect(screen.getByRole('radio', { name: en.settings.themes.dark, checked: true })).toBeTruthy();
+  expect(screen.getAllByRole('radio', { checked: true })).toHaveLength(1);
+});
+
 describe('Settings modal', () => {
   async function openModal() {
     await render(
@@ -57,6 +69,7 @@ describe('Settings modal', () => {
   it('closes from the labelled icon close button, which renders an icon instead of an X', async () => {
     await openModal();
     expect(screen.queryByText('X')).toBeNull();
+    expect(screen.queryByText(en.common.close)).toBeNull();
     await fireEvent.press(screen.getByLabelText(en.common.close));
     expect(screen.queryByText(en.settings.modalBody)).toBeNull();
   });

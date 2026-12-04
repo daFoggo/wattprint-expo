@@ -26,12 +26,11 @@
     }
   },
   "profile": {
-    "roles": "Roles: {{roles}}",
-    "reload": "Reload from API"
+    "refresh": "Refresh profile"
   },
   "settings": {
     "title": "Settings",
-    "theme": "Theme: {{theme}}",
+    "theme": "Theme",
     "themes": {
       "system": "System",
       "light": "Light",
@@ -48,8 +47,7 @@
   "form": {
     "email": "Email",
     "emailInvalid": "Enter a valid email address",
-    "submit": "Submit",
-    "submitted": "Submitted: {{email}}"
+    "submit": "Submit"
   },
   "errors": {
     "title": "Something went wrong",

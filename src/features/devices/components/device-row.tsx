@@ -34,7 +34,7 @@ export function DeviceRow({
       })}
       disabled={offline}
       onPress={() => onToggle(device.id)}
-      className="min-h-12 flex-row items-center gap-3 py-2"
+      className="min-h-12 flex-row items-center gap-3 py-2 data-[disabled=true]:opacity-100"
     >
       <View className="flex-1 gap-1">
         <Text className="flex-1 font-medium">{device.name}</Text>
@@ -55,8 +55,7 @@ export function DeviceRow({
         pointerEvents="none"
         importantForAccessibility="no-hide-descendants"
       >
-        {/* Dimming comes from the disabled Pressable only; a disabled Switch would dim twice. */}
-        <Switch value={device.on} />
+        <Switch value={device.on} isDisabled={offline} />
       </View>
     </Pressable>
   );

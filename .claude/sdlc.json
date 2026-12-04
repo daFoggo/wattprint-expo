@@ -108,6 +108,11 @@
       "label": "Change the theme and colors"
     },
     {
+      "glob": "src/{global.css,components/**/*.tsx}",
+      "skill": "expo-design-system",
+      "label": "Change the theme and colors"
+    },
+    {
       "glob": "src/components/ui/**/*.tsx",
       "skill": "gluestack-ui-v5",
       "label": "Edit prebuilt gluestack UI"
