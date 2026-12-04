@@ -92,7 +92,7 @@ Work records: `docs/superpowers/HANDOFF.md` (gates, standing rules), `specs/`, `
   `adb -s 3C081JEKB17021 ...`): `pnpm android` for native changes, `npx expo start --dev-client` for JS-only changes.
   Metro is reached through `adb -s 3C081JEKB17021 reverse tcp:11094 tcp:11094`, so the deep link uses `localhost:11094`.
   FastAPI and Keycloak (docker compose in `wattprint-fastapi`) are reached the same way:
-  `adb -s 3C081JEKB17021 reverse tcp:11093 tcp:11093` and `... reverse tcp:11095 tcp:11095` (only when `EXPO_PUBLIC_API_URL`/`EXPO_PUBLIC_KEYCLOAK_URL` point at a local stack; unset,
+  `adb -s 3C081JEKB17021 reverse tcp:21093 tcp:21093` and `... reverse tcp:21095 tcp:21095` (only when `EXPO_PUBLIC_API_URL`/`EXPO_PUBLIC_KEYCLOAK_URL` point at a local stack; unset,
   the app uses the public API and realm, whose issuer is the only one Keycloak signs for).
 - Fallback (optional): the emulator `Medium_Phone_API_37.0` (`emulator-5554`). Its builds are x86 and the phone is ARM, so an
   x86 apk does not install on the phone; use the matching device for each build and use `10.0.2.2:11094` in the deep link there.

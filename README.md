@@ -52,7 +52,7 @@ Device check (debug app id `com.dafoggo.wattprint.dev`): start Metro, relaunch t
 
 ## Shared documentation
 
-- [wattprint-backend](https://github.com/daFoggo/wattprint-backend) owns the API. It is five services (account, energy, copilot, notification, text2sql) behind one Envoy gateway, which verifies the tokens; text2sql is not routed by Envoy (copilot calls it inside the stack). `http://localhost:11093/docs` shows the energy service's schema only.
+- [wattprint-backend](https://github.com/daFoggo/wattprint-backend) owns the API. It is five services (account, energy, copilot, notification, text2sql) behind one Envoy gateway, which verifies the tokens; text2sql is not routed by Envoy (copilot calls it inside the stack). `http://localhost:21093/docs` shows the energy service's schema only.
 
 ## Structure
 
