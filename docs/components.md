@@ -42,7 +42,7 @@ prop per part. Existing examples, all vendored gluestack (verified: `src/compone
   `withStyleContext(Pressable, 'BUTTON')` and passes `context={{ variant, size }}`; each part reads it with
   `useStyleContext('BUTTON')` and styles itself through a `tva` `parentVariants` block.
 - `Modal` + `ModalBackdrop` + `ModalContent` + `ModalHeader` + `ModalBody` + `ModalFooter` + `ModalCloseButton`
-  (used in `src/screens/settings/index.tsx`).
+  (Settings uses the header close button as its only visible dismiss action in `src/screens/settings/index.tsx`).
 - `Input` + `InputField` + `InputIcon` + `InputSlot`.
 
 ```tsx

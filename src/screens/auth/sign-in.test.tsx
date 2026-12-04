@@ -34,6 +34,18 @@ describe('SignInScreen', () => {
     expect(mockMutate).toHaveBeenCalledTimes(1);
   });
 
+  it('shows progress and blocks a second press while signing in', async () => {
+    mockState = { isPending: true, error: null };
+    await renderScreen();
+    const button = screen.getByRole('button', { name: en.auth.signIn.submit, busy: true });
+    expect(button).toBeDisabled();
+    expect(
+      screen.getByTestId('sign-in-spinner', { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    await fireEvent.press(button);
+    expect(mockMutate).not.toHaveBeenCalled();
+  });
+
   it('shows a readable, selectable message for an inactive account', async () => {
     mockState = { isPending: false, error: new ApiError(403, 'Inactive user', {}) };
     await renderScreen();

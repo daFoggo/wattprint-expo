@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View, type ViewProps } from 'react-native';
 
-import { Button, ButtonText } from '@/components/ui/button';
+import { actionIcons } from '@/components/action-icons';
+import { Button, ButtonIcon, ButtonText } from '@/components/ui/button';
 import { errorMessage } from '@/lib/errors';
 
 import { stateContainerStyle } from './state-style';
@@ -32,7 +33,8 @@ export function ErrorState({ error, title, onRetry, className, ...props }: Error
         {message}
       </Text>
       {onRetry !== undefined && (
-        <Button onPress={onRetry}>
+        <Button variant="outline" onPress={onRetry}>
+          <ButtonIcon as={actionIcons.retry} />
           <ButtonText>{t('errors.retry')}</ButtonText>
         </Button>
       )}

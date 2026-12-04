@@ -20,5 +20,5 @@ test('shows the profile FastAPI returned', async () => {
   await render(wrap(<ProfileCard />));
   expect(screen.getByText('Ada')).toBeTruthy();
   expect(screen.getByText('a@b.c')).toBeTruthy();
-  expect(screen.getByText(/user, admin/)).toBeTruthy();
+  expect(screen.queryByText(/user, admin/)).toBeNull();
 });

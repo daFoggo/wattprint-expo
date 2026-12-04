@@ -26,12 +26,11 @@
     }
   },
   "profile": {
-    "roles": "Vai trò: {{roles}}",
-    "reload": "Tải lại từ API"
+    "refresh": "Làm mới hồ sơ"
   },
   "settings": {
     "title": "Cài đặt",
-    "theme": "Giao diện: {{theme}}",
+    "theme": "Giao diện",
     "themes": {
       "system": "Hệ thống",
       "light": "Sáng",
@@ -48,8 +47,7 @@
   "form": {
     "email": "Email",
     "emailInvalid": "Nhập địa chỉ email hợp lệ",
-    "submit": "Gửi",
-    "submitted": "Đã gửi: {{email}}"
+    "submit": "Gửi"
   },
   "errors": {
     "title": "Đã xảy ra lỗi",
