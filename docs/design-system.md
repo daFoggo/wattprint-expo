@@ -137,31 +137,21 @@ the reading below is opinion.
 - `KNOWN_FAILURES` in the script is empty. The invalid Input border (`border-destructive`) is 4.77:1 / 5.73:1 against the field.
 - `scripts/contrast.test.ts` runs the script's pairs in Jest: any pair below its threshold fails, except the labelled
   known failures, and a known failure that starts passing fails too (stale entry).
-- `README.md` says the dark input placeholder has low contrast; the Input fill is now `bg-secondary` and `muted-foreground` on
-  `secondary` is not a checked pair, so check the placeholder on the device (unverified).
+- The input placeholder is `muted-foreground` on `bg-secondary`; that pair is not checked by the script.
 
 ## 3. Type
 
 Uniwind resolves Tailwind's `text-*` sizes; Tailwind v4 defines `text-xs` 12px, `text-sm` 14px, `text-base` 16px,
 `text-lg` 18px, `text-xl` 20px, `text-2xl` 24px, `text-3xl` 30px with line heights 16, 20, 24, 28, 28, 32, 36 px
 (verified: <https://tailwindcss.com/docs/font-size>; React Native treats these as scalable units, see section 6).
-No custom font or `--text-*` token is defined (verified: `src/global.css`). Sizes in use outside `src/components/ui`,
-counted on 2026-10-25 with the command below: `text-sm` 12, `text-base` 5, `text-lg` 4, `text-2xl` 2, `text-3xl` 1; weights
-`font-semibold` 6, `font-bold` 3, `font-medium` 1. `text-xs` has no use outside `src/components/ui` (it appears in Button `sm`).
-
-```sh
-grep -rhoE '(^|[ "'"'"'`])text-(xs|sm|base|lg|xl|[2-9]xl)([ "'"'"'`]|$)' src --include=*.ts --include=*.tsx \
-  --exclude-dir=ui --exclude='*.test.ts' --exclude='*.test.tsx' | sort | uniq -c
-```
-
-Swap the pattern for `font-(medium|semibold|bold)`, `gap-[0-9]+`, `(p|px|py)-[0-9]+` or `rounded(-[a-z]+)?` for the other counts.
+No custom font or `--text-*` token is defined (verified: `src/global.css`).
 
 | Role                  | Classes in use                                               | Seen in                                        |
 | --------------------- | ------------------------------------------------------------ | ---------------------------------------------- |
-| Screen title          | `text-foreground text-3xl font-bold`, `text-2xl font-bold`   | `screens/home` (`Heading size="2xl"`), `screens/settings`, `screens/not-found` |
-| Section or card title | `text-foreground text-lg font-semibold`                      | state titles, modal title, detail price        |
-| Row title, list body  | `text-foreground text-base font-semibold`, `text-base`       | list rows, detail description                   |
-| Secondary text        | `text-muted-foreground text-sm` (`text-center` in states)    | descriptions, banners, row category            |
+| Screen title          | `text-foreground text-3xl font-bold`, `text-2xl font-bold`    | `ScreenHeader`, `screens/settings`, `screens/not-found` |
+| Section or card title | `text-foreground text-lg font-semibold`                      | state titles, modal title         |
+| Row title, list body  | `text-foreground text-base font-semibold`, `text-base`       | list rows                   |
+| Secondary text        | `text-muted-foreground text-sm` (`text-center` in states)    | descriptions, banners            |
 | Button label          | `text-sm` (`text-xs` for `size="sm"`), colour from variant   | `ButtonText`                                   |
 | Error or helper       | `text-destructive text-sm` with `accessibilityLiveRegion`    | `sample-form` email error (`screens/settings`)   |
 
@@ -170,9 +160,7 @@ Use these roles; add a new one only after a second screen needs it (opinion).
 
 ## 4. Spacing, radius, size
 
-No spacing token exists beyond Tailwind's scale (4 px steps). Tiers in use outside `src/components/ui`
-(same grep, 2026-10-25): gap `gap-1` 3, `gap-2` 3, `gap-3` 3, `gap-4` 2; padding `px-4` 4, `py-3` 4, `px-6` 2, `p-6` 1,
-`p-4` 1, `p-2` 1, `py-12` 1; radius `rounded-md` 1, `rounded-lg` 1 (counts from before the 2026-10-26 theme). Used as:
+No spacing token exists beyond Tailwind's scale (4 px steps). Used as:
 
 | Tier | Class        | Use                                                    |
 | ---- | ------------ | ------------------------------------------------------ |
@@ -181,7 +169,7 @@ No spacing token exists beyond Tailwind's scale (4 px steps). Tiers in use outsi
 | loose | `gap-4`, `p-6`, `px-6` | stacked controls on a screen, state container padding |
 | gutter | `px-4`, `py-3` | list and row horizontal gutter 16 dp, vertical 12 dp |
 
-Radius: `rounded-3xl` Card (24 dp), `rounded-2xl` Button and Input (16 dp) since 2026-10-26; `rounded-md` for image thumbnails; `rounded-lg` once. Do not add arbitrary values
+Radius: `rounded-3xl` Card (24 dp), `rounded-2xl` Button and Input (16 dp) since 2026-10-26; `rounded-md` for image thumbnails. Do not add arbitrary values
 (`w-[320px]`, `p-[13px]`) (opinion; not guarded). Screens use `bg-background flex-1` as root and
 `contentContainerClassName` on scroll views (verified: `screens/settings/index.tsx`).
 
@@ -200,7 +188,7 @@ Radius: `rounded-3xl` Card (24 dp), `rounded-2xl` Button and Input (16 dp) since
   follows the device (verified: <https://docs.uniwind.dev/theming/basics.md>). `app.json` has `userInterfaceStyle: automatic`.
   Whether the first release frame flashes the wrong theme is open (backlog, "T4").
 - **Status bar:** `<StatusBar style="auto" />` from `expo-status-bar` in the root layout (verified: `src/app/_layout.tsx`).
-- **Safe areas:** screens with the native header (Settings) rely on it for the top inset; `NativeTabs` handles the bottom
+- **Safe areas:** screens with the native header (Energy, Settings) rely on it for the top inset; `NativeTabs` handles the bottom
   (opinion: not verified for edge-to-edge in this documentation change). Screens that hide the native header start with
   `ScreenHeader`, which adds the top inset with `useSafeAreaInsets` from `react-native-safe-area-context` (a dependency;
   see "Headers and tab bar" in section 6).
@@ -253,7 +241,7 @@ global Reanimated mock in `jest.setup.ts` (the official mock does not load witho
 `DetailHeader` (`src/components/detail-header.tsx`) is the same idea for a detail screen: a `RoundIconButton`
 (`src/components/round-icon-button.tsx`, 48 dp, `bg-card`, no border or shadow) for back, an optional centred title and a
 trailing slot. No screen uses `DetailHeader` yet because there is no detail route; add `headerShown: false` to that screen.
-The Settings tab still uses the native header (opinion: move it when its screen is restyled).
+The Energy and Settings tabs still use the native header (opinion: move it when its screen is restyled).
 
 The tab bar stays a real `NativeTabs` (Material 3 on Android). `useTabBarTheme` (`src/hooks/use-tab-bar-theme.ts`, pure part
 `src/lib/tab-bar-theme.ts`) passes token colours as props: `backgroundColor` is `card`, `indicatorColor` and `rippleColor` are
@@ -336,8 +324,9 @@ points or only zeros renders `EmptyState` and never mounts `CartesianChart` (ver
 
 ## 7. Motion
 
-- Reanimated 4.7.1 is installed and used only in the gluestack Modal (`FadeIn`/`FadeOut` backdrop, `ZoomIn`/`FadeOut`
-  content, 200 ms) (verified: `modal/index.tsx`). There is no other animation code.
+- Reanimated 4.7.1 is installed and used in the gluestack Modal (`FadeIn`/`FadeOut` backdrop, `ZoomIn`/`FadeOut`
+  content, 200 ms) (verified: `modal/index.tsx`), and in `CollapsingScrollView` for the small title fade
+  (verified: `src/components/collapsing-scroll-view.tsx`).
 - Reanimated animations default to `ReduceMotion.System`; with reduced motion on, `withTiming`/`withSpring` jump to the
   end value, and entering/keyframe/layout animations jump to their end state while exiting ones are skipped. For
   layout animations the page says to set it per animation (for example `BounceIn.reduceMotion(ReduceMotion.System)`).

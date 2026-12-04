@@ -62,7 +62,7 @@ Other list rules (project): `keyboardShouldPersistTaps="handled"` on lists with 
 - Give every image fixed dimensions through classes (`size-16`) so layout does not shift. Set `accessible={false}` on
   decorative thumbnails.
 - Wrap `expo-image` with `withUniwind` once so `className` works; a second feature using it
-  should move it to `src/components` ([components.md](components.md))).
+  should move it to `src/components` ([components.md](components.md)).
 - Not measured: image decode cost, scroll jank with images, disk cache size.
 
 ## 4. Data and re-renders
@@ -89,10 +89,11 @@ search with Pacer plus `keepPreviousData`, no mirrored query data in stores.
   `src/app/_layout.tsx`, [client-state.md](client-state.md) section 4). The provider repeats it in `useLayoutEffect`. Whether the
   first frame of a **release** build still flashes the wrong theme is open: it was inconclusive in a dev build (HANDOFF, "T4")
   and is a backlog item.
-- Keep work out of the root layout: it currently initialises i18n, the online manager and the query client, and nothing
-  that awaits. An async session hydration (auth, later) is the point at which the splash screen should be held until ready
-  (spec: "splash gate needed only once async SecureStore session hydration exists").
-- `expo-splash-screen` is configured in `app.json`; the project does not call `preventAutoHideAsync` (verified: grep of `src`).
+- Keep work out of the root layout: it currently initialises i18n, the online manager and the query client; the only
+  thing awaited is the stored-session lookup.
+- `expo-splash-screen` is configured in `app.json`. The root layout calls `SplashScreen.preventAutoHideAsync()` and hides
+  the splash once `useSessionGate` is ready; the lookup times out after 3 s (`SESSION_WAIT_MS`) (verified:
+  `src/app/_layout.tsx`, `src/hooks/use-session-gate.ts`).
 
 ## 6. Hermes and React Compiler status in this project
 
@@ -134,7 +135,7 @@ search with Pacer plus `keepPreviousData`, no mirrored query data in stores.
 - [ ] Lists that can exceed a few hundred rows use FlashList v2; `keyExtractor` hoisted; no `key` inside rows.
 - [ ] Row images use `expo-image`, `recyclingKey` = stable id, fixed size, `cachePolicy` stated.
 - [ ] No new `console.*` in `src`.
-- [ ] No awaiting work in the root layout; no new startup request without a reason.
+- [ ] No new awaiting work in the root layout; no new startup request without a reason.
 - [ ] `staleTime` set per query; `placeholderData` from list rows where a detail exists.
 - [ ] New dependency: checked its size with Expo Atlas (relative) and justified it.
 - [ ] Any "faster" claim has a release-build measurement with n, median, range and caveats, or is labelled opinion.

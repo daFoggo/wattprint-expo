@@ -17,9 +17,10 @@ src/
                       screens/        *-screen.tsx rendered by routes
                       store.ts        feature Zustand store, only if needed
                       *.test.ts(x)    colocated (feature-specific extra folders are allowed)
-  screens/            only screens that compose 2+ features
+  screens/            screen bodies (composition of features lives here)
   components/ui/      gluestack (hand-copied)        components/states/  loading, empty, error
-  lib/                http, errors, auth-service, query-client, online-manager, nav-theme, storage
+  lib/                http, errors, auth-*, session, legacy-auth-storage, query-client, online-manager,
+                      nav-theme, tab-bar-theme, storage, format
   stores/             app-wide stores (preferences, auth status)      hooks/  i18n/  env.ts
 ```
 
@@ -39,13 +40,12 @@ The first three are enforced by `eslint.boundaries.js` (proved by `scripts/bound
 ## Current features
 
 `devices` and `energy` exist as mock-backed slices (2026-10-26): `<feature>/schemas.ts` (Zod), `mock-data.ts`, selectors
-(`device-selectors.ts`, `energy-selectors.ts`), `hooks/`, `components/`, `screens/` and tests. They have no `<feature>/api.ts` and
+(`device-selectors.ts`, `energy-selectors.ts`), `components/`, `screens/` and tests (`energy` also `hooks/`). They have no `<feature>/api.ts` and
 no `<feature>/queries.ts` yet, because no backend contract exists; `mock-data.ts` and `*-selectors.ts` are allowed extra files
 (opinion: they are feature-specific; a feature-specific extra file is allowed by the layout above). The device on/off state is
 `DeviceStatesProvider` (`src/features/devices/device-states.tsx`), mounted in `src/app/(app)/_layout.tsx` above `NativeTabs` so
 Home and Devices share it; the root layout may import it because `src/app` is allowed to import features
-(verified: `src/features/devices/device-states.tsx`, `src/app/(app)/_layout.tsx`, `eslint.boundaries.js`). `src/screens/home` is the only
-screen composing two features; `src/screens/settings` holds the profile card and the base checks. When a backend contract exists, add
+(verified: `src/features/devices/device-states.tsx`, `src/app/(app)/_layout.tsx`, `eslint.boundaries.js`). `src/screens/home` composes `devices` and `energy`; `src/screens/settings` composes `profile` and `auth` and holds the base checks. When a backend contract exists, add
 `<feature>/api.ts` and `<feature>/queries.ts` and make the provider read from them.
 
 `profile` is the first backend-backed slice: `api.ts` (GET `/users/me`), `schemas.ts`, `queries.ts`, `hooks/`, `components/`.

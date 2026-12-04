@@ -43,7 +43,7 @@ pnpm android         # then verify on the phone (screenshot + logcat with no E R
 ```
 
 Verification device: the physical phone. Forward Metro with `adb -s 3C081JEKB17021 reverse tcp:11094 tcp:11094`, then relaunch via the
-dev-client deep link with `adb -s 3C081JEKB17021 shell "am start -p com.dafoggo.wattprint.dev -a android.intent.action.VIEW -d 'wattprint-dev://?__expo_url=http%3A%2F%2Flocalhost%3A8081&__expo_disable_onboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1'"`. Each build has its own scheme (`wattprint-dev://`, `wattprint-preview://`, `wattprint://`), so sign-in returns to the build that asked.
+dev-client deep link with `adb -s 3C081JEKB17021 shell "am start -p com.dafoggo.wattprint.dev -a android.intent.action.VIEW -d 'wattprint-dev://?__expo_url=http%3A%2F%2Flocalhost%3A11094&__expo_disable_onboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1'"`. Each build has its own scheme (`wattprint-dev://`, `wattprint-preview://`, `wattprint://`), so sign-in returns to the build that asked.
 Emulator fallback (optional): use `adb -s emulator-5554` and `10.0.2.2:11094` in the deep link; emulator builds are x86 and the
 phone is ARM, so an x86 apk does not install on the phone.
 
@@ -52,12 +52,12 @@ Device check (debug app id `com.dafoggo.wattprint.dev`): start Metro, relaunch t
 
 ## Shared documentation
 
-- [wattprint-backend](https://github.com/daFoggo/wattprint-backend) owns the API. It is five services behind one Envoy gateway (account, energy, copilot, notification, text2sql); see the running version's OpenAPI schema at http://localhost:11093/docs.
+- [wattprint-backend](https://github.com/daFoggo/wattprint-backend) owns the API. It is five services (account, energy, copilot, notification, text2sql) behind one Envoy gateway, which verifies the tokens; text2sql is not routed by Envoy (copilot calls it inside the stack). `http://localhost:11093/docs` shows the energy service's schema only.
 
 ## Structure
 
 ```
-.github/workflows/ci.yml        CI: install --frozen-lockfile, pnpm check, expo-doctor
+.github/workflows/ci.yml        CI: install --frozen-lockfile, format:check, check, expo-doctor
 .husky/                         pre-commit (lint-staged), commit-msg (commitlint)
 .claude/skills/wattprint-base/  project skill (tracked): SKILL.md router, references/ digests of docs/, evals/evals.json
 docs/architecture.md            feature-slice architecture and import rules
@@ -66,29 +66,35 @@ docs/components.md              composition rules, variants, vendored UI excepti
 docs/design-system.md           tokens, contrast, type, spacing, Android and accessibility rules
 docs/client-state.md            homes of state, Zustand + MMKV stores, persist, logout, tests
 docs/performance.md             lists, images, startup, Hermes/React Compiler, bundle, measuring
-docs/superpowers/               HANDOFF.md (gates, standing rules), specs/, plans/, reports/, backlog/
+docs/superpowers/               HANDOFF.md (gates, standing rules), specs/, reports/, backlog/
+docs/design-system/             HTML design-system reference (Vietnamese)
 plugins/with-android-cmake-dir.js   config plugin, see Windows long-path workaround
 scripts/boundaries.test.ts       proves the import-boundary lint (eslint.boundaries.js)
 scripts/uniwind-guard.test.ts   guards Uniwind native pitfalls
 scripts/design-guard.test.ts    guards hard-coded colours and dark: colour pairs
 scripts/guard-utils.ts          file walker and source scanner shared by the guard tests
 scripts/contrast-report.js      prints WCAG contrast ratios for the tokens in src/global.css
+scripts/contrast.test.ts        runs those contrast pairs in Jest
 scripts/docs-links.test.ts      guards docs: relative links, backticked repo paths, skills named in AGENTS.md
 scripts/config-guard.test.ts    guards config (no web, no template leftovers, Metro/Uniwind wiring)
-scripts/app-identity.js|.test.ts  env => application id suffix; eas.json assertions
+scripts/app-identity.js|.test.ts  env => application id suffix; eas.json assertions (app-config.test.ts covers app.config.ts)
 src/app/                        routes only: _layout.tsx (ErrorBoundary, auth guard), +not-found.tsx, (auth) sign-in (Keycloak), (app) the tabs: one folder with a Stack per tab: (home), (devices), (energy), (settings)
 src/components/ui/              gluestack-ui v5 components (hand-copied): button, input, modal, icon, provider, card, switch, badge, progress, heading, text, pressable, divider
+src/components/                 shared: collapsing-scroll-view, screen-header, detail-header, round-icon-button
 src/features/devices/          mock-backed slice: schemas, mock data, selectors, DeviceStatesProvider, rows, screen
 src/features/energy/           mock-backed slice: schemas, mock data, selectors, victory-native chart, summaries, screen
-src/screens/home/               dashboard composed from devices and energy (the only 2-feature screen)
-src/screens/settings/           settings: theme buttons, sample form, modal, SecureStore (base checks)
+src/features/profile/           backend-backed slice: GET /users/me, profile card
+src/features/auth/              sign-in error mapping and hooks
+src/screens/home/               dashboard composed from devices and energy
+src/screens/auth/               sign-in screen
+src/screens/settings/           settings: profile card, sign-out, theme buttons, sample form, modal, SecureStore (base checks)
 src/screens/not-found/          not-found screen (used by +not-found.tsx)
 src/screens/route-error/        error screen (used by the root ErrorBoundary)
 src/hooks/                      shared hooks
-src/components/states/          loading, empty, error state components
-src/lib/                        wiring: http + errors, query-client, online-manager, nav-theme, storage (MMKV)
+src/components/states/          loading, empty, error, offline state components
+src/lib/                        wiring: http + errors, auth + session, query-client, online-manager, nav and tab bar themes, storage (MMKV), format
 eslint.boundaries.js            import boundary rules (tested by scripts/boundaries.test.ts)
-src/stores/                     Zustand stores (preferences, persisted)
+src/stores/                     Zustand stores (preferences, persisted; auth status, in memory)
 src/i18n/                       i18next setup and locales/{en,vi}.json
 src/env.ts                      zod-validated EXPO_PUBLIC_* env
 src/global.css                  Tailwind + Uniwind entry and theme variables
@@ -113,21 +119,21 @@ Resolved from `pnpm-lock.yaml` (`pnpm list --depth 0`).
 
 | Package                        | Version | Package                    | Version          |
 | ------------------------------ | ------- | -------------------------- | ---------------- |
-| expo                           | 58.0.23 | uniwind                    | 1.13.0           |
+| expo                           | 58.1.1  | uniwind                    | 1.13.0           |
 | react-native                   | 0.88.1  | tailwindcss                | 4.3.3            |
 | react                          | 19.3.0  | @gluestack-ui/core         | 5.0.15           |
-| expo-router                    | 58.0.30 | @gluestack-ui/utils        | 5.0.6            |
-| expo-dev-client                | 58.0.18 | @tanstack/react-query      | 5.104.5          |
+| expo-router                    | 58.0.34 | @gluestack-ui/utils        | 5.0.6            |
+| expo-dev-client                | 58.0.22 | @tanstack/react-query      | 5.104.5          |
 | react-native-reanimated        | 4.7.1   | @tanstack/react-form       | 1.33.5           |
 | react-native-worklets          | 0.13.0  | @tanstack/react-pacer      | 0.24.1 (pre-1.0) |
 | react-native-gesture-handler   | 3.3.0   | zustand                    | 5.0.16           |
 | react-native-screens           | 4.30.1  | react-native-mmkv          | 4.3.2            |
 | react-native-safe-area-context | 5.11.1  | react-native-nitro-modules | 0.37.1           |
-| react-native-svg               | 15.16.0 | expo-secure-store          | 58.0.2           |
+| react-native-svg               | 15.16.0 | expo-secure-store          | 58.0.3           |
 | zod                            | 4.6.7   | expo-localization          | 58.0.5           |
 | i18next                        | 26.5.6  | react-i18next              | 17.1.4           |
 | typescript                     | 6.0.3   | eslint                     | 9.39.5           |
-| prettier                       | 3.9.10  | jest / jest-expo           | 30.5.2 / 58.0.14 |
+| prettier                       | 3.9.10  | jest / jest-expo           | 30.5.2 / 58.0.16 |
 | @testing-library/react-native  | 14.1.0  | husky / lint-staged        | 9.1.7 / 17.6.0   |
 | @commitlint/cli                | 21.2.4  | eas-cli (global)           | 25.3.0           |
 | @shopify/react-native-skia     | 2.14.0  | victory-native             | 42.0.1           |
@@ -191,7 +197,7 @@ Expect API changes.
 `android/` exists (it then classifies the app as a library; gluestack's docs support `--uniwind`, so this is not a deliberate Uniwind gap: the CLI misclassified this project, cause not found; verified: <https://gluestack.io/ui/docs/home/getting-started/cli> and this history) and installs alpha `core`/`utils`, downgrades
 uniwind, tailwindcss and safe-area-context, and rewrites Metro/Babel config. All of that was reverted. The
 components (provider, icon, button, input, modal) were hand-copied from the CLI's cached Uniwind template with
-stable `@gluestack-ui/core` 5.0.15 and `@gluestack-ui/utils` 5.0.6; web variants were not copied. Later added from the same template: card, switch, badge, progress, heading, text, pressable, divider (`heading` needs `@expo/html-elements`; `box`, `hstack`, `vstack`, `avatar` and alpha parts were not copied; the copied files were converted from CRLF to LF and formatted with Prettier; duplicate imports from `@gluestack-ui/utils/nativewind-utils` were merged for lint). Deviations from upstream: `switch` drops `web:cursor-pointer`, `disabled:cursor-not-allowed` and the `ring-indicator-primary` class (no such token) and binds `trackColorOnClassName="accent-primary"`, `trackColorOffClassName="accent-input"`, `thumbColorClassName="accent-switch-thumb"` on the native Switch (new token `--switch-thumb`, light `255 255 255`, dark `125 125 125`, registered in `src/global.css`; the old `accent-card` thumb was invisible on the dark card, 1.00:1. Pairs in `scripts/contrast-report.js`: dark thumb on `card` 4.36 and on `primary` 3.85, light on `input` 3.03 and on `primary` 17.93. Deviation and limit: the dark thumb on the off track `input` is 1.44, below 3:1, so it is not a checked pair; the thumb position and the track against the card carry the state, see `docs/design-system.md`) (Uniwind types it as `className?: never`); `badge` destructive text and icon use `text-destructive-foreground` (upstream `text-white`) and reuse `StyledUIIcon` from `@/components/ui/icon`; `heading` and `text` drop the `highlight` variant (`bg-yellow-500`, a palette class) and `text` `isTruncated` uses `line-clamp-1` (upstream `web:truncate`; Uniwind maps it to `numberOfLines` through `WebkitLineClamp`, `truncate` would be a no-op on native; verified: `node_modules/uniwind/dist/common/components/native/Text.js`). `heading` and `text` use `font-heading`, `font-body` and `tracking-sm`, which are not defined in `src/global.css`, so Uniwind drops them (verified: grep of `src/global.css` and `src/components/ui`); `pressable` base is `data-[disabled=true]:opacity-40` only (`data-[focus-visible=true]` classes are banned by `scripts/uniwind-guard.test.ts`). `card`, `progress` and `divider` are unchanged. Our code never passes the vendored boolean props (`bold`, `italic`, `underline`, `isTruncated`, ...). For the original five parts, three edits: `Input` is `min-h-12` (upstream `min-h-9`) and draws its border with `border-input` (upstream `border-border`; `--input` was darkened to reach 3:1, see `docs/design-system.md`); every `Button` size has at least `min-h-12` (48 dp Android touch target; upstream uses `min-h-8`/`min-h-9`/`min-h-10`/none, see the
+stable `@gluestack-ui/core` 5.0.15 and `@gluestack-ui/utils` 5.0.6; web variants were not copied. Later added from the same template: card, switch, badge, progress, heading, text, pressable, divider (`heading` needs `@expo/html-elements`; `box`, `hstack`, `vstack`, `avatar` and alpha parts were not copied; the copied files were converted from CRLF to LF and formatted with Prettier; duplicate imports from `@gluestack-ui/utils/nativewind-utils` were merged for lint). Deviations from upstream: `switch` drops `web:cursor-pointer`, `disabled:cursor-not-allowed` and the `ring-indicator-primary` class (no such token) and binds `trackColorOnClassName="accent-primary"`, `trackColorOffClassName="accent-input"`, `thumbColorClassName="accent-switch-thumb"` on the native Switch (token `--switch-thumb`, white in both themes, registered in `src/global.css`; ratios in `docs/design-system.md` section 2) (Uniwind types it as `className?: never`); `badge` destructive text and icon use `text-destructive-foreground` (upstream `text-white`) and reuse `StyledUIIcon` from `@/components/ui/icon`; `heading` and `text` drop the `highlight` variant (`bg-yellow-500`, a palette class) and `text` `isTruncated` uses `line-clamp-1` (upstream `web:truncate`; Uniwind maps it to `numberOfLines` through `WebkitLineClamp`, `truncate` would be a no-op on native; verified: `node_modules/uniwind/dist/common/components/native/Text.js`). `heading` and `text` use `font-heading`, `font-body` and `tracking-sm`, which are not defined in `src/global.css`, so Uniwind drops them (verified: grep of `src/global.css` and `src/components/ui`); `pressable` base is `data-[disabled=true]:opacity-40` only (`data-[focus-visible=true]` classes are banned by `scripts/uniwind-guard.test.ts`). `divider` is unchanged; `card` and `progress` were restyled on 2026-10-26 (`bg-card rounded-3xl`, `bg-primary-strong`). Of the vendored boolean props our code passes only `bold`. For the original five parts, three edits: `Input` is `min-h-12` (upstream `min-h-9`) and is a filled `bg-secondary rounded-2xl` field with a transparent `border-2` (see `docs/design-system.md`); every `Button` size has at least `min-h-12` (48 dp Android touch target; upstream uses `min-h-8`/`min-h-9`/`min-h-10`/none, see the
 comment in `src/components/ui/button/index.tsx`); and `opacity: 0` removed from the modal `ZoomIn` `withInitialValues`: Reanimated builds ZoomIn's initial values from transform keys only, so the `opacity` key was ignored (and `tsc` rejected the type); removing it is a runtime no-op. Do not run
 `gluestack-ui add` or `init` blindly, and use no alpha components (Tabs, Table, BottomSheet, Calendar,
 DateTimePicker, Skeleton, Grid, Liquid Glass, Image Viewer).
@@ -207,8 +213,8 @@ not pinned (no build error). Dev dependencies are added with `pnpm add -D` becau
 `npx expo install ... -- --dev` misplaced packages on Windows. `.prettierignore` also ignores `.superpowers`.
 `src/uniwind-types.d.ts` is eslint-ignored (generated).
 
-**Lint overrides.** None beyond ignoring generated files (`dist`, `android`, `ios`, `.expo`,
-`expo-env.d.ts`, `src/uniwind-types.d.ts`). ESLint is 9.x because Expo's lint bootstrap selects `^9`;
+**Lint overrides.** `eslint.config.js` adds the import boundaries, the type-aware `no-deprecated` rule and a
+`forwardRef` import ban (both outside `src/components/ui`), and ignores generated files and `.claude/worktrees`. ESLint is 9.x because Expo's lint bootstrap selects `^9`;
 pnpm warns it is deprecated.
 
 **Typecheck output.** `expo customize tsconfig.json` prints "Generating: tsconfig.json" on every `pnpm typecheck`
@@ -231,7 +237,7 @@ run; it is informational output, not a warning.
   ("configured linking in multiple places" / "multiple navigation containers"); not seen on plain launches in
   later runs. Not a build/test warning.
 
-**Known limitations.** Dark-mode input placeholder has low contrast (gluestack template colours). Pacer is
+**Known limitations.** Pacer is
 pre-1.0.
 
 **EAS and identifiers.** `eas.json` has `development` / `preview` / `production` profiles, each setting
@@ -276,4 +282,4 @@ unverified until the first `eas build`.
 
 Resolved: license is `UNLICENSED` (private); choose a licence if the repo becomes public. No LICENSE file.
 `claude-config-summary.md` (personal Claude config) is no longer tracked and is git-ignored, but it remains in the
-history of earlier commits; the repo has not been pushed, so history can be rewritten later if wanted.
+history of earlier commits.

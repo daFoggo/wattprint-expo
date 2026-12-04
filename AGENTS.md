@@ -31,7 +31,7 @@ when they differ.
 | Performance, lists, images, startup, bundle size   | `docs/performance.md`                    | `vercel-react-native-skills`                     |
 | Checking a change on a device                      | "Device verification" below              | `expo-dev-client`                                |
 
-Work records: `docs/superpowers/HANDOFF.md` (gates, standing rules), `specs/`, `plans/`, `reports/`, `backlog/`.
+Work records: `docs/superpowers/HANDOFF.md` (gates, standing rules), `specs/`, `reports/`, `backlog/`.
 
 ## Doc maintenance
 
@@ -102,7 +102,7 @@ Work records: `docs/superpowers/HANDOFF.md` (gates, standing rules), `specs/`, `
   `$env:CMAKE_POLICY_VERSION_MINIMUM='3.5'`). The plugin
   `plugins/with-android-cmake-dir.js` writes `cmake.dir` only on prebuild; an existing `android/` is not
   re-processed.
-- Deep-link relaunch: `adb -s 3C081JEKB17021 shell "am start -p com.dafoggo.wattprint.dev -a android.intent.action.VIEW -d 'wattprint-dev://?__expo_url=http%3A%2F%2Flocalhost%3A8081&__expo_disable_onboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1'"`. Each build has its own scheme (`wattprint-dev://`, `wattprint-preview://`, `wattprint://`, `scripts/app-identity.js`); an `android/` prebuilt before that still has `wattprint://` until the next prebuild (`pnpm android`).
+- Deep-link relaunch: `adb -s 3C081JEKB17021 shell "am start -p com.dafoggo.wattprint.dev -a android.intent.action.VIEW -d 'wattprint-dev://?__expo_url=http%3A%2F%2Flocalhost%3A11094&__expo_disable_onboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1'"`. Each build has its own scheme (`wattprint-dev://`, `wattprint-preview://`, `wattprint://`, `scripts/app-identity.js`); an `android/` prebuilt before that still has `wattprint://` until the next prebuild (`pnpm android`).
 - Stop Metro after checking; do not leave it running.
 
 ## EAS
