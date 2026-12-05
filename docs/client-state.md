@@ -16,18 +16,18 @@ Pick the first row that fits.
 
 | State is...                                                       | Home                                 | In this repo                                                                  |
 | ----------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------- |
-| Data owned by the FastAPI backend                                 | TanStack Query cache                 | a feature's `<feature>/queries.ts` (`src/features/profile/queries.ts`; the mock slices do not call a backend); never copy it into a store |
-| Which item or filter a screen shows, and must survive a deep link | Route params, `useLocalSearchParams` | a `[id]` route reading `useLocalSearchParams` (no example in the repo since 2026-10-26) |
-| Draft or toggle used by one component tree                        | `useState` / `useReducer`            | `showModal` in `src/screens/settings/index.tsx`; TanStack Form for form fields (`sample-form.tsx`); lifted: `DeviceStatesProvider` in `src/features/devices/device-states.tsx`, mounted above `NativeTabs` in `src/app/(app)/_layout.tsx` so Home and Devices share one `useState` (verified: those files) |
-| Client preference that must survive app restarts, read by several screens | Zustand + MMKV              | `src/stores/preferences-store.ts` (theme)                                    |
-| Secret (refresh token, API key)                                   | `expo-secure-store`                  | the Keycloak refresh token (key `wattprint.refresh-token`) in `src/lib/auth-client.ts` (verified: file); base-check in `src/screens/settings/index.tsx` |
+| Data read from FastAPI or a mock query                           | TanStack Query cache                 | profile and device data (verified: `src/features/profile/queries.ts`, `src/features/devices/queries.ts`) |
+| Which item or filter a screen shows, and must survive a deep link | Route params, `useLocalSearchParams` | device details (verified: `src/app/(app)/devices/[id].tsx`) |
+| Draft or toggle used by one component tree                        | `useState` / `useReducer`            | `showModal` (verified: `src/screens/settings-dev/index.tsx`), or TanStack Form for form fields (verified: `src/screens/settings-dev/sample-form.tsx`) |
+| Development scenario shared across screens                       | Non-persisted Zustand store          | selected mock scenario (verified: `src/stores/mock-scenario-store.ts`) |
+| Client preference that must survive app restarts, read by several screens | Zustand + MMKV              | `src/stores/preferences-store.ts` (theme, language)                                 |
+| Secret (refresh token, API key)                                   | `expo-secure-store`                  | Keycloak refresh token and the developer storage check (verified: `src/lib/auth-client.ts`, `src/screens/settings-dev/index.tsx`) |
 
 Notes:
 
 - **Query data is not store state.** The cache is the cache; a store that mirrors a query goes stale and doubles
   memory (opinion; consistent with [data-fetching.md](data-fetching.md)).
-- **Route params are strings** (or string arrays); parse them at the screen edge, for example with `Number(id)` and an
-  invalid-id state (the removed example feature did this).
+- **Route params are strings** (or string arrays). Read the parameter in the route and pass it to the screen.
 - **SecureStore** keeps values in Android `SharedPreferences` encrypted with the Keystore; Android data is not
   preserved on uninstall; `getItem`/`setItem` (sync) block the JS thread, `*Async` do not; Expo sets no size limit but
   some iOS releases rejected values above about 2048 bytes
@@ -59,13 +59,17 @@ Model: `src/stores/preferences-store.ts` (verified).
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import type { SupportedLanguage } from '@/i18n';
 import { zustandStorage } from '@/lib/storage';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
 type PreferencesState = {
   theme: ThemePreference;
+  // undefined: follow the device language.
+  language?: SupportedLanguage;
   setTheme: (theme: ThemePreference) => void;
+  setLanguage: (language: SupportedLanguage) => void;
 };
 
 export const usePreferencesStore = create<PreferencesState>()(
@@ -73,8 +77,15 @@ export const usePreferencesStore = create<PreferencesState>()(
     (set) => ({
       theme: 'system',
       setTheme: (theme) => set({ theme }),
+      setLanguage: (language) => set({ language }),
     }),
-    { name: 'preferences', storage: createJSONStorage(() => zustandStorage) },
+    {
+      name: 'preferences',
+      version: 1,
+      // 0 -> 1 added the optional `language`: the old shape is still valid.
+      migrate: (persisted) => persisted as PreferencesState,
+      storage: createJSONStorage(() => zustandStorage),
+    },
   ),
 );
 ```
@@ -132,10 +143,10 @@ Behaviour read from `zustand/esm/middleware.mjs`:
 The official page recommends a custom storage that validates data (for example with Zod) because the default does no
 runtime validation (verified: <https://zustand.docs.pmnd.rs/reference/middlewares/persist>).
 
-**Current state of our store:** `preferences-store` sets only `name` and `storage`: no `version`, `partialize` or `migrate`
-(verified: file). It stores one string and the stored value is not validated on read, so an unexpected `theme` string would pass
-through to `Uniwind.setTheme`. That is acceptable for a three-value preference today. When its shape changes, set `version: 1`
-and add a `migrate` for the upgrade (opinion); a changed shape under the same version is not detected (see the next list).
+**Current state of our store:** `preferences-store` is at `version: 1` with a `migrate` that keeps the unversioned `theme`
+(1 added the optional `language`; verified: `src/stores/preferences-store.test.ts`). No `partialize` or `merge`: an unknown
+stored `language` falls back to the device language (`src/i18n/index.ts` subscribes to the store), an unexpected `theme`
+string would pass through to `Uniwind.setTheme`. That is acceptable for these two small preferences (opinion).
 A new persisted store should start with:
 
 ```ts
@@ -172,6 +183,11 @@ the default".
   read logcat for the migration `console.error` above.
 
 ## 6. Logout and user-scoped state
+
+There is no native password form, no password grant and no native Google SDK (decided 2026-12-05; RFC 8252 and RFC 9700, and
+Keycloak 26.2.5 has no standard exchange of a Google ID token for a public client; native Google needs Keycloak 26.6 or later;
+verified: [research](work/2026-12-05-mobile-native-auth/research.md)). On iOS the email button opens a private session
+(`preferEphemeralSession`, not tried on a device); `access_denied` from Keycloak counts as backing out.
 
 Auth is Keycloak (OIDC authorization code + PKCE in the system browser, public client `wattprint-mobile`; realm in
 `wattprint-fastapi/keycloak/realm`); FastAPI verifies the access token and serves `/users/me`. Three places hold session state:

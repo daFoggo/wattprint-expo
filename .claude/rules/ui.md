@@ -12,6 +12,7 @@ paths:
 Source of truth: docs/components.md and docs/design-system.md. Guard tests already fail on hard-coded colours, unsupported Uniwind variants and forbidden imports.
 
 - Generic Expo skills (expo-native-ui, expo-ui, expo-design-system) lose on styling: use Uniwind `className` and the Gluestack parts in `src/components/ui`; no inline-style rule, no new `src/theme/`, no `@expo/ui` for a control Gluestack has.
+- Mobbin references (`mobbin:*` skills) inform layout and flow only; tokens, components and copy stay ours. No sign-in or paid plan: continue without it.
 - Own components take `ref` as a prop (ESLint bans `forwardRef` outside `src/components/ui`); no `useContext`; use `variant` or `size`, never boolean look props or call-site colour overrides.
 - 48 dp touch targets (`min-h-12`); roles and labels on pressables; error text `selectable`.
 - Green text and Button fills use `primary-strong`; custom bordered controls use `border-input`.

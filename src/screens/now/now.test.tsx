@@ -1,0 +1,112 @@
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
+
+import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { plan } from '@/features/plan/mock-data';
+import { planQuery } from '@/features/plan/queries';
+import { i18n } from '@/i18n';
+import { useMockScenarioStore, type MockScenario } from '@/stores/mock-scenario-store';
+
+import { Now } from './index';
+
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('@/screens/app-header/header-actions', () => ({ HeaderActions: () => null }));
+jest.mock('@/screens/no-home', () => ({
+  NoHome: () => {
+    const { Text } = jest.requireActual('react-native');
+    return <Text>Mock NoHome</Text>;
+  },
+}));
+
+function renderNow(scenario: MockScenario = 'normal', cachedPlan?: typeof plan) {
+  useMockScenarioStore.getState().setScenario(scenario);
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
+  });
+  if (cachedPlan) client.setQueryData(planQuery().queryKey, cachedPlan);
+  return render(
+    <QueryClientProvider client={client}>
+      <GluestackUIProvider>
+        <Now />
+      </GluestackUIProvider>
+    </QueryClientProvider>,
+  );
+}
+
+beforeEach(async () => {
+  jest.clearAllMocks();
+  await i18n.changeLanguage('vi');
+});
+
+afterEach(() => {
+  onlineManager.setOnline(true);
+  useMockScenarioStore.getState().setScenario('normal');
+});
+
+test('shows the compact bill forecast and live power breakdown', async () => {
+  await renderNow();
+  expect(await screen.findByRole('header', { name: 'Cuối kỳ ≈ 1,33tr đ.' })).toBeTruthy();
+  expect(screen.getByText('Sang bậc 6 từ 11/12.')).toBeTruthy();
+  expect(screen.getByTestId('tier-today-5')).toBeTruthy();
+  expect(screen.getByTestId('tier-forecast-6')).toBeTruthy();
+  expect(screen.getByText('1.300 W')).toBeTruthy();
+  expect(screen.getByText('1.120 W')).toBeTruthy();
+  expect(screen.getByText('2 thiết bị khác')).toBeTruthy();
+  expect(screen.getByText('180 W')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Đang bật' }));
+  expect(router.push).toHaveBeenCalledWith('/devices');
+});
+
+test('offers the highest saving suggestion and opens the plan with its id', async () => {
+  await renderNow('viewer', { ...plan, suggestions: [...plan.suggestions].reverse() });
+  const button = await screen.findByRole('button', { name: 'Lập kế hoạch' });
+  expect(screen.getByText('Hạ bình nóng lạnh 5°C −25k đ')).toBeTruthy();
+  await fireEvent.press(button);
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: '/plan',
+    params: { pick: 'reduce-water-heater' },
+  });
+});
+
+test('shows the daily data label and hides live power for daily homes', async () => {
+  await renderNow('daily');
+  expect(await screen.findByText(/Theo ngày/)).toBeTruthy();
+  expect(screen.queryByText('Đang bật')).toBeNull();
+});
+
+test('shows the shared no-home screen for a household without a home', async () => {
+  await renderNow('noHome');
+  expect(await screen.findByText('Mock NoHome')).toBeTruthy();
+  expect(screen.queryByText(/Cuối kỳ ≈/)).toBeNull();
+});
+
+test('hides the suggestion card when there is no plan or suggestion', async () => {
+  await renderNow('normal', { status: 'none', running: null, suggestions: [] });
+  expect(await screen.findByText('Sang bậc 6 từ 11/12.')).toBeTruthy();
+  expect(screen.queryByText('Nên làm')).toBeNull();
+});
+
+test('shows the no-readings state when the bill has no measurements', async () => {
+  await renderNow('empty');
+  expect(await screen.findByRole('header', { name: 'Chưa có số đo' })).toBeTruthy();
+});
+
+test('shows loading while data is pending', async () => {
+  await renderNow('loading');
+  expect(screen.getByRole('progressbar')).toBeTruthy();
+});
+
+test('offers a retry after failure and loads data when it succeeds', async () => {
+  await renderNow('error');
+  const retry = await screen.findByRole('button', { name: 'Thử lại' });
+  useMockScenarioStore.getState().setScenario('normal');
+  await fireEvent.press(retry);
+  expect(await screen.findByText('Sang bậc 6 từ 11/12.')).toBeTruthy();
+});
+
+test('shows the offline state for a paused first fetch', async () => {
+  onlineManager.setOnline(false);
+  await renderNow();
+  expect(screen.getByText(i18n.t('states.pausedTitle'))).toBeTruthy();
+});

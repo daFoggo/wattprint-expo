@@ -9,6 +9,8 @@ export const envSchema = z.object({
   EXPO_PUBLIC_APP_ENV: z.enum(['development', 'preview', 'production']).default('development'),
   EXPO_PUBLIC_API_URL: url('https://api.wattprint.ptitai.org/api/v1'),
   EXPO_PUBLIC_KEYCLOAK_URL: url('https://auth.wattprint.ptitai.org/realms/wattprint'),
+  // The public landing site: terms and privacy pages (Vietnamese at the root, English under /en).
+  EXPO_PUBLIC_LANDING_URL: url('https://wattprint.ptitai.org'),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -27,4 +29,5 @@ export const env: Env = parseEnv({
   EXPO_PUBLIC_APP_ENV: process.env.EXPO_PUBLIC_APP_ENV,
   EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL,
   EXPO_PUBLIC_KEYCLOAK_URL: process.env.EXPO_PUBLIC_KEYCLOAK_URL,
+  EXPO_PUBLIC_LANDING_URL: process.env.EXPO_PUBLIC_LANDING_URL,
 });

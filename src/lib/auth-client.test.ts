@@ -1,4 +1,7 @@
+import { AuthRequest } from 'expo-auth-session';
 import * as SecureStore from 'expo-secure-store';
+
+import { i18n } from '@/i18n';
 
 import {
   authService,
@@ -47,6 +50,64 @@ describe('auth client', () => {
     expect(setItem).toHaveBeenCalledWith('k', 'v');
     expect(deleteItem).toHaveBeenCalledWith('k');
   });
+
+  it.each([
+    ['google', { kc_idp_hint: 'google', ui_locales: 'vi' }],
+    [undefined, { ui_locales: 'vi' }],
+  ] as const)(
+    'sends the app language, and the IdP hint only for Google (%s)',
+    async (provider, extra) => {
+      await i18n.changeLanguage('vi');
+      jest.mocked(AuthRequest).mockImplementation(function () {
+        return { promptAsync: async () => ({ type: 'cancel' }) } as never;
+      });
+      await expect(authService.signIn(provider)).resolves.toBeNull();
+      expect(jest.mocked(AuthRequest).mock.calls[0]![0].extraParams).toEqual(extra);
+    },
+  );
+
+  const promptWith = (result: object) => {
+    const promptAsync = jest.fn().mockResolvedValue(result);
+    jest.mocked(AuthRequest).mockImplementation(function () {
+      return { promptAsync } as never;
+    });
+    return promptAsync;
+  };
+
+  it('treats access_denied (the user cancelled at Keycloak or Google) as backing out', async () => {
+    promptWith({
+      type: 'error',
+      params: { error: 'access_denied' },
+      error: { code: 'access_denied' },
+    });
+    await expect(authService.signIn()).resolves.toBeNull();
+  });
+
+  it('throws on a state mismatch even when the redirect claims access_denied', async () => {
+    promptWith({
+      type: 'error',
+      params: { error: 'access_denied' },
+      error: { code: 'state_mismatch', message: 'bad state' },
+    });
+    await expect(authService.signIn()).rejects.toThrow('bad state');
+  });
+
+  it('still throws on any other authorization error', async () => {
+    promptWith({ type: 'error', params: { error: 'server_error' }, error: { message: 'boom' } });
+    await expect(authService.signIn()).rejects.toThrow('boom');
+  });
+
+  it.each([
+    [undefined, true],
+    ['google', false],
+  ] as const)(
+    'asks for a private iOS session only for email sign-in (%s)',
+    async (provider, ephemeral) => {
+      const promptAsync = promptWith({ type: 'cancel' });
+      await authService.signIn(provider);
+      expect(promptAsync.mock.calls[0][1]).toEqual({ preferEphemeralSession: ephemeral });
+    },
+  );
 
   it('exports fetchApiToken as the service refresh (null without a stored session)', async () => {
     expect(fetchApiToken).toBe(authService.refreshAccessToken);

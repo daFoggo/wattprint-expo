@@ -1,0 +1,116 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+
+import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { conversationsQuery } from '@/features/copilot/queries';
+import { replyTo, suggestions } from '@/features/copilot/replies';
+import { home, viewerHome } from '@/features/household/mock-data';
+import { homeQuery } from '@/features/household/queries';
+import { i18n } from '@/i18n';
+import labels from '@/i18n/locales/areas/wappi.en.json';
+import { useMockScenarioStore } from '@/stores/mock-scenario-store';
+
+import { Wappi } from './index';
+
+jest.mock('@/screens/app-header/header-actions', () => ({ HeaderActions: () => null }));
+jest.mock('@/screens/no-home', () => ({ NoHome: () => null }));
+jest.mock('expo-router', () => ({ Link: 'Link' }));
+
+beforeEach(async () => {
+  await i18n.changeLanguage('en');
+  useMockScenarioStore.setState({ scenario: 'normal', wappiConsent: false });
+});
+
+async function openWappi(options: { withHistory?: boolean; viewer?: boolean } = {}) {
+  const client = new QueryClient({
+    defaultOptions: {
+      queries: { staleTime: Infinity, gcTime: Infinity },
+      mutations: { gcTime: Infinity },
+    },
+  });
+  client.setQueryData(homeQuery().queryKey, options.viewer ? viewerHome : home);
+  client.setQueryData(
+    conversationsQuery().queryKey,
+    options.withHistory
+      ? [
+          {
+            id: 'one',
+            title: 'First thread',
+            pinned: false,
+            updatedAt: '2026-12-05T12:00:00Z',
+            messages: [replyTo(suggestions[0].en)],
+          },
+        ]
+      : [],
+  );
+  await render(
+    <QueryClientProvider client={client}>
+      <GluestackUIProvider>
+        <Wappi />
+      </GluestackUIProvider>
+    </QueryClientProvider>,
+  );
+  return client;
+}
+
+async function press(name: string) {
+  await fireEvent.press(screen.getByRole('button', { name }));
+}
+
+test('waits for consent, keeps a declined draft, and replies after 800 ms', async () => {
+  jest.useFakeTimers();
+  try {
+    const client = await openWappi();
+    await fireEvent.changeText(screen.getByLabelText(labels.composer), suggestions[0].en);
+    await press(labels.send);
+    expect(screen.getByText(labels.consent.title)).toBeTruthy();
+    expect(client.getQueryData(conversationsQuery().queryKey)).toEqual([]);
+
+    await press(labels.consent.decline);
+    expect(screen.getByLabelText(labels.composer).props.value).toBe(suggestions[0].en);
+    await press(labels.send);
+    await press(labels.consent.accept);
+    expect(useMockScenarioStore.getState().wappiConsent).toBe(true);
+    expect(screen.queryByTestId('widget-devices')).toBeNull();
+    await act(() => jest.advanceTimersByTimeAsync(799));
+    expect(screen.queryByTestId('widget-devices')).toBeNull();
+    await act(() => jest.advanceTimersByTimeAsync(1));
+    expect(await screen.findByTestId('widget-devices')).toBeTruthy();
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test('restores a deleted conversation within 5 seconds, then expires a later deletion', async () => {
+  jest.useFakeTimers();
+  try {
+    const client = await openWappi({ withHistory: true });
+    await press(labels.history.title);
+    await press(labels.history.delete);
+    await act(() => jest.advanceTimersByTimeAsync(0));
+    expect(screen.queryByText('First thread')).toBeNull();
+    await act(() => jest.advanceTimersByTimeAsync(4999));
+    await press(labels.history.undo);
+    await act(() => jest.advanceTimersByTimeAsync(0));
+    expect(screen.getByText('First thread')).toBeTruthy();
+    await press(labels.history.delete);
+    await act(() => jest.advanceTimersByTimeAsync(5000));
+    expect(screen.queryByRole('button', { name: labels.history.undo })).toBeNull();
+    expect(client.getQueryData(conversationsQuery().queryKey)).toEqual([]);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test('shows suggestions and a send action without a microphone', async () => {
+  await openWappi();
+  expect(screen.getByRole('button', { name: labels.send })).toBeTruthy();
+  expect(screen.getByRole('button', { name: suggestions[0].en })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /microphone|voice/i })).toBeNull();
+});
+
+test('lets demo guests ask Wappi (07-NV-01)', async () => {
+  await openWappi({ withHistory: true, viewer: true });
+  expect(screen.getByRole('button', { name: labels.send })).toBeTruthy();
+  expect(screen.getByLabelText(labels.composer)).toBeTruthy();
+});

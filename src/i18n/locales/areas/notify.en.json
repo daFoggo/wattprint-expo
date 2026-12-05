@@ -1,0 +1,10 @@
+{
+  "mail": "Email",
+  "email": "Allow email",
+  "anomalyEmail": "Unusual use",
+  "tierEmail": "Next price tier",
+  "weekly": "Weekly summary",
+  "auto": "Automatic alerts",
+  "anomalyAlert": "Anomalies",
+  "tierAlert": "Tier change soon"
+}

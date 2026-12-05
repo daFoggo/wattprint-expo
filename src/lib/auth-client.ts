@@ -4,7 +4,13 @@ import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
 
 import { env } from '@/env';
-import { createAuthService, oidcEndpoints, type AuthStorage } from '@/lib/auth-service';
+import { i18n } from '@/i18n';
+import {
+  createAuthService,
+  oidcEndpoints,
+  type AuthProvider,
+  type AuthStorage,
+} from '@/lib/auth-service';
 
 // Only does something on web; native completes the session through the redirect URL.
 WebBrowser.maybeCompleteAuthSession();
@@ -30,19 +36,27 @@ const scheme = Constants.expoConfig?.scheme;
 if (typeof scheme !== 'string') throw new Error('app.config.ts sets no URL scheme');
 export const redirectUri = makeRedirectUri({ scheme, path: 'auth' });
 
-async function promptLogin() {
+async function promptLogin(provider?: AuthProvider) {
   const request = new AuthRequest({
     clientId: KEYCLOAK_CLIENT_ID,
     redirectUri,
     scopes: ['openid', 'profile', 'email'],
     usePKCE: true,
-    // Skips Keycloak's own login form: the realm signs users in with Google.
-    extraParams: { kc_idp_hint: 'google' },
+    extraParams: {
+      // The hint skips Keycloak's page; without it the user gets email sign-in, register and reset.
+      ...(provider && { kc_idp_hint: provider }),
+      ui_locales: i18n.language,
+    },
     // Without it Keycloak's browser SSO cookie would sign the previous user straight back in.
     prompt: Prompt.Login,
   });
-  const result = await request.promptAsync(oidcEndpoints(issuer));
+  // iOS only: a private session shows no consent alert; Google keeps cookies to reuse Safari's Google sign-in.
+  const result = await request.promptAsync(oidcEndpoints(issuer), {
+    preferEphemeralSession: !provider,
+  });
   if (result.type === 'error') {
+    // The user cancelled on Keycloak's or Google's page.
+    if (result.error?.code === 'access_denied') return null;
     throw new Error(result.error?.description ?? result.error?.message ?? 'Sign-in failed');
   }
   // cancel, dismiss, locked: the user backed out.

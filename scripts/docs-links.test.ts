@@ -62,6 +62,9 @@ export const GLOBAL_SKILLS = new Set([
   'expo-design-system',
   'vercel-react-native-skills',
   'expo-dev-client',
+  // Project-scope plugin (.claude/settings.json); its MCP needs a Mobbin sign-in and a paid plan.
+  'mobbin:best-practices',
+  'mobbin:redesign-screen',
 ]);
 
 // Point-in-time records that name files since removed or only planned (`scripts/reset-project.js`,

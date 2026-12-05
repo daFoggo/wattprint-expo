@@ -26,11 +26,9 @@ eight rules; the skill's examples use `TextInput`, so it covers React Native, an
 | 7   | `patterns-children-over-render-props` | `children` for structure, render props only when data flows back          | 4, 5    |
 | 8   | `react19-no-forwardref`               | `ref` is a prop and `use()` replaces `useContext()` in our own code       | 7       |
 
-Our own state-rule examples now exist (verified: `grep -rn createContext src` finds two files): the lifted
-`DeviceStatesProvider` in `src/features/devices/device-states.tsx` (`{ state, actions }`, state in `useState`, read with
-`use()`) and the `EnergyChart` compound parts in `src/features/energy/components/energy-chart.tsx` (`{ state }`; the card
-root reads the bar colour once and the parts read it with `use()`). The vendored parts still share state through gluestack's
-`withStyleContext`/`useStyleContext`. Neither of our contexts has a `meta` member, which the rule allows when empty.
+The shared `SegmentedControl` leaves the selected value with its caller and reports presses through `onChange`
+(verified: `src/components/segmented-control.tsx`). Vendored parts such as `Progress` share styling state through
+gluestack's `withStyleContext` and `useStyleContext` (verified: `src/components/ui/progress/index.tsx`).
 
 ## 2. Compound parts
 
@@ -42,11 +40,13 @@ prop per part. Existing examples, all vendored gluestack (verified: `src/compone
   `withStyleContext(Pressable, 'BUTTON')` and passes `context={{ variant, size }}`; each part reads it with
   `useStyleContext('BUTTON')` and styles itself through a `tva` `parentVariants` block.
 - `Modal` + `ModalBackdrop` + `ModalContent` + `ModalHeader` + `ModalBody` + `ModalFooter` + `ModalCloseButton`
-  (Settings uses the header close button as its only visible dismiss action in `src/screens/settings/index.tsx`).
+  (the demo in `src/screens/settings-dev/index.tsx` uses a header close button).
+- `Actionsheet` + `ActionsheetBackdrop` + `ActionsheetContent`, with `ActionsheetItem` and `ActionsheetItemText` for
+  action rows (verified: `src/components/ui/actionsheet/actionsheet.test.tsx`).
 - `Input` + `InputField` + `InputIcon` + `InputSlot`.
 
 ```tsx
-// src/screens/settings/sample-form.tsx (verified): the caller composes the parts, no label/handler props.
+// src/screens/settings-dev/sample-form.tsx (verified)
 <Button onPress={() => form.handleSubmit()}>
   <ButtonText>{t('form.submit')}</ButtonText>
 </Button>
@@ -138,7 +138,6 @@ In this repo (verified in the files named):
 | ------------------------------------------------------------------------- | -------------------------------------------------- |
 | FlashList / FlatList `renderItem`                                         | the list supplies `item` and `index` per row       |
 | `<form.Field name="email">{(field) => ...}</form.Field>` (`sample-form`)  | TanStack Form supplies `field` state and handlers  |
-| victory-native `<CartesianChart>{({ points, chartBounds }) => <Bar ... />}</CartesianChart>` (`energy-chart.tsx`) | the chart computes the scaled `points` and `chartBounds` per render; the library dictates the render prop (verified: `src/features/energy/components/energy-chart.tsx`) |
 
 Do not add `renderHeader`, `renderFooter`, `renderIcon` to our own components; accept children. A value-in, value-out wrapper
 (`value`, `onChangeText`, `label`, `placeholder`) has no slots because it has one job.
@@ -185,11 +184,11 @@ function useFilter() {
 
 `src/components/ui/**` is hand-copied from the gluestack-ui Uniwind template and is exempt from the no-`forwardRef`
 rule and from the `no-deprecated` lint rule (verified: `ignores: ['src/components/ui/**']` in `eslint.config.js`).
-Exactly these files use `forwardRef` today, all under `src/components/ui` (verified: `grep -rl forwardRef src` on
-2026-10-26 lists 12 files, and no file outside `src/components/ui`):
+These vendored parts use `forwardRef` (verified: `rg -l forwardRef src/components/ui`):
 
 | File                                  | Components using `forwardRef`                                                                         |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `src/components/ui/actionsheet/index.tsx` | `Actionsheet`, backdrop, content, item, indicator, list, section header and icon parts               |
 | `src/components/ui/badge/index.tsx`   | `BadgeText`, `BadgeIcon` (`Badge` is a plain function)                                                |
 | `src/components/ui/button/index.tsx`  | `Button`, `ButtonText`, `ButtonSpinner`, `ButtonIcon`, `ButtonGroup`                                  |
 | `src/components/ui/card/index.tsx`    | `Card`                                                                                                |
@@ -203,11 +202,9 @@ Exactly these files use `forwardRef` today, all under `src/components/ui` (verif
 | `src/components/ui/switch/index.tsx`  | `Switch`                                                                                              |
 | `src/components/ui/text/index.tsx`    | `Text`                                                                                                |
 
-`gluestack-ui-provider/index.tsx` does not use it. Several vendored parts also expose boolean look props (`Text` and `Heading`:
-`bold`, `italic`, `underline`, `isTruncated`, ...). Our code passes only `bold` (`Text` in `home/index.tsx` and `usage-summary-card.tsx`; `Heading` in
-`screen-header.tsx`, `detail-header.tsx`, `collapsing-scroll-view.tsx` and `screens/auth/sign-in.tsx`); it never passes `italic`, `underline`, `isTruncated` or `strikeThrough` (verified: grep of `src` outside `components/ui`, 2026-10-26).
-`bold` is a weight toggle, not a layout mode (opinion: tolerated; a new look should be a `size` or class instead). Keep these as upstream so a later re-copy diffs cleanly; do not
-convert them piecemeal. Add new components next to them only when they are gluestack parts; everything else is ours.
+Vendored `Text` and `Heading` expose typography props such as `bold`, `italic`, `underline` and `isTruncated`.
+For example, `Headline` passes `bold` as a weight toggle (verified: `src/components/headline.tsx`). Keep the upstream
+API for clean re-copies. Add new files under `src/components/ui` for vendored gluestack parts only.
 
 ## 8. When to extract a component
 
@@ -255,5 +252,5 @@ was removed 2026-10-26.
   (local copy `~/.claude/skills/vercel-composition-patterns`).
 - React `forwardRef`: <https://react.dev/reference/react/forwardRef>; React `use`: <https://react.dev/reference/react/use>.
 - gluestack-ui v5 / Uniwind (project decisions): `README.md` "Decisions and recorded deviations".
-- Our code: `src/components/ui/**`, `src/components/states/**`, `src/screens/settings/**`, `src/features/devices/device-states.tsx`,
-  `src/features/energy/components/energy-chart.tsx`.
+- Our code: `src/components/ui/**`, `src/components/states/**`, `src/screens/settings-dev/**`,
+  `src/components/segmented-control.tsx`, `src/features/billing/components/tier-ladder.tsx`.

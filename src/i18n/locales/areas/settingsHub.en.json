@@ -1,0 +1,9 @@
+{
+  "demo": "Viewing demo home {{name}} · Change",
+  "home": "Home",
+  "account": "Account",
+  "notifications": "Notifications",
+  "privacy": "Privacy",
+  "save": "Save",
+  "cancel": "Cancel"
+}

@@ -10,6 +10,7 @@ describe('env', () => {
       EXPO_PUBLIC_APP_ENV: 'development',
       EXPO_PUBLIC_API_URL: 'https://api.wattprint.ptitai.org/api/v1',
       EXPO_PUBLIC_KEYCLOAK_URL: 'https://auth.wattprint.ptitai.org/realms/wattprint',
+      EXPO_PUBLIC_LANDING_URL: 'https://wattprint.ptitai.org',
     });
   });
 

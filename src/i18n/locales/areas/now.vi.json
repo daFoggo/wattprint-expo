@@ -1,0 +1,17 @@
+{
+  "forecast": "Cuối kỳ ≈ <em>{{money}}</em>.",
+  "nextTier": "Sang bậc {{tier}} từ {{date}}.",
+  "today": "Hôm nay",
+  "periodEnd": "Cuối kỳ",
+  "tierChart": "Bậc hiện tại {{tier}}. Đã dùng {{used}} kWh. Dự kiến {{forecast}} kWh.",
+  "daily": "Theo ngày.",
+  "noReadings": "Chưa có số đo",
+  "suggested": "Nên làm",
+  "saving": "{{suggestion}} <em>−{{saving}}</em>",
+  "makePlan": "Lập kế hoạch",
+  "running": "Đang bật",
+  "watts": "{{value}} W",
+  "powerChart": "Tỷ trọng công suất của các thiết bị đang bật",
+  "otherDevices_one": "{{count}} thiết bị khác",
+  "otherDevices_other": "{{count}} thiết bị khác"
+}

@@ -7,11 +7,11 @@ Four review points were judged not worth the demo's time; each is small but coul
 
 ## Facts (measured or verified)
 - Three hand-written segmented-choice blocks exist (`EnergyRangeSwitch`, the
-  Settings theme buttons, the Home scenes) with the same selected-state pattern (verified: `src/features/energy/components/energy-range-switch.tsx`,
-  `src/screens/settings/index.tsx`, `src/screens/home/index.tsx`).
+  Settings theme buttons, the Home scenes) with the same selected-state pattern (verified: src/features/energy/components/energy-range-switch.tsx,
+  `src/screens/settings/index.tsx`, src/screens/home/index.tsx).
 - The Settings screen draws an in-page title that repeats the Stack header title (verified: `src/screens/settings/index.tsx`, `src/app/(settings)/_layout.tsx`).
 - Top-device names in the energy mock repeat the device names and ids of the devices mock by hand; no test links them
-  (verified: `src/features/energy/mock-data.ts`, `src/features/devices/mock-data.ts`).
+  (verified: src/features/energy/mock-data.ts, src/features/devices/mock-data.ts).
 - Currency uses `Intl.NumberFormat` with `style: 'currency'`; Jest runs it on Node, not Hermes (verified: `src/lib/format.test.ts`).
 
 ## Ideas (not verified)

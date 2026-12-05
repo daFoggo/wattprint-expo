@@ -30,6 +30,8 @@
     --accent: 232 235 233;
     --accent-foreground: 14 32 25;
     --switch-thumb: 255 255 255;
+    --grid: 101 142 208;
+    --neutral: 134 141 137;
   }
 
   :where(.dark, .dark *) {
@@ -55,6 +57,8 @@
     --accent-foreground: 242 245 243;
     --ring: 43 212 125;
     --switch-thumb: 255 255 255;
+    --grid: 139 170 224;
+    --neutral: 110 117 113;
   }
 }
 
@@ -84,4 +88,6 @@
   --color-accent: rgb(var(--accent));
   --color-accent-foreground: rgb(var(--accent-foreground));
   --color-switch-thumb: rgb(var(--switch-thumb));
+  --color-grid: rgb(var(--grid));
+  --color-neutral: rgb(var(--neutral));
 }

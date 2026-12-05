@@ -41,6 +41,15 @@ describe('useSignIn', () => {
     expect(useAuthStore.getState()).toMatchObject({ status: 'signedIn', user });
   });
 
+  it('passes the chosen provider to the service', async () => {
+    signIn.mockResolvedValue(null);
+    const { result } = await renderHook(() => useSignIn(), { wrapper });
+
+    await act(() => result.current.mutateAsync('google'));
+
+    expect(signIn).toHaveBeenCalledWith('google');
+  });
+
   it('stays signed out when the user closes the browser', async () => {
     signIn.mockResolvedValue(null);
     const { result } = await renderHook(() => useSignIn(), { wrapper });

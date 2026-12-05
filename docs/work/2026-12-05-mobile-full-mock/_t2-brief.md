@@ -1,0 +1,5 @@
+Bạn là implementer. Làm đúng "Task 2" trong D:\Dev_Projects\project-wattprint\wattprint-expo\docs\work\2026-12-05-mobile-full-mock\plan.md (đọc Global constraints, Kiểm chung, Interfaces; spec.md cùng thư mục). Đọc AGENTS.md và rule cards ở dòng Standards.
+Skill: gọi sdlc:sdlc (lane L đã chốt, plan đã duyệt), rồi đọc và dùng wattprint-base, ponytail, expo-data-fetching, expo-project-structure trước khi sửa; đọc cả skill mà hook gợi ý.
+Test trước cho logic mới. Không commit, không tự review, chỉ sửa file trong cột Sở hữu. Cây đang có thay đổi chưa commit và worker khác đang làm: không revert, không format file của người khác. Một worker auth đang dùng emulator: bạn không đụng emulator.
+Thêm: scripts/docs-links.test.ts đang đỏ. Sửa trong docs/client-state.md, .claude/skills/wattprint-base/references/architecture.md (cập nhật nội dung theo cây mới), docs/superpowers/backlog và reports 2026-10-*, plan.md này (tài liệu lịch sử hoặc file chưa tạo: chỉ bỏ backtick, không đổi nghĩa). Không sửa file test.
+Xong: report-t2.md (lệnh, kết quả thật, đã/chưa kiểm), worker_done.

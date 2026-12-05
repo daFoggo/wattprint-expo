@@ -1,0 +1,36 @@
+{
+  "placeholder": "Coming soon",
+  "devTitle": "Developer",
+  "scenarioTitle": "Mock scenario",
+  "alerts": "Alerts",
+  "profile": "Settings",
+  "back": "Back",
+  "scenarios": {
+    "normal": "Normal",
+    "loading": "Loading",
+    "error": "Error",
+    "empty": "Empty",
+    "noHome": "No home",
+    "daily": "Daily data",
+    "viewer": "Demo viewer"
+  },
+  "screens": {
+    "deviceDetail": "Device details",
+    "bill": "Bill",
+    "billHistory": "Bill history",
+    "plan": "Plan",
+    "planHistory": "Plan history",
+    "planRecord": "Plan record",
+    "alerts": "Alerts",
+    "newAlert": "New alert",
+    "peers": "Peer comparison",
+    "standby": "Standby",
+    "rooms": "Room spending",
+    "homeSettings": "Home settings",
+    "accountSettings": "Account",
+    "notificationSettings": "Notifications",
+    "privacySettings": "Privacy",
+    "privacyLog": "Privacy log",
+    "noHome": "No home"
+  }
+}

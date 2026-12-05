@@ -1,0 +1,87 @@
+{
+  "greeting": "Hỏi gì về nhà mình cũng được.",
+  "new": "Hội thoại mới",
+  "composer": "Hỏi Wappi…",
+  "send": "Gửi",
+  "replying": "Wappi đang trả lời…",
+  "cancel": "Huỷ",
+  "save": "Lưu",
+  "suggest": {
+    "devices": "Thiết bị nào tốn nhất kỳ này?",
+    "plan": "Làm sao bớt?",
+    "compare": "So với kỳ trước?",
+    "forecast": "Có sang bậc không?"
+  },
+  "history": {
+    "title": "Lịch sử hội thoại",
+    "search": "Tìm hội thoại",
+    "empty": "Không tìm thấy hội thoại",
+    "rename": "Đổi tên hội thoại",
+    "pin": "Ghim hội thoại",
+    "unpin": "Bỏ ghim hội thoại",
+    "delete": "Xoá hội thoại",
+    "deleted": "Đã xoá hội thoại",
+    "undo": "Hoàn tác"
+  },
+  "consent": {
+    "title": "Bật Wappi?",
+    "data": "Gửi câu hỏi và dữ liệu điện của nhà.",
+    "recipient": "Bên nhận: Wappi. Bản mẫu không gửi dữ liệu.",
+    "accept": "Đồng ý",
+    "decline": "Không"
+  },
+  "feedback": {
+    "good": "Hữu ích",
+    "bad": "Chưa hữu ích",
+    "incorrect": "Sai số liệu",
+    "unclear": "Khó hiểu",
+    "other": "Khác",
+    "share": "Chia sẻ hội thoại",
+    "send": "Gửi đánh giá"
+  },
+  "source": {
+    "title": "Nguồn câu trả lời",
+    "query": "Câu hỏi",
+    "records": "Dữ liệu đã dùng",
+    "none": "Không dùng dữ liệu của nhà",
+    "local": "Dữ liệu gửi ra: không có trong bản mẫu."
+  },
+  "reply": {
+    "kpi": "Điện dùng kỳ này",
+    "donut": "Tiền theo thiết bị",
+    "area": "Điện theo ngày",
+    "combo": "So điện theo ngày",
+    "table": "Bảng tiền thiết bị",
+    "devices": "Thiết bị tốn nhất",
+    "forecast": "Dự kiến cuối kỳ",
+    "compare": "So điện dùng với kỳ trước",
+    "peers": "So với hộ tương tự",
+    "plan": "Kế hoạch tiết kiệm",
+    "standby": "Điện chờ",
+    "watch": "Đang theo dõi",
+    "weather": "Thời tiết ở nhà",
+    "links": "Xem thêm về nhà mình",
+    "fallback": "Thử hỏi về thiết bị, tiền điện hoặc cách tiết kiệm."
+  },
+  "widget": {
+    "other": "Còn lại",
+    "kwh": "{{value}} kWh",
+    "share": "{{value}} tiền kỳ này.",
+    "tier": "Sang bậc {{tier}} từ {{date}}.",
+    "vsPrevious": "so với kỳ trước",
+    "previous": "Kỳ trước",
+    "current": "Kỳ này",
+    "group": "{{count}} hộ tương tự",
+    "perDay": "/ ngày",
+    "feels": "Cảm giác {{value}}°C"
+  },
+  "links": {
+    "bill": "Hoá đơn",
+    "money": "Tiền điện",
+    "stats": "Thống kê",
+    "stats_peers": "Hộ tương tự",
+    "stats_standby": "Điện chờ",
+    "plan": "Kế hoạch",
+    "alerts": "Cảnh báo"
+  }
+}
