@@ -1,0 +1,10 @@
+{
+  "mail": "Email",
+  "email": "Cho phép gửi email",
+  "anomalyEmail": "Dùng điện khác thường",
+  "tierEmail": "Sắp sang bậc giá",
+  "weekly": "Tóm tắt mỗi tuần",
+  "auto": "Cảnh báo tự động",
+  "anomalyAlert": "Bất thường",
+  "tierAlert": "Sắp sang bậc"
+}

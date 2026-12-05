@@ -1,0 +1,7 @@
+Bạn là planner (Opus). Lane L theo sdlc của repo wattprint-expo (superpowers brainstorming/writing-plans đã được uỷ quyền: không hỏi người dùng, tự quyết, ghi lý do). Chỉ viết tài liệu, không sửa code, không commit.
+Đọc intent.md trong D:\Dev_Projects\project-wattprint\wattprint-expo\docs\work\2026-12-05-mobile-full-mock\ rồi viết spec.md và plan.md cùng thư mục.
+Nguồn: D:\Dev_Projects\project-wattprint\docs\business\0*\README.md; D:\Dev_Projects\project-wattprint\docs\mockups-mobile\_direction.md (các mục cuối thắng), index.html, shots (worker khác đang vẽ lại); wattprint-expo\docs\{design-system,components,architecture}.md; web wattprint-nextjs/apps/dashboard.
+Web chạy ở http://localhost:11092/ đang trả 500: tìm nguyên nhân từ log, ghi lại; được khởi động lại dev server, không sửa code web. Nếu xem được, đối chiếu từng màn bằng trình duyệt.
+spec.md: bảng mọi màn, dialog, sheet, trạng thái -> route Expo, nguồn web, câu hỏi màn trả lời, hình chính, nội dung được giữ / đẩy vào chi tiết. Ghi rõ màn không đưa lên mobile (ví dụ quản trị Text2SQL, landing) và lý do.
+plan.md: task 1 = nền (component chung, tab, mock data, i18n theo file tách để tránh đụng nhau, cách vào mock khi đã đăng nhập, không phá auth thật), các task sau = nhóm màn có thư mục KHÔNG trùng để chạy song song bằng nhiều worker; mỗi task: file, interface, cách kiểm trên emulator-5554, dòng Standards. ponytail: không thêm thư viện nếu không buộc; kiểm expo/RN đã có gì (biểu đồ, svg, avatar-react chạy được trên RN không).
+Viết ngắn, tiếng Việt, bảng thay đoạn văn.

@@ -75,6 +75,8 @@ const PAIRS = [
   ['switch-thumb', 'card', 'ui', 'dark'],
   ['switch-thumb', 'input', 'ui'],
   ['muted-foreground', 'card', 'text'],
+  ['grid', 'card', 'ui'],
+  ['neutral', 'card', 'ui'],
   // `border` is for dividers: decorative, so it is not a pair. The Input boundary is `border-input`.
   ['input', 'background', 'ui'],
   ['input', 'card', 'ui'],

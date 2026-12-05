@@ -12,13 +12,20 @@ export const UIProgress = createProgress({
 });
 
 const progressStyle = tva({
-  base: 'bg-primary/20 relative h-2 w-full overflow-hidden rounded-full',
+  base: 'bg-primary/20 relative overflow-hidden rounded-full',
   variants: {
     orientation: {
-      horizontal: 'w-full h-2',
-      vertical: 'h-full w-2 justify-end',
+      horizontal: 'w-full',
+      vertical: 'h-full justify-end',
     },
+    size: { md: '', lg: '' },
   },
+  compoundVariants: [
+    { orientation: 'horizontal', size: 'md', class: 'h-2' },
+    { orientation: 'horizontal', size: 'lg', class: 'h-3' },
+    { orientation: 'vertical', size: 'md', class: 'w-2' },
+    { orientation: 'vertical', size: 'lg', class: 'w-3' },
+  ],
 });
 
 const progressFilledTrackStyle = tva({
@@ -36,12 +43,12 @@ type IProgressFilledTrackProps = VariantProps<typeof progressFilledTrackStyle> &
   React.ComponentProps<typeof UIProgress.FilledTrack>;
 
 const Progress = React.forwardRef<React.ComponentRef<typeof UIProgress>, IProgressProps>(
-  function Progress({ className, orientation = 'horizontal', ...props }, ref) {
+  function Progress({ className, orientation = 'horizontal', size = 'md', ...props }, ref) {
     return (
       <UIProgress
         ref={ref}
         {...props}
-        className={progressStyle({ orientation, class: className })}
+        className={progressStyle({ orientation, size, class: className })}
         context={{ orientation }}
         orientation={orientation}
       />

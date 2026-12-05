@@ -1,0 +1,21 @@
+{
+  "tariffTiers": "Tariff tiers",
+  "currentBill": "Current bill",
+  "remaining": "Other devices",
+  "deviceChart": "Cost by device",
+  "tierPrice": "Tier {{tier}} · {{price}}/kWh",
+  "same": "Same as this day last period",
+  "less": "{{delta}} less than this day last period",
+  "more": "{{delta}} more than this day last period",
+  "daily": "Daily readings",
+  "noDevices": "No devices yet",
+  "plan": "Plan",
+  "noPlan": "No plan yet",
+  "planEnded": "Plan ended",
+  "saved": "Saved <em>{{saved}}</em> / {{target}}",
+  "targetMet": "Target met",
+  "onTrack": "On track by {{date}}",
+  "behind": "Behind target",
+  "periods": "Billing periods",
+  "previousBill": "Last bill {{cost}}"
+}

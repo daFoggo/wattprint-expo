@@ -1,61 +1,87 @@
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Badge, BadgeText } from '@/components/ui/badge';
+import { DeviceIcon } from '@/components/device-icon';
 import { Pressable } from '@/components/ui/pressable';
-import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
-import { liveWatts } from '@/features/devices/device-selectors';
-import type { Device } from '@/features/devices/schemas';
-import { formatNumber } from '@/lib/format';
+import { formatMoneyShort, formatNumber } from '@/lib/format';
 
-// The row is the single touch target and the single TalkBack node; the native Switch is only a
-// visual indicator (pointerEvents none, hidden from accessibility).
+import type { Device } from '@/features/devices/schemas';
+
 export function DeviceRow({
   device,
-  onToggle,
+  cost,
+  share,
+  largestShare,
 }: {
   device: Device;
-  onToggle: (id: string) => void;
+  cost: number;
+  share: number;
+  largestShare: number;
 }) {
   const { t, i18n } = useTranslation();
-  const offline = device.status === 'offline';
-  const watts = formatNumber(liveWatts(device), i18n.language);
+  const liveWatts = device.on ? device.watts : null;
+  const subtitle =
+    liveWatts !== null
+      ? t('devices.watts', { value: formatNumber(liveWatts, i18n.language) })
+      : device.type === 'unknown'
+        ? t('devices.smallDevices')
+        : device.room;
+  const estimated = device.confidence === 'low';
+  const money = formatMoneyShort(cost, i18n.language);
+  const percent = formatNumber(share, i18n.language, { style: 'percent' });
 
   return (
     <Pressable
-      accessibilityRole="switch"
-      accessibilityState={{ checked: device.on, disabled: offline }}
+      accessibilityRole="button"
       accessibilityLabel={t('devices.rowLabel', {
         name: device.name,
-        type: t(`devices.types.${device.type}`),
-        status: t(`devices.status.${device.status}`),
-        watts: t('devices.watts', { value: watts }),
+        subtitle: subtitle ?? '',
+        cost: estimated ? t('devices.estimated', { money }) : money,
+        percent,
       })}
-      disabled={offline}
-      onPress={() => onToggle(device.id)}
-      className="min-h-12 flex-row items-center gap-3 py-2 data-[disabled=true]:opacity-100"
+      onPress={() => router.push({ pathname: '/devices/[id]', params: { id: device.id } })}
+      className="bg-card min-h-12 flex-row items-center gap-3 rounded-3xl px-3 py-2"
     >
+      <DeviceIcon type={device.type} />
       <View className="flex-1 gap-1">
-        <Text className="flex-1 font-medium">{device.name}</Text>
-        <View className="flex-row flex-wrap items-center gap-2">
-          <Text size="sm" className="text-muted-foreground">
-            {t(`devices.types.${device.type}`)}
-          </Text>
-          <Badge variant={offline ? 'outline' : 'secondary'}>
-            <BadgeText>{t(`devices.status.${device.status}`)}</BadgeText>
-          </Badge>
-          <Text size="sm" className="text-muted-foreground">
-            {t('devices.watts', { value: watts })}
-          </Text>
+        <View className="flex-row justify-between gap-3">
+          <View className="flex-1">
+            <Text bold>{device.name}</Text>
+            {subtitle ? (
+              <View className="flex-row items-center gap-1.5">
+                {liveWatts !== null ? (
+                  <View className="bg-primary-strong size-2 rounded-full" />
+                ) : null}
+                <Text size="sm" className="text-muted-foreground shrink">
+                  {subtitle}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+          <View className="items-end">
+            <Text bold>{estimated ? `≈${money}` : money}</Text>
+            <Text size="sm" className="text-muted-foreground">
+              {percent}
+            </Text>
+          </View>
         </View>
-      </View>
-      <View
-        testID="device-switch-wrap"
-        pointerEvents="none"
-        importantForAccessibility="no-hide-descendants"
-      >
-        <Switch value={device.on} isDisabled={offline} />
+        <View className="bg-muted h-1 rounded-full">
+          {largestShare > 0 && share > 0 ? (
+            <View
+              testID="device-share"
+              className={`h-full ${
+                estimated
+                  ? 'border-primary-strong border-2 border-dashed'
+                  : device.type === 'unknown'
+                    ? 'bg-neutral rounded-full'
+                    : 'bg-primary-strong rounded-full'
+              }`}
+              style={{ width: `${(share / largestShare) * 100}%` }}
+            />
+          ) : null}
+        </View>
       </View>
     </Pressable>
   );

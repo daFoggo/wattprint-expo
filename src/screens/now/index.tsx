@@ -1,0 +1,128 @@
+import { useQuery } from '@tanstack/react-query';
+import { Trans, useTranslation } from 'react-i18next';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Headline, HeadlineEm } from '@/components/headline';
+import { EmptyState } from '@/components/states/empty-state';
+import { ErrorState } from '@/components/states/error-state';
+import { LoadingState } from '@/components/states/loading-state';
+import { OfflineState } from '@/components/states/offline-state';
+import { Text } from '@/components/ui/text';
+import { TierLadder } from '@/features/billing/components/tier-ladder';
+import { currentBillQuery } from '@/features/billing/queries';
+import { devicesQuery } from '@/features/devices/queries';
+import { homeQuery } from '@/features/household/queries';
+import { planQuery } from '@/features/plan/queries';
+import { formatMoneyShort, formatNumber } from '@/lib/format';
+import { HeaderActions } from '@/screens/app-header/header-actions';
+import { NoHome } from '@/screens/no-home';
+import { withMoney } from '@/screens/shared/device-money';
+
+import { ActionCard } from './action-card';
+import { LivePowerCard } from './live-power-card';
+
+function NowContent() {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const home = useQuery(homeQuery());
+  const hasHome = Boolean(home.data);
+  const daily = home.data?.detail === 'daily';
+  const bill = useQuery({ ...currentBillQuery(), enabled: hasHome });
+  const plan = useQuery({ ...planQuery(), enabled: hasHome });
+  const devices = useQuery({ ...devicesQuery(), enabled: hasHome && !daily });
+  const queries = [home, bill, plan, ...(daily ? [] : [devices])];
+  const failed = queries.filter((query) => query.isError);
+  const retry = () => {
+    for (const query of failed) void query.refetch();
+  };
+
+  if (home.data === null) {
+    return (
+      <ScrollView contentContainerClassName="grow">
+        <NoHome />
+      </ScrollView>
+    );
+  }
+
+  if (!home.data || !bill.data || !plan.data || (!daily && !devices.data)) {
+    const failure = failed.find((query) => query.data === undefined);
+    if (failure) return <ErrorState error={failure.error} onRetry={retry} />;
+    if (queries.some((query) => query.data === undefined && query.fetchStatus === 'paused')) {
+      return <OfflineState />;
+    }
+    return <LoadingState />;
+  }
+
+  const { forecastCost, forecastKwh, kwhToDate, missingData, nextTier, tier, tiers } = bill.data;
+  if (missingData && kwhToDate === 0) return <EmptyState title={t('now.noReadings')} />;
+
+  const supportingLine = [
+    nextTier &&
+      t('now.nextTier', {
+        tier: nextTier.index,
+        date: new Intl.DateTimeFormat(locale, {
+          day: 'numeric',
+          month: 'numeric',
+          timeZone: 'UTC',
+        }).format(new Date(nextTier.date)),
+      }),
+    daily && t('now.daily'),
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const [suggestion] = [...plan.data.suggestions].sort((a, b) => b.savingHigh - a.savingHigh);
+  const liveDevices = daily || !devices.data ? [] : withMoney(devices.data, bill.data);
+
+  return (
+    <ScrollView>
+      <View className="bg-card gap-6 px-5 pb-8">
+        <View className="gap-1">
+          <Headline>
+            <Trans
+              i18nKey="now.forecast"
+              values={{ money: formatMoneyShort(forecastCost, locale) }}
+              components={{ em: <HeadlineEm /> }}
+            />
+          </Headline>
+          {supportingLine ? (
+            <Text size="sm" className="text-muted-foreground">
+              {supportingLine}
+            </Text>
+          ) : null}
+        </View>
+        <TierLadder
+          tiers={tiers}
+          usedKwh={kwhToDate}
+          forecastKwh={forecastKwh}
+          todayLabel={t('now.today')}
+          endLabel={t('now.periodEnd')}
+          accessibilityLabel={t('now.tierChart', {
+            tier,
+            used: formatNumber(kwhToDate, locale, { maximumFractionDigits: 1 }),
+            forecast: formatNumber(forecastKwh, locale, { maximumFractionDigits: 1 }),
+          })}
+        />
+      </View>
+      <View className="gap-3 px-4 py-3">
+        {failed.length > 0 ? (
+          <ErrorState className="flex-none" error={failed[0].error} onRetry={retry} />
+        ) : null}
+        {suggestion ? <ActionCard suggestion={suggestion} /> : null}
+        {daily ? null : <LivePowerCard devices={liveDevices} />}
+      </View>
+    </ScrollView>
+  );
+}
+
+export function Now() {
+  const { top } = useSafeAreaInsets();
+  return (
+    <View className="bg-background flex-1">
+      <View className="bg-card items-end px-4 pb-1" style={{ paddingTop: top }}>
+        <HeaderActions />
+      </View>
+      <NowContent />
+    </View>
+  );
+}

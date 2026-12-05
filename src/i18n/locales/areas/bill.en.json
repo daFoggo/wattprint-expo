@@ -1,0 +1,21 @@
+{
+  "title": "Current bill",
+  "today": "Today",
+  "periodEnd": "Period end",
+  "ladderLabel": "Billing tier ladder",
+  "forecast": "Forecast <em>{{cost}}</em>",
+  "range": "{{low}}–{{high}}",
+  "dayProgress": "Day {{day}}/{{days}}",
+  "missingData": "Some readings are missing",
+  "tierCharges": "Charges by tier",
+  "tier": "Tier {{tier}}",
+  "unitPrice": "{{price}}/kWh",
+  "kwh": "{{value}} kWh",
+  "vat": "VAT ({{rate}})",
+  "totalToDate": "Total so far",
+  "planAction": "Plan to avoid the next tier",
+  "history": "Past bills",
+  "historyChart": "Cost by billing period",
+  "noReadings": "No readings yet",
+  "noHistory": "No past bills yet"
+}

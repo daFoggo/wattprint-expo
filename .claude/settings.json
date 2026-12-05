@@ -1,13 +1,20 @@
 {
+  "enabledPlugins": {
+    "sdlc@ai-native-sdlc": true,
+    "mobbin@mobbin": true
+  },
   "extraKnownMarketplaces": {
     "ai-native-sdlc": {
       "source": {
         "source": "github",
         "repo": "daFoggo/ai-native-sdlc"
       }
+    },
+    "mobbin": {
+      "source": {
+        "source": "github",
+        "repo": "mobbin/skills"
+      }
     }
-  },
-  "enabledPlugins": {
-    "sdlc@ai-native-sdlc": true
   }
 }

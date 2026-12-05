@@ -12,6 +12,9 @@ export type AuthStorage = {
 // What the browser step of the authorization-code + PKCE flow hands back.
 export type AuthCode = { code: string; codeVerifier: string; redirectUri: string };
 
+// The identity provider Keycloak jumps to; none: its own page (email, register, reset password).
+export type AuthProvider = 'google';
+
 export type AuthServiceOptions = {
   // FastAPI base URL including the version prefix, e.g. https://api.wattprint.ptitai.org/api/v1
   apiUrl: string;
@@ -20,7 +23,7 @@ export type AuthServiceOptions = {
   clientId: string;
   storage: AuthStorage;
   // Opens the Keycloak login in the system browser. null: the user closed it.
-  prompt: () => Promise<AuthCode | null>;
+  prompt: (provider?: AuthProvider) => Promise<AuthCode | null>;
   fetchFn?: typeof fetch;
   // Storage key of the refresh token. SecureStore accepts letters, digits, `.`, `-` and `_`.
   storageKey?: string;
@@ -143,8 +146,8 @@ export function createAuthService(options: AuthServiceOptions) {
     );
 
   // null: the user closed the browser, nothing changed.
-  async function signIn(): Promise<SignInResult | null> {
-    const auth = await prompt();
+  async function signIn(provider?: AuthProvider): Promise<SignInResult | null> {
+    const auth = await prompt(provider);
     if (!auth) return null;
     const reply = await form(tokenEndpoint, {
       grant_type: 'authorization_code',

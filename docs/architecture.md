@@ -4,11 +4,17 @@ Decision (2026-10-25): **feature slices with thin routes**. Rationale and resear
 
 Expo has no official feature-based standard (its guidance is type-based, routes only in `src/app`). Feature slices are our choice: one domain's api, schemas, queries, hooks, UI and tests live together, so a new domain (energy, dashboard, chat, auth) is one folder.
 
+The mobile mock shell update targets Expo SDK 58 and TanStack Query 5. See [data fetching](data-fetching.md) and
+[client state](client-state.md).
+
 ## Layout
 
 ```
 src/
   app/                routes only: read params, render a screen, layouts, ErrorBoundary, +not-found
+    (auth)/           sign-in
+    (app)/            Stack for detail routes (billing, alerts, settings and more)
+      (tabs)/         flat NativeTabs routes: index, money, wappi, stats, devices
   features/<name>/    api.ts          fetch + Zod parse; the only caller of the http client
                       schemas.ts      Zod DTOs + inferred types (only fields the UI uses)
                       queries.ts      key factory + queryOptions (mutations.ts if needed)
@@ -39,17 +45,33 @@ The first three are enforced by `eslint.boundaries.js` (proved by `scripts/bound
 
 ## Current features
 
-`devices` and `energy` exist as mock-backed slices (2026-10-26): `<feature>/schemas.ts` (Zod), `mock-data.ts`, selectors
-(`device-selectors.ts`, `energy-selectors.ts`), `components/`, `screens/` and tests (`energy` also `hooks/`). They have no `<feature>/api.ts` and
-no `<feature>/queries.ts` yet, because no backend contract exists; `mock-data.ts` and `*-selectors.ts` are allowed extra files
-(opinion: they are feature-specific; a feature-specific extra file is allowed by the layout above). The device on/off state is
-`DeviceStatesProvider` (`src/features/devices/device-states.tsx`), mounted in `src/app/(app)/_layout.tsx` above `NativeTabs` so
-Home and Devices share it; the root layout may import it because `src/app` is allowed to import features
-(verified: `src/features/devices/device-states.tsx`, `src/app/(app)/_layout.tsx`, `eslint.boundaries.js`). `src/screens/home` composes `devices` and `energy`; `src/screens/settings` composes `profile` and `auth` and holds the base checks. When a backend contract exists, add
-`<feature>/api.ts` and `<feature>/queries.ts` and make the provider read from them.
+The signed-in Stack hides native headers and presents the new-alert and privacy-log routes as form sheets
+(verified: `src/app/(app)/_layout.tsx`). Each tab renders its own screen through a flat route
+(verified: `src/app/(app)/(tabs)/_layout.tsx`).
+
+Mock queries can use `mockResponse` for a delayed result, a pending request or a network error. The development
+screen at `/settings/dev` selects the scenario in a non-persisted Zustand store and resets queries so active
+screens refetch (verified: `src/lib/mock.ts`, `src/screens/settings-dev/index.tsx`, `src/stores/mock-scenario-store.ts`).
 
 `profile` is the first backend-backed slice: `api.ts` (GET `/users/me`), `schemas.ts`, `queries.ts`, `hooks/`, `components/`.
 `auth` holds `auth-error.ts` and `hooks/`; the Keycloak flow itself is in `src/lib/auth-service.ts`.
+
+Every other feature is mock data only, not connected to FastAPI. Mock writes live in the query cache
+(`staleTime: Infinity`) or in a store, and are lost on app restart.
+
+| Feature | Screens (`src/screens`) | Holds |
+| --- | --- | --- |
+| `devices` | `now`, `devices` | Devices, power, runs |
+| `billing` | `now`, `money`, `bill` | Current and past bills, tariff tiers |
+| `energy` | `stats` | Usage by range, peers, standby, rooms |
+| `alerts` | `alerts` | Alerts and watches |
+| `plan` | `plan`, `money` | Savings plan, history, records |
+| `household` | `settings`, `no-home` | Home profile, members, role, data detail |
+| `privacy` | `settings` | Sent-outside log, retention, deletion |
+| `notifications` | `settings` | Email and automatic alert switches |
+| `copilot` | `wappi` | Chat, scripted replies, widgets, consent |
+
+(verified: `src/features`, `src/screens`.)
 
 ## Example feature
 

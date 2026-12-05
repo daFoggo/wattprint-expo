@@ -1,0 +1,21 @@
+{
+  "tariffTiers": "Bậc giá",
+  "currentBill": "Hóa đơn kỳ này",
+  "remaining": "Còn lại",
+  "deviceChart": "Tiền theo thiết bị",
+  "tierPrice": "Bậc {{tier}} · {{price}}/kWh",
+  "same": "Bằng cùng ngày kỳ trước",
+  "less": "Ít hơn {{delta}} cùng ngày kỳ trước",
+  "more": "Nhiều hơn {{delta}} cùng ngày kỳ trước",
+  "daily": "Theo ngày",
+  "noDevices": "Chưa có thiết bị",
+  "plan": "Kế hoạch",
+  "noPlan": "Chưa có kế hoạch",
+  "planEnded": "Kế hoạch đã kết thúc",
+  "saved": "Đã tiết kiệm <em>{{saved}}</em> / {{target}}",
+  "targetMet": "Đã đạt mục tiêu",
+  "onTrack": "Kịp trước {{date}}",
+  "behind": "Chậm tiến độ",
+  "periods": "Các kỳ",
+  "previousBill": "Kỳ trước {{cost}}"
+}

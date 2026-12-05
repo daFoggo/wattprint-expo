@@ -1,32 +1,34 @@
 import { z } from 'zod';
 
 export const deviceTypeSchema = z.enum([
-  'light',
   'ac',
-  'fridge',
-  'tv',
-  'washer',
   'water_heater',
-  'plug',
+  'fridge',
+  'washer',
+  'rice_cooker',
+  'tv',
+  'unknown',
 ]);
+export type DeviceType = z.infer<typeof deviceTypeSchema>;
 
 export const deviceSchema = z.object({
   id: z.string(),
-  roomId: z.string(),
-  name: z.string().min(1),
+  name: z.string(),
   type: deviceTypeSchema,
-  on: z.boolean(),
-  ratedWatts: z.number().positive(),
-  status: z.enum(['online', 'offline']),
+  room: z.string().nullable(),
+  on: z.boolean().nullable(),
+  watts: z.number().nonnegative().nullable(),
+  todayKwh: z.number().nonnegative(),
+  periodKwh: z.number().nonnegative(),
+  confidence: z.enum(['high', 'medium', 'low']),
 });
-
-export const roomSchema = z.object({ id: z.string(), name: z.string().min(1) });
-
-export const devicesResponseSchema = z.object({
-  rooms: z.array(roomSchema),
-  devices: z.array(deviceSchema),
-});
-
 export type Device = z.infer<typeof deviceSchema>;
-export type Room = z.infer<typeof roomSchema>;
-export type DevicesResponse = z.infer<typeof devicesResponseSchema>;
+
+export const deviceDetailSchema = deviceSchema.extend({
+  dailyKwh: z.array(z.object({ date: z.iso.date(), kwh: z.number().nonnegative() })).length(30),
+  power24h: z.array(z.object({ at: z.iso.datetime(), watts: z.number().nonnegative() })),
+  cycles: z.array(
+    z.object({ start: z.iso.datetime(), end: z.iso.datetime(), wh: z.number().nonnegative() }),
+  ),
+});
+export type DeviceDetail = z.infer<typeof deviceDetailSchema>;

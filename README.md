@@ -7,11 +7,10 @@ Stack: Expo Router with native tabs, Uniwind (Tailwind CSS v4) and gluestack-ui 
 Zustand with MMKV persistence, expo-secure-store, i18next, a validated env module, lint/format/typecheck/test, git hooks,
 EAS config (no builds yet) and GitHub Actions CI.
 
-The app has four tabs: **Home** (smart-home dashboard), **Devices**, **Energy** (a victory-native chart) and **Settings**.
-Sign-in is real: Keycloak with Google (`src/lib/auth-service.ts`), then a profile read from `GET /users/me` (served by the backend's account service behind its Envoy gateway)
-(`src/features/profile`). That is the only backend call. Home, Devices and Energy run on static mock data validated by Zod.
-Settings shows the profile card, the template checks (theme buttons, modal, sample form, secure storage, i18n) and sign-out
-(`src/screens/settings`).
+The app has five tabs: **Now**, **Money**, **Wappi**, **Stats** and **Devices**.
+Sign-in is real: Keycloak with Google or email (register, password reset and verification on Keycloak's pages; `src/lib/auth-service.ts`), then a profile read from `GET /users/me` (served by the backend's account service behind its Envoy gateway)
+(`src/features/profile`). That is the only backend call. Settings holds theme, language and sign-out controls.
+The dev-only `/settings/dev` route selects mock scenarios and holds the modal, sample form and secure storage checks.
 
 ## Requirements
 
@@ -78,14 +77,13 @@ scripts/contrast.test.ts        runs those contrast pairs in Jest
 scripts/docs-links.test.ts      guards docs: relative links, backticked repo paths, skills named in AGENTS.md
 scripts/config-guard.test.ts    guards config (no web, no template leftovers, Metro/Uniwind wiring)
 scripts/app-identity.js|.test.ts  env => application id suffix; eas.json assertions (app-config.test.ts covers app.config.ts)
-src/app/                        routes only: _layout.tsx (ErrorBoundary, auth guard), +not-found.tsx, (auth) sign-in (Keycloak), (app) the tabs: one folder with a Stack per tab: (home), (devices), (energy), (settings)
+src/app/                        routes only: _layout.tsx (ErrorBoundary, auth guard), +not-found.tsx, (auth) sign-in (Keycloak), (app) Stack for detail routes and flat (tabs) routes
 src/components/ui/              gluestack-ui v5 components (hand-copied): button, input, modal, icon, provider, card, switch, badge, progress, heading, text, pressable, divider
 src/components/                 shared: collapsing-scroll-view, screen-header, detail-header, round-icon-button
-src/features/devices/          mock-backed slice: schemas, mock data, selectors, DeviceStatesProvider, rows, screen
-src/features/energy/           mock-backed slice: schemas, mock data, selectors, victory-native chart, summaries, screen
 src/features/profile/           backend-backed slice: GET /users/me, profile card
 src/features/auth/              sign-in error mapping and hooks
-src/screens/home/               dashboard composed from devices and energy
+src/screens/now/                Now tab
+src/screens/settings-dev/       mock scenarios and base checks
 src/screens/auth/               sign-in screen
 src/screens/settings/           settings: profile card, sign-out, theme buttons, sample form, modal, SecureStore (base checks)
 src/screens/not-found/          not-found screen (used by +not-found.tsx)
@@ -109,7 +107,8 @@ app.config.ts, app.json, eas.json, metro.config.js, eslint.config.js, jest.setup
 `src/env.ts` validates `EXPO_PUBLIC_APP_ENV` (`development` | `preview` | `production`, default
 `development`) and optional `EXPO_PUBLIC_API_URL` (the Envoy gateway, with the `/api/v1` prefix, default `https://api.wattprint.ptitai.org/api/v1`) and
 `EXPO_PUBLIC_KEYCLOAK_URL` (the Keycloak realm URL, default `https://auth.wattprint.ptitai.org/realms/wattprint`; it must equal the
-API's `KEYCLOAK_ISSUER`, so set both only for a local stack with its own issuer) at startup. `EXPO_PUBLIC_*` values are inlined into the
+API's `KEYCLOAK_ISSUER`, so set both only for a local stack with its own issuer) and `EXPO_PUBLIC_LANDING_URL` (terms and
+privacy links on sign-in, default `https://wattprint.ptitai.org`) at startup. `EXPO_PUBLIC_*` values are inlined into the
 bundle and are never secret. Read them only through static dot access (`process.env.EXPO_PUBLIC_X`),
 as `src/env.ts` does; destructuring or bracket access is not inlined.
 
@@ -149,6 +148,10 @@ Uniwind skips, without any warning, every class it cannot translate on native. P
 - `scripts/uniwind-guard.test.ts` fails on unsupported classes inside string literals, on missing colour bindings on `ActivityIndicator`, `TextInput` and the gluestack `UISwitch` (track; the vendored `Switch` also binds the off track and thumb), and on importing `Switch` from `react-native` outside `src/components/ui`. It does not check Svg/Lucide icons.
 
 ## Decisions and recorded deviations
+
+**Android text bounds.** `plugins/with-android-text-bounds.js` sets `android:useBoundsForWidth` to false:
+on Android 15+ the last word of a content-sized `<Text>` was clipped. Remove it on React Native 0.89
+(facebook/react-native#58280). Needs a prebuild and a native build.
 
 **Package manager and linker.** pnpm with `nodeLinker: hoisted` in `pnpm-workspace.yaml`. With the isolated
 linker, `.pnpm/<name@ver_hash>` paths pushed CMake/ninja paths over 260 characters and the
@@ -208,6 +211,15 @@ them otherwise. Recorded exception: they are never imported under `src/` (guarde
 `scripts/config-guard.test.ts`) and there is no web config, script or output.
 
 **Other kept or added items.** `expo-symbols` is kept (SDK 58 NativeTabs needs it for `md` icons).
+
+**Wappi and sheets.** Static Wappi PNGs are rendered from the web avatar by the
+[render script](docs/work/2026-12-05-mobile-full-mock/render-wappi.mjs). The Wappi tab uses the original image colours
+(verified: `src/app/(app)/(tabs)/_layout.tsx`). Route sheets use Expo Router `formSheet` (verified: `src/app/(app)/_layout.tsx`).
+The stable gluestack Actionsheet is hand-copied for in-screen actions. The panel anchors to the bottom and uses the
+existing Reanimated fade-in. Gluestack core handles the overlay and drag. The copy reuses `StyledUIIcon` and uses
+semantic panel and overlay tokens. It drops web-only states and palette highlighting, and adds safe-area padding and
+48 dp action targets. [Upstream Uniwind template](https://github.com/gluestack/gluestack-ui/blob/main/apps/starter-kit-expo-uniwind/components/ui/actionsheet/index.tsx).
+`Progress` adds `size="lg"` (12 dp thick). The default `md` is still 8 dp.
 `@types/node` is added with `"types": ["jest", "node"]` (the guard test uses `fs`/`path`). `lightningcss` is
 not pinned (no build error). Dev dependencies are added with `pnpm add -D` because
 `npx expo install ... -- --dev` misplaced packages on Windows. `.prettierignore` also ignores `.superpowers`.
@@ -266,6 +278,9 @@ resolves for all three profiles. The display name changes the native app label o
 
 **CI.** `.github/workflows/ci.yml` (checkout@v7, setup-node@v7, pnpm/action-setup@v6) runs `pnpm format:check`, `pnpm check` and
 `npx expo-doctor` on push and pull request. The latest runs on `main` succeeded (`gh run list --repo daFoggo/wattprint-expo`, checked 2026-10-25).
+
+Sign-in stays OIDC code + PKCE in the system browser: no native password form and no native Google SDK (native Google needs
+Keycloak 26.6 or later). Reasons: [research](docs/work/2026-12-05-mobile-native-auth/research.md).
 
 ## Open items
 

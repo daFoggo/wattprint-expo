@@ -1,0 +1,17 @@
+{
+  "forecast": "Bill forecast ≈ <em>{{money}}</em>.",
+  "nextTier": "Tier {{tier}} from {{date}}.",
+  "today": "Today",
+  "periodEnd": "Period end",
+  "tierChart": "Current tier {{tier}}. Used {{used}} kWh. Forecast {{forecast}} kWh.",
+  "daily": "Daily data.",
+  "noReadings": "No readings yet",
+  "suggested": "Suggested",
+  "saving": "{{suggestion}} to save <em>{{saving}}</em>.",
+  "makePlan": "Make a plan",
+  "running": "Running",
+  "watts": "{{value}} W",
+  "powerChart": "Power breakdown for running devices",
+  "otherDevices_one": "{{count}} other device",
+  "otherDevices_other": "{{count}} other devices"
+}

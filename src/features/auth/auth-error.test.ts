@@ -9,6 +9,13 @@ describe('authErrorKey', () => {
     );
   });
 
+  it('does not report an account being deleted (409) as a taken email', () => {
+    const error = new ApiError(409, 'This account is already being deleted', {
+      code: 'account_deleting',
+    });
+    expect(authErrorKey(new Error('x', { cause: error }))).toBe('auth.errors.accountDeleting');
+  });
+
   it('maps the backend inactive-user answer (403) to the inactive-user key', () => {
     expect(authErrorKey(new ApiError(403, 'Inactive user', {}))).toBe('auth.errors.inactiveUser');
   });

@@ -68,6 +68,11 @@
   "providers": {},
   "skills": [
     {
+      "glob": "src/screens/**/*.tsx",
+      "skill": "mobbin:best-practices",
+      "label": "Design or redesign a screen"
+    },
+    {
       "glob": "src/**/*.{ts,tsx}",
       "skill": "wattprint-base",
       "label": "Edit any app code"

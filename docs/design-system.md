@@ -29,6 +29,8 @@ and `bg-overlay/50` all exist (verified: `src/global.css`). `Uniwind.setTheme` s
 | `popover-foreground`     | 14 32 25        | 242 245 243     | Text on `popover` (defined; unused)                                            |
 | `primary`                | 10 155 84       | 22 160 90       | Bright green for shapes only: Switch track, Progress track tint, chart bars, cursor and spinner (`accent-primary`). Not for small text |
 | `primary-strong`         | 6 122 70        | 43 212 125      | Default Button and Badge fill, Progress fill, link text; the only green for small text |
+| `grid`                   | 101 142 208     | 139 170 224     | Blue chart segment and device icon |
+| `neutral`                | 134 141 137     | 110 117 113     | Grey chart segment |
 | `primary-foreground`     | 255 255 255     | 4 33 15         | Text and icons on `primary-strong`                                             |
 | `secondary`              | 236 238 237     | 34 43 39        | Secondary Button fill, Input fill (`bg-secondary`)                             |
 | `secondary-foreground`   | 14 32 25        | 242 245 243     | Text on `secondary`                                                            |
@@ -105,6 +107,8 @@ WCAG 2.x relative luminance, ratio `(L1 + 0.05) / (L2 + 0.05)`). Thresholds: 4.5
 | `muted-foreground` on `card`          | text | 5.39 pass   | 5.64 pass   |
 | `primary` on `background`             | ui   | 3.28 pass   | 5.50 pass   |
 | `primary` on `card` (chart bars, Switch track) | ui | 3.60 pass | 4.96 pass |
+| `grid` on `card`                      | ui   | 3.32 pass   | 7.13 pass   |
+| `neutral` on `card`                   | ui   | 3.40 pass   | 3.55 pass   |
 | `primary-strong` on `primary/20` over `card` (Progress fill on its track) | ui | 4.27 pass | 6.55 pass |
 | `switch-thumb` on `primary` (Switch thumb on the on track) | ui | 3.60 pass | 3.38 pass |
 | `switch-thumb` on `card` (thumb next to its card, dark only) | ui | n/a | 16.78 pass |
@@ -153,9 +157,9 @@ No custom font or `--text-*` token is defined (verified: `src/global.css`).
 | Row title, list body  | `text-foreground text-base font-semibold`, `text-base`       | list rows                   |
 | Secondary text        | `text-muted-foreground text-sm` (`text-center` in states)    | descriptions, banners            |
 | Button label          | `text-sm` (`text-xs` for `size="sm"`), colour from variant   | `ButtonText`                                   |
-| Error or helper       | `text-destructive text-sm` with `accessibilityLiveRegion`    | `sample-form` email error (`screens/settings`)   |
+| Error or helper       | `text-destructive text-sm` with `accessibilityLiveRegion`    | Sample form email error in development settings |
 
-Headings carry `accessibilityRole="header"` (verified: `empty-state.tsx`, `error-state.tsx`, `screens/settings/index.tsx`, `screens/home/index.tsx`).
+Headings carry `accessibilityRole="header"` (verified: `empty-state.tsx`, `error-state.tsx`, `screens/settings/index.tsx`).
 Use these roles; add a new one only after a second screen needs it (opinion).
 
 ## 4. Spacing, radius, size
@@ -179,7 +183,7 @@ Radius: `rounded-3xl` Card (24 dp), `rounded-2xl` Button and Input (16 dp) since
   (verified: <https://support.google.com/accessibility/android/answer/7101858>: "a width and height of at least 48dp").
   `Button` enforces it: `default` `min-h-12`, `sm` `min-h-12`, `lg` `min-h-14`, `icon` `min-h-12 min-w-12`; Tailwind `h-12` is
   48 dp (verified: `button/index.tsx`, `button.test.tsx`). The modal close button adds `min-h-12 min-w-12`
-  (verified: `screens/settings/index.tsx`). A pressable row sets its own `min-h-12`; do not rely on content height (see Pressable). `Input` is `min-h-12` (48 dp; tested in `input.test.tsx`).
+  (verified: `screens/settings-dev/index.tsx`). A pressable row sets its own `min-h-12`; do not rely on content height (see Pressable). `Input` is `min-h-12` (48 dp; tested in `input.test.tsx`).
   **Known gap:** `InputSlot` has no minimum size (verified: `input/index.tsx`); no screen uses a slot yet.
 - **Dark mode:** the preference is `system | light | dark` in `usePreferencesStore`; the root layout calls
   `Uniwind.setTheme(usePreferencesStore.getState().theme)` at module load, before the first render (comment in
@@ -188,10 +192,8 @@ Radius: `rounded-3xl` Card (24 dp), `rounded-2xl` Button and Input (16 dp) since
   follows the device (verified: <https://docs.uniwind.dev/theming/basics.md>). `app.json` has `userInterfaceStyle: automatic`.
   Whether the first release frame flashes the wrong theme is open (backlog, "T4").
 - **Status bar:** `<StatusBar style="auto" />` from `expo-status-bar` in the root layout (verified: `src/app/_layout.tsx`).
-- **Safe areas:** Settings relies on its native header for the top inset; `NativeTabs` handles the bottom
-  (opinion: not verified for edge-to-edge in this documentation change). Screens that hide the native header start with
-  `ScreenHeader`, which adds the top inset with `useSafeAreaInsets` from `react-native-safe-area-context` (a dependency;
-  see "Headers and tab bar" in section 6). The headerless sign-in screen wraps its scroll view in `SafeAreaView`
+- **Safe areas:** `NativeTabs` handles the tab bar bottom inset. `ScreenHeader` and `DetailHeader` add the top inset with
+  `useSafeAreaInsets` (see "Headers and tab bar" in section 6). Sign-in wraps its scroll view in `SafeAreaView`
   (verified: `src/screens/auth/sign-in.tsx`).
 - **Predictive back** is off (`predictiveBackGestureEnabled: false`, verified: `app.json`).
 - **Keyboard:** set `keyboardShouldPersistTaps="handled"` on scroll views that contain inputs (opinion).
@@ -236,16 +238,15 @@ Disabled looks like `opacity-40` through `data-[disabled=true]`. Label text is a
 
 `Input` (frame) + `InputField` (the `TextInput`) + optional `InputIcon`/`InputSlot`. The frame is a filled `bg-secondary`
 `rounded-2xl` field with a transparent `border-2`; focus shows `border-ring`. Pass `isInvalid` for the error border
-and render the error text below with `selectable` and `accessibilityLiveRegion="polite"` (verified: `screens/settings/sample-form.tsx`).
-Always set `accessibilityLabel` or `aria-label` on `InputField` (verified: `screens/settings/sample-form.tsx`).
+and render the error text below with `selectable` and `accessibilityLiveRegion="polite"` (verified: `screens/settings-dev/sample-form.tsx`).
+Always set `accessibilityLabel` or `aria-label` on `InputField` (verified: `screens/settings-dev/sample-form.tsx`).
 Placeholder, cursor and selection colours come from `*ClassName` bindings already inside `InputField`; do not pass
 `placeholderTextColor`.
 
 ### Headers and tab bar
 
-The Home, Devices and Energy tabs hide the native header (`<Stack screenOptions={{ headerShown: false }}>`, verified:
-`src/app/(app)/(home)/_layout.tsx`, `src/app/(app)/(devices)/_layout.tsx`, `src/app/(app)/(energy)/_layout.tsx`)
-and render their scroll content in
+The signed-in Stack hides native headers (`<Stack screenOptions={{ headerShown: false }}>`, verified:
+`src/app/(app)/_layout.tsx`). Tab screens can render their scroll content in
 `CollapsingScrollView` (`src/components/collapsing-scroll-view.tsx`), the Sense pattern: a large title (`ScreenHeader`,
 `src/components/screen-header.tsx`: `text-3xl` bold, optional subtitle and action) at the top of the content that scrolls away,
 and a flat compact bar (`bg-background`, no blur, border or shadow) with the centred title that fades in between 16 and 48 dp of
@@ -258,21 +259,27 @@ title is iOS only (verified: `headerLargeTitleEnabled` is marked `@platform ios`
 global Reanimated mock in `jest.setup.ts` (the official mock does not load without the native worklets runtime).
 `DetailHeader` (`src/components/detail-header.tsx`) is the same idea for a detail screen: a `RoundIconButton`
 (`src/components/round-icon-button.tsx`, 48 dp, `bg-card`, no border or shadow) for back, an optional centred title and a
-trailing slot. No screen uses `DetailHeader` yet because there is no detail route; add `headerShown: false` to that screen.
-Settings uses the native header as its single title (verified: `src/app/(app)/(settings)/_layout.tsx`).
+trailing slot. Settings and development settings use it (verified: `src/screens/settings/index.tsx`,
+`src/screens/settings-dev/index.tsx`).
 
 The tab bar stays a real `NativeTabs` (Material 3 on Android). `useTabBarTheme` (`src/hooks/use-tab-bar-theme.ts`, pure part
 `src/lib/tab-bar-theme.ts`) passes token colours as props: `backgroundColor` is `card`, `indicatorColor` and `rippleColor` are
 `muted`, and icon and label are `muted-foreground`, or `primary-strong` when selected. The props take colour values, not
-classes, so the hook reads the tokens with `useCSSVariable` like `use-nav-theme`. A floating pill bar like Sense would need a
-custom `tabBar` and loses the native ripple and accessibility behaviour (opinion), so it was not built. Checked on a Pixel 8a
-on 2026-10-26: Home and Devices, light and dark, and the collapse on the Devices tab (dark).
+classes, so the hook reads the tokens with `useCSSVariable` like `use-nav-theme`. The tabs are Now, Money, Wappi, Stats and
+Devices. Wappi uses a static PNG with original colours (verified: `src/app/(app)/(tabs)/_layout.tsx`).
 
 ### Modal
 
 `Modal isOpen onClose` > `ModalBackdrop` + `ModalContent` > `ModalHeader` (title `Text` with `accessibilityRole="header"` and
-a `ModalCloseButton` with `accessibilityLabel`, 48 dp) + `ModalBody` + `ModalFooter` (verified: `screens/settings/index.tsx`). Sizes
+a `ModalCloseButton` with `accessibilityLabel`, 48 dp) + `ModalBody` + `ModalFooter` (verified: `src/screens/settings-dev/index.tsx`). Sizes
 `xs` to `full`, default `md`. Use for short confirmations; a full-screen task is a route, not a modal (opinion).
+
+### Actionsheet
+
+Use `Actionsheet isOpen onClose` with `ActionsheetBackdrop` and `ActionsheetContent` for choices within a screen.
+Give content an accessibility label and put each action in an `ActionsheetItem` with `ActionsheetItemText`.
+Use `ActionsheetScrollView` for a list that exceeds the panel height
+(verified: `src/components/ui/actionsheet/index.tsx` and `src/components/ui/actionsheet/actionsheet.test.tsx`).
 
 ### Icon
 
@@ -300,7 +307,7 @@ Full screen by default; pass `className="flex-none p-2"` to embed (verified: `st
 (verified: `src/components/ui/card/styles.tsx`). The dashboard and list screens use `size="sm"`. `Heading` takes `size` and
 carries `accessibilityRole="header"` at the call site; `Text` takes `size` (`2xs` to `3xl`) and class colour tokens
 (`text-muted-foreground`). `Text` `isTruncated` maps to `line-clamp-1`; it is not used by our code and was not exercised on a
-device (verified: `README.md` "gluestack-ui"; opinion: wrap long names instead, as `DeviceRow` does). `Divider` is `h-px bg-border`
+device (verified: `README.md` "gluestack-ui"; opinion: wrap long names). `Divider` is `h-px bg-border`
 and no screen uses it yet (verified: grep of `src` outside `components/ui`).
 
 ### Switch and switch rows
@@ -308,37 +315,47 @@ and no screen uses it yet (verified: grep of `src` outside `components/ui`).
 The whole row is the control: a `Pressable` with `accessibilityRole="switch"`, `accessibilityState={{ checked, disabled }}`,
 `accessibilityLabel` and `min-h-12`, containing a `Switch` wrapped in a `View` with `pointerEvents="none"` and
 `importantForAccessibility="no-hide-descendants"`, so TalkBack sees one node and the small native Switch is only an indicator
-(verified: `src/features/devices/components/device-row.tsx`, `device-row.test.tsx`). Colour bindings are inside `Switch`:
+(opinion). Colour bindings are inside `Switch`:
 `trackColorOnClassName="accent-primary"`, `trackColorOffClassName="accent-input"`, `thumbColorClassName="accent-switch-thumb"`
-(verified: `src/components/ui/switch/index.tsx`); the contrast pairs are in section 2 (the dark thumb is white since 2026-10-26, so the old off-track limit is gone). An
-offline device disables the row `Pressable` and keeps its text and status badge at full opacity. The
-disabled `Switch` indicates that the device cannot be toggled.
+(verified: `src/components/ui/switch/index.tsx`); the contrast pairs are in section 2.
 
 ### Badge
 
 `Badge variant="default | secondary | destructive | outline"` with a `BadgeText` child (`text-xs uppercase`)
-(verified: `src/components/ui/badge/index.tsx`). `DeviceRow` uses `secondary` for online and `outline` for offline. A badge is
-not a touch target.
+(verified: `src/components/ui/badge/index.tsx`).
 
 ### Progress
 
-`<Progress value={n}><ProgressFilledTrack /></Progress>`: `h-2` track `bg-primary/20`, fill `bg-primary-strong`. `value` is a 0 to 100
-percentage; compute it with a guarded selector so a zero total gives 0, not `NaN` (verified: `shareOf` in
-`src/features/energy/energy-selectors.ts`, tested in `energy-selectors.test.ts`).
+`<Progress value={n}><ProgressFilledTrack /></Progress>` takes a 0–100 percentage. The default `md` track is 8 dp thick
+and `size="lg"` is 12 dp. The track uses `bg-primary/20` and the fill uses `bg-primary-strong`
+(verified: `src/components/ui/progress/progress.test.tsx`). Guard the calculation when the total is zero (opinion).
 
 ### Pressable
 
 `Pressable` (the gluestack part) has only a disabled opacity in its base; a pressable row sets its own `min-h-12` (48 dp) at
-the call site, as `DeviceRow` does (verified: `device-row.tsx`). Do not rely on content height for the target.
+the call site. Do not rely on content height for the target.
 
 ### Energy chart (victory-native)
 
-A Skia canvas is invisible to TalkBack and cannot read Uniwind classes. So the chart is a Card with `accessible` and an
-`accessibilityLabel` summary, the bar colour comes from `useCSSVariable('--primary')` converted by `toCssColor` (a hook that
-re-runs when the theme changes), and axis labels are React Native `Text` outside the canvas, so they follow the font scale
-(verified: `src/features/energy/components/energy-chart.tsx`, `hooks/use-chart-bar-color.ts`, their tests). A range with no
-points or only zeros renders `EmptyState` and never mounts `CartesianChart` (verified: `energy-chart.test.tsx`). Skia is
-2.14.0 and victory-native 42.0.1 (verified: `README.md` "Pinned versions").
+Provide an `accessibilityLabel` summary on the chart container and render axis labels as React Native `Text` outside
+the Skia canvas so they follow the font scale (opinion). The bar colour comes from `useCSSVariable('--primary')`
+converted by `toCssColor` (verified: `src/features/energy/hooks/use-chart-bar-color.ts`).
+
+### Mock dashboard components
+
+| Component | Usage |
+| --- | --- |
+| `Headline` and `HeadlineEm` | A 24 dp accessible heading. Pass `HeadlineEm` to i18n `Trans` as the inline `em` part. |
+| `EyebrowCard` | A labeled card. Pass `href` to add the 48 dp chevron action. |
+| `SegmentedControl` | A controlled tab list with 48 dp options. Give it the current value and handle `onChange`. |
+| `StackBar` and `Legend` | A proportional bar and matching legend. Use the same tone for a segment and its legend entry. |
+| `BarChart` | Relative heights with an optional dashed projection; `used` fills the part already spent. Pass translated labels and a chart summary. |
+| `TierLadder` | Tariff tiers with used and forecast markers. Pass translated marker labels and a chart summary. |
+| `DeviceIcon` | A decorative Material symbol. Use `lg` on a detail screen and show the device name nearby. |
+
+(verified: `src/components/headline.tsx`, `src/components/eyebrow-card.tsx`, `src/components/segmented-control.tsx`,
+`src/components/stack-bar.tsx`, `src/components/bar-chart.tsx`, `src/features/billing/components/tier-ladder.tsx`,
+`src/components/device-icon.tsx`.)
 
 ## 7. Motion
 
@@ -367,7 +384,7 @@ points or only zeros renders `EmptyState` and never mounts `CartesianChart` (ver
 - **Labels:** if a touchable has no `accessibilityLabel`, TalkBack reads its child text; icon-only controls and images that
   are decoration need one or `accessible={false}` (give the row one full label and hide the thumbnail).
 - **Live regions:** `accessibilityLiveRegion` `polite` for changing status and errors; `assertive` interrupts and is for
-  urgent cases only (verified: <https://reactnative.dev/docs/accessibility>; used in `error-state.tsx`, `screens/settings/sample-form.tsx`).
+  urgent cases only (verified: <https://reactnative.dev/docs/accessibility>; used in `error-state.tsx`, `screens/settings-dev/sample-form.tsx`).
 - **State:** expose selection with `accessibilityState={{ selected }}`, disabled with `accessibilityState`/`isDisabled`.
 - **Font scaling:** `allowFontScaling` defaults to `true` and follows the system text size; `maxFontSizeMultiplier` caps it
   (verified: <https://reactnative.dev/docs/text>). Nothing in `src` sets either, so text scales without limit. Do not

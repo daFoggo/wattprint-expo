@@ -15,10 +15,10 @@ for this report, by the user's instruction.
 
 - Routes: `src/app/(home)`, `(devices)`, `(energy)`, `(settings)`, each a folder with a `_layout.tsx` Stack; `src/app/_layout.tsx` wraps
   `NativeTabs` in `DeviceStatesProvider`.
-- Slices: `src/features/devices` (schemas, mock data, selectors, `device-states.tsx`, `DeviceRow`, room components, screen) and
+- Slices: src/features/devices (schemas, mock data, selectors, device-states.tsx, `DeviceRow`, room components, screen) and
   `src/features/energy` (schemas, mock data, selectors, `EnergyChart`, range switch, summary and top-device cards, screen); no feature
   imports another.
-- Screens: `src/screens/home` (composes both slices; scenes are plain selection state), `src/screens/settings` (theme, form, modal,
+- Screens: src/screens/home (composes both slices; scenes are plain selection state), `src/screens/settings` (theme, form, modal,
   SecureStore).
 - Shared: `src/lib/format.ts` (number and currency formatting); vendored parts `card`, `switch`, `badge`, `progress`, `heading`, `text`,
   `pressable`, `divider` under `src/components/ui`.
@@ -68,7 +68,7 @@ for this report, by the user's instruction.
 - **Base checks moved to Settings**; Home became the dashboard (my call).
 - **No language switcher** (my call): `vi` and `en` follow the system or per-app locale; the Settings tab has no language control.
 - **Scenes without side effects** (my call): Home scenes only mark a selection and do not change device state (verified:
-  `src/screens/home/index.tsx`).
+  src/screens/home/index.tsx).
 - **`src/lib/format.ts` created up front** (my call) because Home, Devices and Energy all format numbers.
 - **Slice role names are placeholders** in the docs (`<feature>/api.ts`); `schemas.ts` was removed from `NOT_PATHS` (a real file exists), while `api.ts` and `queries.ts` stay
   there only for the 2026-10-25 data-architecture spec, a point-in-time record.

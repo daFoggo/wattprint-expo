@@ -1,29 +1,13 @@
 {
   "tabs": {
-    "home": "Trang chủ",
-    "settings": "Cài đặt",
-    "devices": "Thiết bị",
-    "energy": "Năng lượng"
+    "now": "Đang dùng",
+    "money": "Tiền điện",
+    "wappi": "Wappi",
+    "stats": "Thống kê",
+    "devices": "Thiết bị"
   },
   "common": {
     "close": "Đóng"
-  },
-  "home": {
-    "greeting": {
-      "morning": "Chào buổi sáng",
-      "afternoon": "Chào buổi chiều",
-      "evening": "Chào buổi tối"
-    },
-    "currentDraw": "Công suất hiện tại",
-    "today": "Hôm nay",
-    "cost": "Chi phí ước tính",
-    "rooms": "Phòng",
-    "scenesTitle": "Kịch bản nhanh",
-    "scenes": {
-      "home": "Ở nhà",
-      "away": "Vắng nhà",
-      "night": "Ban đêm"
-    }
   },
   "profile": {
     "refresh": "Làm mới hồ sơ"
@@ -42,7 +26,8 @@
     "openModal": "Mở hộp thoại",
     "modalTitle": "Kiểm tra nền tảng",
     "modalBody": "gluestack-ui v5 với Uniwind hoạt động.",
-    "signOut": "Đăng xuất"
+    "signOut": "Đăng xuất",
+    "language": "Ngôn ngữ"
   },
   "form": {
     "email": "Email",
@@ -65,48 +50,25 @@
     "pausedTitle": "Bạn đang ngoại tuyến",
     "pausedDescription": "Nội dung sẽ tải khi có kết nối trở lại."
   },
-  "devices": {
-    "types": {
-      "light": "Đèn",
-      "ac": "Điều hòa",
-      "fridge": "Tủ lạnh",
-      "tv": "TV",
-      "washer": "Máy giặt",
-      "water_heater": "Bình nóng lạnh",
-      "plug": "Ổ cắm thông minh"
-    },
-    "status": {
-      "online": "Trực tuyến",
-      "offline": "Ngoại tuyến"
-    },
-    "watts": "{{value}} W",
-    "onCount": "Bật {{on}}/{{total}}",
-    "rowLabel": "{{name}}, {{type}}, {{status}}, {{watts}}"
-  },
-  "energy": {
-    "ranges": {
-      "day": "Ngày",
-      "week": "Tuần",
-      "month": "Tháng"
-    },
-    "total": "Tổng điện năng",
-    "cost": "Chi phí ước tính",
-    "topDevices": "Thiết bị dùng nhiều nhất",
-    "kwh": "{{value}} kWh",
-    "noUsageTitle": "Không có mức dùng trong khoảng này",
-    "topShare": "{{name}}: {{share}}% tổng",
-    "chartSummaryEmpty": "{{range}}: không có mức dùng",
-    "chartSummary": "{{range}}: {{total}} kWh, cao nhất {{peak}}"
-  },
   "auth": {
     "errors": {
       "emailTaken": "Email này thuộc về một tài khoản khác",
-      "inactiveUser": "Tài khoản này đã bị vô hiệu hóa"
+      "inactiveUser": "Tài khoản này đã bị vô hiệu hóa",
+      "accountDeleting": "Tài khoản đang được xóa. Việc này xong sau ít phút.",
+      "openPage": "Không mở được trang. Hãy thử lại."
     },
     "signIn": {
-      "title": "Đăng nhập",
-      "subtitle": "Chào mừng bạn quay lại Wattprint",
-      "submit": "Đăng nhập"
+      "title": "Chào mừng trở lại",
+      "subtitle": "Đăng nhập vào tài khoản của bạn.",
+      "google": "Tiếp tục với Google",
+      "email": "Đăng nhập bằng email",
+      "agree": "Khi tiếp tục, bạn đồng ý với:",
+      "terms": "Điều khoản dịch vụ",
+      "privacy": "Chính sách quyền riêng tư"
     }
+  },
+  "languages": {
+    "en": "English",
+    "vi": "Tiếng Việt"
   }
 }

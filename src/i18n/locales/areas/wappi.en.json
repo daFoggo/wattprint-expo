@@ -1,0 +1,87 @@
+{
+  "greeting": "Ask me anything about your home.",
+  "new": "New conversation",
+  "composer": "Ask Wappi…",
+  "send": "Send",
+  "replying": "Wappi is replying…",
+  "cancel": "Cancel",
+  "save": "Save",
+  "suggest": {
+    "devices": "Which device cost the most?",
+    "plan": "How can I save?",
+    "compare": "Compared with last cycle?",
+    "forecast": "Will I reach the next tier?"
+  },
+  "history": {
+    "title": "Conversation history",
+    "search": "Search conversations",
+    "empty": "No conversations found",
+    "rename": "Rename conversation",
+    "pin": "Pin conversation",
+    "unpin": "Unpin conversation",
+    "delete": "Delete conversation",
+    "deleted": "Conversation deleted",
+    "undo": "Undo"
+  },
+  "consent": {
+    "title": "Enable Wappi?",
+    "data": "Shares your question and household energy data.",
+    "recipient": "Recipient: Wappi. This demo sends no data.",
+    "accept": "Allow",
+    "decline": "Decline"
+  },
+  "feedback": {
+    "good": "Helpful",
+    "bad": "Not helpful",
+    "incorrect": "Incorrect",
+    "unclear": "Unclear",
+    "other": "Other",
+    "share": "Include conversation",
+    "send": "Send feedback"
+  },
+  "source": {
+    "title": "Answer sources",
+    "query": "Question",
+    "records": "Records used",
+    "none": "No household records used",
+    "local": "External data sent: none in this demo."
+  },
+  "reply": {
+    "kpi": "Usage this cycle",
+    "donut": "Cost breakdown",
+    "area": "Daily usage trend",
+    "combo": "Daily comparison",
+    "table": "Device costs",
+    "devices": "Highest device costs",
+    "forecast": "End-of-cycle forecast",
+    "compare": "Usage compared with last cycle",
+    "peers": "Compared with similar homes",
+    "plan": "Savings plan",
+    "standby": "Standby usage",
+    "watch": "Current watches",
+    "weather": "Weather at home",
+    "links": "Explore your home",
+    "fallback": "Try asking about devices, electricity costs, or savings."
+  },
+  "widget": {
+    "other": "Other devices",
+    "kwh": "{{value}} kWh",
+    "share": "{{value}} of this cycle’s cost.",
+    "tier": "Tier {{tier}} from {{date}}.",
+    "vsPrevious": "vs. last cycle",
+    "previous": "Last cycle",
+    "current": "This cycle",
+    "group": "{{count}} similar homes",
+    "perDay": "/ day",
+    "feels": "Feels like {{value}}°C"
+  },
+  "links": {
+    "bill": "Bill",
+    "money": "Electricity costs",
+    "stats": "Usage",
+    "stats_peers": "Similar homes",
+    "stats_standby": "Standby",
+    "plan": "Savings plan",
+    "alerts": "Alerts"
+  }
+}

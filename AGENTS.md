@@ -20,16 +20,17 @@ Open the matching doc first; it holds the rules and the reasons. The project ski
 fast. The skill column names the other skills to consult after the doc (shared ones, linked untracked from `~/.agents/skills-library` into `.claude/skills`; `.claude/sdlc.json` `skills` makes the agent load them before editing matching files); the doc wins
 when they differ.
 
-| Working on                                         | Read                                     | Skill                                            |
-| -------------------------------------------------- | ---------------------------------------- | ------------------------------------------------ |
-| Any area: find the right doc and the traps         | `.claude/skills/wattprint-base/SKILL.md` | `wattprint-base`                                 |
-| Feature folders, routes, imports, boundaries       | `docs/architecture.md`                   | `expo-project-structure`, `expo-router`          |
-| Data, HTTP, cache, query keys, offline             | `docs/data-fetching.md`                  | `expo-data-fetching`                             |
-| Components, composition, variants, vendored UI     | `docs/components.md`                     | `vercel-composition-patterns`, `gluestack-ui-v5` |
-| Styling, tokens, type, touch targets, a11y, motion | `docs/design-system.md`                  | `uniwind`, `expo-design-system`                  |
-| Client state, Zustand, MMKV, SecureStore, logout   | `docs/client-state.md`                   | none                                             |
-| Performance, lists, images, startup, bundle size   | `docs/performance.md`                    | `vercel-react-native-skills`                     |
-| Checking a change on a device                      | "Device verification" below              | `expo-dev-client`                                |
+| Working on                                         | Read                                     | Skill                                             |
+| -------------------------------------------------- | ---------------------------------------- | ------------------------------------------------- |
+| Any area: find the right doc and the traps         | `.claude/skills/wattprint-base/SKILL.md` | `wattprint-base`                                  |
+| Feature folders, routes, imports, boundaries       | `docs/architecture.md`                   | `expo-project-structure`, `expo-router`           |
+| Data, HTTP, cache, query keys, offline             | `docs/data-fetching.md`                  | `expo-data-fetching`                              |
+| Components, composition, variants, vendored UI     | `docs/components.md`                     | `vercel-composition-patterns`, `gluestack-ui-v5`  |
+| Styling, tokens, type, touch targets, a11y, motion | `docs/design-system.md`                  | `uniwind`, `expo-design-system`                   |
+| Client state, Zustand, MMKV, SecureStore, logout   | `docs/client-state.md`                   | none                                              |
+| Performance, lists, images, startup, bundle size   | `docs/performance.md`                    | `vercel-react-native-skills`                      |
+| Checking a change on a device                      | "Device verification" below              | `expo-dev-client`                                 |
+| Screen design references from real apps (Mobbin)   | `docs/design-system.md`                  | `mobbin:best-practices`, `mobbin:redesign-screen` |
 
 Work records: `docs/superpowers/HANDOFF.md` (gates, standing rules), `specs/`, `reports/`, `backlog/`.
 
@@ -79,7 +80,7 @@ Work records: `docs/superpowers/HANDOFF.md` (gates, standing rules), `specs/`, `
   `<feature>/queries.ts` (key factory + `queryOptions`), `hooks/`, `components/`, `screens/`, colocated tests; no barrel
   files; extract to shared only when a second feature needs it. Data rules and choices (staleTime,
   FlashList for a few hundred rows or more, placeholder from list rows): `docs/data-fetching.md`.
-- Routes: the tabs live in `src/app/(app)` (one folder per tab with its own `_layout.tsx` Stack) and are shown only to a
+- Routes: tab files are flat in `src/app/(app)/(tabs)`; detail screens are in the `(app)` Stack. Both are shown only to a
   signed-in user (`Stack.Protected` in the root layout); sign-in is in `src/app/(auth)`; the root layout exports
   `ErrorBoundary`; `+not-found.tsx` exists. User-visible strings use i18n keys (en and vi, same keys); error
   text is `selectable`.
@@ -112,5 +113,5 @@ Work records: `docs/superpowers/HANDOFF.md` (gates, standing rules), `specs/`, `
 - Application ids: `com.dafoggo.wattprint` (production, in `app.json`), `.dev` (development) and `.preview`
   suffixes added by `app.config.ts`. Local `pnpm android` installs `com.dafoggo.wattprint.dev`; use it for
   `adb` commands. The id is cheap to change only until the first `eas build`.
-- The first tab (`src/screens/home`) is the smart-home dashboard (mock data); the base checks (theme buttons, modal, sample
-  form, SecureStore) live in `src/screens/settings`.
+- The first tab is Đang dùng (`src/screens/now`). Theme and language controls live in `src/screens/settings`;
+  mock scenarios and the modal, sample form and SecureStore checks live in `src/screens/settings-dev`.

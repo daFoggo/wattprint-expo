@@ -17,7 +17,10 @@ Backend: external FastAPI (no Expo `+api` routes). The only backend call today i
   (null); a network failure or 5xx keeps the user signed in; a refresh that throws (offline, timeout) never fires
   `onSessionExpired` nor a second refresh. Sign-in primes the provider with its access token (verified:
   `src/lib/auth-service.test.ts`, `src/lib/session.test.ts`). The token calls use form bodies outside `createApiClient` (they are
-  the auth calls themselves). FastAPI errors use `{detail}`; Keycloak's `{error, error_description}` is mapped to `ApiError`.
+  the auth calls themselves). Sign-in sends `kc_idp_hint=google` only from the Google button (the email button shows Keycloak's
+  own page: sign-in, register, reset, verify) and always `ui_locales` = the app language (verified:
+  `src/lib/auth-client.test.ts`). A 409 with `code: account_deleting` has its own message
+  (`src/features/auth/auth-error.ts`). FastAPI errors use `{detail}`; Keycloak's `{error, error_description}` is mapped to `ApiError`.
 - Errors (`src/lib/errors.ts`): `ApiError` (FastAPI `{detail}` string or 422 list), `NetworkError`, `ContractError` (never retried). Throw; never return fallback data. `isRetryable` = network or 5xx.
 - One `<feature>/api.ts` calls the client and parses; `<feature>/queries.ts` holds the key factory and `queryOptions`; the key contains every variable `queryFn` uses.
 - Query defaults (`src/lib/query-client.ts`): `staleTime 30_000`, `retry` only if retryable and < 2, mutations never retry. Tune `staleTime` per query; do not default it to 0. The one exception is the profile query (`src/features/profile/queries.ts`), which sets 0 on purpose because the screen exists to check FastAPI (opinion on the default: with 0 a reopen or a detail opened from the list always refetches; an earlier emulator measurement of this was removed and not repeated).
