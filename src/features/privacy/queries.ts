@@ -1,25 +1,35 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import { mockResponse } from '@/lib/mock';
-
-import { disclosures, privacy } from './mock-data';
+import { fetchAiHome, fetchConsents, fetchHomePrivacy, fetchOutbound } from './api';
 
 export const privacyKeys = {
-  settings: () => ['privacy', 'settings'] as const,
-  disclosures: () => ['privacy', 'disclosures'] as const,
+  consents: () => ['privacy', 'consents'] as const,
+  outbound: () => ['privacy', 'outbound'] as const,
+  kept: () => ['privacy', 'kept'] as const,
+  aiHome: () => ['privacy', 'ai-home'] as const,
 };
 
-export const privacyQuery = () =>
+export const consentsQuery = () =>
   queryOptions({
-    queryKey: privacyKeys.settings(),
-    queryFn: () => mockResponse(() => privacy),
-    // Mock writes only live in the query cache.
-    staleTime: Infinity,
-    gcTime: Infinity,
+    queryKey: privacyKeys.consents(),
+    queryFn: ({ signal }) => fetchConsents(signal),
   });
 
-export const disclosuresQuery = () =>
+export const outboundQuery = () =>
   queryOptions({
-    queryKey: privacyKeys.disclosures(),
-    queryFn: () => mockResponse((scenario) => (scenario === 'empty' ? [] : disclosures)),
+    queryKey: privacyKeys.outbound(),
+    queryFn: ({ signal }) => fetchOutbound(signal),
+  });
+
+// Both home queries answer null when the user has no home.
+export const keptQuery = () =>
+  queryOptions({
+    queryKey: privacyKeys.kept(),
+    queryFn: ({ signal }) => fetchHomePrivacy(signal),
+  });
+
+export const aiHomeQuery = () =>
+  queryOptions({
+    queryKey: privacyKeys.aiHome(),
+    queryFn: ({ signal }) => fetchAiHome(signal),
   });

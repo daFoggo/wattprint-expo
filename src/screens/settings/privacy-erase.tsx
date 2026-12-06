@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -7,15 +6,16 @@ import { SegmentedControl } from '@/components/segmented-control';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
-import { privacyKeys } from '@/features/privacy/queries';
-import type { Privacy } from '@/features/privacy/schemas';
-import { MOCK_NOW } from '@/lib/mock';
+import { useEraseHistory } from '@/features/privacy/hooks/use-privacy-actions';
+import { privacyErrorKey } from '@/features/privacy/privacy-error';
 
 import { SettingsError } from './settings-controls';
 import { SettingsSheet } from './settings-sheet';
 
-// ISO dates compare as strings.
-const pastDate = z.iso.date().refine((value) => value <= MOCK_NOW.toISOString().slice(0, 10));
+// ISO dates compare as strings; today is the day in Vietnam (UTC+7).
+const pastDate = z.iso
+  .date()
+  .refine((value) => value <= new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10));
 
 export function EraseHistorySheet({
   onClose,
@@ -25,7 +25,7 @@ export function EraseHistorySheet({
   onErased: () => void;
 }) {
   const { t } = useTranslation();
-  const client = useQueryClient();
+  const erase = useEraseHistory();
   const [scope, setScope] = useState<'before' | 'all'>('before');
   const [date, setDate] = useState('');
   const [invalid, setInvalid] = useState(false);
@@ -39,21 +39,13 @@ export function EraseHistorySheet({
     setConfirming(true);
   }
 
-  function erase() {
-    client.setQueryData<Privacy>(
-      privacyKeys.settings(),
-      (data) =>
-        data && {
-          ...data,
-          kept: data.kept.map((row) => ({
-            ...row,
-            oldest:
-              scope === 'all' || row.oldest === null ? null : row.oldest < date ? date : row.oldest,
-          })),
-        },
-    );
-    onErased();
-    onClose();
+  function confirm() {
+    erase.mutate(scope === 'all' ? undefined : date, {
+      onSuccess: () => {
+        onErased();
+        onClose();
+      },
+    });
   }
 
   return (
@@ -66,9 +58,10 @@ export function EraseHistorySheet({
           <Text size="sm" className="text-muted-foreground">
             {t('privacy.noUndo')}
           </Text>
-          <Button variant="destructive" onPress={erase}>
+          <Button variant="destructive" isDisabled={erase.isPending} onPress={confirm}>
             <ButtonText>{t('privacy.confirmErase')}</ButtonText>
           </Button>
+          {erase.isError && <SettingsError>{t(privacyErrorKey(erase.error))}</SettingsError>}
         </>
       ) : (
         <>
