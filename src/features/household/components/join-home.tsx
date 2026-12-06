@@ -1,3 +1,4 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -5,48 +6,52 @@ import { View } from 'react-native';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
-import { useSetActiveHome } from '@/features/household/hooks/use-set-active-home';
-import { home } from '@/features/household/mock-data';
+import { acceptInvite } from '@/features/household/api';
+import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
+import { householdKeys } from '@/features/household/queries';
 
 export function JoinHome() {
   const { t } = useTranslation();
-  const setHome = useSetActiveHome();
+  const client = useQueryClient();
+  const errorText = useHomeErrorText();
   const [code, setCode] = useState('');
-  const [invalid, setInvalid] = useState(false);
+  const join = useMutation({
+    mutationFn: (value: string) => acceptInvite(value),
+    onSuccess: (home) => {
+      client.setQueryData(householdKeys.home, home);
+      void client.invalidateQueries({ queryKey: ['household'] });
+    },
+  });
 
-  function join() {
-    // shortcut: one local invite for the mock house, replace with the join endpoint.
-    if (code.toUpperCase() !== 'DEMO01') {
-      setInvalid(true);
-      return;
-    }
-    setHome({ ...home, role: 'member' });
+  function submit() {
+    const trimmed = code.trim();
+    if (trimmed && !join.isPending) join.mutate(trimmed);
   }
 
   return (
     <View className="w-full gap-3">
-      <Input isInvalid={invalid}>
+      <Input isInvalid={join.isError}>
         <InputField
           aria-label={t('noHome.code')}
           autoCapitalize="characters"
           autoCorrect={false}
-          maxLength={6}
+          maxLength={32}
           onChangeText={(value) => {
             setCode(value);
-            setInvalid(false);
+            if (join.isError) join.reset();
           }}
-          onSubmitEditing={join}
+          onSubmitEditing={submit}
           placeholder={t('noHome.code')}
           returnKeyType="go"
           value={code}
         />
       </Input>
-      {invalid && (
+      {join.isError && (
         <Text selectable size="sm" className="text-destructive" accessibilityLiveRegion="polite">
-          {t('noHome.invalid')}
+          {errorText(join.error)}
         </Text>
       )}
-      <Button onPress={join}>
+      <Button onPress={submit} isDisabled={join.isPending}>
         <ButtonText>{t('noHome.join')}</ButtonText>
       </Button>
     </View>

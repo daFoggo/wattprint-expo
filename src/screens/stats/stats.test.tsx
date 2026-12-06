@@ -17,6 +17,7 @@ import { Peers } from './peers';
 import { Rooms } from './rooms';
 import { Standby } from './standby';
 
+jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 jest.mock('uniwind', () => ({
   ...jest.requireActual('uniwind'),
@@ -37,6 +38,7 @@ const home: Home = {
   detail: 'hourly',
   isDemo: false,
   province: null,
+  profile: { type: null, area: null, occupants: null, billingDay: 1 },
 };
 
 let client: QueryClient;

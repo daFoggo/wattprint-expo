@@ -14,6 +14,7 @@ import { Plan } from './index';
 import { PlanHistory } from './history';
 import { PlanRecord } from './record';
 
+jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn(), replace: jest.fn() },
 }));
@@ -53,6 +54,7 @@ async function renderPlan(node: ReactNode, data = draft, role: 'owner' | 'viewer
     detail: 'hourly',
     isDemo: role === 'viewer',
     province: null,
+    profile: { type: null, area: null, occupants: null, billingDay: 1 },
   });
   client.setQueryData(planKeys.current(), data);
   client.setQueryData(planKeys.history, planHistory);

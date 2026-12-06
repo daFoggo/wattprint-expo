@@ -17,6 +17,7 @@ import { planKeys } from '@/features/plan/queries';
 import { DeviceDetail } from './detail';
 import { Devices } from './index';
 
+jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({
   router: { dismissTo: jest.fn(), push: jest.fn() },
 }));

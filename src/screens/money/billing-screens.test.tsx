@@ -10,10 +10,13 @@ import { planQuery } from '@/features/plan/queries';
 import { i18n } from '@/i18n';
 import { Bill } from '@/screens/bill';
 import { BillHistory } from '@/screens/bill/history';
+import { dailyHome, home, viewerHome } from '@/features/household/mock-data';
+import { householdKeys } from '@/features/household/queries';
 import { useMockScenarioStore, type MockScenario } from '@/stores/mock-scenario-store';
 
 import { Money } from './index';
 
+jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), canGoBack: jest.fn() } }));
 jest.mock('@/screens/app-header/header-actions', () => ({ HeaderActions: () => null }));
 jest.mock('@/screens/no-home', () => {
@@ -40,6 +43,17 @@ afterEach(() => {
 
 function renderScreen(Screen: typeof Money, scenario: MockScenario = 'normal') {
   useMockScenarioStore.getState().setScenario(scenario);
+  // The home comes from the API; these tests pick it with the dev scenario.
+  client.setQueryData(
+    householdKeys.home,
+    scenario === 'noHome'
+      ? null
+      : scenario === 'viewer'
+        ? viewerHome
+        : scenario === 'daily'
+          ? dailyHome
+          : home,
+  );
   return render(
     <QueryClientProvider client={client}>
       <GluestackUIProvider>

@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -20,8 +21,9 @@ import { useChat } from '@/features/copilot/hooks/use-chat';
 import { demoQuestionId } from '@/features/copilot/mock-data';
 import { suggestions } from '@/features/copilot/replies';
 import type { Conversation, Message } from '@/features/copilot/schemas';
+import { useSetConsent } from '@/features/privacy/hooks/use-privacy-actions';
+import { consentsQuery } from '@/features/privacy/queries';
 import { HeaderActions } from '@/screens/app-header/header-actions';
-import { useMockScenarioStore } from '@/stores/mock-scenario-store';
 
 import { AnswerCard, ChatBubble } from './chat-thread';
 import { ConversationSheet, WappiSheet } from './conversation-sheet';
@@ -39,7 +41,10 @@ export function WappiWorkspace({ conversations }: { conversations: Conversation[
   const { messages, send, isReplying } = useChat(thread.id);
   const [draft, setDraft] = useState('');
   const [sheet, setSheet] = useState<Sheet>();
-  const setConsent = useMockScenarioStore((state) => state.setWappiConsent);
+  // The real consent (PUT /users/me/consents/wappi), the same one Privacy shows.
+  const consents = useQuery(consentsQuery());
+  const grant = useSetConsent();
+  const wappiGranted = consents.data?.some((c) => c.purpose === 'wappi' && c.granted) ?? false;
   const scroll = useRef<ScrollViewInstance>(null);
   const close = () => setSheet(undefined);
 
@@ -50,8 +55,13 @@ export function WappiWorkspace({ conversations }: { conversations: Conversation[
 
   function sendQuestion(value: string) {
     const question = value.trim();
-    if (!question || isReplying) return;
-    if (!useMockScenarioStore.getState().wappiConsent) {
+    if (!question || isReplying || consents.isPending) return;
+    // Unknown consent is not "not granted": retry the read instead of asking again.
+    if (consents.isError) {
+      void consents.refetch();
+      return;
+    }
+    if (!wappiGranted) {
       show({ kind: 'consent', question });
       return;
     }
@@ -204,11 +214,19 @@ export function WappiWorkspace({ conversations }: { conversations: Conversation[
               <ButtonText>{t('wappi.consent.decline')}</ButtonText>
             </Button>
             <Button
-              onPress={() => {
-                setConsent(true);
-                sendQuestion(sheet.question);
-                close();
-              }}
+              isDisabled={grant.isPending}
+              onPress={() =>
+                grant.mutate(
+                  { purpose: 'wappi', granted: true },
+                  {
+                    onSuccess: () => {
+                      send(sheet.question);
+                      setDraft('');
+                      close();
+                    },
+                  },
+                )
+              }
             >
               <ButtonText>{t('wappi.consent.accept')}</ButtonText>
             </Button>

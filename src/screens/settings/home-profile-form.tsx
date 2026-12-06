@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -7,14 +7,11 @@ import { Button, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
+import { updateHome } from '@/features/household/api';
+import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
 import { useSetActiveHome } from '@/features/household/hooks/use-set-active-home';
-import { householdKeys } from '@/features/household/queries';
-import {
-  homeProfileSchema,
-  type Home,
-  type HomeProfile,
-  type HouseholdSettings,
-} from '@/features/household/schemas';
+import { provincesQuery } from '@/features/household/queries';
+import { homeProfileSchema, type Home } from '@/features/household/schemas';
 
 import { SettingsError, SettingsRow, SettingsStatus } from './settings-controls';
 import { SettingsSheet } from './settings-sheet';
@@ -28,18 +25,13 @@ function optionalNumber(value: string) {
   return value.trim() === '' ? null : Number(value.trim().replace(',', '.'));
 }
 
-export function HomeProfileForm({
-  home,
-  profile,
-  openProvince,
-}: {
-  home: Home;
-  profile: HomeProfile;
-  openProvince: () => void;
-}) {
+export function HomeProfileForm({ home, openProvince }: { home: Home; openProvince: () => void }) {
+  const { profile } = home;
   const { t } = useTranslation();
-  const client = useQueryClient();
+  const provinces = useQuery(provincesQuery()).data;
   const setHome = useSetActiveHome();
+  const errorText = useHomeErrorText();
+  const update = useMutation({ mutationFn: updateHome });
   const [draft, setDraft] = useState({
     name: home.name,
     area: profile.area?.toString() ?? '',
@@ -66,13 +58,23 @@ export function HomeProfileForm({
     );
     setInvalid(errors);
     if (errors.length || !result.success) return;
-    setHome({ ...home, name });
-    client.setQueryData<HouseholdSettings>(
-      householdKeys.settings(home.id),
-      (data) => data && { ...data, profile: result.data },
+    setSaved(false);
+    update.mutate(
+      {
+        name,
+        home_type: result.data.type,
+        floor_area_m2: result.data.area?.toString() ?? null,
+        occupants: result.data.occupants,
+        billing_cycle_day: result.data.billingDay,
+      },
+      {
+        onSuccess: (updated) => {
+          setHome(updated);
+          setDraft({ ...draft, name: updated.name });
+          setSaved(true);
+        },
+      },
     );
-    setDraft({ ...draft, name });
-    setSaved(true);
   }
 
   return (
@@ -108,11 +110,12 @@ export function HomeProfileForm({
       </SettingsRow>
       <SettingsRow label={t('household.province')} onPress={openProvince}>
         <Text size="sm" className="text-muted-foreground">
-          {home.province ?? t('household.unset')}
+          {provinces?.find((p) => p.code === home.province)?.name ?? t('household.unset')}
         </Text>
       </SettingsRow>
       {saved && <SettingsStatus>{t('household.saved')}</SettingsStatus>}
-      <Button onPress={save}>
+      {update.isError && <SettingsError>{errorText(update.error)}</SettingsError>}
+      <Button onPress={save} isDisabled={update.isPending}>
         <ButtonText>{t('settingsHub.save')}</ButtonText>
       </Button>
       {pickingType && (

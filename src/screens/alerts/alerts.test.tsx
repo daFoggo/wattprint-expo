@@ -19,6 +19,7 @@ import { HeaderActions } from '@/screens/app-header/header-actions';
 import { Alerts } from './index';
 import { NewAlert } from './new';
 
+jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true },
 }));
@@ -31,6 +32,7 @@ const home: Home = {
   detail: 'hourly',
   isDemo: false,
   province: null,
+  profile: { type: null, area: null, occupants: null, billingDay: 1 },
 };
 
 const anomaly = alerts.alerts[0];

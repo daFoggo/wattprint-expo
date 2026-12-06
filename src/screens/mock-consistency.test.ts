@@ -5,7 +5,6 @@ import { costOf } from '@/features/billing/bill-selectors';
 import { currentBillQuery, pastBillsQuery } from '@/features/billing/queries';
 import { deviceQuery, devicesQuery } from '@/features/devices/queries';
 import { peersQuery, seriesQuery, standbyQuery } from '@/features/energy/queries';
-import { homeQuery } from '@/features/household/queries';
 import { planHistoryQuery, planKeys, planQuery, planRecordQuery } from '@/features/plan/queries';
 import { ApiError } from '@/lib/errors';
 import { useMockScenarioStore } from '@/stores/mock-scenario-store';
@@ -18,8 +17,7 @@ afterEach(() => {
 });
 
 test('meter, device and bill figures describe the same home and period', async () => {
-  const [home, bill, devices, history, month, day] = await Promise.all([
-    client.query(homeQuery()),
+  const [bill, devices, history, month, day] = await Promise.all([
     client.query(currentBillQuery()),
     client.query(devicesQuery()),
     client.query(pastBillsQuery()),
@@ -27,7 +25,6 @@ test('meter, device and bill figures describe the same home and period', async (
     client.query(seriesQuery('day')),
   ]);
 
-  expect(home?.name).toBe('Thảo Điền');
   expect(devices.reduce((sum, device) => sum + device.periodKwh, 0)).toBeCloseTo(bill.kwhToDate);
   expect(devices.reduce((sum, device) => sum + device.todayKwh, 0)).toBeCloseTo(day.totalKwh);
   expect(month.totalKwh).toBeCloseTo(bill.kwhToDate);
@@ -81,11 +78,7 @@ test('alerts and plans reference known devices, and history records are individu
 
 test('daily strips device telemetry while preserving the daily totals', async () => {
   useMockScenarioStore.getState().setScenario('daily');
-  const [home, devices] = await Promise.all([
-    client.query(homeQuery()),
-    client.query(devicesQuery()),
-  ]);
-  expect(home).toMatchObject({ detail: 'daily' });
+  const devices = await client.query(devicesQuery());
   expect(devices.every(({ on, watts }) => on === null && watts === null)).toBe(true);
   const detail = await client.query(deviceQuery(devices[0].id));
   expect(detail).toMatchObject({ on: null, watts: null, power24h: [], cycles: [] });
@@ -94,32 +87,19 @@ test('daily strips device telemetry while preserving the daily totals', async ()
   expect(detail.dailyKwh.find(({ date }) => date === '2026-12-05')?.kwh).toBe(detail.todayKwh);
 });
 
-test.each([
-  ['noHome', null],
-  ['viewer', { role: 'viewer', isDemo: true }],
-] as const)('home reflects the %s scenario', async (scenario, expected) => {
-  useMockScenarioStore.getState().setScenario(scenario);
-  const home = await client.query(homeQuery());
-  if (expected === null) expect(home).toBeNull();
-  else expect(home).toMatchObject(expected);
-});
-
 test('empty is a resolved scenario without measurements, alerts or plan history', async () => {
   useMockScenarioStore.getState().setScenario('empty');
-  const [home, bill, devices, energy, peers, standby, inbox, plan, history, bills] =
-    await Promise.all([
-      client.query(homeQuery()),
-      client.query(currentBillQuery()),
-      client.query(devicesQuery()),
-      client.query(seriesQuery('day')),
-      client.query(peersQuery()),
-      client.query(standbyQuery()),
-      client.query(alertsQuery()),
-      client.query(planQuery()),
-      client.query(planHistoryQuery()),
-      client.query(pastBillsQuery()),
-    ]);
-  expect(home).not.toBeNull();
+  const [bill, devices, energy, peers, standby, inbox, plan, history, bills] = await Promise.all([
+    client.query(currentBillQuery()),
+    client.query(devicesQuery()),
+    client.query(seriesQuery('day')),
+    client.query(peersQuery()),
+    client.query(standbyQuery()),
+    client.query(alertsQuery()),
+    client.query(planQuery()),
+    client.query(planHistoryQuery()),
+    client.query(pastBillsQuery()),
+  ]);
   expect(bill).toMatchObject({ kwhToDate: 0, costToDate: 0, missingData: true });
   expect(devices).toEqual([]);
   expect(energy).toEqual({ points: [], previous: [], totalKwh: 0, previousKwh: 0 });

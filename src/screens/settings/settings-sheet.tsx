@@ -20,7 +20,7 @@ export function SettingsSheet({
     <Actionsheet isOpen onClose={onClose}>
       <ActionsheetBackdrop />
       <ActionsheetContent accessibilityLabel={title}>
-        <View className="w-full shrink gap-3">
+        <View testID="settings-sheet" className="w-full shrink gap-3">
           <Heading size="md" accessibilityRole="header">
             {title}
           </Heading>

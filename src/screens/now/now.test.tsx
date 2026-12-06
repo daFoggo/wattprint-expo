@@ -3,6 +3,8 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { dailyHome, home, viewerHome } from '@/features/household/mock-data';
+import { householdKeys } from '@/features/household/queries';
 import { plan } from '@/features/plan/mock-data';
 import { planQuery } from '@/features/plan/queries';
 import { i18n } from '@/i18n';
@@ -10,6 +12,7 @@ import { useMockScenarioStore, type MockScenario } from '@/stores/mock-scenario-
 
 import { Now } from './index';
 
+jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('@/screens/app-header/header-actions', () => ({ HeaderActions: () => null }));
 jest.mock('@/screens/no-home', () => ({
@@ -24,6 +27,17 @@ function renderNow(scenario: MockScenario = 'normal', cachedPlan?: typeof plan) 
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
   });
+  // The home comes from the API; these tests pick it with the dev scenario.
+  client.setQueryData(
+    householdKeys.home,
+    scenario === 'noHome'
+      ? null
+      : scenario === 'viewer'
+        ? viewerHome
+        : scenario === 'daily'
+          ? dailyHome
+          : home,
+  );
   if (cachedPlan) client.setQueryData(planQuery().queryKey, cachedPlan);
   return render(
     <QueryClientProvider client={client}>

@@ -1,32 +1,74 @@
 import { z } from 'zod';
 
+export const homeProfileSchema = z.object({
+  type: z.enum(['apartment', 'house', 'other']).nullable(),
+  // The backend keeps two decimals; a tolerance because 72.57 * 100 is not an integer in floats.
+  area: z
+    .number()
+    .min(1)
+    .max(10_000)
+    .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6)
+    .nullable(),
+  occupants: z.number().int().min(1).max(30).nullable(),
+  billingDay: z.number().int().min(1).max(28),
+});
+export type HomeProfile = z.infer<typeof homeProfileSchema>;
+
 export const homeSchema = z.object({
   id: z.string(),
   name: z.string(),
   role: z.enum(['owner', 'member', 'viewer']),
   detail: z.enum(['hourly', 'daily']),
   isDemo: z.boolean(),
-  province: z.string().nullable(),
+  province: z.string().nullable(), // province code
+  profile: homeProfileSchema,
 });
 export type Home = z.infer<typeof homeSchema>;
 
-export const homeProfileSchema = z.object({
-  type: z.enum(['apartment', 'house', 'other']).nullable(),
-  area: z.number().min(1).max(10_000).nullable(),
-  occupants: z.number().int().min(1).max(30).nullable(),
-  billingDay: z.number().int().min(1).max(28),
-});
-export type HomeProfile = z.infer<typeof homeProfileSchema>;
+export type Member = { id: string; name: string; role: 'owner' | 'member'; detail: Home['detail'] };
 
-export const householdSettingsSchema = z.object({
-  profile: homeProfileSchema,
-  members: z.array(
-    z.object({
-      id: z.string(),
-      name: z.string(),
-      role: z.enum(['owner', 'member']),
-      detail: homeSchema.shape.detail,
-    }),
-  ),
+// Backend HomeRead (snake_case).
+export const homeReadSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  role: homeSchema.shape.role,
+  detail: z.enum(['full', 'daily']),
+  province_code: z.string().nullish(),
+  home_type: homeProfileSchema.shape.type.nullish(),
+  floor_area_m2: z.union([z.string(), z.number()]).nullish(), // Decimal arrives as a string
+  occupants: z.number().nullish(),
+  billing_cycle_day: z.number(),
 });
-export type HouseholdSettings = z.infer<typeof householdSettingsSchema>;
+
+export const toDetail = (detail: 'full' | 'daily') => (detail === 'full' ? 'hourly' : 'daily');
+
+export const toHome = (read: z.infer<typeof homeReadSchema>): Home => ({
+  id: read.id,
+  name: read.name,
+  role: read.role,
+  detail: toDetail(read.detail),
+  // Same rule as the web app: a viewer only ever sees a demo home.
+  isDemo: read.role === 'viewer',
+  province: read.province_code ?? null,
+  profile: {
+    type: read.home_type ?? null,
+    area: read.floor_area_m2 == null ? null : Number(read.floor_area_m2),
+    occupants: read.occupants ?? null,
+    billingDay: read.billing_cycle_day,
+  },
+});
+
+export const demoHomeOptionSchema = z.object({ key: z.string(), name: z.string() });
+export type DemoHomeOption = z.infer<typeof demoHomeOptionSchema>;
+
+export const memberReadSchema = z.object({
+  user_id: z.string(),
+  name: z.string().nullish(),
+  email: z.string().nullish(),
+  role: z.enum(['owner', 'member']),
+  detail: z.enum(['full', 'daily']),
+});
+export const inviteSchema = z.object({ code: z.string(), expires_at: z.string() });
+
+export const provinceSchema = z.object({ code: z.string(), name: z.string() });
+export type Province = z.infer<typeof provinceSchema>;

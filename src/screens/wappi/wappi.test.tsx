@@ -6,22 +6,28 @@ import { conversationsQuery } from '@/features/copilot/queries';
 import { replyTo, suggestions } from '@/features/copilot/replies';
 import { home, viewerHome } from '@/features/household/mock-data';
 import { homeQuery } from '@/features/household/queries';
+import { consentsQuery } from '@/features/privacy/queries';
 import { i18n } from '@/i18n';
+import { apiClient } from '@/lib/session';
 import labels from '@/i18n/locales/areas/wappi.en.json';
 import { useMockScenarioStore } from '@/stores/mock-scenario-store';
 
 import { Wappi } from './index';
 
+jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('@/screens/app-header/header-actions', () => ({ HeaderActions: () => null }));
 jest.mock('@/screens/no-home', () => ({ NoHome: () => null }));
 jest.mock('expo-router', () => ({ Link: 'Link' }));
 
 beforeEach(async () => {
   await i18n.changeLanguage('en');
-  useMockScenarioStore.setState({ scenario: 'normal', wappiConsent: false });
+  useMockScenarioStore.setState({ scenario: 'normal' });
+  jest.mocked(apiClient.request).mockResolvedValue({ purpose: 'wappi', granted: true });
 });
 
-async function openWappi(options: { withHistory?: boolean; viewer?: boolean } = {}) {
+async function openWappi(
+  options: { withHistory?: boolean; viewer?: boolean; consentsLoading?: boolean } = {},
+) {
   const client = new QueryClient({
     defaultOptions: {
       queries: { staleTime: Infinity, gcTime: Infinity },
@@ -29,6 +35,9 @@ async function openWappi(options: { withHistory?: boolean; viewer?: boolean } = 
     },
   });
   client.setQueryData(homeQuery().queryKey, options.viewer ? viewerHome : home);
+  if (!options.consentsLoading) {
+    client.setQueryData(consentsQuery().queryKey, [{ purpose: 'wappi', granted: false }]);
+  }
   client.setQueryData(
     conversationsQuery().queryKey,
     options.withHistory
@@ -70,7 +79,10 @@ test('waits for consent, keeps a declined draft, and replies after 800 ms', asyn
     expect(screen.getByLabelText(labels.composer).props.value).toBe(suggestions[0].en);
     await press(labels.send);
     await press(labels.consent.accept);
-    expect(useMockScenarioStore.getState().wappiConsent).toBe(true);
+    expect(apiClient.request).toHaveBeenCalledWith(
+      '/users/me/consents/wappi',
+      expect.objectContaining({ method: 'PUT', body: { granted: true } }),
+    );
     expect(screen.queryByTestId('widget-devices')).toBeNull();
     await act(() => jest.advanceTimersByTimeAsync(799));
     expect(screen.queryByTestId('widget-devices')).toBeNull();
@@ -79,6 +91,15 @@ test('waits for consent, keeps a declined draft, and replies after 800 ms', asyn
   } finally {
     jest.useRealTimers();
   }
+});
+
+test('does not ask for consent again while the consents are still loading', async () => {
+  jest.mocked(apiClient.request).mockReturnValue(new Promise(() => {}));
+  await openWappi({ consentsLoading: true });
+  await fireEvent.changeText(screen.getByLabelText(labels.composer), suggestions[0].en);
+  await press(labels.send);
+  expect(screen.queryByText(labels.consent.title)).toBeNull();
+  expect(screen.getByLabelText(labels.composer).props.value).toBe(suggestions[0].en);
 });
 
 test('restores a deleted conversation within 5 seconds, then expires a later deletion', async () => {
