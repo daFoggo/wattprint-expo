@@ -196,6 +196,12 @@ Auth is Keycloak (OIDC authorization code + PKCE in the system browser, public c
   storage built in `src/lib/auth-client.ts`. The realm has rotation on; a rotated token is saved
   before the new access token is returned (kept in memory and rewritten later if the save fails), and refreshes are single-flight. A 400 `invalid_grant` from the token endpoint
   removes it; a network error or 5xx keeps it.
+- **Demo guest flag**: SecureStore key `wattprint.refresh-token-guest`, next to the token. A guest's refresh token belongs to
+  the account service (`POST /demo/guest/refresh` and `/demo/guest/logout`, which hold the client secret and refuse non-guest
+  tokens), every other one to Keycloak; the flag picks the endpoint, also after a restart. A guest is recognised in the UI by its
+  email domain `guest.wattprint.local` (`isGuestEmail`), like the web dashboard; Home settings hides the invite-code form and Account hides the Keycloak rows for it (verified: `src/screens/settings/settings.test.tsx`).
+- **Account actions** (`kc_action`: edit profile, password, 2FA): a new browser round trip without `prompt=login`; the new
+  tokens are kept only when their `sub` equals the current session's, otherwise they are revoked (`runAction`).
 - **Access token** (15 min, Keycloak): memory only, in `createTokenProvider` (`src/lib/auth-token.ts`); never persisted or logged.
 - **Session status**: `src/stores/auth-store.ts`, an in-memory Zustand store (`unknown | signedIn | signedOut`, optional user),
   never persisted. `bootstrapAuth` (`src/lib/session.ts`, started by `useSessionGate`) sets `signedIn` when a refresh token is

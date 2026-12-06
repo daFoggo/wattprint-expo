@@ -9,8 +9,12 @@ EAS config (no builds yet) and GitHub Actions CI.
 
 The app has five tabs: **Now**, **Money**, **Wappi**, **Stats** and **Devices**.
 Sign-in is real: Keycloak with Google or email (register, password reset and verification on Keycloak's pages; `src/lib/auth-service.ts`), then a profile read from `GET /users/me` (served by the backend's account service behind its Envoy gateway)
-(`src/features/profile`). That is the only backend call. Settings holds theme, language and sign-out controls.
-The dev-only `/settings/dev` route selects mock scenarios and holds the modal, sample form and secure storage checks.
+(`src/features/profile`). Real backend calls: the profile, account actions (edit profile, password and 2FA through Keycloak `kc_action`,
+account deletion `DELETE /users/me`), the home and its members and invite codes (`src/features/household`), the demo
+homes and the read-only demo guest session without an account (`POST /demo/homes/{key}/guest/mobile`, refreshed and closed through
+`/demo/guest/*`; the app keeps no secret), and Privacy with its JSON export (`src/features/privacy`). Energy, billing, devices, alerts,
+plan and Wappi chat are still mock data.
+The dev-only `/settings/dev` route selects mock scenarios (they only affect those mock screens) and holds the modal, sample form and secure storage checks.
 
 ## Requirements
 
@@ -105,10 +109,10 @@ app.config.ts, app.json, eas.json, metro.config.js, eslint.config.js, jest.setup
 ## Environment
 
 `src/env.ts` validates `EXPO_PUBLIC_APP_ENV` (`development` | `preview` | `production`, default
-`development`) and optional `EXPO_PUBLIC_API_URL` (the Envoy gateway, with the `/api/v1` prefix, default `https://api.wattprint.ptitai.org/api/v1`) and
-`EXPO_PUBLIC_KEYCLOAK_URL` (the Keycloak realm URL, default `https://auth.wattprint.ptitai.org/realms/wattprint`; it must equal the
+`development`) and optional `EXPO_PUBLIC_API_URL` (the Envoy gateway, with the `/api/v1` prefix, default `https://api-wattprint.ript.vn/api/v1`) and
+`EXPO_PUBLIC_KEYCLOAK_URL` (the Keycloak realm URL, default `https://auth-wattprint.ript.vn/realms/wattprint`; it must equal the
 API's `KEYCLOAK_ISSUER`, so set both only for a local stack with its own issuer) and `EXPO_PUBLIC_LANDING_URL` (terms and
-privacy links on sign-in, default `https://wattprint.ptitai.org`) at startup. `EXPO_PUBLIC_*` values are inlined into the
+privacy links on sign-in, default `https://wattprint-web.vercel.app`) at startup. `EXPO_PUBLIC_*` values are inlined into the
 bundle and are never secret. Read them only through static dot access (`process.env.EXPO_PUBLIC_X`),
 as `src/env.ts` does; destructuring or bracket access is not inlined.
 

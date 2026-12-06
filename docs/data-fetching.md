@@ -1,13 +1,13 @@
 # Data fetching
 
-Backend: external FastAPI (no Expo `+api` routes). The only backend call today is `GET /users/me` (`src/features/profile/api.ts`), plus the Keycloak token endpoints. Sources and claim labels: `docs/superpowers/specs/2026-10-25-data-architecture-design.md`.
+Backend: external FastAPI (no Expo `+api` routes). Real calls: the profile and account deletion (`src/features/profile/api.ts`), the home, members, invites and demo homes (`src/features/household/api.ts`), consents, the outbound log, retention, history erase and the export (`src/features/privacy/api.ts`, `export.ts`), the demo guest endpoints (`src/lib/auth-service.ts`), plus the Keycloak token endpoints; the other features still answer from `mockResponse`. Backend refusals carry a stable `code` next to `detail`: read it with `errorCode` (`src/lib/errors.ts`), never match the English text. Sources and claim labels: `docs/superpowers/specs/2026-10-25-data-architecture-design.md`.
 
 ## Rules
 
 - All HTTP goes through `createApiClient` (`src/lib/http.ts`): Zod `schema` per call, timeout via AbortController linked to TanStack's `signal`, single-flight 401 refresh (retry once, re-read the token so a late 401 does not refresh twice), `onSessionExpired` when a refresh yields no token (once per refresh) or the retried request still gets 401. `auth: false` requests (login, the refresh call itself) send no token and never refresh. Never put tokens in URLs (the `onRequest` hook logs paths).
 - Auth: Keycloak issues the tokens (`src/lib/auth-service.ts`: authorization code + PKCE, the browser step is injected from
   `src/lib/auth-client.ts` with `expo-auth-session`; realm URL `EXPO_PUBLIC_KEYCLOAK_URL`, default
-  `https://auth.wattprint.ptitai.org/realms/wattprint` (the API's issuer); redirect `<scheme>://auth`, one scheme per build
+  `https://auth-wattprint.ript.vn/realms/wattprint` (the API's issuer); redirect `<scheme>://auth`, one scheme per build
   (`wattprint`, `wattprint-dev`, `wattprint-preview`: `scripts/app-identity.js`),
   kept out of the router by `src/app/+native-intent.tsx`). The access token (RS256, 15 min) is the Bearer token for FastAPI
   (`EXPO_PUBLIC_API_URL`); the API client gets it from `fetchApiToken` (the service's `refreshAccessToken`) through
