@@ -3,6 +3,17 @@
   "code": "Mã mời",
   "join": "Vào nhà",
   "invalid": "Mã mời không đúng.",
+  "rateLimited": "Thử quá nhiều lần. Hãy thử lại sau.",
+  "alreadyHasHome": "Bạn đã thuộc một nhà.",
+  "guestCannotJoin": "Khách demo không vào nhà được. Hãy đăng nhập bằng tài khoản của bạn.",
+  "homeClosing": "Nhà này đang bị xoá.",
+  "demoNotForMembers": "Bạn đã thuộc một nhà nên không xem được nhà demo.",
+  "demoNotFound": "Nhà demo này không còn nữa.",
+  "readOnly": "Nhà này chỉ để xem.",
+  "ownerOnly": "Chỉ chủ nhà mới đổi được thông tin nhà.",
+  "retry": "Không có kết nối. Hãy thử lại.",
+  "failed": "Có lỗi xảy ra. Hãy thử lại.",
   "viewDemo": "Xem nhà demo",
-  "chooseDemo": "Chọn nhà demo"
+  "chooseDemo": "Chọn nhà demo",
+  "loadingDemo": "Đang tải nhà demo..."
 }

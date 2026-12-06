@@ -10,5 +10,7 @@
   "confirm": "Confirm deletion",
   "homeHasMembers": "Remove other home members first.",
   "retry": "Could not delete. Try again.",
-  "deleting": "Account deletion in progress"
+  "deleting": "Account deletion in progress",
+  "actionFailed": "Could not finish. Try again.",
+  "actionMismatch": "The browser is signed in as someone else. Sign out there and try again."
 }

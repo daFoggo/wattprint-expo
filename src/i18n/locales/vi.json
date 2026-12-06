@@ -55,7 +55,10 @@
       "emailTaken": "Email này thuộc về một tài khoản khác",
       "inactiveUser": "Tài khoản này đã bị vô hiệu hóa",
       "accountDeleting": "Tài khoản đang được xóa. Việc này xong sau ít phút.",
-      "openPage": "Không mở được trang. Hãy thử lại."
+      "openPage": "Không mở được trang. Hãy thử lại.",
+      "demoFull": "Bản demo đang đầy. Thử lại sau.",
+      "demoBusy": "Thử quá nhiều lần. Chờ một phút.",
+      "demoDown": "Chưa dùng được bản demo. Thử lại."
     },
     "signIn": {
       "title": "Chào mừng trở lại",

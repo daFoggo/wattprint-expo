@@ -33,16 +33,18 @@
   "confirmChats": "Xoá vĩnh viễn",
   "chatsDeleted": "Đã xoá trò chuyện.",
   "export": "Xuất dữ liệu",
-  "exported": "Bản demo: chưa tạo tệp nào.",
+  "exported": "Đã xuất dữ liệu.",
   "ai": "AI dùng dữ liệu thế nào",
   "aiDevices": "Máy chủ WattPrint tự nhận ra thiết bị.",
   "aiTraining": "Mô hình học từ dữ liệu công khai.",
   "aiWappi": "Wappi gửi câu hỏi tới AI bên ngoài.",
   "aiMask": "Số điện thoại, email, thẻ được che.",
   "logEmpty": "Chưa gửi gì ra ngoài",
-  "kinds": {
-    "question": "Câu hỏi và số liệu",
-    "speech": "Giọng nói",
-    "mail": "Địa chỉ email"
+  "exportFailed": "Chưa xuất được. Thử lại nhé.",
+  "logMissing": "Một số dịch vụ chưa trả lời, danh sách có thể chưa đủ.",
+  "errors": {
+    "forbidden": "Bạn chỉ xem được nhà này.",
+    "noHome": "Hãy vào một nhà trước.",
+    "failed": "Chưa lưu được. Thử lại nhé."
   }
 }

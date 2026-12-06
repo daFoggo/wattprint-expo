@@ -10,5 +10,7 @@
   "confirm": "Xác nhận xoá",
   "homeHasMembers": "Hãy gỡ các thành viên khác trước.",
   "retry": "Chưa xoá được. Thử lại.",
-  "deleting": "Đang xoá tài khoản"
+  "deleting": "Đang xoá tài khoản",
+  "actionFailed": "Chưa xong. Thử lại.",
+  "actionMismatch": "Trình duyệt đang đăng nhập tài khoản khác. Hãy đăng xuất ở đó rồi thử lại."
 }

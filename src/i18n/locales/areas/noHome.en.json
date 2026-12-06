@@ -3,6 +3,17 @@
   "code": "Invite code",
   "join": "Join home",
   "invalid": "Invalid invite code.",
+  "rateLimited": "Too many attempts. Try again later.",
+  "alreadyHasHome": "You already belong to a home.",
+  "guestCannotJoin": "Demo guests cannot join a home. Sign in with your own account.",
+  "homeClosing": "This home is being deleted.",
+  "demoNotForMembers": "You belong to a home, so you cannot view a demo home.",
+  "demoNotFound": "This demo home no longer exists.",
+  "readOnly": "This home is read-only.",
+  "ownerOnly": "Only the owner can change the home.",
+  "retry": "No connection. Try again.",
+  "failed": "Something went wrong. Try again.",
   "viewDemo": "View a demo home",
-  "chooseDemo": "Choose a demo home"
+  "chooseDemo": "Choose a demo home",
+  "loadingDemo": "Loading demo homes..."
 }
