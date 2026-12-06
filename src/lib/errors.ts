@@ -47,6 +47,29 @@ export function isRetryable(error: unknown): boolean {
   return error instanceof ApiError && error.status >= 500;
 }
 
+// The backend's own errors carry a stable `code` next to the English `detail`; undefined for anything else.
+export function errorCode(error: unknown): string | undefined {
+  if (!(error instanceof ApiError)) return undefined;
+  const code = (error.body as { code?: unknown } | null | undefined)?.code;
+  return typeof code === 'string' ? code : undefined;
+}
+
+// 404 `home_not_found`: the user has no home yet, which is data (null), not a failure.
+export async function orNoHome<T>(request: Promise<T>): Promise<T | null> {
+  try {
+    return await request;
+  } catch (error) {
+    if (
+      error instanceof ApiError &&
+      error.status === 404 &&
+      errorCode(error) === 'home_not_found'
+    ) {
+      return null;
+    }
+    throw error;
+  }
+}
+
 // User-facing text for any thrown value. `t` is passed in so `lib` stays free of React and i18n wiring.
 export function errorMessage(error: unknown, t: (key: 'errors.network') => string): string {
   if (error instanceof NetworkError) return t('errors.network');

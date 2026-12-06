@@ -19,6 +19,9 @@ jest.mock('@/features/auth/hooks/use-sign-in', () => ({
   useSignIn: () => ({ mutate: mockMutate, ...mockState }),
 }));
 
+jest.mock('@/features/auth/hooks/use-sign-in-guest', () => ({ useSignInGuest: jest.fn() }));
+jest.mock('@/features/household/queries', () => ({ demoHomesQuery: jest.fn() }));
+
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(() => Promise.resolve()) }));
 
 async function renderScreen() {
@@ -57,9 +60,9 @@ describe('SignInScreen', () => {
   });
 
   it.each([
-    ['en', en.auth.signIn.terms, 'https://wattprint.ptitai.org/en/terms'],
-    ['en', en.auth.signIn.privacy, 'https://wattprint.ptitai.org/en/privacy'],
-    ['vi', vi.auth.signIn.terms, 'https://wattprint.ptitai.org/terms'],
+    ['en', en.auth.signIn.terms, 'https://wattprint-web.vercel.app/en/terms'],
+    ['en', en.auth.signIn.privacy, 'https://wattprint-web.vercel.app/en/privacy'],
+    ['vi', vi.auth.signIn.terms, 'https://wattprint-web.vercel.app/terms'],
   ])('opens the legal page of the %s landing site (%s)', async (lng, name, url) => {
     await i18n.changeLanguage(lng);
     await renderScreen();

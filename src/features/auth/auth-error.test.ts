@@ -16,6 +16,14 @@ describe('authErrorKey', () => {
     expect(authErrorKey(new Error('x', { cause: error }))).toBe('auth.errors.accountDeleting');
   });
 
+  it.each([
+    [503, 'demo_full', 'auth.errors.demoFull'],
+    [429, 'demo_rate_limited', 'auth.errors.demoBusy'],
+    [503, 'demo_unavailable', 'auth.errors.demoDown'],
+  ])('maps the demo guest refusal %s %s to its own key', (status, code, key) => {
+    expect(authErrorKey(new ApiError(status, 'x', { code }))).toBe(key);
+  });
+
   it('maps the backend inactive-user answer (403) to the inactive-user key', () => {
     expect(authErrorKey(new ApiError(403, 'Inactive user', {}))).toBe('auth.errors.inactiveUser');
   });

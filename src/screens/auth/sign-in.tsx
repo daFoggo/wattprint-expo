@@ -15,6 +15,8 @@ import { authErrorKey } from '@/features/auth/auth-error';
 import { useSignIn } from '@/features/auth/hooks/use-sign-in';
 import { errorMessage } from '@/lib/errors';
 
+import { DemoSignIn } from './demo-sign-in';
+
 const SafeArea = withUniwind(SafeAreaView);
 const Mark = withUniwind(Image);
 
@@ -31,6 +33,7 @@ export function SignInScreen() {
   // Same paths as the web app: Vietnamese is the landing site's default, without a prefix.
   const landing = `${env.EXPO_PUBLIC_LANDING_URL}${i18n.language === 'vi' ? '' : `/${i18n.language}`}`;
 
+  const [showDemo, setShowDemo] = useState(false);
   const [openFailed, setOpenFailed] = useState(false);
   const openLegal = (page: (typeof LEGAL)[number]) => {
     setOpenFailed(false);
@@ -82,6 +85,10 @@ export function SignInScreen() {
           {busyEmail ? spinner : <ButtonIcon as={actionIcons.mail} />}
           <ButtonText>{t('auth.signIn.email')}</ButtonText>
         </Button>
+        <Button variant="link" isDisabled={signIn.isPending} onPress={() => setShowDemo(true)}>
+          <ButtonText>{t('noHome.viewDemo')}</ButtonText>
+        </Button>
+        {showDemo && <DemoSignIn onClose={() => setShowDemo(false)} />}
 
         <View className="mt-auto items-center pt-8">
           <Text className="text-muted-foreground text-center text-sm">

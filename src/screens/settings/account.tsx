@@ -1,64 +1,64 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import * as WebBrowser from 'expo-web-browser';
 
 import { Button, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
-import { homeQuery, householdSettingsQuery } from '@/features/household/queries';
+import { env } from '@/env';
+import { useAccountAction } from '@/features/auth/hooks/use-account-action';
+import { isGuestEmail } from '@/features/auth/guest';
+import { useMe } from '@/features/profile/hooks/use-me';
+import { homeQuery } from '@/features/household/queries';
+import { useDeleteAccount } from '@/features/profile/hooks/use-delete-account';
 import { ProfileCard } from '@/features/profile/components/profile-card';
-import { ApiError } from '@/lib/errors';
-import { mockResponse } from '@/lib/mock';
+import { errorCode } from '@/lib/errors';
 
-import { SettingsError, SettingsRow, SettingsStatus } from './settings-controls';
+import { SettingsError, SettingsRow } from './settings-controls';
 import { SettingsLayout, SettingsQuery } from './settings-layout';
 import { SettingsSheet } from './settings-sheet';
 
-const actions = ['edit', 'password', 'twoFactor', 'sessions'] as const;
-type AccountStatus = 'active' | 'account_deleting';
-const accountStatusQuery = queryOptions({
-  queryKey: ['account', 'mock-status'],
-  queryFn: () => mockResponse<AccountStatus>(() => 'active'),
-  staleTime: Infinity,
-});
+// Each row opens Keycloak (kc_action) or its account console in the system browser.
+const keycloakActions = {
+  edit: 'UPDATE_PROFILE',
+  password: 'UPDATE_PASSWORD',
+  twoFactor: 'CONFIGURE_TOTP',
+} as const;
+const accountConsoleUrl = `${env.EXPO_PUBLIC_KEYCLOAK_URL}/account/`;
+
+// The backend's refusals of DELETE /users/me, by `code`; anything else is "try again".
+const deletionErrors: Record<string, string> = {
+  home_has_members: 'account.homeHasMembers',
+  account_deleting: 'account.deleting',
+};
 
 export function AccountSettings() {
   const { t } = useTranslation();
   const home = useQuery(homeQuery());
+  const guest = isGuestEmail(useMe().data?.email);
   return (
     <SettingsLayout title={t('settingsHub.account')}>
       <ProfileCard />
       <SettingsQuery query={home}>
-        {(activeHome) => (
-          <AccountActions
-            ownerHomeId={activeHome?.role === 'owner' ? activeHome.id : undefined}
-            role={activeHome?.role}
-          />
-        )}
+        {(activeHome) => <AccountActions role={guest ? 'viewer' : activeHome?.role} />}
       </SettingsQuery>
     </SettingsLayout>
   );
 }
 
-function AccountActions({ ownerHomeId, role }: { ownerHomeId?: string; role?: string }) {
+function AccountActions({ role }: { role?: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const client = useQueryClient();
-  const status = useQuery(accountStatusQuery);
-  const deletion = useMutation({
-    mutationFn: async () => {
-      if (ownerHomeId) {
-        const { members } = await client.query(householdSettingsQuery(ownerHomeId));
-        if (members.some((member) => member.role === 'member')) {
-          throw new ApiError(409, 'home_has_members', { detail: 'home_has_members' });
-        }
-      }
-    },
-    onSuccess: () => {
-      client.setQueryData(accountStatusQuery.queryKey, 'account_deleting');
-      setOpen(false);
-    },
-  });
+  const [browserFailed, setBrowserFailed] = useState(false);
+  const action = useAccountAction();
+  const actionError =
+    action.data === 'mismatch'
+      ? t('account.actionMismatch')
+      : action.isError || action.data === 'error'
+        ? t('account.actionFailed')
+        : null;
+  const deletion = useDeleteAccount();
 
   function close() {
     if (deletion.isPending) return;
@@ -67,50 +67,51 @@ function AccountActions({ ownerHomeId, role }: { ownerHomeId?: string; role?: st
   }
 
   return (
-    <SettingsQuery query={status}>
-      {(accountStatus) =>
-        accountStatus === 'account_deleting' ? (
-          <Card>
-            <SettingsStatus>{t('account.deleting')}</SettingsStatus>
-          </Card>
-        ) : (
-          <>
-            {role !== 'viewer' && (
-              <Card>
-                {/* shortcut: kc_action and session actions are inert until auth-parity connects them. */}
-                {actions.map((action) => (
-                  <SettingsRow key={action} label={t(`account.${action}`)} onPress={() => {}} />
-                ))}
-              </Card>
-            )}
-            <Button variant="outline" onPress={() => setOpen(true)}>
-              <ButtonText>{t('account.delete')}</ButtonText>
-            </Button>
-            {open && (
-              <SettingsSheet title={t('account.delete')} onClose={close}>
-                <Text>{t('account.losesProfile')}</Text>
-                <Text>{t('account.losesData')}</Text>
-                <Text>{t('account.losesChats')}</Text>
-                {deletion.isError && (
-                  <SettingsError>
-                    {deletion.error instanceof ApiError &&
-                    deletion.error.detail === 'home_has_members'
-                      ? t('account.homeHasMembers')
-                      : t('account.retry')}
-                  </SettingsError>
-                )}
-                <Button
-                  variant="destructive"
-                  isDisabled={deletion.isPending}
-                  onPress={() => deletion.mutate()}
-                >
-                  <ButtonText>{t('account.confirm')}</ButtonText>
-                </Button>
-              </SettingsSheet>
-            )}
-          </>
-        )
-      }
-    </SettingsQuery>
+    <>
+      {role !== 'viewer' && (
+        <Card>
+          {(Object.keys(keycloakActions) as (keyof typeof keycloakActions)[]).map((name) => (
+            <SettingsRow
+              key={name}
+              label={t(`account.${name}`)}
+              // A second tap while the browser step runs would start a second flow.
+              onPress={() => !action.isPending && action.mutate(keycloakActions[name])}
+            />
+          ))}
+          <SettingsRow
+            label={t('account.sessions')}
+            onPress={() => {
+              setBrowserFailed(false);
+              WebBrowser.openBrowserAsync(accountConsoleUrl).catch(() => setBrowserFailed(true));
+            }}
+          />
+          {(actionError ?? (browserFailed ? t('account.actionFailed') : null)) && (
+            <SettingsError>{actionError ?? t('account.actionFailed')}</SettingsError>
+          )}
+        </Card>
+      )}
+      <Button variant="outline" onPress={() => setOpen(true)}>
+        <ButtonText>{t('account.delete')}</ButtonText>
+      </Button>
+      {open && (
+        <SettingsSheet title={t('account.delete')} onClose={close}>
+          <Text>{t('account.losesProfile')}</Text>
+          <Text>{t('account.losesData')}</Text>
+          <Text>{t('account.losesChats')}</Text>
+          {deletion.isError && (
+            <SettingsError>
+              {t(deletionErrors[errorCode(deletion.error) ?? ''] ?? 'account.retry')}
+            </SettingsError>
+          )}
+          <Button
+            variant="destructive"
+            isDisabled={deletion.isPending}
+            onPress={() => deletion.mutate()}
+          >
+            <ButtonText>{t('account.confirm')}</ButtonText>
+          </Button>
+        </SettingsSheet>
+      )}
+    </>
   );
 }

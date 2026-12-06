@@ -8,6 +8,8 @@ import { i18n } from '@/i18n';
 import {
   createAuthService,
   oidcEndpoints,
+  type AccountAction,
+  type ActionCode,
   type AuthProvider,
   type AuthStorage,
 } from '@/lib/auth-service';
@@ -64,6 +66,26 @@ async function promptLogin(provider?: AuthProvider) {
   return { code: result.params.code, codeVerifier: request.codeVerifier, redirectUri };
 }
 
+// Keycloak's account actions (kc_action). No `prompt=login`: the browser's SSO session is the point, and
+// `runAction` compares `sub` so a browser that holds someone else's session cannot swap ours.
+async function promptAction(action: AccountAction): Promise<ActionCode | null> {
+  const request = new AuthRequest({
+    clientId: KEYCLOAK_CLIENT_ID,
+    redirectUri,
+    scopes: ['openid', 'profile', 'email'],
+    usePKCE: true,
+    extraParams: { kc_action: action, ui_locales: i18n.language },
+  });
+  const result = await request.promptAsync(oidcEndpoints(issuer));
+  if (result.type !== 'success' || !request.codeVerifier) return null;
+  return {
+    code: result.params.code,
+    codeVerifier: request.codeVerifier,
+    redirectUri,
+    status: result.params.kc_action_status ?? null,
+  };
+}
+
 export const authService = createAuthService({
   apiUrl: env.EXPO_PUBLIC_API_URL,
   issuer,
@@ -71,6 +93,7 @@ export const authService = createAuthService({
   storage: secureStorage,
   storageKey: REFRESH_TOKEN_KEY,
   prompt: promptLogin,
+  promptAction,
 });
 
 // A fresh access token for the API. null: no session (nothing stored, or Keycloak rejected the

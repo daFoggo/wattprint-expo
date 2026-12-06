@@ -393,4 +393,23 @@ describe('createApiClient onRequest', () => {
       }),
     ).resolves.toEqual({ id: 1, name: 'a' });
   });
+
+  it('hands the headers of the successful response to onResponse', async () => {
+    const onResponse = jest.fn<void, [Headers]>();
+    fetchMock.mockResolvedValue({
+      ...reply(200, { id: 1, name: 'a' }),
+      headers: new Headers({ 'X-Missing-Services': 'copilot' }),
+    } as FakeResponse);
+    const client = createApiClient({ baseUrl: 'https://api.test' });
+    await client.request('/a', { schema: itemSchema, onResponse });
+    expect(onResponse.mock.calls[0][0].get('X-Missing-Services')).toBe('copilot');
+  });
+
+  it('does not call onResponse for an error response', async () => {
+    const onResponse = jest.fn();
+    const client = createApiClient({ baseUrl: 'https://api.test' });
+    fetchMock.mockResolvedValue(reply(500, { detail: 'x' }));
+    await client.request('/a', { schema: itemSchema, onResponse }).catch(() => undefined);
+    expect(onResponse).not.toHaveBeenCalled();
+  });
 });

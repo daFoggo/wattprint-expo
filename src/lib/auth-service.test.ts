@@ -1,6 +1,12 @@
 import { ContractError, NetworkError } from '@/lib/errors';
 
-import { createAuthService, oidcEndpoints, type AuthStorage } from './auth-service';
+import {
+  createAuthService,
+  oidcEndpoints,
+  type AccountAction,
+  type ActionCode,
+  type AuthStorage,
+} from './auth-service';
 
 const KEY = 'wattprint.refresh-token';
 const ISSUER = 'http://kc.test/realms/wattprint';
@@ -58,7 +64,11 @@ const bodyOf = (init: RequestInit) => new URLSearchParams(String(init.body));
 
 function setup(
   routes: Record<string, Route>,
-  opts: { stored?: Record<string, string>; prompt?: () => Promise<typeof code | null> } = {},
+  opts: {
+    stored?: Record<string, string>;
+    prompt?: () => Promise<typeof code | null>;
+    promptAction?: (action: AccountAction) => Promise<ActionCode | null>;
+  } = {},
 ) {
   const { storage, data } = memoryStorage(opts.stored);
   const http = fakeFetch(routes);
@@ -68,6 +78,7 @@ function setup(
     clientId: 'wattprint-mobile',
     storage,
     prompt: opts.prompt ?? (() => Promise.resolve(code)),
+    promptAction: opts.promptAction,
     fetchFn: http.fn,
   });
   return { service, storage, data, ...http };
@@ -336,5 +347,170 @@ describe('hasStoredSession', () => {
   it('reflects the stored refresh token', async () => {
     expect(await setup({}).service.hasStoredSession()).toBe(false);
     expect(await setup({}, { stored: { [KEY]: 'r1' } }).service.hasStoredSession()).toBe(true);
+  });
+});
+
+const jwt = (sub: string) => `h.${btoa(JSON.stringify({ sub }))}.s`;
+
+describe('runAction (kc_action)', () => {
+  const actionCode = (status: string | null): ActionCode => ({ ...code, status });
+  const exchange = (sub: string) => ({
+    [`POST ${TOKEN}`]: () => reply(200, { access_token: jwt(sub), refresh_token: 'r2' }),
+  });
+  const stored = { [KEY]: jwt('me') };
+
+  it('exchanges the code, keeps the new refresh token and returns the access token', async () => {
+    const promptAction = jest.fn().mockResolvedValue(actionCode('success'));
+    const { service, data } = setup(exchange('me'), { stored, promptAction });
+    await expect(service.runAction('UPDATE_PROFILE')).resolves.toEqual({
+      status: 'success',
+      accessToken: jwt('me'),
+    });
+    expect(promptAction).toHaveBeenCalledWith('UPDATE_PROFILE');
+    expect(data.get(KEY)).toBe('r2');
+  });
+
+  it.each([
+    ['cancelled', 'cancelled'],
+    ['error', 'error'],
+    [null, 'cancelled'],
+  ] as const)('does not exchange the code when the status is %s', async (status, expected) => {
+    const { service, fn, data } = setup(
+      {},
+      {
+        stored,
+        promptAction: () => Promise.resolve(actionCode(status)),
+      },
+    );
+    await expect(service.runAction('CONFIGURE_TOTP')).resolves.toEqual({ status: expected });
+    expect(fn).not.toHaveBeenCalled();
+    expect(data.get(KEY)).toBe(stored[KEY]);
+  });
+
+  it('returns cancelled when the browser is closed', async () => {
+    const { service } = setup({}, { stored, promptAction: () => Promise.resolve(null) });
+    await expect(service.runAction('UPDATE_PASSWORD')).resolves.toEqual({ status: 'cancelled' });
+  });
+
+  it('drops the tokens when the browser held another person (different sub)', async () => {
+    const { service, data, calls } = setup(
+      { ...exchange('someone-else'), [`POST ${LOGOUT}`]: () => reply(204) },
+      { stored, promptAction: () => Promise.resolve(actionCode('success')) },
+    );
+    await expect(service.runAction('UPDATE_PROFILE')).resolves.toEqual({ status: 'mismatch' });
+    expect(data.get(KEY)).toBe(stored[KEY]);
+    expect(bodyOf(calls[1]!.init).get('refresh_token')).toBe('r2');
+  });
+
+  it('errors without a session', async () => {
+    const { service, fn } = setup(
+      {},
+      { promptAction: () => Promise.resolve(actionCode('success')) },
+    );
+    await expect(service.runAction('UPDATE_PROFILE')).resolves.toEqual({ status: 'error' });
+    expect(fn).not.toHaveBeenCalled();
+  });
+});
+
+describe('guest (demo) session', () => {
+  const GUEST_KEY = `${KEY}-guest`;
+  const GUEST_REFRESH = `${API}/demo/guest/refresh`;
+  const GUEST_LOGOUT = `${API}/demo/guest/logout`;
+  const GUEST_CREATE = `${API}/demo/homes/2/guest/mobile`;
+  const guestUser = { ...user, email: 'g1@guest.wattprint.local', roles: [] };
+  const created = {
+    access_token: 'ga1',
+    refresh_token: 'gr1',
+    id_token: 'i',
+    expires_in: 900,
+    refresh_expires_in: 86400,
+  };
+  const guestRoutes = {
+    [`POST ${GUEST_CREATE}`]: () => reply(200, created),
+    [`GET ${API}/users/me`]: () => reply(200, guestUser),
+  };
+
+  it('creates the guest without credentials, stores its token and the guest flag', async () => {
+    const { service, data, calls } = setup(guestRoutes);
+    await expect(service.signInGuest('2')).resolves.toEqual({
+      accessToken: 'ga1',
+      user: guestUser,
+    });
+    expect(calls[0]!.init.headers).not.toHaveProperty('Authorization');
+    expect(data.get(KEY)).toBe('gr1');
+    expect(data.get(GUEST_KEY)).toBe('1');
+  });
+
+  it('refreshes through the account service, sending only the refresh token', async () => {
+    const { service, data, calls } = setup(
+      {
+        ...guestRoutes,
+        [`POST ${GUEST_REFRESH}`]: () => reply(200, { ...created, refresh_token: 'gr2' }),
+      },
+      {},
+    );
+    await service.signInGuest('2');
+    await expect(service.refreshAccessToken()).resolves.toBe('ga1');
+    expect(Object.fromEntries(bodyOf(calls.at(-1)!.init))).toEqual({ refresh_token: 'gr1' });
+    expect(data.get(KEY)).toBe('gr2');
+  });
+
+  it('ends the guest session when the service answers invalid_grant', async () => {
+    const { service, data } = setup({
+      ...guestRoutes,
+      [`POST ${GUEST_REFRESH}`]: () => reply(400, { detail: 'ended', error: 'invalid_grant' }),
+    });
+    await service.signInGuest('2');
+    await expect(service.refreshAccessToken()).resolves.toBeNull();
+    expect(data.has(KEY)).toBe(false);
+    expect(data.has(GUEST_KEY)).toBe(false);
+  });
+
+  it('keeps the guest session when the service is down (503)', async () => {
+    const { service, data } = setup({
+      ...guestRoutes,
+      [`POST ${GUEST_REFRESH}`]: () => reply(503, { detail: 'down', code: 'demo_unavailable' }),
+    });
+    await service.signInGuest('2');
+    await expect(service.refreshAccessToken()).rejects.toBeInstanceOf(NetworkError);
+    expect(data.get(KEY)).toBe('gr1');
+    expect(data.get(GUEST_KEY)).toBe('1');
+  });
+
+  it('signs out through the guest logout, never Keycloak, and drops the flag', async () => {
+    const { service, data, calls } = setup({
+      ...guestRoutes,
+      [`POST ${GUEST_LOGOUT}`]: () => reply(204),
+    });
+    await service.signInGuest('2');
+    await service.signOut();
+    expect(calls.at(-1)!.route).toBe(`POST ${GUEST_LOGOUT}`);
+    expect(Object.fromEntries(bodyOf(calls.at(-1)!.init))).toEqual({ refresh_token: 'gr1' });
+    expect(data.has(KEY) || data.has(GUEST_KEY)).toBe(false);
+  });
+
+  it('a real sign-in over a guest session sends refresh and logout back to Keycloak', async () => {
+    const { service, data, calls } = setup(
+      {
+        [`POST ${TOKEN}`]: () => reply(200, tokens),
+        [`GET ${API}/users/me`]: () => reply(200, user),
+        [`POST ${GUEST_LOGOUT}`]: () => reply(204),
+      },
+      { stored: { [KEY]: 'gr0', [GUEST_KEY]: '1' } },
+    );
+    await service.signIn();
+    expect(data.has(GUEST_KEY)).toBe(false);
+    expect(calls.some((c) => c.route === `POST ${GUEST_LOGOUT}`)).toBe(true);
+  });
+
+  it('surfaces the backend refusal (full, rate limited) as an ApiError with its code', async () => {
+    const { service, data } = setup({
+      [`POST ${GUEST_CREATE}`]: () => reply(503, { detail: 'full', code: 'demo_full' }),
+    });
+    await expect(service.signInGuest('2')).rejects.toMatchObject({
+      status: 503,
+      body: { code: 'demo_full' },
+    });
+    expect(data.size).toBe(0);
   });
 });

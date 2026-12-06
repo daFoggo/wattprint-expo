@@ -15,15 +15,38 @@ export type AuthCode = { code: string; codeVerifier: string; redirectUri: string
 // The identity provider Keycloak jumps to; none: its own page (email, register, reset password).
 export type AuthProvider = 'google';
 
+// Keycloak required actions the app starts from the account screen (kc_action).
+export type AccountAction = 'UPDATE_PROFILE' | 'UPDATE_PASSWORD' | 'CONFIGURE_TOTP';
+
+// The browser step of an action: the code plus Keycloak's `kc_action_status` (success, cancelled, error).
+export type ActionCode = AuthCode & { status: string | null };
+
+// mismatch: the browser held another person's session, so its tokens were thrown away.
+export type ActionResult =
+  { status: 'success'; accessToken: string } | { status: 'cancelled' | 'error' | 'mismatch' };
+
+// Reads `sub` from a JWT without verifying it (only to tell two sessions apart; the server verifies).
+function subOf(token: string): string | null {
+  try {
+    const payload = (token.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/');
+    const sub = (JSON.parse(atob(payload)) as { sub?: unknown }).sub;
+    return typeof sub === 'string' ? sub : null;
+  } catch {
+    return null;
+  }
+}
+
 export type AuthServiceOptions = {
-  // FastAPI base URL including the version prefix, e.g. https://api.wattprint.ptitai.org/api/v1
+  // FastAPI base URL including the version prefix, e.g. https://api-wattprint.ript.vn/api/v1
   apiUrl: string;
-  // Keycloak realm URL, e.g. https://auth.wattprint.ptitai.org/realms/wattprint (must equal the token `iss`).
+  // Keycloak realm URL, e.g. https://auth-wattprint.ript.vn/realms/wattprint (must equal the token `iss`).
   issuer: string;
   clientId: string;
   storage: AuthStorage;
   // Opens the Keycloak login in the system browser. null: the user closed it.
   prompt: (provider?: AuthProvider) => Promise<AuthCode | null>;
+  // Opens a Keycloak required action (no `prompt=login`, so the browser's SSO session is used). null: closed.
+  promptAction?: (action: AccountAction) => Promise<ActionCode | null>;
   fetchFn?: typeof fetch;
   // Storage key of the refresh token. SecureStore accepts letters, digits, `.`, `-` and `_`.
   storageKey?: string;
@@ -139,11 +162,25 @@ export function createAuthService(options: AuthServiceOptions) {
 
   const failure = (reply: Reply) => new ApiError(reply.status, detailOf(reply.body), reply.body);
 
-  // Ends the Keycloak session of this refresh token. Best effort.
-  const revoke = (refreshToken: string) =>
-    form(endSessionEndpoint, { client_id: clientId, refresh_token: refreshToken }).catch(
-      () => undefined,
-    );
+  // A demo guest's refresh token belongs to the account service (it holds the client secret), every other
+  // one to Keycloak. The flag lives next to the token so the right endpoint is used after a restart.
+  const guestKey = `${key}-guest`;
+  let guestCache: boolean | null = null;
+  async function isGuest(): Promise<boolean> {
+    guestCache ??= (await storage.get(guestKey).catch(() => null)) !== null;
+    return guestCache;
+  }
+  async function setGuest(guest: boolean): Promise<void> {
+    guestCache = guest;
+    await (guest ? storage.set(guestKey, '1') : storage.remove(guestKey)).catch(() => undefined);
+  }
+
+  // Ends the session of this refresh token (Keycloak, or the account service for a guest). Best effort.
+  const revoke = (refreshToken: string, guest = false) =>
+    (guest
+      ? form(`${apiUrl}/demo/guest/logout`, { refresh_token: refreshToken })
+      : form(endSessionEndpoint, { client_id: clientId, refresh_token: refreshToken })
+    ).catch(() => undefined);
 
   // null: the user closed the browser, nothing changed.
   async function signIn(provider?: AuthProvider): Promise<SignInResult | null> {
@@ -157,16 +194,33 @@ export function createAuthService(options: AuthServiceOptions) {
       code_verifier: auth.codeVerifier,
     });
     if (!reply.ok) throw failure(reply);
-    const tokens = parse(tokenSchema, reply.body, 'token');
+    return establish(parse(tokenSchema, reply.body, 'token'), false);
+  }
+
+  // A demo visitor without an account: the account service creates a read-only guest and returns tokens.
+  async function signInGuest(homeKey: string): Promise<SignInResult | null> {
+    const reply = await call(`${apiUrl}/demo/homes/${encodeURIComponent(homeKey)}/guest/mobile`, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+    });
+    if (!reply.ok) throw failure(reply);
+    return establish(parse(tokenSchema, reply.body, 'guest token'), true);
+  }
+
+  async function establish(
+    tokens: z.output<typeof tokenSchema>,
+    guest: boolean,
+  ): Promise<SignInResult | null> {
     if (!tokens.refresh_token) {
       throw new ContractError('Token response has no refresh_token', []);
     }
     const refreshToken = tokens.refresh_token;
 
-    // No half session: when the profile cannot be loaded, end the Keycloak session again.
+    // No half session: when the profile cannot be loaded, end the session again.
     const abandon = async () => {
-      await revoke(refreshToken);
+      await revoke(refreshToken, guest);
       await storage.remove(key).catch(() => undefined);
+      await setGuest(false);
     };
     // A refresh in flight may still rotate the old token: let it finish so `previous` is the live one.
     await refreshing?.catch(() => undefined);
@@ -174,10 +228,12 @@ export function createAuthService(options: AuthServiceOptions) {
     unsaved = null;
     const mine = epoch;
     try {
-      // A token left over from a session we lost track of must not stay alive at Keycloak.
+      // A token left over from a session we lost track of must not stay alive at its issuer.
       const previous = await storage.get(key).catch(() => null);
-      if (previous && previous !== refreshToken) void revoke(previous);
+      const previousGuest = await isGuest();
+      if (previous && previous !== refreshToken) void revoke(previous, previousGuest);
       await storage.set(key, refreshToken);
+      await setGuest(guest);
       const me = await call(`${apiUrl}/users/me`, {
         headers: { Accept: 'application/json', Authorization: `Bearer ${tokens.access_token}` },
       });
@@ -196,6 +252,35 @@ export function createAuthService(options: AuthServiceOptions) {
     }
   }
 
+  // Runs a required action (edit profile, password, 2FA) for the signed-in user. Keycloak answers with
+  // a fresh code even when the user cancelled, so only `kc_action_status=success` exchanges it.
+  async function runAction(action: AccountAction): Promise<ActionResult> {
+    const current = await currentToken();
+    if (!current || !options.promptAction) return { status: 'error' };
+    const auth = await options.promptAction(action);
+    if (!auth || auth.status !== 'success') {
+      return { status: auth?.status === 'error' ? 'error' : 'cancelled' };
+    }
+    const reply = await form(tokenEndpoint, {
+      grant_type: 'authorization_code',
+      client_id: clientId,
+      code: auth.code,
+      redirect_uri: auth.redirectUri,
+      code_verifier: auth.codeVerifier,
+    });
+    if (!reply.ok) throw failure(reply);
+    const tokens = parse(tokenSchema, reply.body, 'token');
+    if (!tokens.refresh_token) throw new ContractError('Token response has no refresh_token', []);
+    // The system browser may still hold someone else's SSO session: never swap sessions silently.
+    const sub = subOf(tokens.access_token);
+    if (sub === null || sub !== subOf(current)) {
+      await revoke(tokens.refresh_token);
+      return { status: 'mismatch' };
+    }
+    await save(tokens.refresh_token);
+    return { status: 'success', accessToken: tokens.access_token };
+  }
+
   // STALE: a sign-in or sign-out happened while the request was in flight, so its answer belongs to
   // a session that is gone.
   const STALE = Symbol('stale');
@@ -205,11 +290,16 @@ export function createAuthService(options: AuthServiceOptions) {
     const stored = await currentToken();
     if (!stored) return null;
 
-    const reply = await form(tokenEndpoint, {
-      grant_type: 'refresh_token',
-      client_id: clientId,
-      refresh_token: stored,
-    });
+    // A guest refreshes through the account service, which holds the client secret and checks the guest
+    // row before it asks Keycloak; it answers invalid_grant like Keycloak, so the handling below is shared.
+    const guest = await isGuest();
+    const reply = guest
+      ? await form(`${apiUrl}/demo/guest/refresh`, { refresh_token: stored })
+      : await form(tokenEndpoint, {
+          grant_type: 'refresh_token',
+          client_id: clientId,
+          refresh_token: stored,
+        });
 
     if (startedIn !== epoch) return STALE;
     // Keycloak answers 400 invalid_grant when the session ended or the token expired. Other 4xx
@@ -220,6 +310,7 @@ export function createAuthService(options: AuthServiceOptions) {
     ) {
       unsaved = null;
       await storage.remove(key).catch(() => undefined);
+      await setGuest(false);
       return null;
     }
     if (!reply.ok) {
@@ -255,6 +346,7 @@ export function createAuthService(options: AuthServiceOptions) {
     epoch += 1;
     const stored = unsaved ?? (await storage.get(key).catch(() => null));
     unsaved = null;
+    const guest = await isGuest();
     let removeError: unknown;
     let removeFailed = false;
     try {
@@ -263,7 +355,8 @@ export function createAuthService(options: AuthServiceOptions) {
       removeFailed = true;
       removeError = error;
     }
-    if (stored) await revoke(stored);
+    await setGuest(false);
+    if (stored) await revoke(stored, guest);
     // Never leave the token behind silently: both steps were attempted, now say that one failed.
     if (removeFailed) throw removeError;
   }
@@ -272,7 +365,7 @@ export function createAuthService(options: AuthServiceOptions) {
     return unsaved !== null || (await storage.get(key)) !== null;
   }
 
-  return { signIn, refreshAccessToken, signOut, hasStoredSession };
+  return { signIn, signInGuest, runAction, refreshAccessToken, signOut, hasStoredSession };
 }
 
 export type AuthService = ReturnType<typeof createAuthService>;

@@ -109,6 +109,24 @@ describe('auth client', () => {
     },
   );
 
+  it('starts an account action with kc_action, the app language and no forced login', async () => {
+    await i18n.changeLanguage('vi');
+    getItem.mockResolvedValue('stored-refresh');
+    const promptAsync = promptWith({
+      type: 'success',
+      params: { code: 'c', kc_action_status: 'cancelled' },
+    });
+    jest.mocked(AuthRequest).mockImplementation(function () {
+      return { promptAsync, codeVerifier: 'v' } as never;
+    });
+    await expect(authService.runAction('UPDATE_PASSWORD')).resolves.toEqual({
+      status: 'cancelled',
+    });
+    const options = jest.mocked(AuthRequest).mock.calls[0]![0];
+    expect(options.extraParams).toEqual({ kc_action: 'UPDATE_PASSWORD', ui_locales: 'vi' });
+    expect(options.prompt).toBeUndefined();
+  });
+
   it('exports fetchApiToken as the service refresh (null without a stored session)', async () => {
     expect(fetchApiToken).toBe(authService.refreshAccessToken);
     getItem.mockResolvedValue(null);

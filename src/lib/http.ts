@@ -26,6 +26,8 @@ export type RequestOptions<S extends z.ZodType> = {
   headers?: Record<string, string>;
   // Default true. false: no Authorization header, no refresh, no onSessionExpired (login, refresh).
   auth?: boolean;
+  // Gets the headers of the final successful response (an error response throws instead).
+  onResponse?: (headers: Headers) => void;
 };
 
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -87,7 +89,7 @@ export function createApiClient(options: ApiClientOptions) {
     path: string,
     opts: RequestOptions<z.ZodType>,
     token: string | null,
-  ): Promise<{ status: number; ok: boolean; text: string }> {
+  ): Promise<{ status: number; ok: boolean; text: string; headers: Headers }> {
     const { signal } = opts;
     if (signal?.aborted) throw abortError();
 
@@ -116,7 +118,7 @@ export function createApiClient(options: ApiClientOptions) {
         signal: controller.signal,
       });
       status = response.status;
-      return { status, ok: response.ok, text: await response.text() };
+      return { status, ok: response.ok, text: await response.text(), headers: response.headers };
     } catch (error) {
       if (timedOut) throw new NetworkError('Request timed out', { cause: error });
       if (signal?.aborted) throw error;
@@ -156,6 +158,7 @@ export function createApiClient(options: ApiClientOptions) {
       throw new ApiError(result.status, errorDetail(body), body);
     }
     if (!json.ok) throw new ContractError('Response is not valid JSON', []);
+    opts.onResponse?.(result.headers);
 
     const parsed = opts.schema.safeParse(json.value);
     if (!parsed.success) {
