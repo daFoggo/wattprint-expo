@@ -7,10 +7,10 @@ const url = (fallback: string) =>
 
 export const envSchema = z.object({
   EXPO_PUBLIC_APP_ENV: z.enum(['development', 'preview', 'production']).default('development'),
-  EXPO_PUBLIC_API_URL: url('https://api.wattprint.ptitai.org/api/v1'),
-  EXPO_PUBLIC_KEYCLOAK_URL: url('https://auth.wattprint.ptitai.org/realms/wattprint'),
+  EXPO_PUBLIC_API_URL: url('https://api-wattprint.ript.vn/api/v1'),
+  EXPO_PUBLIC_KEYCLOAK_URL: url('https://auth-wattprint.ript.vn/realms/wattprint'),
   // The public landing site: terms and privacy pages (Vietnamese at the root, English under /en).
-  EXPO_PUBLIC_LANDING_URL: url('https://wattprint.ptitai.org'),
+  EXPO_PUBLIC_LANDING_URL: url('https://wattprint-web.vercel.app'),
 });
 
 export type Env = z.infer<typeof envSchema>;
