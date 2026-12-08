@@ -5,15 +5,15 @@ Use when adding a feature, a screen or a route, or when the boundary lint compla
 
 ## Decision matrix
 
-| Need                                   | Where it goes                                                                           |
-| -------------------------------------- | --------------------------------------------------------------------------------------- |
-| A new domain (energy, dashboard, chat) | One folder `src/features/<name>` with its own api, schemas, queries, UI and tests       |
-| A tab route                            | A flat file in `src/app/(app)/(tabs)`. The layout renders `NativeTabs`.                 |
-| A detail route                         | A file in the Stack under `src/app/(app)`. Read any params and pass them to the screen. |
-| A screen body                          | `src/screens/<name>`. Compose features and shared components here.                      |
-| Query data two tabs share              | The owning feature's query options and the TanStack Query cache.                        |
-| Wiring (http, query client, storage)   | `src/lib`; app-wide stores in `src/stores`; strings in `src/i18n`                       |
-| Something both features need           | Duplicate first; extract to `src/components` or `src/lib` only on the second use        |
+| Need                                   | Where it goes                                                                                                              |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| A new domain (energy, dashboard, chat) | One folder `src/features/<name>` with its own api, schemas, queries, UI and tests                                          |
+| A tab route                            | A flat file in `src/app/(app)/(tabs)`. `_layout.ios.tsx` renders `NativeTabs`, `_layout.tsx` JS `Tabs` + `FloatingTabBar`. |
+| A detail route                         | A file in the Stack under `src/app/(app)`. Read any params and pass them to the screen.                                    |
+| A screen body                          | `src/screens/<name>`. Compose features and shared components here.                                                         |
+| Query data two tabs share              | The owning feature's query options and the TanStack Query cache.                                                           |
+| Wiring (http, query client, storage)   | `src/lib`; app-wide stores in `src/stores`; strings in `src/i18n`                                                          |
+| Something both features need           | Duplicate first; extract to `src/components` or `src/lib` only on the second use                                           |
 
 ## Slice shape
 

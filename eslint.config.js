@@ -42,6 +42,8 @@ module.exports = defineConfig([
       '.claude/worktrees/**',
       'expo-env.d.ts',
       'src/uniwind-types.d.ts',
+      // Browser scripts of the static design mock, not app code.
+      'docs/design-system/**',
     ],
   },
 ]);

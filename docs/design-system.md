@@ -5,7 +5,9 @@ Expo SDK 58.0.19, React Native 0.88.0, React 19.3.0, Uniwind 1.13.0, Tailwind CS
 `react-native-reanimated` 4.7.1. Related: [components.md](components.md) (composition and variants),
 [architecture.md](architecture.md), [client-state.md](client-state.md) (the theme preference store),
 [performance.md](performance.md). Theme changed 2026-10-26: Sense-style tonal surfaces (grey page, white flat cards, no
-border or shadow) and the Emerald green primary; the demo is [design-system/wattprint-design-system.html](design-system/wattprint-design-system.html).
+border or shadow) and the Emerald green primary. The visual source is the v2 mock in
+[design-system/](design-system/DESIGN.md): `index.html` screens, `gallery.html` components, `DESIGN.md` tokens
+and reasons.
 
 Labels: **(verified: ...)** names the file, command or URL checked. **(opinion)** is our choice or advice, not proven.
 This project styles with Uniwind classes and semantic tokens only; there is no second styling system and no
@@ -192,7 +194,8 @@ Radius: `rounded-3xl` Card (24 dp), `rounded-2xl` Button and Input (16 dp) since
   follows the device (verified: <https://docs.uniwind.dev/theming/basics.md>). `app.json` has `userInterfaceStyle: automatic`.
   Whether the first release frame flashes the wrong theme is open (backlog, "T4").
 - **Status bar:** `<StatusBar style="auto" />` from `expo-status-bar` in the root layout (verified: `src/app/_layout.tsx`).
-- **Safe areas:** `NativeTabs` handles the tab bar bottom inset. `ScreenHeader` and `DetailHeader` add the top inset with
+- **Safe areas:** on iOS `NativeTabs` handles the tab bar bottom inset; on Android a tab screen ends its content with
+  `useTabBarInset()` (`src/hooks/use-tab-bar-inset.ts`) so the floating bar never covers it. `ScreenHeader` and `DetailHeader` add the top inset with
   `useSafeAreaInsets` (see "Headers and tab bar" in section 6). Sign-in wraps its scroll view in `SafeAreaView`
   (verified: `src/screens/auth/sign-in.tsx`).
 - **Predictive back** is off (`predictiveBackGestureEnabled: false`, verified: `app.json`).
@@ -262,11 +265,22 @@ global Reanimated mock in `jest.setup.ts` (the official mock does not load witho
 trailing slot. Settings and development settings use it (verified: `src/screens/settings/index.tsx`,
 `src/screens/settings-dev/index.tsx`).
 
-The tab bar stays a real `NativeTabs` (Material 3 on Android). `useTabBarTheme` (`src/hooks/use-tab-bar-theme.ts`, pure part
-`src/lib/tab-bar-theme.ts`) passes token colours as props: `backgroundColor` is `card`, `indicatorColor` and `rippleColor` are
-`muted`, and icon and label are `muted-foreground`, or `primary-strong` when selected. The props take colour values, not
-classes, so the hook reads the tokens with `useCSSVariable` like `use-nav-theme`. The tabs are Now, Money, Wappi, Stats and
-Devices. Wappi uses a static PNG with original colours (verified: `src/app/(app)/(tabs)/_layout.tsx`).
+The tab bar follows the iOS 26 floating bar (verified: `src/app/(app)/(tabs)/_layout.ios.tsx`, `_layout.tsx`):
+
+- **iOS:** the system `NativeTabs`, icons only (`Label hidden`, which still names the tab for VoiceOver) and
+  `minimizeBehavior="onScrollDown"` (iOS 26+; older iOS shows the classic bar). `useTabBarTheme`
+  (`src/hooks/use-tab-bar-theme.ts`, pure part `src/lib/tab-bar-theme.ts`) passes token colours as props, read with
+  `useCSSVariable` like `use-nav-theme`. Not run on a device yet (no iOS build).
+- **Android:** Material has no floating tab bar, so the layout uses expo-router JS `Tabs` with `FloatingTabBar`
+  (`src/components/floating-tab-bar.tsx`): a flat `bg-card` capsule 296 x 52 dp, icons only, the selected tab on a
+  `bg-muted` capsule 40 dp tall, centred at `max(safe-area bottom, 16)` dp over `background`, solid behind the capsule
+  and fading out 24 dp above it (a card under the bar keeps its edge). It collapses to a 52 dp capsule holding the
+  selected tab (20 dp from the left) while the content scrolls down and expands on scroll up, on a tap or on a tab
+  change: `CollapsingScrollView` and the Now screen report their offset to `src/stores/tab-bar-store.ts` (top 24 dp
+  always expanded, a move over 12 dp flips it). The bar is hidden while the keyboard is up. The change animates with a
+  220 ms layout transition (`ReduceMotion.System`).
+
+The tabs are Now, Money, Wappi, Stats and Devices. Wappi uses a static PNG with original colours.
 
 ### Modal
 
@@ -399,7 +413,7 @@ converted by `toCssColor` (verified: `src/features/energy/hooks/use-chart-bar-co
       `scripts/contrast.test.ts` green; table in section 2 updated.
 - [ ] A custom bordered control uses `border-input`, never `border-border`; green text and Button fills use `primary-strong`.
 - [ ] Every pressable is at least 48 dp tall and wide, including inputs and icon buttons (or the gap is recorded).
-- [ ] A tab screen that hides the native header uses `CollapsingScrollView` (or `ScreenHeader` for a non-scrolling screen); tab bar colours come from tokens.
+- [ ] A tab screen that hides the native header uses `CollapsingScrollView` (or `ScreenHeader` for a non-scrolling screen); a scrolling tab screen reports its offset to `useTabBarStore` and ends with `useTabBarInset()`; tab bar colours come from tokens.
 - [ ] Titles have `accessibilityRole="header"`; icon-only controls have a label; status text has a live region.
 - [ ] Text uses a type role from section 3; no fixed heights on text containers.
 - [ ] Looked at light and dark on the phone (see AGENTS.md "Device verification").

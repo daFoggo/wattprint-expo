@@ -69,8 +69,8 @@ docs/components.md              composition rules, variants, vendored UI excepti
 docs/design-system.md           tokens, contrast, type, spacing, Android and accessibility rules
 docs/client-state.md            homes of state, Zustand + MMKV stores, persist, logout, tests
 docs/performance.md             lists, images, startup, Hermes/React Compiler, bundle, measuring
+docs/design-system/             v2 mock: screens (index.html), gallery, DESIGN.md (Vietnamese)
 docs/superpowers/               HANDOFF.md (gates, standing rules), specs/, reports/, backlog/
-docs/design-system/             HTML design-system reference (Vietnamese)
 plugins/with-android-cmake-dir.js   config plugin, see Windows long-path workaround
 scripts/boundaries.test.ts       proves the import-boundary lint (eslint.boundaries.js)
 scripts/uniwind-guard.test.ts   guards Uniwind native pitfalls
@@ -214,7 +214,7 @@ peers (react-native-web: gluestack core/utils; react-dom: `@tanstack/react-pacer
 them otherwise. Recorded exception: they are never imported under `src/` (guarded by
 `scripts/config-guard.test.ts`) and there is no web config, script or output.
 
-**Other kept or added items.** `expo-symbols` is kept (SDK 58 NativeTabs needs it for `md` icons).
+**Other kept or added items.** `expo-symbols` is kept (SDK 58 NativeTabs needs it for `md` icons, and the Android `FloatingTabBar` draws its icons with it).
 
 **Wappi and sheets.** Static Wappi PNGs are rendered from the web avatar by the
 [render script](docs/work/2026-12-05-mobile-full-mock/render-wappi.mjs). The Wappi tab uses the original image colours

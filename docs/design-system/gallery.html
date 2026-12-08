@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="vi" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WattPrint Design System</title>
+<script>try { const t = localStorage.getItem('ds-theme'); if (t) document.documentElement.className = t; else if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.className = 'dark'; } catch {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+@font-face { font-family: "Geist Serif"; src: url("https://cdn.jsdelivr.net/gh/vercel/geist-font@main/packages/next/dist/fonts/geist-serif/GeistSerifVF.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* ── Document chrome (the Figma canvas). Everything inside a sample reads tokens only. ── */
+.light { color-scheme: light; --canvas: #e5e5e5; --rail: #2c2c2c; --tag: #5c5c5c; }
+.dark  { color-scheme: dark;  --canvas: #050706; --rail: #1e1e1e; --tag: #9a9a9a; }
+body { font: var(--body-1); background: var(--canvas); color: rgb(var(--foreground)); -webkit-font-smoothing: antialiased; display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+.tnum, td, .val { font-variant-numeric: tabular-nums; }
+
+/* page list, like Figma's left panel */
+nav.pages { position: sticky; top: 0; height: 100vh; overflow: auto; background: var(--rail); color: #e6e6e6; padding: 20px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+nav.pages b { font-size: 13px; padding: 0 8px 12px; color: #fff; }
+nav.pages .div { color: #a8a8a8; padding: 14px 8px 6px; font-size: 12px; }
+nav.pages a { color: inherit; text-decoration: none; padding: 7px 8px; border-radius: 6px; }
+nav.pages a:hover { background: #ffffff14; }
+nav.pages a::before { content: "↪ "; color: #a8a8a8; }
+nav.pages a.top::before { content: ""; }
+.theme { margin-top: auto; display: flex; gap: 4px; padding: 16px 4px 0; }
+.theme button { flex: 1; height: 36px; border: 1px solid #ffffff26; background: none; color: #e6e6e6; border-radius: 8px; font: inherit; cursor: pointer; }
+.theme button[aria-pressed="true"] { background: #fff; color: #111; }
+
+main { padding: 32px 40px 80px; display: flex; flex-direction: column; gap: 40px; min-width: 0; }
+.board { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; scroll-margin-top: 24px; }
+.board > .tag { width: 100%; font-size: 12px; color: var(--tag); margin-bottom: -16px; }
+
+/* frame = one Figma frame: label, title, subtitle, hairline */
+.frame { background: rgb(var(--card)); border-radius: 24px; padding: 48px 56px 56px; flex: 1 1 720px; max-width: 1180px; display: flex; flex-direction: column; gap: 36px; }
+.frame.narrow { flex: 0 1 560px; }
+.fhead small { font: var(--body-2); color: rgb(var(--muted-foreground)); }
+.fhead h2 { font: 700 48px/56px var(--font-sans); letter-spacing: -0.03em; margin-top: 28px; }
+.fhead p { font: 400 20px/28px var(--font-sans); color: rgb(var(--muted-foreground)); margin-top: 4px; }
+.fhead::after { content: ""; display: block; height: 1px; background: rgb(var(--border)); margin-top: 24px; }
+.sec { display: flex; flex-direction: column; gap: 16px; }
+.sec > h3 { font: 700 14px/20px var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; }
+.sec > h3 + .spec { margin-top: -14px; }
+.spec { font: var(--body-2); color: rgb(var(--muted-foreground)); }
+.note { align-self: flex-start; font: var(--body-2); color: rgb(var(--muted-foreground)); background: rgb(var(--muted)); border-radius: 8px; padding: 6px 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.lbl { font: var(--caption); color: rgb(var(--muted-foreground)); }
+/* component set: Figma's dashed purple box around variants */
+.set { border: 1px dashed #9747ff; border-radius: 8px; padding: 16px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; }
+.set.v { flex-direction: column; align-items: stretch; }
+
+table.t { border-collapse: collapse; width: 100%; font: var(--body-2); }
+.t th { text-align: left; font: var(--caption); color: rgb(var(--muted-foreground)); padding: 8px 12px; border-bottom: 1px solid rgb(var(--border)); }
+.t td { padding: 12px; border-bottom: 1px solid rgb(var(--border)); vertical-align: middle; }
+.t code, code { font: 500 12px/16px ui-monospace, monospace; background: rgb(var(--muted)); padding: 2px 6px; border-radius: 6px; }
+
+/* ── Tokens: samples ── */
+.sw { display: flex; flex-direction: column; gap: 6px; width: 76px; }
+.sw i { height: 64px; border-radius: 12px; display: block; box-shadow: inset 0 0 0 1px rgb(var(--foreground) / 0.06); }
+.sw b { font: var(--body-2-strong); }
+.sw span { font: var(--caption); color: rgb(var(--muted-foreground)); }
+.ramp { display: flex; gap: 12px; flex-wrap: wrap; }
+.typeface { display: flex; gap: 32px; align-items: center; background: rgb(var(--background)); border-radius: 16px; padding: 24px 32px; }
+.typeface .aa { font: 700 96px/1 var(--font-sans); letter-spacing: -0.04em; }
+.spacebar { display: grid; grid-template-columns: 56px 64px 1fr; gap: 12px; align-items: center; font: var(--body-2); }
+.spacebar i { height: 16px; background: rgb(var(--primary) / 0.35); border-radius: 2px; display: block; }
+.phone { width: 300px; height: 560px; border-radius: 28px; background: rgb(var(--background)); position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px rgb(var(--border)); }
+.cols { position: absolute; inset: 0 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.cols i { background: rgb(var(--red-500) / 0.14); }
+.dim { position: absolute; font: var(--caption); color: rgb(var(--red-500)); }
+.anat { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; font: var(--caption); color: rgb(var(--muted-foreground)); border-bottom: 1px dashed rgb(var(--border)); }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+.icons div { background: rgb(var(--background)); border-radius: 12px; height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.icons span:last-child { font: var(--caption); color: rgb(var(--muted-foreground)); }
+.corner { width: 64px; height: 64px; background: rgb(var(--foreground)); display: block; }
+.shadow { width: 120px; height: 88px; background: rgb(var(--card)); border-radius: 16px; display: flex; align-items: center; justify-content: center; font: var(--body-2); }
+
+</style>
+</head>
+<body>
+
+<nav class="pages" aria-label="Pages">
+  <b>WattPrint Design System</b>
+  <a class="top" href="#cover">Cover</a>
+  <a class="top" href="#instructions">Instructions</a>
+  <span class="div">--------- ↓ Tokens ↓ ---------</span>
+  <a href="#layout">Layout</a>
+  <a href="#typography">Typography</a>
+  <a href="#colors">Colors</a>
+  <a href="#iconography">Iconography</a>
+  <a href="#avatars">Avatars</a>
+  <a href="#effects">Effects</a>
+  <span class="div">------- ↓ Components ↓ -------</span>
+  <a href="#buttons">Buttons</a>
+  <a href="#control">Control</a>
+  <a href="#navigation">Navigation</a>
+  <a href="#forms">Forms</a>
+  <a href="#cards">Cards</a>
+  <a href="#lists">Lists</a>
+  <a href="#sheets">Sheets &amp; Dialogs</a>
+  <a href="#banners">Banners &amp; Messaging</a>
+  <a href="#charts">Charts</a>
+  <span class="div">--------- ↓ Screens ↓ ---------</span>
+  <a href="#devices">Devices</a>
+  <div class="theme" role="group" aria-label="Theme">
+    <button type="button" data-theme="light">Light</button>
+    <button type="button" data-theme="dark">Dark</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══ Cover ═══ -->
+<section class="board" id="cover">
+  <span class="tag">Cover</span>
+  <div class="frame" style="background: rgb(var(--primary-strong)); color: rgb(var(--primary-foreground)); min-height: 420px; justify-content: space-between;">
+    <span class="ms fill" style="font-size: 56px;">bolt</span>
+    <div>
+      <h1 style="font: 700 72px/76px var(--font-sans); letter-spacing: -0.04em;">WattPrint<br>Design System</h1>
+      <p style="font: 400 20px/28px var(--font-sans); margin-top: 16px; opacity: 0.85;">Mobile · Android trước · v2 · 08/12/2026</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Instructions ═══ -->
+<section class="board" id="instructions">
+  <span class="tag">Instructions</span>
+  <div class="frame narrow" style="background: rgb(var(--primary-strong)); color: rgb(var(--primary-foreground));">
+    <h2 style="font: 700 40px/48px var(--font-sans);">Chào designer!</h2>
+    <p style="font: 400 20px/30px var(--font-sans);">File này là nguồn cho mock v2 và cho app Expo. Đổi ở đây trước, rồi mới đổi màn hình.</p>
+  </div>
+  <div class="frame narrow" style="background: #000; color: #fff;">
+    <h2 style="font: 700 40px/48px var(--font-sans);">Cách dùng</h2>
+    <p style="font: 400 18px/28px var(--font-sans);">
+      <b>DESIGN.md</b> là nguồn chuẩn, <b>tokens.css</b> là bản CSS của nó. Tên role trùng với <b>global.css</b> của app, nên <code style="background:#ffffff26">bg-card</code> ở mock và ở app là một.<br><br>
+      Component chỉ đọc role (<code style="background:#ffffff26">--primary-strong</code>), không đọc palette (<code style="background:#ffffff26">--primary-700</code>).<br><br>
+      Thêm component mới: thêm một frame vào trang Components, ghi spec và các trạng thái trong khung nét đứt tím.
+    </p>
+  </div>
+</section>
+
+<!-- ═══ Layout ═══ -->
+<section class="board" id="layout">
+  <span class="tag">Layout</span>
+  <div class="frame">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Layout</h2><p>Lưới, khoảng cách và kích thước màn hình.</p></header>
+    <div class="row" style="gap: 48px;">
+      <div class="sec">
+        <h3>Grid</h3><span class="spec">Phone 360–430 dp · 4 cột · lề 16 · gutter 12</span>
+        <div class="phone">
+          <div class="cols"><i></i><i></i><i></i><i></i></div>
+          <span class="dim" style="top: 8px; left: 0; width: 16px; text-align: center;">16</span>
+          <span class="dim" style="top: 8px; left: 79px;">12</span>
+        </div>
+      </div>
+      <div class="sec">
+        <h3>Screen</h3><span class="spec">Vùng cố định trên mọi màn tab</span>
+        <div class="phone">
+          <div class="anat" style="top: 0; height: 24px;">Status bar · 24</div>
+          <div class="anat" style="top: 24px; height: 56px;">Header · 56</div>
+          <div class="anat" style="top: 80px; bottom: 84px; border: 0;">Nội dung cuộn · lề 16 (hero 20)</div>
+          <div class="anat" style="bottom: 0; height: 84px; border-top: 1px dashed rgb(var(--border)); border-bottom: 0; align-items: flex-start; line-height: 16px; background: linear-gradient(rgb(var(--background) / 0), rgb(var(--background)) 30%);">Chừa 84 cuối nội dung</div>
+          <div class="anat" style="left: 32px; right: 32px; bottom: 16px; height: 52px; border: 0; border-radius: 999px; background: rgb(var(--card)); color: rgb(var(--foreground));">Tab bar nổi · 296 × 52</div>
+        </div>
+      </div>
+      <div class="sec" style="flex: 1; min-width: 300px;">
+        <h3>Spacing</h3><span class="spec">Mọi size và khoảng cách là bội số của 4</span>
+        <div class="col" id="spaces"></div>
+        <table class="t" style="margin-top: 16px;">
+          <tr><th>Token</th><th>Giá trị</th><th>Dùng cho</th></tr>
+          <tr><td><code>--margin</code></td><td>16</td><td>mép màn tới card · <code>px-4</code></td></tr>
+          <tr><td><code>--margin-hero</code></td><td>20</td><td>mép màn tới chữ hero · <code>px-5</code></td></tr>
+          <tr><td><code>--gutter</code></td><td>12</td><td>giữa các card · <code>gap-3</code></td></tr>
+          <tr><td><code>--touch</code></td><td>48</td><td>vùng chạm nhỏ nhất (Android 48 dp)</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Typography ═══ -->
+<section class="board" id="typography">
+  <span class="tag">Typography</span>
+  <div class="frame">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Typography</h2><p>Ba họ chữ, mỗi họ một việc. Một breakpoint. 1 rem = 16 px.</p></header>
+    <div class="sec">
+      <h3>Typeface</h3>
+      <div class="typeface">
+        <span class="aa">Aa</span>
+        <div class="col">
+          <b style="font: var(--heading-3);">Geist</b>
+          <span class="sub">Mọi chữ của giao diện · 400 · 500 · 600 · 700</span>
+          <span style="font: var(--subtitle-1);">Ăă Ââ Đđ Êê Ôô Ơơ Ưư · ạ ẫ ệ ổ ừ</span>
+        </div>
+      </div>
+      <div class="typeface">
+        <span class="aa" style="font-family: var(--font-mono); letter-spacing: -0.06em;">09</span>
+        <div class="col">
+          <b style="font: var(--heading-3);">Geist Mono</b>
+          <span class="sub">Mọi con số: tiền, kWh, %, giờ, giá trị chart · 500 · 600</span>
+          <span class="num" style="font-size: 18px;">1.284.000 · 12,6 · 48% · 10:42</span>
+        </div>
+      </div>
+      <div class="typeface">
+        <span class="aa" style="font-family: var(--font-serif); font-weight: 400;">Aa</span>
+        <div class="col">
+          <b style="font: var(--heading-3);">Geist Serif</b>
+          <span class="sub">Chỉ lời chào của Wappi, một dòng mỗi màn · 400</span>
+          <span style="font: 400 20px/28px var(--font-serif);">Ăă Ââ Đđ Êê Ôô Ơơ Ưư · ạ ẫ ệ ổ ừ</span>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>Text styles</h3><span class="spec">Mobile 360–430 dp · size/line-height theo thang Tailwind v4</span>
+      <table class="t">
+        <tr><th style="width: 140px;">Style</th><th>Mẫu</th><th>Size / line</th><th>Weight</th><th>Class</th><th>Dùng cho</th></tr>
+        <tr><td>Heading 1</td><td style="font: var(--heading-1); letter-spacing: var(--tracking-tight);">Chào mừng về nhà</td><td>36 / 40</td><td>700</td><td><code>text-4xl font-bold</code></td><td>onboarding, trạng thái trống lớn</td></tr>
+        <tr><td>Heading 2</td><td style="font: var(--heading-2); letter-spacing: var(--tracking-tight);">Tiền điện</td><td>30 / 36</td><td>700</td><td><code>text-3xl font-bold</code></td><td>tiêu đề màn</td></tr>
+        <tr><td>Heading 3</td><td style="font: var(--heading-3); letter-spacing: var(--tracking-tight);">Tháng này tốn hơn 12%</td><td>24 / 32</td><td>700</td><td><code>text-2xl font-bold</code></td><td>headline của card</td></tr>
+        <tr><td>Subtitle 1</td><td style="font: var(--subtitle-1);">Điều hoà phòng ngủ</td><td>18 / 28</td><td>600</td><td><code>text-lg font-semibold</code></td><td>tiêu đề card, sheet</td></tr>
+        <tr><td>Subtitle 2</td><td style="font: var(--subtitle-2);">Xem chi tiết</td><td>16 / 24</td><td>600</td><td><code>text-base font-semibold</code></td><td>tên dòng, nút</td></tr>
+        <tr><td>Body 1</td><td style="font: var(--body-1);">Wappi tìm thấy 3 thiết bị mới.</td><td>16 / 24</td><td>400</td><td><code>text-base</code></td><td>đoạn văn, ô nhập</td></tr>
+        <tr><td>Body 2</td><td style="font: var(--body-2); color: rgb(var(--muted-foreground));">Cập nhật 2 phút trước</td><td>14 / 20</td><td>400</td><td><code>text-sm</code></td><td>dòng phụ</td></tr>
+        <tr><td>Body 2 strong</td><td style="font: var(--body-2-strong);">Bậc 4 · 2.927 đ/kWh</td><td>14 / 20</td><td>600</td><td><code>text-sm font-semibold</code></td><td>chip, nhãn tab, giá trị</td></tr>
+        <tr><td>Overline</td><td style="font: var(--overline); letter-spacing: var(--tracking-overline); text-transform: uppercase; color: rgb(var(--primary-strong));">Hôm nay</td><td>12 / 16</td><td>700</td><td><code>text-xs font-bold uppercase</code></td><td>eyebrow của card</td></tr>
+        <tr><td>Caption</td><td style="font: var(--caption); color: rgb(var(--muted-foreground));">T2 · T3 · T4 · T5</td><td>12 / 16</td><td>500</td><td><code>text-xs font-medium</code></td><td>nhãn ngày, chú thích chart</td></tr>
+        <tr><td>Greeting</td><td class="greet">Chào buổi tối, hôm nay nhà mình dùng ít điện hơn.</td><td>32 / 40</td><td>400 serif</td><td><code>font-serif text-[32px]</code></td><td>lời chào của Wappi</td></tr>
+        <tr><td>Number XL</td><td class="big">1.284.000 <span class="pc">đ</span></td><td>36 / 40</td><td>600 mono</td><td><code>font-mono text-4xl</code></td><td>số lớn đầu màn</td></tr>
+        <tr><td>Number L</td><td class="h3 tnum">12,6 <span class="pc">kWh</span></td><td>24 / 32</td><td>600 mono</td><td><code>font-mono text-2xl</code></td><td>stat card, giá trị trong card</td></tr>
+        <tr><td>Number M</td><td class="val">48%</td><td>16 / 24</td><td>500 mono</td><td><code>font-mono text-base</code></td><td>giá trị cuối dòng</td></tr>
+        <tr><td>Number S</td><td class="num" style="font-size: 12px; line-height: 16px;">10:42 · 2.459 đ/kWh</td><td>12 / 16</td><td>500 mono</td><td><code>font-mono text-xs</code></td><td>tooltip, giá trị trên chart</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Colors ═══ -->
+<section class="board" id="colors">
+  <span class="tag">Colors</span>
+  <div class="frame">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Colours</h2><p>Năm dải màu 100 → 900. Component chỉ dùng role ở bảng cuối.</p></header>
+    <div class="sec"><h3>Primary</h3><span class="spec">Emerald · 500 là màu thương hiệu, 700 cho chữ và nút</span><div class="ramp" data-ramp="primary"></div></div>
+    <div class="sec"><h3>Neutral</h3><span class="spec">Xám ánh xanh · 100 card, 200 nền trang, 900 chữ chính</span><div class="ramp" data-ramp="neutral" data-extra="white black"></div></div>
+    <div class="sec"><h3>Secondary</h3><span class="spec">Blue = điện lưới · Amber = cảnh báo · Red = lỗi, xoá</span>
+      <div class="ramp" data-ramp="blue"></div><div class="ramp" data-ramp="amber"></div><div class="ramp" data-ramp="red"></div>
+    </div>
+    <div class="sec"><h3>Transparency</h3><span class="spec">Chỉ bốn mức alpha được dùng</span>
+      <div class="ramp">
+        <div class="sw"><i style="background: rgb(var(--foreground));"></i><b>100%</b><span>chữ</span></div>
+        <div class="sw"><i style="background: rgb(var(--overlay) / var(--alpha-scrim));"></i><b>50%</b><span>scrim</span></div>
+        <div class="sw"><i style="background: rgb(var(--foreground) / var(--alpha-disabled));"></i><b>40%</b><span>disabled</span></div>
+        <div class="sw"><i style="background: rgb(var(--primary) / var(--alpha-tint));"></i><b>15%</b><span>tint</span></div>
+        <div class="sw"><i style="background: rgb(var(--grid) / var(--alpha-tint));"></i><b>15%</b><span>tile thiết bị</span></div>
+      </div>
+    </div>
+    <div class="sec"><h3>Roles</h3><span class="spec">Tên trùng global.css · tương phản đo trên chính theme đang xem</span>
+      <table class="t" id="roles"><tr><th></th><th>Role</th><th>Light</th><th>Dark</th><th>Đo trên</th><th>Tương phản</th><th>Dùng cho</th></tr></table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Iconography ═══ -->
+<section class="board" id="iconography">
+  <span class="tag">Iconography</span>
+  <div class="frame">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Iconography</h2><p>Material Symbols Outlined, weight 400 (expo-symbols trên Android).</p></header>
+    <div class="row" style="gap: 40px;">
+      <div class="sec"><h3>S</h3><span class="spec">20px · trong ô nhập, banner</span><span class="ms" style="font-size: 20px;">bolt</span></div>
+      <div class="sec"><h3>M</h3><span class="spec">24px · mặc định</span><span class="ms">bolt</span></div>
+      <div class="sec"><h3>L</h3><span class="spec">40px · tile thiết bị lớn, trạng thái trống</span><span class="ms" style="font-size: 40px;">bolt</span></div>
+    </div>
+    <div class="sec"><h3>Set</h3><span class="spec">Tên Material đúng như trong code</span><div class="icons" id="icons"></div></div>
+  </div>
+</section>
+
+<!-- ═══ Avatars ═══ -->
+<section class="board" id="avatars">
+  <span class="tag">Avatars</span>
+  <div class="frame narrow">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Avatars</h2><p>Avatar người dùng và tile thiết bị.</p></header>
+    <div class="sec"><h3>Avatar M</h3><span class="spec">40px · vùng chạm 48 · góc phải header</span><span class="avatar">TĐ</span></div>
+    <div class="sec"><h3>Device tile M</h3><span class="spec">48px · icon 24 · dòng trong danh sách</span>
+      <div class="row"><span class="tile"><span class="ms">ac_unit</span></span><span class="tile"><span class="ms">kitchen</span></span><span class="tile unk"><span class="ms">more_horiz</span></span></div>
+    </div>
+    <div class="sec"><h3>Device tile L</h3><span class="spec">80px · icon 40 · đầu trang chi tiết thiết bị</span><span class="tile lg"><span class="ms">water_heater</span></span></div>
+    <span class="note">Icon tile là trang trí: tên thiết bị bên cạnh mang nghĩa, nên tile không cần 3:1.</span>
+  </div>
+</section>
+
+<!-- ═══ Effects ═══ -->
+<section class="board" id="effects">
+  <span class="tag">Effects</span>
+  <div class="frame narrow">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Effects</h2><p>Card phẳng. Chỉ lớp nổi mới có bóng.</p></header>
+    <div class="sec"><h3>Shadows</h3>
+      <div class="row on-page" style="padding: 24px; gap: 24px; border-radius: 16px;">
+        <div class="col"><div class="shadow">card</div><span class="lbl">Shadow 0 · card, list</span></div>
+        <div class="col"><div class="shadow" style="box-shadow: var(--shadow-1);">sheet</div><span class="lbl">Shadow 1 · sheet, dialog, tooltip</span></div>
+      </div>
+    </div>
+    <div class="sec"><h3>Round corners</h3>
+      <div class="row" style="gap: 20px;">
+        <div class="col"><i class="corner" style="border-radius: 8px;"></i><span class="lbl">8 · bar</span></div>
+        <div class="col"><i class="corner" style="border-radius: 12px;"></i><span class="lbl">12 · tooltip</span></div>
+        <div class="col"><i class="corner" style="border-radius: 16px;"></i><span class="lbl">16 · nút, ô nhập</span></div>
+        <div class="col"><i class="corner" style="border-radius: 24px;"></i><span class="lbl">24 · card</span></div>
+        <div class="col"><i class="corner" style="border-radius: 999px;"></i><span class="lbl">full · chip</span></div>
+      </div>
+    </div>
+    <div class="sec"><h3>Lines</h3><span class="spec">Liền = thực tế · đứt 6/4 = dự kiến, ước tính</span>
+      <svg width="320" height="40" aria-hidden="true"><line x1="0" y1="12" x2="320" y2="12" stroke="rgb(var(--primary))" stroke-width="3" stroke-linecap="round"/><line x1="0" y1="30" x2="320" y2="30" stroke="rgb(var(--primary))" stroke-width="3" stroke-dasharray="6 4"/></svg>
+    </div>
+    <div class="sec"><h3>Motion</h3>
+      <table class="t"><tr><th>Token</th><th>ms</th><th>Dùng cho</th></tr>
+        <tr><td><code>state-change</code></td><td>150</td><td>bấm, bật/tắt</td></tr>
+        <tr><td><code>surface-enter</code></td><td>300</td><td>sheet trượt lên, giảm tốc</td></tr>
+        <tr><td><code>surface-exit</code></td><td>200</td><td>sheet trượt xuống, tăng tốc</td></tr>
+        <tr><td><code>fade</code></td><td>200</td><td>dialog</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Buttons ═══ -->
+<section class="board" id="buttons">
+  <span class="tag">Buttons</span>
+  <div class="frame">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Buttons</h2><p>Ba cấp: Primary, Secondary, Tertiary. Cao tối thiểu 48.</p></header>
+    <span class="note">Chuyển trạng thái: 150 ms <code>state-change</code> · Pressed = nền /90 · Disabled = opacity 40%</span>
+    <div class="sec"><h3>Primary</h3><span class="spec">Một nút mỗi màn. <code>variant="default"</code></span>
+      <div class="col"><span class="lbl">Default · 48</span><div class="set" data-states="primary"></div></div>
+      <div class="col"><span class="lbl">Large · 56 (cuối form, onboarding)</span><div class="set" data-states="primary lg"></div></div>
+    </div>
+    <div class="sec"><h3>Secondary</h3><span class="spec">Hành động phụ cạnh Primary. <code>secondary</code> · <code>outline</code></span>
+      <div class="set" data-states="secondary"></div>
+      <div class="set" data-states="outline"></div>
+    </div>
+    <div class="sec"><h3>Tertiary</h3><span class="spec">Trong card, hành động nhẹ. <code>ghost</code> · <code>link</code></span>
+      <div class="set" data-states="ghost"></div>
+      <div class="set" data-states="link"></div>
+    </div>
+    <div class="sec"><h3>Destructive</h3><span class="spec">Xoá, rời nhà. Luôn đứng cuối, luôn hỏi lại</span><div class="set" data-states="danger"></div></div>
+  </div>
+  <div class="frame narrow">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Icon buttons</h2><p>RoundIconButton.</p></header>
+    <div class="sec"><h3>Round</h3><span class="spec">48 · icon 24 · nền card trên nền trang</span>
+      <div class="set on-page" style="background: rgb(var(--background));">
+        <div class="col"><span class="lbl">Default</span><span class="round"><span class="ms">arrow_back</span></span></div>
+        <div class="col"><span class="lbl">Pressed</span><span class="round is-pressed"><span class="ms">arrow_back</span></span></div>
+        <div class="col"><span class="lbl">Focus</span><span class="round is-focus"><span class="ms">arrow_back</span></span></div>
+        <div class="col"><span class="lbl">Disabled</span><span class="round is-disabled"><span class="ms">arrow_back</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Control ═══ -->
+<section class="board" id="control">
+  <span class="tag">Control</span>
+  <div class="frame narrow">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Switch</h2><p>Bật/tắt có hiệu lực ngay.</p></header>
+    <span class="note">Chuyển trạng thái: 150 ms ease</span>
+    <div class="sec"><h3>Switch</h3><span class="spec">52 × 32 · vùng chạm 48</span>
+      <div class="set">
+        <div class="col"><span class="lbl">Off</span><span class="switch"></span></div>
+        <div class="col"><span class="lbl">On</span><span class="switch on"></span></div>
+        <div class="col"><span class="lbl">Focus</span><span class="switch on is-focus"></span></div>
+        <div class="col"><span class="lbl">Disabled</span><span class="switch on is-disabled"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="frame narrow">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Segmented</h2><p>Đổi khoảng thời gian, thay cho dropdown.</p></header>
+    <div class="sec"><h3>Segmented control</h3><span class="spec">2–4 lựa chọn · cao 48</span>
+      <div class="set v">
+        <span class="lbl">Default</span><div class="seg"><span class="sel">Ngày</span><span>Tuần</span><span>Tháng</span><span>Năm</span></div>
+        <span class="lbl">Focus</span><div class="seg is-focus"><span>Ngày</span><span class="sel">Tuần</span><span>Tháng</span><span>Năm</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="frame narrow">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Chips</h2><p>Lọc nhanh, gợi ý câu hỏi.</p></header>
+    <div class="sec"><h3>Filter chip</h3><span class="spec">Cao 36 · vùng chạm 48</span>
+      <div class="set">
+        <div class="col"><span class="lbl">Default</span><span class="chip">Tất cả</span></div>
+        <div class="col"><span class="lbl">Selected</span><span class="chip sel"><span class="ms">check</span>Bếp</span></div>
+        <div class="col"><span class="lbl">Disabled</span><span class="chip is-disabled">Ngoài trời</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="frame narrow">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Selection</h2><p>Đang chọn = nền tint + dấu check. Không dùng viền.</p></header>
+    <div class="sec"><h3>Choice tiles</h3><span class="spec">Chọn một trong 2–4 · icon + nhãn · ô chọn có badge check</span>
+      <div class="choice" style="width: 340px;"><div class="sel"><span class="ms">apartment</span>Căn hộ</div><div><span class="ms">home</span>Nhà phố</div><div><span class="ms">villa</span>Biệt thự</div></div>
+    </div>
+    <div class="sec"><h3>Radio list</h3><span class="spec">Lựa chọn có mô tả · radio bên phải</span>
+      <div class="screen" style="width: 372px;"><div class="list">
+        <div class="li tall"><div class="main"><span class="t1">Tóm tắt</span><span class="sub">Tổng theo ngày và theo thiết bị</span></div><span class="radio on"></span></div>
+        <div class="li tall"><div class="main"><span class="t1">Chi tiết</span><span class="sub">Từng lần đo</span></div><span class="radio"></span></div>
+      </div></div>
+    </div>
+    <div class="sec"><h3>Pick card</h3><span class="spec">Chọn nhiều · check tròn 24 · chip số bằng Geist Mono</span>
+      <div class="pick sel" style="width: 340px;"><span class="check on"><span class="ms">check</span></span><div class="body"><span class="t1">Điều hoà <span class="num">26°</span> thay vì <span class="num">24°</span></span><div class="inline"><span class="chip">8–12 kWh</span></div></div></div>
+    </div>
+    <div class="sec"><h3>Slider</h3><span class="spec">Thumb primary-strong viền popover · vạch = mức thường</span>
+      <div style="width: 340px;"><div class="slider" style="--v: 40%; --m: 27.3%;"><i class="track"></i><i class="fill"></i><i class="mark"></i><i class="thumb"></i></div>
+      <div class="slider-l"><span style="left: 0;">0</span><span style="left: 50%;">1.500</span><span style="left: 100%;">3.000</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Navigation ═══ -->
+<section class="board" id="navigation">
+  <span class="tag">Navigation</span>
+  <div class="frame narrow">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Tab bar</h2><p>Capsule nổi kiểu iOS 26, chỉ icon, Wappi ở giữa.</p></header>
+    <div class="sec"><h3>Floating tab bar</h3><span class="spec">296 × 52 · giữa màn, cách đáy max(safe area, 16) · icon 24, chưa chọn nét đen, đang chọn tô đặc trên capsule muted 58 × 40 · vùng chạm cao 52 · không glass, không bóng</span>
+      <div class="screen" style="width: 376px; align-items: center;"><nav class="tabbar">
+        <span class="tab sel" aria-label="Đang dùng"><span class="ms fill">bolt</span></span>
+        <span class="tab" aria-label="Tiền điện"><span class="ms">receipt_long</span></span>
+        <span class="tab" aria-label="Wappi"><img class="wappi-tab" src="wappi-idle.png" alt=""></span>
+        <span class="tab" aria-label="Thống kê"><span class="ms">bar_chart</span></span>
+        <span class="tab" aria-label="Thiết bị"><span class="ms">power</span></span>
+      </nav></div>
+    </div>
+    <div class="sec"><h3>Thu gọn khi cuộn</h3><span class="spec">Android · cuộn xuống quá 12 thì thu về 52 × 52, chỉ còn tab đang chọn, cách trái 20 · cuộn lên, chạm hoặc đổi tab thì bung ra · 220 ms · ẩn khi bàn phím mở · iOS dùng tab bar hệ thống</span>
+      <div class="screen" style="width: 376px; align-items: flex-start; padding-left: 20px;"><nav class="tabbar collapsed">
+        <span class="tab sel" aria-label="Đang dùng"><span class="ms fill">bolt</span></span>
+      </nav></div>
+    </div>
+  </div>
+  <div class="frame narrow">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Headers</h2><p>ScreenHeader và DetailHeader.</p></header>
+    <div class="sec"><h3>Screen header</h3><span class="spec">Màn tab · tiêu đề Heading 2 · avatar bên phải</span>
+      <div class="hdr"><div class="bar"><span class="sub">Nhà Cầu Giấy</span><span class="avatar">TĐ</span></div><h2>Tiền điện</h2></div>
+    </div>
+    <div class="sec"><h3>Detail header</h3><span class="spec">Màn con · nút quay lại 48 · tiêu đề Subtitle 1 giữa</span>
+      <div class="hdr" style="padding-bottom: 8px;"><div class="bar"><span class="round"><span class="ms">arrow_back</span></span><b>Điều hoà</b><span style="width: 48px;"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Forms ═══ -->
+<section class="board" id="forms">
+  <span class="tag">Forms</span>
+  <div class="frame">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Forms</h2><p>Ô nhập, ô chat, chọn bằng sheet.</p></header>
+    <span class="note">Chuyển trạng thái: 150 ms ease · viền 2 px trong suốt, đổi màu khi focus/lỗi</span>
+    <div class="row" style="gap: 32px;">
+      <div class="sec"><h3>Input</h3><span class="spec">Cao 48 · bo 16 · nền secondary</span>
+        <div class="set v">
+          <span class="lbl">Default</span><div class="field"><span class="ph">Email</span></div>
+          <span class="lbl">With icon</span><div class="field"><span class="ms">search</span><span class="ph">Tìm thiết bị</span></div>
+          <span class="lbl">Focus</span><div class="field focus"><span>a</span><i class="caret"></i><span class="ph"></span></div>
+          <span class="lbl">Filled · password</span><div class="field"><span style="flex: 1;">••••••••</span><span class="ms">visibility</span></div>
+          <span class="lbl">Error</span><div class="field error"><span style="flex: 1;">ab@</span></div><span class="help err">Email chưa đúng.</span>
+          <span class="lbl">Disabled</span><div class="field is-disabled"><span class="ph">Mã mời</span></div>
+        </div>
+      </div>
+      <div class="sec"><h3>Composer</h3><span class="spec">Ô hỏi Wappi · pill · nút gửi 40</span>
+        <div class="set v" style="background: rgb(var(--background));">
+          <span class="lbl">Empty</span><div class="composer"><span class="ph">Hỏi Wappi…</span><span class="send" style="opacity: var(--alpha-disabled);"><span class="ms">arrow_upward</span></span></div>
+          <span class="lbl">Typing</span><div class="composer"><span style="flex: 1;">Sao tháng này đắt?</span><span class="send"><span class="ms">arrow_upward</span></span></div>
+        </div>
+        <h3 style="margin-top: 16px; font: 700 14px/20px var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase;">Select</h3><span class="spec">Mở sheet, không dùng dropdown</span>
+        <div class="set v"><div class="field"><span style="flex: 1;">Hộ gia đình · bậc thang</span><span class="ms">expand_more</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Cards ═══ -->
+<section class="board" id="cards">
+  <span class="tag">Cards</span>
+  <div class="frame">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Cards</h2><p>Bo 24, padding 16, không viền, không bóng. Một ý, một hình mỗi card.</p></header>
+    <div class="row" style="gap: 32px;">
+      <div class="sec"><h3>Eyebrow card</h3><span class="spec">Overline + headline + một visual</span>
+        <div class="screen">
+          <div class="card">
+            <div class="eyebrow">Tiền điện<span class="go"><span class="ms">chevron_right</span></span></div>
+            <div class="h3">Dự kiến <em class="num">1,28 tr</em> tháng này</div>
+            <div class="progress"><i style="width: 62%;"></i></div>
+            <span class="sub">Đã dùng <span class="num">186</span> kWh · còn <span class="num">11</span> ngày</span>
+          </div>
+        </div>
+      </div>
+      <div class="sec"><h3>Stat card</h3><span class="spec">Hai card nửa màn · số Heading 3</span>
+        <div class="screen" style="flex-direction: row;">
+          <div class="card" style="flex: 1;"><span class="sub">Đang dùng</span><span class="h3 tnum">1,8 <span class="pc">kW</span></span><span class="sub" style="color: rgb(var(--primary-strong));">thấp hơn thường lệ</span></div>
+          <div class="card" style="flex: 1;"><span class="sub">Hôm nay</span><span class="h3 tnum">9,4 <span class="pc">kWh</span></span><span class="sub">~ <span class="num">27.500</span> đ</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Lists ═══ -->
+<section class="board" id="lists">
+  <span class="tag">Lists</span>
+  <div class="frame">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Lists</h2><p>Thay cho bảng trên mobile. Nhóm trong một card bo 24.</p></header>
+    <div class="row" style="gap: 32px;">
+      <div class="sec"><h3>Row · 56</h3><span class="spec">Tile 48 + tên + dòng phụ + giá trị</span>
+        <div class="screen">
+          <div class="list">
+            <div class="li"><span class="tile"><span class="ms">ac_unit</span></span><div class="main"><span class="t1">Điều hoà</span><span class="sub">Đang chạy · 1,2 kW</span></div><span class="ms chev">chevron_right</span></div>
+            <div class="li is-pressed"><span class="tile"><span class="ms">kitchen</span></span><div class="main"><span class="t1">Tủ lạnh</span><span class="sub">Luôn bật</span></div><span class="ms chev">chevron_right</span></div>
+            <div class="li"><span class="tile unk"><span class="ms">more_horiz</span></span><div class="main"><span class="t1">Chưa rõ</span><span class="sub">Wappi đang học</span></div><span class="ms chev">chevron_right</span></div>
+          </div>
+          <span class="lbl">Dòng 2 ở trạng thái Pressed (nền accent)</span>
+        </div>
+      </div>
+      <div class="sec"><h3>Row · 64</h3><span class="spec">Có thanh tỉ lệ 4 px dưới tên</span>
+        <div class="screen">
+          <div class="list">
+            <div class="li tall"><span class="tile"><span class="ms">ac_unit</span></span><div class="main"><span class="t1">Điều hoà</span><div class="share"><i style="width: 48%;"></i></div></div><span class="val tnum">48%</span></div>
+            <div class="li tall"><span class="tile"><span class="ms">water_heater</span></span><div class="main"><span class="t1">Bình nóng lạnh</span><div class="share"><i style="width: 21%;"></i></div></div><span class="val tnum">21%</span></div>
+            <div class="li tall"><span class="tile"><span class="ms">local_laundry_service</span></span><div class="main"><span class="t1">Máy giặt</span><div class="share"><i style="width: 9%;"></i></div></div><span class="val tnum">9%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Sheets & Dialogs ═══ -->
+<section class="board" id="sheets">
+  <span class="tag">Sheets &amp; Dialogs</span>
+  <div class="frame">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Sheets and dialogs</h2><p>Sheet cho lựa chọn ngắn. Dialog chỉ để hỏi lại việc không hoàn tác được.</p></header>
+    <div class="row" style="gap: 32px;">
+      <span class="note">Vào: trượt lên 300 ms · Ra: trượt xuống 200 ms · scrim 50%</span>
+      <span class="note">Dialog: mờ dần 200 ms</span>
+    </div>
+    <div class="row" style="gap: 32px;">
+      <div class="sec"><h3>Action sheet</h3><span class="spec">Bo trên 24 · dòng 56 · hành động xoá đỏ, đứng cuối</span>
+        <div class="scrim" style="width: 438px; max-width: 100%;">
+          <div class="sheet">
+            <div class="grab"></div>
+            <div class="st">Điều hoà</div>
+            <div class="opt"><span class="ms">edit</span>Đổi tên</div>
+            <div class="opt"><span class="ms">notifications</span>Báo khi bật quá lâu</div>
+            <div class="opt danger"><span class="ms">delete</span>Xoá thiết bị</div>
+          </div>
+        </div>
+      </div>
+      <div class="sec"><h3>Dialog</h3><span class="spec">Bo 28 · nút bên phải · nút phá huỷ là nút cuối</span>
+        <div class="scrim" style="padding: 40px 24px; align-items: center;">
+          <div class="dialog">
+            <div class="st">Rời nhà này?</div>
+            <p class="sub" style="font: var(--body-1); color: rgb(var(--muted-foreground));">Bạn sẽ không xem được số liệu của nhà Cầu Giấy nữa.</p>
+            <div class="acts"><button class="btn ghost" type="button">Huỷ</button><button class="btn danger" type="button">Rời nhà</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="sec"><h3>Tooltip</h3><span class="spec">Chạm giữ trên chart · bo 12</span>
+        <span class="tip"><b class="tnum">T4 · 12,6 kWh</b><span class="tnum">~ 36.900 đ</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Banners & Messaging ═══ -->
+<section class="board" id="banners">
+  <span class="tag">Banners &amp; Messaging</span>
+  <div class="frame">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Banners and messaging</h2><p>Báo trạng thái, phản hồi sau thao tác, chat với Wappi.</p></header>
+    <div class="row" style="gap: 32px;">
+      <div class="sec"><h3>Banners</h3><span class="spec">Bo 16 · icon 20 · nút đóng 48</span>
+        <div class="set v">
+          <div class="banner info"><span class="ms">info</span><p>Đang xem nhà mẫu. Chỉ đọc.</p><span class="ms">close</span></div>
+          <div class="banner ok"><span class="ms">check_circle</span><p>Đã thêm Điều hoà phòng ngủ.</p><span class="ms">close</span></div>
+          <div class="banner warn"><span class="ms">warning</span><p>Sắp sang bậc 5 trong 3 ngày.</p><span class="ms">close</span></div>
+          <div class="banner err"><span class="ms">error</span><p>Không kết nối được máy đo.</p><span class="ms">close</span></div>
+        </div>
+      </div>
+      <div class="sec"><h3>Snackbar</h3><span class="spec">Đáy màn, trên tab bar · tự ẩn sau 4 s</span>
+        <div class="snack"><p>Đã đánh dấu đã xem.</p><b>Hoàn tác</b></div>
+        <h3 style="margin-top: 16px; font: 700 14px/20px var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase;">Wappi chat</h3><span class="spec">Bạn: phải, primary · Wappi: trái, card</span>
+        <h3 style="margin-top: 16px; font: 700 14px/20px var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase;">Wappi greeting</h3><span class="spec">Geist Serif 32/40 · một dòng, đầu màn Wappi</span>
+        <p class="greet" style="max-width: 390px;">Chào buổi tối. Hôm nay nhà mình dùng ít điện hơn hôm qua.</p>
+        <div class="bubbles">
+          <div class="bub me">Sao tháng này đắt?</div>
+          <div class="bub ai">Điều hoà chạy nhiều hơn <span class="num">9</span> giờ so với tháng trước, chiếm <span class="num">48%</span> hoá đơn.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sec"><h3>States</h3><span class="spec">Trống, lỗi, mất mạng: icon 40 + một câu + một nút</span>
+      <div class="row">
+        <div class="state"><span class="ms">devices</span><b>Chưa có thiết bị</b><span class="sub">Wappi sẽ tự tìm sau vài ngày.</span></div>
+        <div class="state"><span class="ms">wifi_off</span><b>Mất mạng</b><span class="sub">Số liệu cũ từ 10:42.</span><button class="btn secondary" type="button" style="margin-top: 8px;">Thử lại</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Charts ═══ -->
+<section class="board" id="charts">
+  <span class="tag">Charts</span>
+  <div class="frame">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Charts</h2><p>Một số lớn trước, chart sau. Cột đang chọn có nhãn số, liền = thực tế, đứt = dự kiến.</p></header>
+    <div class="row" style="gap: 32px;">
+      <div class="sec"><h3>Bar chart</h3><span class="spec">Cột pill · cột chọn primary + nhãn số đảo màu · vượt mục tiêu amber · mục tiêu nét đứt · lưới chấm</span>
+        <div class="screen"><div class="card">
+          <span class="sub">7 ngày qua</span><span class="big tnum">62,8 <span class="pc">kWh</span></span>
+          <svg class="chart" viewBox="0 0 312 150" width="100%" aria-hidden="true" id="bars"></svg>
+        </div></div>
+      </div>
+      <div class="sec"><h3>Forecast line</h3><span class="spec">Vùng gradient dưới thực tế · đứt tới cuối kỳ · quạt 14% · ngưỡng amber · chấm halo + nhãn ở hôm nay</span>
+        <div class="screen"><div class="card">
+          <span class="sub">Cộng dồn trong kỳ</span><span class="big tnum">~1,22 <span class="pc">tr đ</span></span>
+          <svg class="chart" viewBox="0 0 312 180" width="100%" aria-hidden="true">
+        <defs><linearGradient id="g-fc-ds" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(var(--primary))" stop-opacity="0.28"/><stop offset="1" stop-color="rgb(var(--primary))" stop-opacity="0"/></linearGradient></defs>
+        <line class="gl" x1="0" y1="150" x2="312" y2="150"/>
+        <line x1="0" y1="46" x2="312" y2="46" stroke="rgb(var(--warning) / 0.6)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <rect x="0" y="36" width="52" height="20" rx="10" fill="rgb(var(--card))"/><rect x="0" y="36" width="52" height="20" rx="10" fill="rgb(var(--warning) / 0.14)"/><text x="26" y="50" text-anchor="middle" style="fill: rgb(var(--warning)); font: 600 11px/1 var(--font-sans);">bậc 6</text>
+        <path d="M0 150 C60 138 120 122 180 106 S260 80 312 68" fill="none" stroke="rgb(var(--foreground) / 0.22)" stroke-width="2"/>
+        <path d="M183 98 L312 22 L312 62 Z" fill="rgb(var(--primary) / 0.14)"/>
+        <path d="M0 150 C50 142 110 126 183 98 L183 150 Z" fill="url(#g-fc-ds)"/>
+        <path d="M0 150 C50 142 110 126 183 98" fill="none" stroke="rgb(var(--primary))" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M183 98 L312 40" fill="none" stroke="rgb(var(--primary))" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round"/>
+        <circle cx="299" cy="46" r="4.5" fill="rgb(var(--warning))" stroke="rgb(var(--card))" stroke-width="2"/>
+        <line x1="183" y1="98" x2="183" y2="150" stroke="rgb(var(--foreground) / 0.25)"/>
+        <circle cx="183" cy="98" r="11" fill="rgb(var(--primary) / 0.18)"/><circle cx="183" cy="98" r="5" fill="rgb(var(--primary))" stroke="rgb(var(--card))" stroke-width="2.5"/>
+        <g class="co"><rect x="147" y="64" width="72" height="22" rx="11"/><text x="183" y="79" text-anchor="middle">248 kWh</text></g>
+        <text class="ax" x="0" y="172">5/11</text><text class="ax on" x="183" y="172" text-anchor="middle">Hôm nay</text><text class="ax" x="312" y="172" text-anchor="end">5/12</text>
+      </svg>
+          <div class="legend"><span><i style="border-color: rgb(var(--primary));"></i>Thực tế</span><span><i style="border-color: rgb(var(--primary)); border-top-style: dashed;"></i>Dự kiến</span><span><i style="border-color: rgb(var(--neutral));"></i>Tháng trước</span></div>
+        </div></div>
+      </div>
+    </div>
+    <div class="row" style="gap: 32px;">
+      <div class="sec"><h3>Stack bar</h3><span class="spec">Cao 10 · khe 3 · đoạn bo tròn · tối đa 4 màu chart</span>
+        <div class="screen"><div class="card">
+          <div class="stack"><i style="flex: 48; background: rgb(var(--chart-1));"></i><i style="flex: 21; background: rgb(var(--chart-2));"></i><i style="flex: 9; background: rgb(var(--chart-3));"></i><i style="flex: 22; background: rgb(var(--chart-4));"></i></div>
+          <div class="legend"><span><i style="border-color: rgb(var(--chart-1));"></i>Điều hoà</span><span><i style="border-color: rgb(var(--chart-2));"></i>Nóng lạnh</span><span><i style="border-color: rgb(var(--chart-3));"></i>Máy giặt</span><span><i style="border-color: rgb(var(--chart-4));"></i>Khác</span></div>
+        </div></div>
+      </div>
+      <div class="sec"><h3>Tier ladder</h3><span class="spec">6 bậc EVN · cao theo giá · bậc qua primary 32% · bậc hiện tại tô tới mức đã dùng + nhãn giá</span>
+        <div class="screen"><div class="card">
+          <div class="tiers"><i class="on" style="--h: 35%;"></i><i class="on" style="--h: 38%;"></i><i class="on" style="--h: 50%;"></i><i class="now" style="--h: 80%; --p: 48%;"><span class="vtag">2.998 đ</span></i><i style="--h: 95%;"></i><i style="--h: 100%;"></i></div>
+          <div class="tiers-l"><span>1</span><span>2</span><span>3</span><span class="now">4</span><span>5</span><span>6</span></div>
+          <span class="sub">Còn <span class="num">52</span> kWh tới bậc <span class="num">5</span> · <span class="num">3.350</span> đ/kWh</span>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Devices ═══ -->
+<section class="board" id="devices">
+  <span class="tag">Devices</span>
+  <div class="frame">
+    <header class="fhead"><small>WattPrint Design System</small><h2>Devices</h2><p>Khung máy để dựng màn hoàn chỉnh. Pixel trước, vì app chạy Android.</p></header>
+    <span class="note">Khung: devices.css (MIT) · vendor/devices-css · màn 376 × 816 và 390 × 830</span>
+    <div class="phones" id="phones"></div>
+  </div>
+</section>
+
+<template id="home-screen">
+  <div class="sbar"><span>9:41</span><span class="ico"><span class="ms fill">signal_cellular_alt</span><span class="ms fill">wifi</span><span class="ms fill">battery_full</span></span></div>
+  <div class="hdr"><div class="bar"><span class="sub">Nhà Cầu Giấy</span><span class="avatar">TĐ</span></div><h2>Đang dùng</h2></div>
+  <div class="screen">
+    <div class="card"><span class="sub">Ngay lúc này</span><span class="big tnum">1,8 <span class="pc">kW</span></span><span class="sub" style="color: rgb(var(--primary-strong));">thấp hơn thường lệ</span></div>
+    <div class="card">
+      <div class="eyebrow">Tiền điện<span class="go"><span class="ms">chevron_right</span></span></div>
+      <div class="h3">Dự kiến <em class="num">1,28 tr</em> tháng này</div>
+      <div class="progress"><i style="width: 62%;"></i></div>
+    </div>
+    <div class="list">
+      <div class="li"><span class="tile"><span class="ms">ac_unit</span></span><div class="main"><span class="t1">Điều hoà</span><span class="sub">Đang chạy · <span class="num">1,2</span> kW</span></div><span class="ms chev">chevron_right</span></div>
+      <div class="li"><span class="tile"><span class="ms">kitchen</span></span><div class="main"><span class="t1">Tủ lạnh</span><span class="sub">Luôn bật</span></div><span class="ms chev">chevron_right</span></div>
+    </div>
+  </div>
+  <nav class="tabbar">
+    <span class="tab sel" aria-label="Đang dùng"><span class="ms fill">bolt</span></span>
+    <span class="tab" aria-label="Tiền điện"><span class="ms">receipt_long</span></span>
+    <span class="tab" aria-label="Wappi"><img class="wappi-tab" src="wappi-idle.png" alt=""></span>
+    <span class="tab" aria-label="Thống kê"><span class="ms">bar_chart</span></span>
+    <span class="tab" aria-label="Thiết bị"><span class="ms">power</span></span>
+  </nav>
+  <i class="homebar" aria-hidden="true"></i>
+</template>
+
+</main>
+
+<script src="charts.js"></script>
+<script>
+const root = document.documentElement;
+const css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+const rgb = (name) => css(name).split(/\s+/).map(Number);
+const hex = (c) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+// device frames: one screen template, cloned into each phone (markup from devices.css)
+for (const [cls, name] of [['pixel9', 'Pixel 9 · Android'], ['device-iphone-14-pro', 'iPhone 14 Pro · iOS']]) {
+  const fig = document.createElement('figure');
+  fig.innerHTML = (cls === 'pixel9'
+    ? '<div class="device pixel9"><div class="device-screen"></div><i class="btn-side pw"></i><i class="btn-side vol"></i></div>'
+    : `<div class="device ${cls}"><div class="device-frame"><div class="device-screen"></div></div><div class="device-stripe"></div><div class="device-header"></div><div class="device-sensors"></div><div class="device-btns"></div><div class="device-power"></div><div class="device-home"></div></div>`) + `<figcaption>${name}</figcaption>`;
+  fig.querySelector('.device-screen').append(document.getElementById('home-screen').content.cloneNode(true));
+  document.getElementById('phones').append(fig);
+}
+
+// ramps
+for (const el of document.querySelectorAll('[data-ramp]')) {
+  const name = el.dataset.ramp;
+  const steps = [100, 200, 300, 400, 500, 600, 700, 800, 900].map((s) => `--${name}-${s}`);
+  const extra = (el.dataset.extra || '').split(' ').filter(Boolean).map((e) => `--${e}`);
+  el.innerHTML = [...steps, ...extra].map((v) => `<div class="sw"><i style="background: rgb(var(${v}))"></i><b>${v.replace(`--${name}-`, '').replace('--', '')}</b><span data-hex="${v}"></span></div>`).join('');
+}
+
+// roles: [role, measured on, min ratio, use]
+const roles = [
+  ['--background', null, 0, 'nền trang'],
+  ['--card', null, 0, 'card, sheet, tab bar'],
+  ['--muted', null, 0, 'chip, segmented, ô nhập'],
+  ['--border', null, 0, 'đường kẻ giữa dòng'],
+  ['--foreground', '--background', 4.5, 'chữ chính'],
+  ['--muted-foreground', '--card', 4.5, 'dòng phụ, trục chart'],
+  ['--primary-strong', '--card', 4.5, 'chữ thương hiệu, nút Primary'],
+  ['--primary-foreground', '--primary-strong', 4.5, 'chữ trên nút Primary'],
+  ['--primary', '--card', 3, 'cột chart, progress, chấm chọn'],
+  ['--input', '--card', 3, 'viền ô nhập, switch tắt'],
+  ['--neutral', '--card', 3, 'kỳ trước, thiết bị chưa rõ'],
+  ['--grid', '--card', 3, 'điện lưới, tile thiết bị'],
+  ['--warning', '--card', 4.5, 'chữ cảnh báo'],
+  ['--destructive', '--card', 4.5, 'chữ xoá, lỗi'],
+  ['--destructive-foreground', '--destructive', 4.5, 'chữ trên banner lỗi'],
+];
+const themeValues = {};
+function readTheme(theme) {
+  const keep = root.className; root.className = theme;
+  themeValues[theme] = Object.fromEntries(roles.flatMap(([r, on]) => [[r, rgb(r)], ...(on ? [[on, rgb(on)]] : [])]));
+  root.className = keep;
+}
+readTheme('light'); readTheme('dark');
+const table = document.getElementById('roles');
+table.insertAdjacentHTML('beforeend', roles.map(([r, on, min, use]) => `<tr data-role="${r}">
+  <td><i style="display:block;width:32px;height:32px;border-radius:8px;background:rgb(var(${r}));box-shadow:inset 0 0 0 1px rgb(var(--foreground)/.08)"></i></td>
+  <td><code>${r}</code></td><td class="tnum">${hex(themeValues.light[r])}</td><td class="tnum">${hex(themeValues.dark[r])}</td>
+  <td>${on ? `<code>${on}</code>` : ''}</td><td class="ratio" data-on="${on || ''}" data-min="${min}"></td><td>${use}</td></tr>`).join(''));
+
+function paint() {
+  for (const s of document.querySelectorAll('[data-hex]')) s.textContent = hex(rgb(s.dataset.hex));
+  for (const td of document.querySelectorAll('.ratio')) {
+    if (!td.dataset.on) continue;
+    const role = td.closest('tr').dataset.role;
+    const r = ratio(rgb(role), rgb(td.dataset.on));
+    const pass = r >= Number(td.dataset.min);
+    td.innerHTML = `${r.toFixed(2)} <span class="${pass ? 'ok-b' : 'no-b'}">${pass ? 'đạt' : 'thiếu'} ${td.dataset.min}:1</span>`;
+  }
+  for (const b of document.querySelectorAll('.theme button')) b.setAttribute('aria-pressed', String(root.classList.contains(b.dataset.theme)));
+}
+
+// spacing
+document.getElementById('spaces').innerHTML = [[1, 4], [2, 8], [3, 12], [4, 16], [5, 20], [6, 24], [8, 32], [10, 40], [12, 48]]
+  .map(([k, px]) => `<div class="spacebar"><code>${k}</code><span class="tnum">${px}px</span><i style="width:${px * 4}px"></i></div>`).join('');
+
+// icons used in the app
+document.getElementById('icons').innerHTML = ['bolt', 'receipt_long', 'forum', 'bar_chart', 'power', 'ac_unit', 'water_heater', 'kitchen', 'local_laundry_service', 'rice_bowl', 'tv', 'more_horiz', 'arrow_back', 'chevron_right', 'close', 'add', 'check', 'search', 'notifications', 'settings', 'info', 'warning', 'error', 'check_circle', 'trending_up', 'trending_down', 'wifi_off', 'logout']
+  .map((n) => `<div><span class="ms">${n}</span><span>${n}</span></div>`).join('');
+
+// button state sets
+const states = [['Default', ''], ['Pressed', 'is-pressed'], ['Focus', 'is-focus'], ['Disabled', 'is-disabled']];
+const labels = { primary: 'Thêm thiết bị', secondary: 'Để sau', outline: 'Xem tất cả', ghost: 'Bỏ qua', link: 'Chi tiết', danger: 'Xoá' };
+for (const set of document.querySelectorAll('[data-states]')) {
+  const [kind, size = ''] = set.dataset.states.split(' ');
+  set.innerHTML = states.map(([name, cls]) => `<div class="col"><span class="lbl">${name}</span><button type="button" class="btn ${kind} ${size} ${cls}">${labels[kind]}</button></div>`).join('');
+}
+
+// bar chart (charts.js)
+barChart(document.getElementById('bars'), { values: [8.1, 9.4, 7.6, 12.6, 8.8, 7.9, 8.4], labels: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'], max: 14, target: 10, grid: [7, 14], unit: ' kWh' });
+
+for (const b of document.querySelectorAll('.theme button')) b.addEventListener('click', () => {
+  root.className = b.dataset.theme;
+  try { localStorage.setItem('ds-theme', b.dataset.theme); } catch {}
+  paint();
+});
+paint();
+</script>
+</body>
+</html>
