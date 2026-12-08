@@ -25,7 +25,7 @@
     "title": "Chọn nhà mẫu",
     "close": "Đóng",
     "readOnly": "chỉ đọc",
-    "people": "người",
+    "devices": "{{count}} thiết bị",
     "empty": "Chưa có nhà mẫu nào."
   }
 }

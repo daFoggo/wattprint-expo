@@ -157,7 +157,7 @@ describe('SignInScreen', () => {
     const guest = makeMutation();
     mockUseSignInGuest.mockReturnValue(guest);
     mockFetchDemoHomes.mockResolvedValue([
-      { key: 'cau-giay', name: 'Nhà Cầu Giấy', province: 'Hà Nội', occupants: 3 },
+      { key: 'cau-giay', house: 2, name: 'Nhà Cầu Giấy', devices: [] },
     ]);
 
     await renderScreen(<SignInScreen />);
@@ -167,5 +167,19 @@ describe('SignInScreen', () => {
     await fireEvent.press(row);
 
     await waitFor(() => expect(guest.mutate).toHaveBeenCalledWith('cau-giay'));
+  });
+
+  it('gives language pills, demo link, and legal links a 48 dp touch target', async () => {
+    await renderScreen(<SignInScreen />);
+
+    for (const control of [
+      screen.getByRole('radio', { name: 'English' }),
+      screen.getByRole('radio', { name: 'Tiếng Việt' }),
+      screen.getByRole('button', { name: 'Xem thử nhà mẫu' }),
+      screen.getByRole('link', { name: 'Điều khoản' }),
+      screen.getByRole('link', { name: 'Quyền riêng tư' }),
+    ]) {
+      expect(control.props.className.split(/\s+/)).toContain('min-h-12');
+    }
   });
 });

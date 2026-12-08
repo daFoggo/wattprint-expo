@@ -113,7 +113,9 @@ describe('NoHome', () => {
   it('opens demo homes sheet and views a demo home on selection', async () => {
     const viewDemo = makeMutation({ mutateAsync: jest.fn().mockResolvedValue({ id: 'demo1' }) });
     mockUseViewDemoHome.mockReturnValue(viewDemo);
-    mockFetchDemoHomes.mockResolvedValue([{ key: 'cg', name: 'Nhà Cầu Giấy' }]);
+    mockFetchDemoHomes.mockResolvedValue([
+      { key: 'cg', house: 2, name: 'Nhà Cầu Giấy', devices: [] },
+    ]);
 
     await renderScreen(<NoHome />);
     await fireEvent.press(screen.getByRole('button', { name: 'Xem nhà mẫu' }));

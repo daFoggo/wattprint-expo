@@ -104,7 +104,7 @@ export function SignInScreen() {
 
         <View className="my-auto gap-4">
           <View className="items-center">
-            <WappiAvatar state="idle" size={96} />
+            <WappiAvatar state="playful" size={96} />
           </View>
 
           <Heading size="2xl" accessibilityRole="header" className="text-center">
@@ -186,6 +186,7 @@ export function SignInScreen() {
 
           <Button
             variant="link"
+            size="lg"
             isDisabled={isDisabled}
             accessibilityLabel={t('auth.signIn.tryDemo')}
             accessibilityState={{ busy: busyDemo, disabled: isDisabled }}
@@ -207,7 +208,13 @@ export function SignInScreen() {
           </Text>
           <View className="flex-row flex-wrap justify-center">
             {LEGAL.map((page) => (
-              <Button key={page} variant="link" role="link" onPress={() => openLegal(page)}>
+              <Button
+                key={page}
+                variant="link"
+                size="lg"
+                role="link"
+                onPress={() => openLegal(page)}
+              >
                 <ButtonText>{t(`auth.signIn.${page}`)}</ButtonText>
               </Button>
             ))}

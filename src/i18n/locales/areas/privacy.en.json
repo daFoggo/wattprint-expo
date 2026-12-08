@@ -18,6 +18,7 @@
       "title": "Detailed",
       "subtitle": "Each reading for sharper answers"
     },
+    "ownerOnly": "Only the home owner can change the detail level.",
     "saved": "Updated Wappi visibility."
   },
   "outbound": {
@@ -58,18 +59,10 @@
     "dateInvalid": "Enter a valid YYYY-MM-DD date not after today.",
     "continue": "Continue",
     "dialogTitle": "Erase energy history",
-    "dialogBodyBefore": "All readings before {{date}} will be erased and cannot be undone.",
-    "dialogBodyAll": "All energy history for this home will be erased and cannot be undone.",
+    "dialogBodyBefore": "Meter readings and derived data before {{date}} will be erased. Bills for cycles wholly before this date are removed, and any partial cycle is rebuilt as incomplete. Your device list stays.",
+    "dialogBodyAll": "All meter readings and derived data for this home will be erased and bills rebuilt. Your device list stays.",
     "confirm": "Erase history",
     "done": "Erased energy history."
-  },
-  "eraseAll": {
-    "title": "Erase all home data",
-    "subtitle": "Cannot be undone",
-    "dialogTitle": "Erase all home data",
-    "dialogBody": "All readings, bills, and plans for this home will be permanently erased.",
-    "confirm": "Erase all",
-    "done": "Erased all home data."
   },
   "errors": {
     "forbidden": "You can only view this home.",

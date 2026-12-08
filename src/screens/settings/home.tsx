@@ -40,17 +40,11 @@ import {
 import { homeQuery, membersQuery } from '@/features/household/queries';
 import type { Member } from '@/features/household/schemas';
 import { errorCode } from '@/lib/errors';
+import { initialsOf } from '@/lib/initials';
 import { useAuthStore } from '@/stores/auth-store';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { HomeEditSheet } from './home-edit-sheet';
-
-function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
 
 export function HomeSettingsScreen() {
   const { t } = useTranslation();
@@ -113,8 +107,6 @@ export function HomeSettingsScreen() {
   const currentHome = home.data;
   const isOwner = currentHome.role === 'owner' && !currentHome.isDemo;
   const memberList = members.data ?? [];
-  const ownerCount = memberList.filter((m) => m.role === 'owner').length;
-  const isLastOwner = isOwner && ownerCount <= 1;
 
   const roleLabel = (member: Member) => {
     if (member.role === 'owner') return t('home.role.owner');
@@ -134,9 +126,13 @@ export function HomeSettingsScreen() {
 
   const handleShareInvite = async () => {
     if (!inviteCode) return;
-    await Share.share({
-      message: t('home.inviteShareMessage', { home: currentHome.name, code: inviteCode }),
-    });
+    try {
+      await Share.share({
+        message: t('home.inviteShareMessage', { home: currentHome.name, code: inviteCode }),
+      });
+    } catch {
+      showSnackbar(t('home.inviteShareFailed'));
+    }
   };
 
   const handleChangeDetail = async (member: Member, detail: 'hourly' | 'daily') => {
@@ -169,10 +165,6 @@ export function HomeSettingsScreen() {
   };
 
   const handlePressLeave = () => {
-    if (isLastOwner) {
-      setInlineError(t('home.leave.lastOwner'));
-      return;
-    }
     setLeaveConfirmOpen(true);
   };
 
@@ -195,7 +187,7 @@ export function HomeSettingsScreen() {
 
   return (
     <View className="bg-background flex-1">
-      <View className="px-4 pb-2">
+      <View className="px-4">
         <DetailHeader
           onBack={() => router.back()}
           backLabel={t('home.back')}
@@ -218,6 +210,8 @@ export function HomeSettingsScreen() {
         contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) }}
       >
         {inlineError ? <Banner tone="error">{inlineError}</Banner> : null}
+
+        {currentHome.isDemo ? <Banner tone="info">{t('home.demoReadOnly')}</Banner> : null}
 
         {isOwner ? (
           <View className="gap-2">
@@ -331,7 +325,7 @@ export function HomeSettingsScreen() {
           </View>
         ) : null}
 
-        {!currentHome.isDemo && (currentHome.role === 'member' || isLastOwner) ? (
+        {!currentHome.isDemo && currentHome.role === 'member' ? (
           <ListGroup>
             <ListRow
               tone="danger"

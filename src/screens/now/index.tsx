@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Headline, HeadlineEm } from '@/components/headline';
 import { EmptyState } from '@/components/states/empty-state';
@@ -16,6 +15,7 @@ import { homeQuery } from '@/features/household/queries';
 import { planQuery } from '@/features/plan/queries';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { formatMoneyShort, formatNumber } from '@/lib/format';
+import { AppHeader } from '@/screens/app-header';
 import { useTabBarStore } from '@/stores/tab-bar-store';
 
 import { ActionCard } from './action-card';
@@ -122,10 +122,9 @@ function NowContent() {
 }
 
 export function Now() {
-  const { top } = useSafeAreaInsets();
   return (
     <View className="bg-background flex-1">
-      <View className="bg-card" style={{ paddingTop: top }} />
+      <AppHeader />
       <NowContent />
     </View>
   );

@@ -466,17 +466,6 @@ describe('guest (demo) session', () => {
     expect(data.has(GUEST_KEY)).toBe(false);
   });
 
-  it('ends the guest session when guest refresh answers 401', async () => {
-    const { service, data } = setup({
-      ...guestRoutes,
-      [`POST ${GUEST_REFRESH}`]: () => reply(401, { detail: 'expired' }),
-    });
-    await service.signInGuest('2');
-    await expect(service.refreshAccessToken()).resolves.toBeNull();
-    expect(data.has(KEY)).toBe(false);
-    expect(data.has(GUEST_KEY)).toBe(false);
-  });
-
   it('keeps the guest session when the service is down (503)', async () => {
     const { service, data } = setup({
       ...guestRoutes,

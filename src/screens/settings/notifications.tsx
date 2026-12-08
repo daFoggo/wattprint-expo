@@ -93,7 +93,7 @@ export function NotificationsSettingsScreen() {
 
   return (
     <View className="bg-background flex-1">
-      <View className="px-4 pb-2">
+      <View className="px-4">
         <DetailHeader
           onBack={() => router.back()}
           backLabel={t('notifications.back')}

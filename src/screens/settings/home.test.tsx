@@ -156,15 +156,60 @@ test('owner removes a member only after ConfirmDialog confirm and invalidates me
   expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: householdKeys.members('h1') });
 });
 
-test('last-owner leave is blocked with an inline message and never calls leaveHome', async () => {
+test('owner does not see the Leave home row', async () => {
   fetchCurrentHomeMock.mockResolvedValue(ownerHome);
+  await renderScreen();
+
+  expect(await screen.findByText('Nhà Cầu Giấy')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: /Leave home|Rời nhà/i })).toBeNull();
+});
+
+test('member sees Leave home row and calls leaveHome after confirming', async () => {
+  useAuthStore.getState().setSignedIn({
+    id: 'u2',
+    email: 'member@example.com',
+    full_name: 'Nguyễn Mai',
+    is_active: true,
+    roles: [],
+  });
+  fetchCurrentHomeMock.mockResolvedValue(memberHome);
+  leaveHomeMock.mockResolvedValue(undefined);
+
   await renderScreen();
 
   const leaveRow = await screen.findByRole('button', { name: /Leave home|Rời nhà/i });
   await fireEvent.press(leaveRow);
+  const confirmBtns = await screen.findAllByRole('button', { name: /Leave home|Rời nhà/i });
+  await fireEvent.press(confirmBtns[confirmBtns.length - 1]);
 
-  expect(await screen.findByText(/only owner|chủ nhà duy nhất/i)).toBeOnTheScreen();
-  expect(leaveHomeMock).not.toHaveBeenCalled();
+  await waitFor(() => {
+    expect(leaveHomeMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+test('shows a snackbar when Share.share rejects, and stays silent on dismiss', async () => {
+  fetchCurrentHomeMock.mockResolvedValue(ownerHome);
+  createInviteMock.mockResolvedValue({ code: 'K7Q4ZP1234', expires_at: '2026-12-15T00:00:00Z' });
+  const shareSpy = jest
+    .spyOn(Share, 'share')
+    .mockResolvedValueOnce({ action: Share.dismissedAction } as never)
+    .mockRejectedValueOnce(new Error('share failed'));
+
+  await renderScreen();
+
+  await fireEvent.press(
+    await screen.findByRole('button', { name: /Create invite code|Tạo mã mời/i }),
+  );
+  const shareBtn = await screen.findByRole('button', { name: /Share code|Chia sẻ mã/i });
+
+  await fireEvent.press(shareBtn);
+  expect(useSnackbarStore.getState().message).toBeNull();
+
+  await fireEvent.press(shareBtn);
+  await waitFor(() => {
+    expect(useSnackbarStore.getState().message).toMatch(/Could not share|Không chia sẻ được/i);
+  });
+  shareSpy.mockRestore();
 });
 
 test('non-owner does not see edit pencil, invite card, or member remove controls', async () => {
@@ -182,4 +227,21 @@ test('non-owner does not see edit pencil, invite card, or member remove controls
   expect(screen.queryByRole('button', { name: /Edit home details|Sửa thông tin nhà/i })).toBeNull();
   expect(screen.queryByRole('button', { name: /Create invite code|Tạo mã mời/i })).toBeNull();
   expect(screen.queryByRole('button', { name: /Trần An/ })).toBeNull();
+});
+
+test('demo home keeps header, hides invite and members, and shows read-only banner', async () => {
+  fetchCurrentHomeMock.mockResolvedValue({
+    ...ownerHome,
+    name: 'REFIT House 2',
+    role: 'viewer',
+    isDemo: true,
+  });
+
+  await renderScreen();
+
+  expect(await screen.findByText('REFIT House 2')).toBeOnTheScreen();
+  expect(await screen.findByText(/Demo home is read-only|Nhà mẫu chỉ để xem/i)).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: /Create invite code|Tạo mã mời/i })).toBeNull();
+  expect(screen.queryByRole('button', { name: /Leave home|Rời nhà/i })).toBeNull();
+  expect(fetchMembersMock).not.toHaveBeenCalled();
 });

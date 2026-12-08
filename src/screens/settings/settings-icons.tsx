@@ -1,4 +1,4 @@
-import { Path } from 'react-native-svg';
+import { Circle, Path } from 'react-native-svg';
 
 import { createIcon } from '@/components/ui/icon';
 
@@ -35,8 +35,23 @@ export const KeyIcon = createIcon({
   viewBox: '0 0 24 24',
   path: (
     <>
-      <Path d="M15.5 7.5a4 4 0 1 1-5.66 5.66L3 20v-3h3v-3h3l1.84-1.84" {...strokeProps} />
-      <Path d="M16 7h.01" {...strokeProps} />
+      <Circle cx="15.5" cy="8.5" r="4.5" {...strokeProps} />
+      <Path d="m12.3 11.7-8.8 8.8" {...strokeProps} />
+      <Path d="m6 18 2 2" {...strokeProps} />
+      <Path d="m9 15 2 2" {...strokeProps} />
+    </>
+  ),
+});
+
+export const DevicesIcon = createIcon({
+  viewBox: '0 0 24 24',
+  path: (
+    <>
+      <Path
+        d="M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"
+        {...strokeProps}
+      />
+      <Path d="M2 20h20" {...strokeProps} />
     </>
   ),
 });

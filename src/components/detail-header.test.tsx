@@ -38,3 +38,10 @@ test('has no header role when there is no title', async () => {
   await renderHeader({ onBack: jest.fn(), backLabel: 'Back' });
   expect(screen.queryByRole('header')).toBeNull();
 });
+
+test('applies a shared vertical offset (safe-area top + 8 dp) and bottom gap', async () => {
+  await renderHeader({ onBack: jest.fn(), backLabel: 'Back', title: 'Account' });
+  const header = screen.getByTestId('detail-header');
+  expect(header.props.style).toMatchObject({ paddingTop: 32 });
+  expect(header.props.className.split(/\s+/)).toContain('pb-2');
+});

@@ -29,5 +29,8 @@ export function useUpdateNotificationPreference() {
     onSuccess: (saved) => {
       client.setQueryData<NotificationPreferences>(key, saved);
     },
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: key });
+    },
   });
 }

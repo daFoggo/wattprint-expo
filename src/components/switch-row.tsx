@@ -47,7 +47,7 @@ export function SwitchRow({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        <Switch value={value} isDisabled={disabled} />
+        <Switch value={value} />
       </View>
     </Pressable>
   );

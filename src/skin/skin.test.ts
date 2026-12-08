@@ -103,12 +103,13 @@ describe('skin layer', () => {
     expect(tokens(cardStyle({ size: 'sm' }))).toContain('p-3');
   });
 
-  test('switch is 52x32 pill with primary-strong on track and disabled opacity-40', () => {
+  test('switch is 52x32 pill with primary-strong on track and readable disabled opacity-70', () => {
     const sw = tokens(switchStyle({ size: 'md' }));
     expect(sw).toContain('w-[52px]');
     expect(sw).toContain('h-8');
     expect(sw).toContain('rounded-full');
-    expect(sw).toContain('data-[disabled=true]:opacity-40');
+    expect(sw).toContain('data-[disabled=true]:opacity-70');
+    expect(sw).not.toContain('data-[disabled=true]:opacity-40');
     expect(switchTrackOnClassName).toBe('accent-primary-strong');
     expect(switchTrackOffClassName).toBe('accent-input');
     expect(switchThumbClassName).toBe('accent-switch-thumb');

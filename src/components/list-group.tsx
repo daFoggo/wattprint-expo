@@ -22,10 +22,15 @@ const listRowStyle = tva({
       true: 'data-[active=true]:bg-accent',
       false: '',
     },
+    disabled: {
+      true: 'opacity-40',
+      false: '',
+    },
   },
   defaultVariants: {
     size: 'default',
     interactive: false,
+    disabled: false,
   },
 });
 
@@ -152,7 +157,12 @@ export function ListRow({
         accessibilityRole="button"
         accessibilityLabel={computedLabel}
         onPress={onPress}
-        className={listRowStyle({ size, interactive: true, class: className })}
+        className={listRowStyle({
+          size,
+          interactive: true,
+          disabled: Boolean(disabled),
+          class: className,
+        })}
       >
         {content}
       </Pressable>
@@ -163,7 +173,12 @@ export function ListRow({
     <View
       testID={testID}
       accessibilityLabel={accessibilityLabel}
-      className={listRowStyle({ size, interactive: false, class: className })}
+      className={listRowStyle({
+        size,
+        interactive: false,
+        disabled: Boolean(disabled),
+        class: className,
+      })}
     >
       {content}
     </View>

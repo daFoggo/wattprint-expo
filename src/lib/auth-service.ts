@@ -302,13 +302,12 @@ export function createAuthService(options: AuthServiceOptions) {
         });
 
     if (startedIn !== epoch) return STALE;
-    // Keycloak answers 400 invalid_grant when the session ended or the token expired; a demo guest
-    // refresh may also answer 401 when the guest session expired. Other 4xx (invalid_client, a wrong
-    // realm URL) are deployment mistakes and must not sign everyone out.
+    // Keycloak and the guest refresh endpoint answer 400 invalid_grant when the session ended or
+    // the token expired. Other 4xx (invalid_client, a wrong realm URL) are deployment mistakes and
+    // must not sign everyone out.
     const expired =
-      (reply.status === 400 &&
-        (reply.body as { error?: unknown } | undefined)?.error === 'invalid_grant') ||
-      (guest && reply.status === 401);
+      reply.status === 400 &&
+      (reply.body as { error?: unknown } | undefined)?.error === 'invalid_grant';
     if (expired) {
       unsaved = null;
       await storage.remove(key).catch(() => undefined);

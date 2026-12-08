@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/actionsheet';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { EditIcon, GlobeIcon, PhoneIcon, TrashIcon } from '@/components/ui/icon';
+import { EditIcon, GlobeIcon, TrashIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { env } from '@/env';
 import { isGuestEmail } from '@/features/auth/guest';
@@ -39,12 +39,12 @@ import { useMe } from '@/features/profile/hooks/use-me';
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@/i18n';
 import type { AccountAction } from '@/lib/auth-service';
 import { errorMessage } from '@/lib/errors';
+import { initialsOf } from '@/lib/initials';
 import { useAuthStore } from '@/stores/auth-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
 import { showSnackbar } from '@/stores/snackbar-store';
 
-import { initialsOf } from './initials';
-import { KeyIcon, ShieldLockIcon } from './settings-icons';
+import { DevicesIcon, KeyIcon, ShieldLockIcon } from './settings-icons';
 
 const noop = () => undefined;
 
@@ -139,19 +139,23 @@ export default function AccountScreen() {
               <Text size="lg" className="text-foreground font-semibold">
                 {displayName}
               </Text>
-              <Text size="sm" className="text-muted-foreground">
-                {me.data.email}
-              </Text>
+              {!guest ? (
+                <Text size="sm" className="text-muted-foreground">
+                  {me.data.email}
+                </Text>
+              ) : null}
             </View>
           </View>
         </Card>
+
+        {guest ? <Banner tone="info">{t('settings.guest.accountHint')}</Banner> : null}
 
         <ListGroup>
           <ListRow
             icon={EditIcon}
             title={t('account.editName')}
             value={
-              fullName ? (
+              !guest && fullName ? (
                 <Text size="sm" className="text-muted-foreground">
                   {fullName}
                 </Text>
@@ -159,7 +163,6 @@ export default function AccountScreen() {
             }
             disabled={actionDisabled}
             trailing={guest ? 'none' : 'chevron'}
-            className={guest ? 'opacity-40' : undefined}
             onPress={guest ? noop : () => void handleAccountAction('UPDATE_PROFILE')}
           />
           <ListRow
@@ -167,7 +170,6 @@ export default function AccountScreen() {
             title={t('account.password')}
             disabled={actionDisabled}
             trailing={guest ? 'none' : 'chevron'}
-            className={guest ? 'opacity-40' : undefined}
             onPress={guest ? noop : () => void handleAccountAction('UPDATE_PASSWORD')}
           />
           <ListRow
@@ -175,15 +177,13 @@ export default function AccountScreen() {
             title={t('account.twoFactor')}
             disabled={actionDisabled}
             trailing={guest ? 'none' : 'chevron'}
-            className={guest ? 'opacity-40' : undefined}
             onPress={guest ? noop : () => void handleAccountAction('CONFIGURE_TOTP')}
           />
           <ListRow
-            icon={PhoneIcon}
+            icon={DevicesIcon}
             title={t('account.sessions')}
             disabled={guest}
             trailing={guest ? 'none' : 'chevron'}
-            className={guest ? 'opacity-40' : undefined}
             onPress={guest ? noop : () => void handleOpenSessions()}
           />
           <ListRow
@@ -200,6 +200,7 @@ export default function AccountScreen() {
 
         <Button
           variant="outline"
+          size="lg"
           isDisabled={signOut.isPending}
           onPress={() => signOut.mutate()}
           className="w-full"
@@ -218,7 +219,6 @@ export default function AccountScreen() {
             size="tall"
             trailing="none"
             disabled={guest}
-            className={guest ? 'opacity-40' : undefined}
             onPress={
               guest
                 ? noop
@@ -235,7 +235,7 @@ export default function AccountScreen() {
 
   return (
     <View className="bg-background flex-1">
-      <View className="px-4 py-2">
+      <View className="px-4">
         <DetailHeader
           title={t('account.title')}
           backLabel={t('settings.back')}

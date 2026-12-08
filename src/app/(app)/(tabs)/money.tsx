@@ -1,8 +1,5 @@
-import { useTranslation } from 'react-i18next';
-
-import { EmptyState } from '@/components/states/empty-state';
+import { ComingSoonTab } from '@/screens/coming-soon';
 
 export default function MoneyRoute() {
-  const { t } = useTranslation();
-  return <EmptyState title={t('comingSoon.title')} />;
+  return <ComingSoonTab titleKey="tabs.money" />;
 }

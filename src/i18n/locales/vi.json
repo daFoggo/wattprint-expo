@@ -6,6 +6,9 @@
     "stats": "Thống kê",
     "devices": "Thiết bị"
   },
+  "header": {
+    "settings": "Cài đặt"
+  },
   "comingSoon": {
     "title": "Sắp có"
   },

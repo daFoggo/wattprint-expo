@@ -16,12 +16,12 @@ import { Text } from '@/components/ui/text';
 import { isGuestEmail } from '@/features/auth/guest';
 import { homeQuery, membersQuery } from '@/features/household/queries';
 import { useMe } from '@/features/profile/hooks/use-me';
+import { initialsOf } from '@/lib/initials';
 import { useAuthStore } from '@/stores/auth-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
 
 import { AboutSheet } from './about';
 import { AppearanceSheet } from './appearance';
-import { initialsOf } from './initials';
 import { BoltIcon, HomeIcon, ShieldIcon } from './settings-icons';
 
 const noop = () => undefined;
@@ -75,10 +75,7 @@ export default function SettingsScreen() {
             leading={<Avatar initials={initialsOf(displayName, 'K')} tone="me" />}
             title={displayName}
             subtitle={guest ? t('settings.guest.accountHint') : t('settings.accountSubtitle')}
-            disabled={guest}
-            trailing={guest ? 'none' : 'chevron'}
-            className={guest ? 'opacity-40' : undefined}
-            onPress={guest ? noop : () => router.push('/settings/account')}
+            onPress={() => router.push('/settings/account')}
           />
         </ListGroup>
 
@@ -121,7 +118,6 @@ export default function SettingsScreen() {
             subtitle={guest ? t('settings.guest.notificationsHint') : undefined}
             disabled={guest}
             trailing={guest ? 'none' : 'chevron'}
-            className={guest ? 'opacity-40' : undefined}
             onPress={guest ? noop : () => router.push('/settings/notifications')}
           />
           <ListRow
@@ -151,7 +147,7 @@ export default function SettingsScreen() {
 
   return (
     <View className="bg-background flex-1">
-      <View className="px-4 py-2">
+      <View className="px-4">
         <DetailHeader
           title={t('settings.title')}
           backLabel={t('settings.back')}

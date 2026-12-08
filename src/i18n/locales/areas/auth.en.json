@@ -25,7 +25,7 @@
     "title": "Choose a demo home",
     "close": "Close",
     "readOnly": "read-only",
-    "people": "people",
+    "devices": "{{count}} devices",
     "empty": "No demo homes available."
   }
 }

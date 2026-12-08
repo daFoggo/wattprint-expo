@@ -40,3 +40,19 @@ test('marks selected state with checked radio role and filled indicator', async 
   const indicator = screen.getByTestId('radio-row-indicator', { includeHiddenElements: true });
   expect(indicator.props.className.split(/\s+/)).toContain('bg-primary-strong');
 });
+
+test('disabled RadioRow applies opacity-40, sets disabled state, and blocks press', async () => {
+  const onPress = jest.fn();
+  await renderRow({
+    title: 'Detailed',
+    selected: false,
+    disabled: true,
+    onPress,
+  });
+
+  const row = screen.getByRole('radio', { name: /Detailed/ });
+  expect(row.props.accessibilityState).toMatchObject({ checked: false, disabled: true });
+  expect(row.props.className.split(/\s+/)).toContain('opacity-40');
+  await fireEvent.press(row);
+  expect(onPress).not.toHaveBeenCalled();
+});

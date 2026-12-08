@@ -123,7 +123,7 @@ test('shows error state when consents fail to load', async () => {
   expect(await screen.findByText(/Something went wrong|Có lỗi/i)).toBeOnTheScreen();
 });
 
-test('renders privacy banner, Wappi visibility radios, and owner danger rows', async () => {
+test('renders privacy banner, Wappi visibility radios, and single owner erase-history row', async () => {
   await renderScreen();
   expect(
     await screen.findByText(/Meter readings only leave|Số liệu công tơ chỉ rời/i),
@@ -133,12 +133,13 @@ test('renders privacy banner, Wappi visibility radios, and owner danger rows', a
   ).toMatchObject({
     checked: true,
   });
+  expect(screen.getByRole('button', { name: /Erase history|Xoá lịch sử/i })).toBeOnTheScreen();
   expect(
-    screen.getByRole('button', { name: /Erase all home data|Xoá toàn bộ dữ liệu nhà/i }),
-  ).toBeOnTheScreen();
+    screen.queryByRole('button', { name: /Erase all home data|Xoá toàn bộ dữ liệu nhà/i }),
+  ).toBeNull();
 });
 
-test('non-owner does not see danger rows', async () => {
+test('non-owner does not see danger rows, sees owner-only note, and gets no saved snackbar on detail choices', async () => {
   fetchCurrentHomeMock.mockResolvedValue(memberHome);
   fetchHomePrivacyMock.mockResolvedValue({
     levels: [{ level: '1d', keep_days: 365, oldest: '2026-01-01' }],
@@ -152,23 +153,33 @@ test('non-owner does not see danger rows', async () => {
   ).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: /Erase history|Xoá lịch sử/i })).toBeNull();
   expect(
-    screen.queryByRole('button', { name: /Erase all home data|Xoá toàn bộ dữ liệu nhà/i }),
-  ).toBeNull();
+    screen.getByText(/Only the home owner can change|Chỉ chủ nhà mới đổi được/i),
+  ).toBeOnTheScreen();
+
+  const detailedRadio = screen.getByRole('radio', { name: /Detailed|Chi tiết/i });
+  expect(detailedRadio.props.accessibilityState?.disabled).toBe(true);
+  await fireEvent.press(detailedRadio);
+  expect(patchAiDetailMock).not.toHaveBeenCalled();
+  expect(putConsentMock).not.toHaveBeenCalled();
+  expect(useSnackbarStore.getState().message).toBeNull();
 });
 
-test('erase all home data never fires without ConfirmDialog confirm', async () => {
+test('erase history all scope explains readings and bills and never fires without ConfirmDialog confirm', async () => {
   await renderScreen();
 
-  const eraseAllRow = await screen.findByRole('button', {
-    name: /Erase all home data|Xoá toàn bộ dữ liệu nhà/i,
+  const eraseRow = await screen.findByRole('button', {
+    name: /Erase history|Xoá lịch sử/i,
   });
-  await fireEvent.press(eraseAllRow);
+  await fireEvent.press(eraseRow);
 
-  // Not called yet before ConfirmDialog confirm
+  await fireEvent.press(await screen.findByRole('tab', { name: /^(All|Tất cả)$/i }));
+  await fireEvent.press(screen.getByRole('button', { name: /^(Continue|Tiếp tục)$/i }));
+
   expect(deleteHistoryMock).not.toHaveBeenCalled();
+  expect(await screen.findByText(/bills rebuilt|hoá đơn được tính lại/i)).toBeOnTheScreen();
 
-  const confirmBtn = await screen.findByRole('button', { name: /^(Erase all|Xoá toàn bộ)$/i });
-  await fireEvent.press(confirmBtn);
+  const confirmBtns = screen.getAllByRole('button', { name: /^(Erase history|Xoá lịch sử)$/i });
+  await fireEvent.press(confirmBtns[confirmBtns.length - 1]);
 
   await waitFor(() => {
     expect(deleteHistoryMock).toHaveBeenCalledWith(undefined);

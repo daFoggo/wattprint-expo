@@ -85,3 +85,22 @@ test('pressable ListRow with trailing="none" hides chevron', async () => {
   expect(screen.getByRole('button', { name: 'Sign out' })).toBeOnTheScreen();
   expect(screen.queryByTestId('list-row-chevron')).toBeNull();
 });
+
+test('disabled ListRow applies opacity-40 via the disabled prop and blocks press', async () => {
+  const onPress = jest.fn();
+  await renderInProvider(
+    <ListGroup>
+      <ListRow testID="row-disabled" title="Notifications" disabled onPress={onPress} />
+      <ListRow testID="row-static-disabled" title="Static" disabled />
+    </ListGroup>,
+  );
+
+  const row = screen.getByTestId('row-disabled');
+  expect(row.props.className.split(/\s+/)).toContain('opacity-40');
+  expect(row.props.accessibilityState?.disabled).toBe(true);
+  await fireEvent.press(row);
+  expect(onPress).not.toHaveBeenCalled();
+
+  const staticRow = screen.getByTestId('row-static-disabled');
+  expect(staticRow.props.className.split(/\s+/)).toContain('opacity-40');
+});

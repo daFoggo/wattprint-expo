@@ -10,6 +10,7 @@ import { OfflineState } from '@/components/states/offline-state';
 import { conversationsQuery } from '@/features/copilot/queries';
 import { homeQuery } from '@/features/household/queries';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
+import { SettingsAvatarButton } from '@/screens/app-header';
 import { useMockScenarioStore } from '@/stores/mock-scenario-store';
 
 import { WappiWorkspace } from './workspace';
@@ -49,7 +50,7 @@ export function Wappi() {
       ) : (
         <>
           <View className="px-4">
-            <ScreenHeader title={t('tabs.wappi')} />
+            <ScreenHeader title={t('tabs.wappi')} action={<SettingsAvatarButton />} />
           </View>
           {content}
         </>

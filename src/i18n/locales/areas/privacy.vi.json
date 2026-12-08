@@ -18,6 +18,7 @@
       "title": "Chi tiết",
       "subtitle": "Từng lần đo, trả lời sát hơn"
     },
+    "ownerOnly": "Chỉ chủ nhà mới đổi được mức chi tiết.",
     "saved": "Đã cập nhật quyền xem của Wappi."
   },
   "outbound": {
@@ -58,18 +59,10 @@
     "dateInvalid": "Nhập ngày đúng định dạng YYYY-MM-DD và không sau hôm nay.",
     "continue": "Tiếp tục",
     "dialogTitle": "Xoá lịch sử điện",
-    "dialogBodyBefore": "Toàn bộ số liệu trước {{date}} sẽ bị xoá và không thể hoàn tác.",
-    "dialogBodyAll": "Toàn bộ lịch sử điện của nhà sẽ bị xoá và không thể hoàn tác.",
+    "dialogBodyBefore": "Số đo điện và dữ liệu dẫn xuất trước {{date}} sẽ bị xoá. Hoá đơn của kỳ nằm trọn trước mốc này bị xoá, kỳ bị cắt ngang sẽ ghi là thiếu số liệu. Danh sách thiết bị vẫn giữ.",
+    "dialogBodyAll": "Toàn bộ số đo điện và dữ liệu dẫn xuất của nhà sẽ bị xoá, hoá đơn được tính lại từ phần còn lại. Danh sách thiết bị vẫn giữ.",
     "confirm": "Xoá lịch sử",
     "done": "Đã xoá lịch sử điện."
-  },
-  "eraseAll": {
-    "title": "Xoá toàn bộ dữ liệu nhà",
-    "subtitle": "Không thể hoàn tác",
-    "dialogTitle": "Xoá toàn bộ dữ liệu nhà",
-    "dialogBody": "Toàn bộ lịch sử đo, hoá đơn và kế hoạch của nhà sẽ bị xoá vĩnh viễn.",
-    "confirm": "Xoá toàn bộ",
-    "done": "Đã xoá toàn bộ dữ liệu nhà."
   },
   "errors": {
     "forbidden": "Bạn chỉ xem được nhà này.",

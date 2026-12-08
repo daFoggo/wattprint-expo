@@ -13,7 +13,11 @@ type Props = { onBack: () => void; backLabel: string; title?: string; trailing?:
 export function DetailHeader({ onBack, backLabel, title, trailing }: Props) {
   const { top } = useSafeAreaInsets();
   return (
-    <View className="flex-row items-center justify-between gap-3" style={{ paddingTop: top }}>
+    <View
+      testID="detail-header"
+      className="flex-row items-center justify-between gap-3 pb-2"
+      style={{ paddingTop: top + 8 }}
+    >
       <RoundIconButton accessibilityLabel={backLabel} onPress={onBack}>
         <Icon as={ChevronLeftIcon} size="xl" />
       </RoundIconButton>

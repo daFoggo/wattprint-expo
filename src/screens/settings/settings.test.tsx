@@ -145,7 +145,7 @@ describe('SettingsScreen', () => {
     expect(await screen.findByText('Trần Đình')).toBeTruthy();
     expect(screen.getByText('Tài khoản và bảo mật')).toBeTruthy();
     expect(screen.getByText('Nhà Cầu Giấy')).toBeTruthy();
-    expect(screen.getByText('3 người')).toBeTruthy();
+    expect(await screen.findByText('3 người')).toBeTruthy();
     expect(screen.getByText('chốt số ngày 5')).toBeTruthy();
     expect(screen.getByText('WattPrint 2.0.0')).toBeTruthy();
 
@@ -162,7 +162,7 @@ describe('SettingsScreen', () => {
     expect(router.push).toHaveBeenCalledWith('/settings/privacy');
   });
 
-  it('shows guest identity as Khách and disables account and notification rows', async () => {
+  it('shows guest identity as Khách, lets guest open Account, and disables notifications row', async () => {
     useAuthStore.getState().setSignedIn(guestMe);
     jest.mocked(fetchMe).mockResolvedValue(guestMe);
     jest
@@ -178,12 +178,15 @@ describe('SettingsScreen', () => {
 
     const accountRow = screen.getByTestId('settings-account-row');
     const notificationsRow = screen.getByTestId('settings-notifications-row');
-    expect(accountRow.props.accessibilityState?.disabled).toBe(true);
+    expect(accountRow.props.accessibilityState?.disabled).toBeFalsy();
     expect(notificationsRow.props.accessibilityState?.disabled).toBe(true);
+    expect(notificationsRow.props.className).toContain('opacity-40');
 
-    await fireEvent.press(accountRow);
     await fireEvent.press(notificationsRow);
     expect(router.push).not.toHaveBeenCalled();
+
+    await fireEvent.press(accountRow);
+    expect(router.push).toHaveBeenCalledWith('/settings/account');
   });
 
   it('updates theme preference from the appearance sheet and opens about sheet', async () => {

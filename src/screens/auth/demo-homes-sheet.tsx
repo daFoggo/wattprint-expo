@@ -21,7 +21,6 @@ import {
 import { Icon, LockIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { demoHomesQuery } from '@/features/household/queries';
-import type { DemoHomeOption } from '@/features/household/schemas';
 import { errorMessage } from '@/lib/errors';
 
 type DemoHomesSheetProps = {
@@ -38,13 +37,6 @@ function initialsOf(name: string): string {
     return `${lastTwo[0]![0] ?? ''}${lastTwo[1]![0] ?? ''}`.toUpperCase();
   }
   return name.trim().slice(0, 2).toUpperCase();
-}
-
-function demoSubtitle(home: DemoHomeOption, peopleUnit: string): string | undefined {
-  const parts: string[] = [];
-  if (home.province) parts.push(home.province);
-  if (home.occupants != null) parts.push(`${home.occupants} ${peopleUnit}`);
-  return parts.length > 0 ? parts.join(' · ') : undefined;
 }
 
 export function DemoHomesSheet({
@@ -80,7 +72,10 @@ export function DemoHomesSheet({
         {query.isError ? <Banner tone="error">{errorMessage(query.error, t)}</Banner> : null}
         <ListGroup>
           {homes.map((home) => {
-            const subtitle = demoSubtitle(home, t('auth.demo.people'));
+            const subtitle =
+              home.devices.length > 0
+                ? t('auth.demo.devices', { count: home.devices.length })
+                : undefined;
             return (
               <ListRow
                 key={home.key}

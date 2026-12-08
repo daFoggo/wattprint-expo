@@ -8,18 +8,24 @@ export type RadioRowProps = {
   title: string;
   subtitle?: string;
   selected: boolean;
+  disabled?: boolean;
   onPress: () => void;
   ref?: Ref<ComponentRef<typeof Pressable>>;
 };
 
-export function RadioRow({ title, subtitle, selected, onPress, ref }: RadioRowProps) {
+export function RadioRow({ title, subtitle, selected, disabled, onPress, ref }: RadioRowProps) {
   return (
     <Pressable
       ref={ref}
+      disabled={disabled}
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
+      accessibilityState={{ checked: selected, disabled: Boolean(disabled) }}
       onPress={onPress}
-      className="min-h-16 flex-row items-center gap-3 px-4 py-2 data-[active=true]:bg-accent"
+      className={
+        disabled
+          ? 'min-h-16 flex-row items-center gap-3 px-4 py-2 opacity-40 data-[active=true]:bg-accent'
+          : 'min-h-16 flex-row items-center gap-3 px-4 py-2 data-[active=true]:bg-accent'
+      }
     >
       <View className="min-w-0 flex-1 gap-0.5">
         <Text size="md" className="text-foreground font-semibold">

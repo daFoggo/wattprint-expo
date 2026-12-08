@@ -30,18 +30,26 @@ beforeEach(async () => {
 });
 
 describe('DemoHomesSheet', () => {
-  it('lists demo homes with initials, metadata, read-only chip and calls onSelect', async () => {
+  it('lists demo homes with initials, device count, read-only chip and calls onSelect', async () => {
     const onSelect = jest.fn();
     mockFetchDemoHomes.mockResolvedValue([
-      { key: 'cg', name: 'Nhà Cầu Giấy', province: 'Hà Nội', occupants: 3 },
-      { key: 'td', name: 'Căn hộ Thủ Đức', province: 'TP.HCM', occupants: 2 },
+      {
+        key: 'cg',
+        house: 2,
+        name: 'Nhà Cầu Giấy',
+        devices: [
+          { label: 'Fridge', name: 'Tủ lạnh' },
+          { label: 'AC', name: 'Điều hoà' },
+        ],
+      },
+      { key: 'td', house: 3, name: 'Căn hộ Thủ Đức', devices: [] },
     ]);
 
     await renderSheet(<DemoHomesSheet isOpen onClose={jest.fn()} onSelect={onSelect} />);
 
     expect(await screen.findByText('Nhà Cầu Giấy')).toBeTruthy();
     expect(screen.getByText('CG')).toBeTruthy();
-    expect(screen.getByText('Hà Nội · 3 người')).toBeTruthy();
+    expect(screen.getByText('2 thiết bị')).toBeTruthy();
     expect(screen.getAllByText('chỉ đọc').length).toBe(2);
 
     await fireEvent.press(screen.getByRole('button', { name: /Nhà Cầu Giấy/ }));
@@ -59,7 +67,7 @@ describe('DemoHomesSheet', () => {
   it('shows error state and retries when retry is pressed', async () => {
     mockFetchDemoHomes
       .mockRejectedValueOnce(new NetworkError('offline'))
-      .mockResolvedValueOnce([{ key: 'hc', name: 'Nhà phố Hải Châu' }]);
+      .mockResolvedValueOnce([{ key: 'hc', house: 5, name: 'Nhà phố Hải Châu', devices: [] }]);
 
     await renderSheet(<DemoHomesSheet isOpen onClose={jest.fn()} onSelect={jest.fn()} />);
 

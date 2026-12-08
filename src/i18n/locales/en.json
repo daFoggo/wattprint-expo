@@ -6,6 +6,9 @@
     "stats": "Statistics",
     "devices": "Devices"
   },
+  "header": {
+    "settings": "Settings"
+  },
   "comingSoon": {
     "title": "Coming soon"
   },

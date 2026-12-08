@@ -20,6 +20,7 @@ export function LanguageSwitch() {
         <Button
           key={item}
           variant={i18n.language === item ? 'default' : 'outline'}
+          size="lg"
           role="radio"
           accessibilityState={{ checked: i18n.language === item }}
           onPress={() => setLanguage(item)}

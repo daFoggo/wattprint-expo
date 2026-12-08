@@ -213,4 +213,43 @@ describe('AccountScreen', () => {
     resolveDelete?.();
     await waitFor(() => expect(signOutAndClear).toHaveBeenCalledTimes(1));
   });
+
+  it('shows a one-line Khách card, disables account-changing rows, and keeps sign-out and language enabled for guests', async () => {
+    const guestMe: Me = {
+      id: 'g1',
+      email: 'demo-1@guest.wattprint.local',
+      full_name: 'Guest',
+      is_active: true,
+      roles: ['user'],
+    };
+    useAuthStore.getState().setSignedIn(guestMe);
+    jest.mocked(fetchMe).mockResolvedValue(guestMe);
+
+    await renderAccount();
+
+    expect(await screen.findByText('Khách')).toBeTruthy();
+    expect(screen.queryByText(guestMe.email)).toBeNull();
+    expect(screen.getByText('Đăng nhập để quản lý tài khoản')).toBeTruthy();
+
+    for (const label of [
+      'Sửa tên',
+      'Mật khẩu',
+      'Xác thực 2 bước',
+      'Phiên đăng nhập',
+      'Xoá tài khoản',
+    ]) {
+      const row = screen.getByRole('button', { name: label });
+      expect(row.props.accessibilityState?.disabled).toBe(true);
+      expect(row.props.className).toContain('opacity-40');
+    }
+
+    const languageRow = screen.getByRole('button', { name: /Ngôn ngữ/ });
+    expect(languageRow.props.accessibilityState?.disabled).toBeFalsy();
+
+    const signOutBtn = screen.getByRole('button', { name: 'Đăng xuất' });
+    expect(signOutBtn.props.className.split(/\s+/)).toContain('min-h-12');
+    expect(signOutBtn.props.accessibilityState?.disabled).toBeFalsy();
+    await fireEvent.press(signOutBtn);
+    expect(signOutMutateMock).toHaveBeenCalledTimes(1);
+  });
 });

@@ -24,7 +24,7 @@ import {
   ActionsheetDragIndicatorWrapper,
 } from '@/components/ui/actionsheet';
 import { Button, ButtonText } from '@/components/ui/button';
-import { ClockIcon, DownloadIcon, GlobeIcon, TrashIcon } from '@/components/ui/icon';
+import { ClockIcon, DownloadIcon, GlobeIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { homeQuery } from '@/features/household/queries';
@@ -79,7 +79,7 @@ export function PrivacySettingsScreen() {
   const [eraseScope, setEraseScope] = useState<EraseScope>('before');
   const [cutoffDate, setCutoffDate] = useState('');
   const [dateError, setDateError] = useState<string | null>(null);
-  const [confirmMode, setConfirmMode] = useState<'history' | 'all' | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const queries = [home, consents, outbound, kept, aiHome];
   const failed = queries.filter((q) => q.isError);
@@ -131,18 +131,24 @@ export function PrivacySettingsScreen() {
 
   const handleSelectWappi = async (next: WappiLevel) => {
     if (next === currentWappiLevel) return;
+    let wrote = false;
     try {
       if (next === 'off') {
         await setConsent.mutateAsync({ purpose: 'wappi', granted: false });
+        wrote = true;
       } else {
         if (!wappiGranted) {
           await setConsent.mutateAsync({ purpose: 'wappi', granted: true });
+          wrote = true;
         }
         if (isOwner && aiDetail !== next) {
           await setAiDetail.mutateAsync(next);
+          wrote = true;
         }
       }
-      showSnackbar(t('privacy.wappi.saved'));
+      if (wrote) {
+        showSnackbar(t('privacy.wappi.saved'));
+      }
     } catch (error) {
       showMappedError(error);
     }
@@ -164,27 +170,25 @@ export function PrivacySettingsScreen() {
     }
     setDateError(null);
     setEraseSheetOpen(false);
-    setConfirmMode('history');
+    setConfirmOpen(true);
   };
 
   const handleConfirmErase = async () => {
-    const before =
-      confirmMode === 'history' && eraseScope === 'before' ? cutoffDate.trim() : undefined;
+    const before = eraseScope === 'before' ? cutoffDate.trim() : undefined;
     try {
       await eraseHistory.mutateAsync(before);
-      const doneKey = confirmMode === 'all' ? 'privacy.eraseAll.done' : 'privacy.eraseHistory.done';
-      setConfirmMode(null);
+      setConfirmOpen(false);
       setCutoffDate('');
-      showSnackbar(t(doneKey));
+      showSnackbar(t('privacy.eraseHistory.done'));
     } catch (error) {
-      setConfirmMode(null);
+      setConfirmOpen(false);
       showMappedError(error);
     }
   };
 
   return (
     <View className="bg-background flex-1">
-      <View className="px-4 pb-2">
+      <View className="px-4">
         <DetailHeader
           onBack={() => router.back()}
           backLabel={t('privacy.back')}
@@ -217,15 +221,22 @@ export function PrivacySettingsScreen() {
               title={t('privacy.wappi.daily.title')}
               subtitle={t('privacy.wappi.daily.subtitle')}
               selected={currentWappiLevel === 'daily'}
+              disabled={!isOwner && (wappiGranted || aiDetail !== 'daily')}
               onPress={() => void handleSelectWappi('daily')}
             />
             <RadioRow
               title={t('privacy.wappi.hourly.title')}
               subtitle={t('privacy.wappi.hourly.subtitle')}
               selected={currentWappiLevel === 'hourly'}
+              disabled={!isOwner && (wappiGranted || aiDetail !== 'hourly')}
               onPress={() => void handleSelectWappi('hourly')}
             />
           </ListGroup>
+          {!isOwner ? (
+            <Text size="xs" className="text-muted-foreground px-2">
+              {t('privacy.wappi.ownerOnly')}
+            </Text>
+          ) : null}
         </View>
 
         <ListGroup>
@@ -262,15 +273,6 @@ export function PrivacySettingsScreen() {
                 setDateError(null);
                 setEraseSheetOpen(true);
               }}
-            />
-            <ListRow
-              icon={TrashIcon}
-              tone="danger"
-              size="tall"
-              title={t('privacy.eraseAll.title')}
-              subtitle={t('privacy.eraseAll.subtitle')}
-              trailing="none"
-              onPress={() => setConfirmMode('all')}
             />
           </ListGroup>
         ) : null}
@@ -335,27 +337,19 @@ export function PrivacySettingsScreen() {
       </Actionsheet>
 
       <ConfirmDialog
-        open={confirmMode !== null}
-        title={
-          confirmMode === 'all'
-            ? t('privacy.eraseAll.dialogTitle')
-            : t('privacy.eraseHistory.dialogTitle')
-        }
+        open={confirmOpen}
+        title={t('privacy.eraseHistory.dialogTitle')}
         body={
-          confirmMode === 'all'
-            ? t('privacy.eraseAll.dialogBody')
-            : eraseScope === 'before'
-              ? t('privacy.eraseHistory.dialogBodyBefore', { date: cutoffDate.trim() })
-              : t('privacy.eraseHistory.dialogBodyAll')
+          eraseScope === 'before'
+            ? t('privacy.eraseHistory.dialogBodyBefore', { date: cutoffDate.trim() })
+            : t('privacy.eraseHistory.dialogBodyAll')
         }
-        confirmLabel={
-          confirmMode === 'all' ? t('privacy.eraseAll.confirm') : t('privacy.eraseHistory.confirm')
-        }
+        confirmLabel={t('privacy.eraseHistory.confirm')}
         cancelLabel={t('privacy.cancel')}
         tone="danger"
         busy={eraseHistory.isPending}
         onConfirm={() => void handleConfirmErase()}
-        onCancel={() => setConfirmMode(null)}
+        onCancel={() => setConfirmOpen(false)}
       />
     </View>
   );
