@@ -23,6 +23,7 @@ import { suggestions } from '@/features/copilot/replies';
 import type { Conversation, Message } from '@/features/copilot/schemas';
 import { useSetConsent } from '@/features/privacy/hooks/use-privacy-actions';
 import { consentsQuery } from '@/features/privacy/queries';
+import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { HeaderActions } from '@/screens/app-header/header-actions';
 
 import { AnswerCard, ChatBubble } from './chat-thread';
@@ -46,6 +47,7 @@ export function WappiWorkspace({ conversations }: { conversations: Conversation[
   const grant = useSetConsent();
   const wappiGranted = consents.data?.some((c) => c.purpose === 'wappi' && c.granted) ?? false;
   const scroll = useRef<ScrollViewInstance>(null);
+  const tabBarInset = useTabBarInset();
   const close = () => setSheet(undefined);
 
   function show(next: Sheet) {
@@ -144,7 +146,8 @@ export function WappiWorkspace({ conversations }: { conversations: Conversation[
           ) : null}
         </View>
       </ScrollView>
-      <View className="gap-1 pb-2">
+      {/* The floating tab bar (Android) sits under the composer, so the dock clears it. */}
+      <View className="gap-1 pb-2" style={{ marginBottom: tabBarInset }}>
         <ScrollView
           horizontal
           keyboardShouldPersistTaps="handled"

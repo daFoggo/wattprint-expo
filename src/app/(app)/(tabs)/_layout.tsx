@@ -1,37 +1,19 @@
-import { NativeTabs } from 'expo-router/native-tabs';
+import { Tabs } from 'expo-router/js-tabs';
 import { useTranslation } from 'react-i18next';
 
-import { useTabBarTheme } from '@/hooks/use-tab-bar-theme';
+import { FloatingTabBar } from '@/components/floating-tab-bar';
 
+// Android (and web): JS tabs drawing the floating capsule of the v2 mock. iOS uses the system bar (`_layout.ios.tsx`).
 export default function TabsLayout() {
   const { t } = useTranslation();
-  const tabBarTheme = useTabBarTheme();
 
   return (
-    <NativeTabs {...tabBarTheme} labelVisibilityMode="labeled">
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>{t('tabs.now')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon md="bolt" sf="bolt.fill" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="money">
-        <NativeTabs.Trigger.Label>{t('tabs.money')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon md="receipt_long" sf="receipt" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="wappi">
-        <NativeTabs.Trigger.Label>{t('tabs.wappi')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('../../../../assets/images/wappi-idle.png')}
-          renderingMode="original"
-        />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="stats">
-        <NativeTabs.Trigger.Label>{t('tabs.stats')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon md="bar_chart" sf="chart.bar.fill" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="devices">
-        <NativeTabs.Trigger.Label>{t('tabs.devices')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon md="power" sf="powerplug.fill" />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <FloatingTabBar {...props} />}>
+      <Tabs.Screen name="index" options={{ title: t('tabs.now') }} />
+      <Tabs.Screen name="money" options={{ title: t('tabs.money') }} />
+      <Tabs.Screen name="wappi" options={{ title: t('tabs.wappi') }} />
+      <Tabs.Screen name="stats" options={{ title: t('tabs.stats') }} />
+      <Tabs.Screen name="devices" options={{ title: t('tabs.devices') }} />
+    </Tabs>
   );
 }

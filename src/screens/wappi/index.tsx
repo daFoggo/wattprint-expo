@@ -8,6 +8,7 @@ import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { conversationsQuery } from '@/features/copilot/queries';
 import { homeQuery } from '@/features/household/queries';
+import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { useMockScenarioStore } from '@/stores/mock-scenario-store';
 
 import { HeaderActions } from '@/screens/app-header/header-actions';
@@ -20,6 +21,7 @@ export function Wappi() {
   const home = useQuery(homeQuery());
   const history = useQuery({ ...conversationsQuery(), enabled: Boolean(home.data) });
   const scenario = useMockScenarioStore((state) => state.scenario);
+  const tabBarInset = useTabBarInset();
   let content;
 
   if (home.data && history.data) {
@@ -38,7 +40,12 @@ export function Wappi() {
   }
 
   return (
-    <View className="bg-background flex-1">
+    // The workspace keeps its dock above the bar itself; the other states only need the space.
+    <View
+      testID="wappi-screen"
+      className="bg-background flex-1"
+      style={home.data && history.data ? undefined : { paddingBottom: tabBarInset }}
+    >
       {home.data && history.data ? (
         content
       ) : (

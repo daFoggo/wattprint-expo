@@ -18,6 +18,7 @@ jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('@/screens/app-header/header-actions', () => ({ HeaderActions: () => null }));
 jest.mock('@/screens/no-home', () => ({ NoHome: () => null }));
 jest.mock('expo-router', () => ({ Link: 'Link' }));
+jest.mock('@/hooks/use-tab-bar-inset', () => ({ useTabBarInset: () => 84 }));
 
 beforeEach(async () => {
   await i18n.changeLanguage('en');
@@ -134,4 +135,17 @@ test('lets demo guests ask Wappi (07-NV-01)', async () => {
   await openWappi({ withHistory: true, viewer: true });
   expect(screen.getByRole('button', { name: labels.send })).toBeTruthy();
   expect(screen.getByLabelText(labels.composer)).toBeTruthy();
+});
+
+test('keeps the no-home state clear of the floating tab bar', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+  client.setQueryData(homeQuery().queryKey, null);
+  await render(
+    <QueryClientProvider client={client}>
+      <GluestackUIProvider>
+        <Wappi />
+      </GluestackUIProvider>
+    </QueryClientProvider>,
+  );
+  expect(screen.getByTestId('wappi-screen')).toHaveStyle({ paddingBottom: 84 });
 });

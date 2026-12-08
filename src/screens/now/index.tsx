@@ -14,10 +14,12 @@ import { currentBillQuery } from '@/features/billing/queries';
 import { devicesQuery } from '@/features/devices/queries';
 import { homeQuery } from '@/features/household/queries';
 import { planQuery } from '@/features/plan/queries';
+import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { formatMoneyShort, formatNumber } from '@/lib/format';
 import { HeaderActions } from '@/screens/app-header/header-actions';
 import { NoHome } from '@/screens/no-home';
 import { withMoney } from '@/screens/shared/device-money';
+import { useTabBarStore } from '@/stores/tab-bar-store';
 
 import { ActionCard } from './action-card';
 import { LivePowerCard } from './live-power-card';
@@ -26,6 +28,8 @@ function NowContent() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const home = useQuery(homeQuery());
+  const tabBarInset = useTabBarInset();
+  const reportScroll = useTabBarStore((s) => s.scrolled);
   const hasHome = Boolean(home.data);
   const daily = home.data?.detail === 'daily';
   const bill = useQuery({ ...currentBillQuery(), enabled: hasHome });
@@ -41,6 +45,7 @@ function NowContent() {
     return (
       <ScrollView contentContainerClassName="grow">
         <NoHome />
+        <View style={{ height: tabBarInset }} />
       </ScrollView>
     );
   }
@@ -75,7 +80,10 @@ function NowContent() {
   const liveDevices = daily || !devices.data ? [] : withMoney(devices.data, bill.data);
 
   return (
-    <ScrollView>
+    <ScrollView
+      scrollEventThrottle={16}
+      onScroll={(event) => reportScroll(event.nativeEvent.contentOffset.y)}
+    >
       <View className="bg-card gap-6 px-5 pb-8">
         <View className="gap-1">
           <Headline>
@@ -111,6 +119,7 @@ function NowContent() {
         {suggestion ? <ActionCard suggestion={suggestion} /> : null}
         {daily ? null : <LivePowerCard devices={liveDevices} />}
       </View>
+      <View style={{ height: tabBarInset }} />
     </ScrollView>
   );
 }
