@@ -23,6 +23,7 @@ import {
 import { MailIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { isGuestEmail } from '@/features/auth/guest';
+import { useMe } from '@/features/profile/hooks/use-me';
 import { useUpdateNotificationPreference } from '@/features/notifications/hooks/use-update-notification-preference';
 import { notificationQuery } from '@/features/notifications/queries';
 import type { NotificationPreferencesPatch } from '@/features/notifications/schemas';
@@ -36,8 +37,9 @@ export function NotificationsSettingsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
-  const user = useAuthStore((s) => s.user);
-  const isGuest = isGuestEmail(user?.email);
+  const authUser = useAuthStore((s) => s.user);
+  const me = useMe();
+  const isGuest = isGuestEmail(me.data?.email ?? authUser?.email);
 
   const prefs = useQuery(notificationQuery());
   const consents = useQuery(consentsQuery());

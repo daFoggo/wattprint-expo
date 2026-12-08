@@ -44,7 +44,6 @@
     "dialogBody": "You will need a new invite code to rejoin this home.",
     "confirm": "Leave home",
     "done": "Left home.",
-    "lastOwner": "You are the only owner and cannot leave this home.",
     "failed": "Could not leave this home. Try again."
   },
   "edit": {

@@ -44,7 +44,6 @@
     "dialogBody": "Bạn sẽ cần mã mời mới nếu muốn quay lại nhà này.",
     "confirm": "Rời nhà",
     "done": "Đã rời nhà.",
-    "lastOwner": "Bạn là chủ nhà duy nhất nên không thể rời nhà.",
     "failed": "Không thể rời nhà lúc này. Hãy thử lại."
   },
   "edit": {

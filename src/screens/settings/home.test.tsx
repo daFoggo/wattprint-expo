@@ -14,6 +14,7 @@ import {
 } from '@/features/household/api';
 import { householdKeys } from '@/features/household/queries';
 import type { Home, Member } from '@/features/household/schemas';
+import { fetchMe } from '@/features/profile/api';
 import '@/i18n';
 import { ApiError } from '@/lib/errors';
 import { useAuthStore } from '@/stores/auth-store';
@@ -24,6 +25,8 @@ import { HomeSettingsScreen } from './home';
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: jest.fn(), replace: jest.fn() }),
 }));
+
+jest.mock('@/features/profile/api', () => ({ fetchMe: jest.fn() }));
 
 jest.mock('@/features/household/api', () => ({
   createInvite: jest.fn(),
@@ -36,6 +39,7 @@ jest.mock('@/features/household/api', () => ({
   updateHome: jest.fn(),
 }));
 
+const fetchMeMock = fetchMe as jest.Mock;
 const fetchCurrentHomeMock = fetchCurrentHome as jest.Mock;
 const fetchMembersMock = fetchMembers as jest.Mock;
 const fetchProvincesMock = fetchProvinces as jest.Mock;
@@ -92,9 +96,26 @@ beforeEach(() => {
     is_active: true,
     roles: [],
   });
+  fetchMeMock.mockRejectedValue(new Error('offline'));
   fetchProvincesMock.mockResolvedValue([{ code: '01', name: 'Hà Nội' }]);
   fetchMembersMock.mockResolvedValue(membersList);
   setMemberDetailMock.mockResolvedValue(undefined);
+});
+
+test('marks the signed-in member as you from /users/me when the store has no user (after a restart)', async () => {
+  useAuthStore.getState().setSignedIn();
+  fetchMeMock.mockResolvedValue({
+    id: 'u1',
+    email: 'owner@example.com',
+    full_name: 'Trần Đình',
+    is_active: true,
+    roles: [],
+  });
+  fetchCurrentHomeMock.mockResolvedValue(ownerHome);
+
+  await renderScreen();
+
+  expect(await screen.findByText(/^(You|Bạn)$/)).toBeOnTheScreen();
 });
 
 test('shows loading state while home query is pending', async () => {
@@ -188,10 +209,9 @@ test('member sees Leave home row and calls leaveHome after confirming', async ()
   });
 });
 
-test.each([
-  ['last_owner', /only owner|chủ nhà duy nhất/i],
-  ['home_read_only', /could not leave this home|không thể rời nhà lúc này/i],
-])('a failed leave with %s shows its own text', async (code, text) => {
+test('a failed leave with home_read_only says the home could not be left', async () => {
+  const code = 'home_read_only';
+  const text = /could not leave this home|không thể rời nhà lúc này/i;
   useAuthStore.getState().setSignedIn({
     id: 'u2',
     email: 'member@example.com',

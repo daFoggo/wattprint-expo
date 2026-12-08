@@ -30,6 +30,7 @@ import { Divider } from '@/components/ui/divider';
 import { EditIcon, Icon, ShareIcon, TrashIcon } from '@/components/ui/icon';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
+import { useMe } from '@/features/profile/hooks/use-me';
 import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
 import {
   useCreateInvite,
@@ -50,7 +51,9 @@ export function HomeSettingsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
-  const user = useAuthStore((s) => s.user);
+  const authUser = useAuthStore((s) => s.user);
+  const me = useMe();
+  const myId = me.data?.id ?? authUser?.id;
   const homeErrorText = useHomeErrorText();
 
   const home = useQuery(homeQuery());
@@ -177,9 +180,7 @@ export function HomeSettingsScreen() {
       router.replace('/');
     } catch (error) {
       setLeaveConfirmOpen(false);
-      if (errorCode(error) === 'last_owner') {
-        setInlineError(t('home.leave.lastOwner'));
-      } else if (errorCode(error) === 'home_read_only') {
+      if (errorCode(error) === 'home_read_only') {
         setInlineError(t('home.leave.failed'));
       } else {
         setInlineError(homeErrorText(error));
@@ -300,7 +301,7 @@ export function HomeSettingsScreen() {
                 ) : (
                   <ListGroup>
                     {memberList.map((member) => {
-                      const isMe = user?.id === member.id;
+                      const isMe = myId === member.id;
                       const displayName = member.name || t('home.unnamed');
                       const canManage = isOwner && !isMe && member.role !== 'owner';
                       return (

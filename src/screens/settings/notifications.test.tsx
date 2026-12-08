@@ -7,6 +7,7 @@ import {
   patchNotificationPreferences,
 } from '@/features/notifications/api';
 import { fetchConsents, putConsent } from '@/features/privacy/api';
+import { fetchMe } from '@/features/profile/api';
 import '@/i18n';
 import { useAuthStore } from '@/stores/auth-store';
 import { useSnackbarStore } from '@/stores/snackbar-store';
@@ -22,6 +23,8 @@ jest.mock('@/features/notifications/api', () => ({
   patchNotificationPreferences: jest.fn(),
 }));
 
+jest.mock('@/features/profile/api', () => ({ fetchMe: jest.fn() }));
+
 jest.mock('@/features/privacy/api', () => ({
   fetchConsents: jest.fn(),
   putConsent: jest.fn(),
@@ -31,6 +34,7 @@ jest.mock('@/features/privacy/export', () => ({
   exportMyData: jest.fn(),
 }));
 
+const fetchMeMock = fetchMe as jest.Mock;
 const fetchPrefsMock = fetchNotificationPreferences as jest.Mock;
 const patchPrefsMock = patchNotificationPreferences as jest.Mock;
 const fetchConsentsMock = fetchConsents as jest.Mock;
@@ -60,6 +64,7 @@ beforeEach(() => {
     is_active: true,
     roles: [],
   });
+  fetchMeMock.mockRejectedValue(new Error('offline'));
   fetchConsentsMock.mockResolvedValue([
     { purpose: 'wappi', granted: true },
     { purpose: 'voice', granted: false },
@@ -127,4 +132,24 @@ test('guests see hint and disabled notification switches', async () => {
   expect(await screen.findByText(/Guest accounts|Tài khoản khách/i)).toBeOnTheScreen();
   const anomalySwitch = screen.getByRole('switch', { name: /Anomalies|Bất thường/i });
   expect(anomalySwitch.props.accessibilityState).toMatchObject({ disabled: true });
+});
+
+test('guests are recognised from /users/me when the store has no user (after a restart)', async () => {
+  useAuthStore.getState().setSignedIn();
+  fetchMeMock.mockResolvedValue({
+    id: 'g1',
+    email: 'demo@guest.wattprint.local',
+    full_name: 'Guest',
+    is_active: true,
+    roles: [],
+  });
+  fetchPrefsMock.mockResolvedValue({
+    notify_anomaly: true,
+    notify_tier: false,
+    weekly_summary: false,
+  });
+
+  await renderScreen();
+
+  expect(await screen.findByText(/Guest accounts|Tài khoản khách/i)).toBeOnTheScreen();
 });
