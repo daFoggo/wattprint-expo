@@ -1,5 +1,8 @@
-import { Devices } from '@/screens/devices';
+import { useTranslation } from 'react-i18next';
+
+import { EmptyState } from '@/components/states/empty-state';
 
 export default function DevicesRoute() {
-  return <Devices />;
+  const { t } = useTranslation();
+  return <EmptyState title={t('comingSoon.title')} />;
 }

@@ -16,9 +16,6 @@ import { homeQuery } from '@/features/household/queries';
 import { planQuery } from '@/features/plan/queries';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { formatMoneyShort, formatNumber } from '@/lib/format';
-import { HeaderActions } from '@/screens/app-header/header-actions';
-import { NoHome } from '@/screens/no-home';
-import { withMoney } from '@/screens/shared/device-money';
 import { useTabBarStore } from '@/stores/tab-bar-store';
 
 import { ActionCard } from './action-card';
@@ -44,7 +41,7 @@ function NowContent() {
   if (home.data === null) {
     return (
       <ScrollView contentContainerClassName="grow">
-        <NoHome />
+        <EmptyState title={t('comingSoon.title')} />
         <View style={{ height: tabBarInset }} />
       </ScrollView>
     );
@@ -77,7 +74,7 @@ function NowContent() {
     .filter(Boolean)
     .join(' ');
   const [suggestion] = [...plan.data.suggestions].sort((a, b) => b.savingHigh - a.savingHigh);
-  const liveDevices = daily || !devices.data ? [] : withMoney(devices.data, bill.data);
+  const liveDevices = daily || !devices.data ? [] : devices.data;
 
   return (
     <ScrollView
@@ -128,9 +125,7 @@ export function Now() {
   const { top } = useSafeAreaInsets();
   return (
     <View className="bg-background flex-1">
-      <View className="bg-card items-end px-4 pb-1" style={{ paddingTop: top }}>
-        <HeaderActions />
-      </View>
+      <View className="bg-card" style={{ paddingTop: top }} />
       <NowContent />
     </View>
   );

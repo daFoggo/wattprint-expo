@@ -1,5 +1,5 @@
-import { SignInScreen } from '@/screens/auth/sign-in';
+import { Text } from '@/components/ui/text';
 
 export default function SignInRoute() {
-  return <SignInScreen />;
+  return <Text>sign-in</Text>;
 }

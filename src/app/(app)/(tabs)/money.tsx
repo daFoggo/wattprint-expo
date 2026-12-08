@@ -1,5 +1,8 @@
-import { Money } from '@/screens/money';
+import { useTranslation } from 'react-i18next';
+
+import { EmptyState } from '@/components/states/empty-state';
 
 export default function MoneyRoute() {
-  return <Money />;
+  const { t } = useTranslation();
+  return <EmptyState title={t('comingSoon.title')} />;
 }

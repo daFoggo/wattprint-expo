@@ -24,7 +24,6 @@ import type { Conversation, Message } from '@/features/copilot/schemas';
 import { useSetConsent } from '@/features/privacy/hooks/use-privacy-actions';
 import { consentsQuery } from '@/features/privacy/queries';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
-import { HeaderActions } from '@/screens/app-header/header-actions';
 
 import { AnswerCard, ChatBubble } from './chat-thread';
 import { ConversationSheet, WappiSheet } from './conversation-sheet';
@@ -98,7 +97,6 @@ export function WappiWorkspace({ conversations }: { conversations: Conversation[
               >
                 <Icon as={ClockIcon} size="lg" />
               </RoundIconButton>
-              <HeaderActions />
             </View>
           }
         />

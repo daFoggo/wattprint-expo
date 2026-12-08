@@ -15,8 +15,6 @@ import { useMockScenarioStore } from '@/stores/mock-scenario-store';
 import { Wappi } from './index';
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
-jest.mock('@/screens/app-header/header-actions', () => ({ HeaderActions: () => null }));
-jest.mock('@/screens/no-home', () => ({ NoHome: () => null }));
 jest.mock('expo-router', () => ({ Link: 'Link' }));
 jest.mock('@/hooks/use-tab-bar-inset', () => ({ useTabBarInset: () => 84 }));
 

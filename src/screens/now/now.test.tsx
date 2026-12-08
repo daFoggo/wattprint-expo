@@ -14,13 +14,6 @@ import { Now } from './index';
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
-jest.mock('@/screens/app-header/header-actions', () => ({ HeaderActions: () => null }));
-jest.mock('@/screens/no-home', () => ({
-  NoHome: () => {
-    const { Text } = jest.requireActual('react-native');
-    return <Text>Mock NoHome</Text>;
-  },
-}));
 
 function renderNow(scenario: MockScenario = 'normal', cachedPlan?: typeof plan) {
   useMockScenarioStore.getState().setScenario(scenario);
@@ -89,9 +82,9 @@ test('shows the daily data label and hides live power for daily homes', async ()
   expect(screen.queryByText('Đang bật')).toBeNull();
 });
 
-test('shows the shared no-home screen for a household without a home', async () => {
+test('shows the placeholder state for a household without a home', async () => {
   await renderNow('noHome');
-  expect(await screen.findByText('Mock NoHome')).toBeTruthy();
+  expect(await screen.findByText(i18n.t('comingSoon.title'))).toBeTruthy();
   expect(screen.queryByText(/Cuối kỳ ≈/)).toBeNull();
 });
 

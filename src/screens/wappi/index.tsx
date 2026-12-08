@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { ScreenHeader } from '@/components/screen-header';
+import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
@@ -10,9 +11,6 @@ import { conversationsQuery } from '@/features/copilot/queries';
 import { homeQuery } from '@/features/household/queries';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { useMockScenarioStore } from '@/stores/mock-scenario-store';
-
-import { HeaderActions } from '@/screens/app-header/header-actions';
-import { NoHome } from '@/screens/no-home';
 
 import { WappiWorkspace } from './workspace';
 
@@ -27,7 +25,7 @@ export function Wappi() {
   if (home.data && history.data) {
     content = <WappiWorkspace key={scenario} conversations={history.data} />;
   } else if (home.data === null) {
-    content = <NoHome />;
+    content = <EmptyState title={t('comingSoon.title')} />;
   } else {
     const query = home.data ? history : home;
     content = query.isError ? (
@@ -51,7 +49,7 @@ export function Wappi() {
       ) : (
         <>
           <View className="px-4">
-            <ScreenHeader title={t('tabs.wappi')} action={<HeaderActions />} />
+            <ScreenHeader title={t('tabs.wappi')} />
           </View>
           {content}
         </>

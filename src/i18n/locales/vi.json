@@ -6,33 +6,12 @@
     "stats": "Thống kê",
     "devices": "Thiết bị"
   },
-  "common": {
-    "close": "Đóng"
-  },
-  "profile": {
-    "refresh": "Làm mới hồ sơ"
+  "comingSoon": {
+    "title": "Sắp có"
   },
   "settings": {
     "title": "Cài đặt",
-    "theme": "Giao diện",
-    "themes": {
-      "system": "Hệ thống",
-      "light": "Sáng",
-      "dark": "Tối"
-    },
-    "secureStore": "Kiểm tra secure store",
-    "secureStoreOk": "secure-store: {{value}}",
-    "secureStoreError": "secure-store: lỗi {{message}}",
-    "openModal": "Mở hộp thoại",
-    "modalTitle": "Kiểm tra nền tảng",
-    "modalBody": "gluestack-ui v5 với Uniwind hoạt động.",
-    "signOut": "Đăng xuất",
     "language": "Ngôn ngữ"
-  },
-  "form": {
-    "email": "Email",
-    "emailInvalid": "Nhập địa chỉ email hợp lệ",
-    "submit": "Gửi"
   },
   "errors": {
     "title": "Đã xảy ra lỗi",
@@ -59,15 +38,6 @@
       "demoFull": "Bản demo đang đầy. Thử lại sau.",
       "demoBusy": "Thử quá nhiều lần. Chờ một phút.",
       "demoDown": "Chưa dùng được bản demo. Thử lại."
-    },
-    "signIn": {
-      "title": "Chào mừng trở lại",
-      "subtitle": "Đăng nhập vào tài khoản của bạn.",
-      "google": "Tiếp tục với Google",
-      "email": "Đăng nhập bằng email",
-      "agree": "Khi tiếp tục, bạn đồng ý với:",
-      "terms": "Điều khoản dịch vụ",
-      "privacy": "Chính sách quyền riêng tư"
     }
   },
   "languages": {

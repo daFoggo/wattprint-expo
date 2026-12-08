@@ -1,7 +1,4 @@
 {
-  "title": "Vào nhà của bạn.",
-  "code": "Mã mời",
-  "join": "Vào nhà",
   "invalid": "Mã mời không đúng.",
   "rateLimited": "Thử quá nhiều lần. Hãy thử lại sau.",
   "alreadyHasHome": "Bạn đã thuộc một nhà.",
@@ -12,8 +9,5 @@
   "readOnly": "Nhà này chỉ để xem.",
   "ownerOnly": "Chỉ chủ nhà mới đổi được thông tin nhà.",
   "retry": "Không có kết nối. Hãy thử lại.",
-  "failed": "Có lỗi xảy ra. Hãy thử lại.",
-  "viewDemo": "Xem nhà demo",
-  "chooseDemo": "Chọn nhà demo",
-  "loadingDemo": "Đang tải nhà demo..."
+  "failed": "Có lỗi xảy ra. Hãy thử lại."
 }

@@ -1,7 +1,4 @@
 {
-  "title": "Join your home.",
-  "code": "Invite code",
-  "join": "Join home",
   "invalid": "Invalid invite code.",
   "rateLimited": "Too many attempts. Try again later.",
   "alreadyHasHome": "You already belong to a home.",
@@ -12,8 +9,5 @@
   "readOnly": "This home is read-only.",
   "ownerOnly": "Only the owner can change the home.",
   "retry": "No connection. Try again.",
-  "failed": "Something went wrong. Try again.",
-  "viewDemo": "View a demo home",
-  "chooseDemo": "Choose a demo home",
-  "loadingDemo": "Loading demo homes..."
+  "failed": "Something went wrong. Try again."
 }
