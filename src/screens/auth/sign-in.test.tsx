@@ -180,15 +180,16 @@ describe('SignInScreen', () => {
     expect(usePreferencesStore.getState().language).toBe('vi');
   });
 
-  it('gives demo link and legal links a 48 dp touch target', async () => {
+  it('gives the demo button and both legal links a 48 dp target', async () => {
     await renderScreen(<SignInScreen />);
 
-    for (const control of [
-      screen.getByRole('button', { name: 'Xem thử nhà mẫu' }),
-      screen.getByRole('link', { name: 'Điều khoản' }),
-      screen.getByRole('link', { name: 'Quyền riêng tư' }),
-    ]) {
-      expect(control.props.className.split(/\s+/)).toContain('min-h-12');
+    const demo = screen.getByRole('button', { name: 'Xem thử nhà mẫu' });
+    expect(demo.props.className.split(/\s+/)).toContain('min-h-12');
+    // visible 40 dp plus the 4 dp hitSlop above and below
+    for (const name of ['Điều khoản', 'Quyền riêng tư']) {
+      const link = screen.getByRole('link', { name });
+      expect(link.props.className.split(/\s+/)).toContain('min-h-10');
+      expect(link.props.hitSlop).toMatchObject({ top: 4, bottom: 4 });
     }
   });
 });

@@ -218,7 +218,7 @@ export function SignInScreen() {
           </Button>
         </View>
 
-        <View className="items-center pt-4">
+        <View className="items-center">
           <Text size="xs" className="text-muted-foreground text-center">
             {t('auth.signIn.agree')}
           </Text>
@@ -230,7 +230,7 @@ export function SignInScreen() {
                     {t('auth.signIn.and')}
                   </Text>
                 ) : null}
-                <Button variant="link" size="lg" role="link" onPress={() => openLegal(page)}>
+                <Button variant="link" size="sm" role="link" onPress={() => openLegal(page)}>
                   <ButtonText numberOfLines={1}>{t(`auth.signIn.${page}`)}</ButtonText>
                 </Button>
               </Fragment>
