@@ -13,7 +13,7 @@ export function EyebrowCard({ eyebrow, href, children }: Props) {
   return (
     <Card>
       <View className="flex-row items-center">
-        <Text size="xs" bold className="flex-1 uppercase text-primary-strong">
+        <Text size="xs" bold className="flex-1 uppercase tracking-wider text-primary-strong">
           {eyebrow}
         </Text>
         {href ? (

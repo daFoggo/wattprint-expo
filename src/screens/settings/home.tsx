@@ -177,8 +177,10 @@ export function HomeSettingsScreen() {
       router.replace('/');
     } catch (error) {
       setLeaveConfirmOpen(false);
-      if (errorCode(error) === 'home_read_only') {
+      if (errorCode(error) === 'last_owner') {
         setInlineError(t('home.leave.lastOwner'));
+      } else if (errorCode(error) === 'home_read_only') {
+        setInlineError(t('home.leave.failed'));
       } else {
         setInlineError(homeErrorText(error));
       }

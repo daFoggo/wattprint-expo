@@ -18,7 +18,7 @@ export function ScreenHeader({ title, subtitle, action }: Props) {
       style={{ paddingTop: top }}
     >
       <View className="flex-1 gap-1">
-        <Heading size="3xl" bold accessibilityRole="header">
+        <Heading size="2xl" bold accessibilityRole="header">
           {title}
         </Heading>
         {subtitle ? (

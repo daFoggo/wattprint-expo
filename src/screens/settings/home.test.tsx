@@ -15,6 +15,7 @@ import {
 import { householdKeys } from '@/features/household/queries';
 import type { Home, Member } from '@/features/household/schemas';
 import '@/i18n';
+import { ApiError } from '@/lib/errors';
 import { useAuthStore } from '@/stores/auth-store';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 
@@ -185,6 +186,29 @@ test('member sees Leave home row and calls leaveHome after confirming', async ()
   await waitFor(() => {
     expect(leaveHomeMock).toHaveBeenCalledTimes(1);
   });
+});
+
+test.each([
+  ['last_owner', /only owner|chủ nhà duy nhất/i],
+  ['home_read_only', /could not leave this home|không thể rời nhà lúc này/i],
+])('a failed leave with %s shows its own text', async (code, text) => {
+  useAuthStore.getState().setSignedIn({
+    id: 'u2',
+    email: 'member@example.com',
+    full_name: 'Nguyễn Mai',
+    is_active: true,
+    roles: [],
+  });
+  fetchCurrentHomeMock.mockResolvedValue(memberHome);
+  leaveHomeMock.mockRejectedValue(new ApiError(409, code, { code }));
+
+  await renderScreen();
+
+  await fireEvent.press(await screen.findByRole('button', { name: /Leave home|Rời nhà/i }));
+  const confirmBtns = await screen.findAllByRole('button', { name: /Leave home|Rời nhà/i });
+  await fireEvent.press(confirmBtns[confirmBtns.length - 1]);
+
+  expect(await screen.findByText(text)).toBeOnTheScreen();
 });
 
 test('shows a snackbar when Share.share rejects, and stays silent on dismiss', async () => {

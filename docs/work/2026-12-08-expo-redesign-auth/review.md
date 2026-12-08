@@ -19,10 +19,14 @@ Base commit before fix pass: `af3570f`.
 | 11 | MINOR | Notification toggle mutation did not invalidate on settle | Added `onSettled` query invalidation while keeping optimistic update + rollback (`src/features/notifications/hooks/use-update-notification-preference.ts`). |
 | 12 | Emulator | `/settings/home` rendered blank body in demo guest mode | Rendered read-only `Banner` (`home.demoReadOnly`) for demo homes while hiding invite card and members (`src/screens/settings/home.tsx`, `src/i18n/locales/areas/home.{en,vi}.json`). |
 | 13 | Emulator | Clipped `KeyIcon` and wrong handset icon for Sessions on Account | Redrew `KeyIcon` cleanly and added `DevicesIcon` (`src/screens/settings/settings-icons.tsx`); wired `DevicesIcon` into `src/screens/settings/account.tsx`. |
-| 14 | Emulator | Disabled switches nearly invisible on white card in Notifications | Raised disabled switch opacity to `opacity-70` (`src/skin/switch.ts`) and removed redundant nested disabled dimming inside `SwitchRow` (`src/components/switch-row.tsx`). |
-| 15 | Emulator | Touch targets < 48 dp on Sign-in and Account | Set `size="lg"` (`min-h-12`) on `LanguageSwitch` pills (`src/components/language-switch.tsx`), demo/legal links (`src/screens/auth/sign-in.tsx`), and Sign-out button (`src/screens/settings/account.tsx`). |
+| 14 | Emulator | Disabled switches nearly invisible on white card in Notifications | Removed the double dimming: `SwitchRow` no longer passes `isDisabled` to the switch, so only the row's own pressable opacity dims it; dropped the dead `data-[disabled=true]:opacity-70` class (`src/skin/switch.ts`, `src/components/switch-row.tsx`). |
+| 15 | Emulator | Touch targets < 48 dp on Sign-in and Account | Set `size="lg"` (`min-h-12`) on the language switch pills (since replaced by `SegmentedControl`), demo/legal links (`src/screens/auth/sign-in.tsx`), and Sign-out button (`src/screens/settings/account.tsx`). |
 | 16 | Emulator | Inconsistent `DetailHeader` vertical offset across Settings sub-screens | Added shared `paddingTop: top + 8` and `pb-2` inside `DetailHeader` (`src/components/detail-header.tsx`) and removed per-screen vertical margins (`src/screens/settings/{index,account,home,notifications,privacy}.tsx`). |
 | 17 | Emulator | Blurry upscaled 72x72 Wappi raster on Sign-in | Switched to the 288x288 `playful` Wappi asset at 96 dp (`src/screens/auth/sign-in.tsx`, `src/screens/no-home/index.tsx`). |
+| 18 | R2 | Preference race test only asserted `invalidateQueries` | Test now asserts the cached `weekly_summary` ends `false` after two quick toggles; fails when `onSuccess` writes a stale value (`use-update-notification-preference.test.tsx`). |
+| 19 | R2 | Dead `data-[disabled=true]:opacity-70` on switch | Removed from `src/skin/switch.ts` and `skin.test.ts`; item 14 reworded. |
+| 20 | R2 | `home_read_only` on leave showed the only-owner text | Mapped to new `home.leave.failed`; `last_owner` keeps `home.leave.lastOwner`; test per code (`src/screens/settings/home{,.test}.tsx`, `home.{en,vi}.json`). |
+| 21 | R2 / Emulator | Sign-in email field measured 44 dp | `Input` root now `h-12 min-h-12` (border included), asserted in `src/skin/skin.test.ts`; root already had `min-h-12`, so the 44 cause is unverified until re-measured on the emulator. |
 
 ## Rulings (R1)
 

@@ -8,6 +8,7 @@ import { useSignInGuest } from '@/features/auth/hooks/use-sign-in-guest';
 import { fetchDemoHomes } from '@/features/household/api';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
+import { usePreferencesStore } from '@/stores/preferences-store';
 
 import { SignInScreen } from './sign-in';
 
@@ -169,12 +170,19 @@ describe('SignInScreen', () => {
     await waitFor(() => expect(guest.mutate).toHaveBeenCalledWith('cau-giay'));
   });
 
-  it('gives language pills, demo link, and legal links a 48 dp touch target', async () => {
+  it('switches the language through the segmented control and persists it', async () => {
+    await renderScreen(<SignInScreen />);
+
+    expect(screen.getByRole('tab', { name: 'Tiếng Việt', selected: true })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('tab', { name: 'English' }));
+
+    expect(usePreferencesStore.getState().language).toBe('en');
+  });
+
+  it('gives demo link and legal links a 48 dp touch target', async () => {
     await renderScreen(<SignInScreen />);
 
     for (const control of [
-      screen.getByRole('radio', { name: 'English' }),
-      screen.getByRole('radio', { name: 'Tiếng Việt' }),
       screen.getByRole('button', { name: 'Xem thử nhà mẫu' }),
       screen.getByRole('link', { name: 'Điều khoản' }),
       screen.getByRole('link', { name: 'Quyền riêng tư' }),

@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 import { Banner } from '@/components/banner';
 import { FormField } from '@/components/form-field';
-import { LanguageSwitch } from '@/components/language-switch';
+import { SegmentedControl } from '@/components/segmented-control';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
 import { Heading } from '@/components/ui/heading';
@@ -21,6 +21,7 @@ import { useSignIn } from '@/features/auth/hooks/use-sign-in';
 import { useSignInGuest } from '@/features/auth/hooks/use-sign-in-guest';
 import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
 import { errorMessage } from '@/lib/errors';
+import { usePreferencesStore } from '@/stores/preferences-store';
 
 import { DemoHomesSheet } from './demo-homes-sheet';
 import { GoogleMark } from './google-mark';
@@ -28,6 +29,11 @@ import { GoogleMark } from './google-mark';
 const SafeArea = withUniwind(SafeAreaView);
 const emailSchema = z.string().trim().pipe(z.email());
 const LEGAL = ['terms', 'privacy'] as const;
+// Each language is named in itself, so these labels are the same in both locales.
+const LANGUAGES = [
+  { value: 'en', label: 'English' },
+  { value: 'vi', label: 'Tiếng Việt' },
+] as const;
 
 const subscribeOnline = (onStoreChange: () => void) => onlineManager.subscribe(onStoreChange);
 const getOnlineSnapshot = () => onlineManager.isOnline();
@@ -37,6 +43,7 @@ export function SignInScreen() {
   const isOnline = useSyncExternalStore(subscribeOnline, getOnlineSnapshot, () => true);
   const signIn = useSignIn();
   const signInGuest = useSignInGuest();
+  const setLanguage = usePreferencesStore((s) => s.setLanguage);
 
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
@@ -99,7 +106,11 @@ export function SignInScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View className="items-end">
-          <LanguageSwitch />
+          <SegmentedControl
+            value={i18n.language === 'en' ? 'en' : 'vi'}
+            options={LANGUAGES}
+            onChange={setLanguage}
+          />
         </View>
 
         <View className="my-auto gap-4">

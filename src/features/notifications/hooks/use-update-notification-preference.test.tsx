@@ -98,7 +98,7 @@ test('updates cache with server response on success', async () => {
   );
 });
 
-test('invalidates preferences on settle after rapid double toggle', async () => {
+test('ends on the last user intent after a rapid double toggle', async () => {
   const client = new QueryClient({
     defaultOptions: {
       queries: { gcTime: Infinity },
@@ -106,7 +106,6 @@ test('invalidates preferences on settle after rapid double toggle', async () => 
     },
   });
   client.setQueryData(notificationKeys.preferences(), initial);
-  const invalidateSpy = jest.spyOn(client, 'invalidateQueries');
 
   let resolveFirst!: (val: NotificationPreferences) => void;
   let resolveSecond!: (val: NotificationPreferences) => void;
@@ -133,12 +132,17 @@ test('invalidates preferences on settle after rapid double toggle', async () => 
     result.current.mutate({ weekly_summary: false });
   });
 
+  const cached = () =>
+    client.getQueryData<NotificationPreferences>(notificationKeys.preferences())?.weekly_summary;
+  expect(cached()).toBe(false);
+
   await act(async () => {
     resolveFirst({ ...initial, weekly_summary: true });
     resolveSecond({ ...initial, weekly_summary: false });
   });
 
   await waitFor(() => {
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: notificationKeys.preferences() });
+    expect(result.current.isPending).toBe(false);
   });
+  expect(cached()).toBe(false);
 });

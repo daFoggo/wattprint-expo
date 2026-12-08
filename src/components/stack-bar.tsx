@@ -26,7 +26,7 @@ export function StackBar({
       accessible
       accessibilityRole="image"
       accessibilityLabel={accessibilityLabel}
-      className="h-3 flex-row gap-0.5 overflow-hidden rounded-full"
+      className="h-2.5 flex-row gap-0.5 overflow-hidden rounded-full"
     >
       {segments
         .filter(({ value }) => Number.isFinite(value) && value > 0)

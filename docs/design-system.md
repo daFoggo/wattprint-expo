@@ -370,11 +370,13 @@ converted by `toCssColor` (verified: `src/features/energy/hooks/use-chart-bar-co
 
 ### Mock dashboard components
 
+A control that has a design-system part (segmented, switch, choice, list row, sheet header) must use it; hand-made look-alikes are removed.
+
 | Component | Usage |
 | --- | --- |
 | `Headline` and `HeadlineEm` | A 24 dp accessible heading. Pass `HeadlineEm` to i18n `Trans` as the inline `em` part. |
 | `EyebrowCard` | A labeled card. Pass `href` to add the 48 dp chevron action. |
-| `SegmentedControl` | A controlled tab list with 48 dp options. Give it the current value and handle `onChange`. |
+| `SegmentedControl` | A controlled tab list: a 48 dp `bg-muted` pill track holding 40 dp options (selected = `bg-card`). Give it the current value and handle `onChange`. The sign-in language switch uses it. |
 | `StackBar` and `Legend` | A proportional bar and matching legend. Use the same tone for a segment and its legend entry. |
 | `BarChart` | Relative heights with an optional dashed projection; `used` fills the part already spent. Pass translated labels and a chart summary. |
 | `TierLadder` | Tariff tiers with used and forecast markers. Pass translated marker labels and a chart summary. |

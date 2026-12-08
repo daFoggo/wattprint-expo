@@ -82,6 +82,7 @@ describe('skin layer', () => {
 
   test('input is filled bg-secondary, rounded-2xl, 48 dp, focus ring and error destructive', () => {
     const root = tokens(inputStyle({}));
+    expect(root).toContain('h-12');
     expect(root).toContain('min-h-12');
     expect(root).toContain('bg-secondary');
     expect(root).toContain('rounded-2xl');
@@ -103,12 +104,11 @@ describe('skin layer', () => {
     expect(tokens(cardStyle({ size: 'sm' }))).toContain('p-3');
   });
 
-  test('switch is 52x32 pill with primary-strong on track and readable disabled opacity-70', () => {
+  test('switch is 52x32 pill with primary-strong on track', () => {
     const sw = tokens(switchStyle({ size: 'md' }));
     expect(sw).toContain('w-[52px]');
     expect(sw).toContain('h-8');
     expect(sw).toContain('rounded-full');
-    expect(sw).toContain('data-[disabled=true]:opacity-70');
     expect(sw).not.toContain('data-[disabled=true]:opacity-40');
     expect(switchTrackOnClassName).toBe('accent-primary-strong');
     expect(switchTrackOffClassName).toBe('accent-input');

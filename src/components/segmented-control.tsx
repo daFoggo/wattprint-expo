@@ -14,7 +14,7 @@ export function SegmentedControl<T extends string>({ value, options, onChange }:
     <View
       testID="segmented-control"
       accessibilityRole="tablist"
-      className="bg-muted flex-row rounded-full"
+      className="bg-muted flex-row rounded-full p-1"
     >
       {options.map((option) => {
         const selected = value === option.value;
@@ -22,15 +22,16 @@ export function SegmentedControl<T extends string>({ value, options, onChange }:
           <Pressable
             key={option.value}
             accessibilityRole="tab"
+            hitSlop={{ top: 4, bottom: 4 }}
             accessibilityState={{ selected }}
-            className={`min-h-12 flex-1 items-center justify-center rounded-full px-2 ${
+            className={`min-h-10 flex-1 items-center justify-center rounded-full px-4 ${
               selected ? 'bg-card' : 'data-[active=true]:bg-accent'
             }`}
             onPress={() => onChange(option.value)}
           >
             <Text
               size="sm"
-              bold={selected}
+              bold
               className={`text-center ${selected ? 'text-foreground' : 'text-muted-foreground'}`}
             >
               {option.label}

@@ -1,7 +1,7 @@
 import { tva } from '@gluestack-ui/utils/nativewind-utils';
 
 export const inputStyle = tva({
-  base: 'min-h-12 w-full flex-row items-center rounded-2xl border-2 border-transparent bg-secondary overflow-hidden data-[focus=true]:border-ring data-[invalid=true]:border-destructive data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-40 px-3.5 gap-2',
+  base: 'h-12 min-h-12 w-full flex-row items-center rounded-2xl border-2 border-transparent bg-secondary overflow-hidden data-[focus=true]:border-ring data-[invalid=true]:border-destructive data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-40 px-3.5 gap-2',
 });
 
 export const inputIconStyle = tva({
