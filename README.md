@@ -3,7 +3,7 @@
 ## What this is
 
 WattPrint's Android app: Expo SDK 58 / React Native 0.88 (New Architecture), run as a development build (no Expo Go, no web).
-Stack: Expo Router with native tabs, Uniwind (Tailwind CSS v4) and gluestack-ui v5 components, TanStack Query/Form/Pacer,
+Stack: Expo Router with native tabs, Uniwind (Tailwind CSS v4) and gluestack-ui v5 components, TanStack Query,
 Zustand with MMKV persistence, expo-secure-store, i18next, a validated env module, lint/format/typecheck/test, git hooks,
 EAS config (no builds yet) and GitHub Actions CI.
 
@@ -125,11 +125,11 @@ Resolved from `pnpm-lock.yaml` (`pnpm list --depth 0`).
 | react                          | 19.3.0  | @gluestack-ui/core         | 5.0.16           |
 | expo-router                    | 58.0.34 | @gluestack-ui/utils        | 5.0.6            |
 | expo-dev-client                | 58.0.22 | @tanstack/react-query      | 5.104.5          |
-| react-native-reanimated        | 4.7.1   | @tanstack/react-form       | 1.33.5           |
-| react-native-worklets          | 0.13.0  | @tanstack/react-pacer      | 0.24.1 (pre-1.0) |
-| react-native-gesture-handler   | 3.3.0   | zustand                    | 5.0.16           |
-| react-native-screens           | 4.30.1  | react-native-mmkv          | 4.3.2            |
-| react-native-safe-area-context | 5.11.1  | react-native-nitro-modules | 0.37.1           |
+| react-native-reanimated        | 4.7.1   | zustand                    | 5.0.16           |
+| react-native-worklets          | 0.13.0  | react-native-mmkv          | 4.3.2            |
+| react-native-gesture-handler   | 3.3.0   | react-native-nitro-modules | 0.37.1           |
+| react-native-screens           | 4.30.1  |                            |                  |
+| react-native-safe-area-context | 5.11.1  |                            |                  |
 | react-native-svg               | 15.16.0 | expo-secure-store          | 58.0.3           |
 | zod                            | 4.6.7   | expo-localization          | 58.0.5           |
 | i18next                        | 26.5.6  | react-i18next              | 17.1.4           |
@@ -195,9 +195,6 @@ navigation theme is built from the same tokens (`src/hooks/use-nav-theme.ts`).
 **Error boundaries.** Only the root layout exports `ErrorBoundary`, so a render error replaces the whole app
 with the error screen. Per-tab `ErrorBoundary` exports in the tab layouts are a later refinement.
 
-**Pacer.** `@tanstack/react-pacer` is 0.x (pre-1.0), chosen by the user, used only via `useDebouncedValue`.
-Expect API changes.
-
 **gluestack-ui.** The CLI is not used. `gluestack-ui init --uniwind` (5.0.3) forces NativeWind v4 when
 `android/` exists (it then classifies the app as a library; gluestack's docs support `--uniwind`, so this is not a deliberate Uniwind gap: the CLI misclassified this project, cause not found; verified: <https://gluestack.io/ui/docs/home/getting-started/cli> and this history) and installs alpha `core`/`utils`, downgrades
 uniwind, tailwindcss and safe-area-context, and rewrites Metro/Babel config. All of that was reverted. The
@@ -215,7 +212,7 @@ for 40 dp visible / 48 dp touch-target buttons) from `@/skin/<part>` instead of 
 Upgrading a vendored part is a re-copy plus replacing the inline `tva` blocks with the `@/skin/<part>` import.
 
 **Web packages.** `react-native-web` and `react-dom` are direct dependencies only because they are required
-peers (react-native-web: gluestack core/utils; react-dom: `@tanstack/react-pacer`) and `npx expo-doctor` flags
+peers (gluestack core/utils) and `npx expo-doctor` flags
 them otherwise. Recorded exception: they are never imported under `src/` (guarded by
 `scripts/config-guard.test.ts`) and there is no web config, script or output.
 
@@ -245,21 +242,17 @@ run; it is informational output, not a warning.
 `src/stores/preferences-store.ts` and `src/app/_layout.tsx`), which also drives `Uniwind.setTheme`. An invalid `EXPO_PUBLIC_*` env makes the app throw at startup (red screen) by design.
 
 **Jest setup** (`jest.setup.ts`): mocks `react-native-nitro-modules` (MMKV is in-memory under Jest), polyfills
-`window.screen` (react-aria), mocks `@tanstack/devtools-event-client` (its interval kept workers alive), and
-`transformIgnorePatterns` allows ESM packages (pacer, gluestack, uniwind). RNTL 14 is async: await
+`window.screen` (react-aria), and
+`transformIgnorePatterns` allows ESM packages (gluestack, uniwind). RNTL 14 is async: await
 `renderHook`, `act`, `unmount`, `fireEvent`.
 
 **Install and runtime warnings (recorded, not hidden).**
 
 - pnpm "ignored build scripts" (global eas-cli install): `dtrace-provider@0.8.8`, `protobufjs@7.6.6`; not approved.
 - Gradle "Doing a slower copy instead" hard-link messages (store on another drive): harmless.
-- In dev builds the TanStack form devtools client polls on an interval that never connects: harmless.
 - After a relaunch through the dev-client deep link, expo-router can log two `E ReactNativeJS` lines
   ("configured linking in multiple places" / "multiple navigation containers"); not seen on plain launches in
   later runs. Not a build/test warning.
-
-**Known limitations.** Pacer is
-pre-1.0.
 
 **EAS and identifiers.** `eas.json` has `development` / `preview` / `production` profiles, each setting
 `EXPO_PUBLIC_APP_ENV` and pinning `node` (22.23.3, equals `.nvmrc`) and `pnpm` (12.14.0, equals `packageManager`);

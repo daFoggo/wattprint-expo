@@ -13,7 +13,7 @@ Use for any request to the FastAPI backend, query keys, cache timing, or a data 
 | Query key             | Factory in `<feature>/queries.ts`; the key holds every variable `queryFn` uses                                                                                          |
 | Freshness             | Defaults in `src/lib/query-client.ts` (`staleTime` 30 s); tune per query, never default to 0                                                                            |
 | Detail screen         | Cached list row as `placeholderData`                                                                                                                                    |
-| Search box            | Debounce 300 ms with TanStack Pacer plus `keepPreviousData`                                                                                                             |
+| Search box            | Debounce 300 ms with a small in-repo hook plus `keepPreviousData`                                                                                                       |
 | Screen states         | `components/states/{loading,empty,error}-state`; paused offline is `OfflineState`; a failed refresh keeps cached data with a banner                                     |
 | Long lists            | FlashList v2 from a few hundred rows; row images use `expo-image` with `recyclingKey`                                                                                   |
 | Login or refresh call | `auth: false`: no token sent, never triggers a refresh                                                                                                                  |

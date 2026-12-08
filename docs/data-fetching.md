@@ -25,7 +25,7 @@ Backend: external FastAPI (no Expo `+api` routes). Real calls: the profile and a
 - One `<feature>/api.ts` calls the client and parses; `<feature>/queries.ts` holds the key factory and `queryOptions`; the key contains every variable `queryFn` uses.
 - Query defaults (`src/lib/query-client.ts`): `staleTime 30_000`, `retry` only if retryable and < 2, mutations never retry. Tune `staleTime` per query; do not default it to 0. The one exception is the profile query (`src/features/profile/queries.ts`), which sets 0 on purpose because the screen exists to check FastAPI (opinion on the default: with 0 a reopen or a detail opened from the list always refetches; an earlier emulator measurement of this was removed and not repeated).
 - Detail screens use the cached list row as `placeholderData` (opinion: first content shows at once while the real request runs; an earlier emulator measurement was removed and not repeated).
-- Search inputs: debounce with TanStack Pacer (300 ms) plus `keepPreviousData`.
+- Search inputs: debounce 300 ms with a small in-repo hook (no Pacer; none is needed yet) plus `keepPreviousData`.
 - Connectivity: `initOnlineManager` (expo-network); focus: `useAppStateFocus`; gate screen polling with `subscribed: useIsFocused()` when needed.
 - Every data screen renders loading, empty, error and paused states (`components/states`; paused uses `OfflineState`, built on `EmptyState`); a failed refresh keeps showing cached data with a banner.
 - Long lists (a few hundred rows or more): FlashList v2. FlatList is acceptable around ~100 rows. (opinion: an earlier text-only emulator comparison favoured FlashList at 500 and 1000 rows; that data was removed and not repeated. Measure with image rows on a device.)

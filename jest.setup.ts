@@ -59,14 +59,3 @@ jest.mock('victory-native', () => {
     Bar: () => null,
   };
 });
-
-// @tanstack/form-core registers a devtools EventClient that starts a 300 ms reconnect setInterval,
-// which keeps the Jest worker alive ("failed to exit gracefully"). Replace it with a no-op client.
-jest.mock('@tanstack/devtools-event-client', () => ({
-  EventClient: class {
-    on() {
-      return () => {};
-    }
-    emit() {}
-  },
-}));

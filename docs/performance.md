@@ -78,7 +78,7 @@ once measured for it were removed and not re-measured (opinion):
 - Switching tabs should not refetch or re-render a data screen.
 
 Rules (project, from [data-fetching.md](data-fetching.md)): per-query `staleTime`, `placeholderData` from list rows, debounce
-search with Pacer plus `keepPreviousData`, no mirrored query data in stores.
+search with a small debounce hook plus `keepPreviousData`, no mirrored query data in stores.
 
 ## 5. Cold start and the first frame
 
