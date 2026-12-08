@@ -17,11 +17,11 @@ Pick the first row that fits.
 | State is...                                                       | Home                                 | In this repo                                                                  |
 | ----------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------- |
 | Data read from FastAPI or a mock query                           | TanStack Query cache                 | profile and device data (verified: `src/features/profile/queries.ts`, `src/features/devices/queries.ts`) |
-| Which item or filter a screen shows, and must survive a deep link | Route params, `useLocalSearchParams` | device details (verified: `src/app/(app)/devices/[id].tsx`) |
-| Draft or toggle used by one component tree                        | `useState` / `useReducer`            | `showModal` (verified: `src/screens/settings-dev/index.tsx`), or TanStack Form for form fields (verified: `src/screens/settings-dev/sample-form.tsx`) |
+| Which item or filter a screen shows, and must survive a deep link | Route params, `useLocalSearchParams` | route parameters read in `src/app` |
+| Draft or toggle used by one component tree                        | `useState` / `useReducer`            | modal/sheet visibility and chat draft (verified: `src/screens/wappi/index.tsx`), or TanStack Form for form fields |
 | Development scenario shared across screens                       | Non-persisted Zustand store          | selected mock scenario (verified: `src/stores/mock-scenario-store.ts`) |
 | Client preference that must survive app restarts, read by several screens | Zustand + MMKV              | `src/stores/preferences-store.ts` (theme, language)                                 |
-| Secret (refresh token, API key)                                   | `expo-secure-store`                  | Keycloak refresh token and the developer storage check (verified: `src/lib/auth-client.ts`, `src/screens/settings-dev/index.tsx`) |
+| Secret (refresh token, API key)                                   | `expo-secure-store`                  | Keycloak refresh token and guest flag (verified: `src/lib/auth-client.ts`) |
 
 Notes:
 
@@ -100,7 +100,7 @@ Conventions (opinion unless labelled):
 
 ### Selectors and `useShallow`
 
-Read one primitive per call: `usePreferencesStore((s) => s.theme)` (verified: `_layout.tsx`, `use-nav-theme.ts`, `screens/settings/index.tsx`).
+Read one primitive per call: `usePreferencesStore((s) => s.theme)` (verified: `_layout.tsx`, `use-nav-theme.ts`).
 Selecting an object or array that is rebuilt on every call (`(s) => ({ a: s.a, b: s.b })`) returns a new reference each time,
 so wrap it in `useShallow` from `zustand/react/shallow` (verified: exported by `node_modules/zustand/react/shallow.d.ts`,
 signature `useShallow(selector)`). Do not subscribe to the whole store (`usePreferencesStore()`) in a component that
@@ -199,7 +199,7 @@ Auth is Keycloak (OIDC authorization code + PKCE in the system browser, public c
 - **Demo guest flag**: SecureStore key `wattprint.refresh-token-guest`, next to the token. A guest's refresh token belongs to
   the account service (`POST /demo/guest/refresh` and `/demo/guest/logout`, which hold the client secret and refuse non-guest
   tokens), every other one to Keycloak; the flag picks the endpoint, also after a restart. A guest is recognised in the UI by its
-  email domain `guest.wattprint.local` (`isGuestEmail`), like the web dashboard; Home settings hides the invite-code form and Account hides the Keycloak rows for it (verified: `src/screens/settings/settings.test.tsx`).
+  email domain `guest.wattprint.local` (`isGuestEmail`, verified: `src/features/auth/guest.ts`, `src/features/auth/guest.test.ts`), like the web dashboard.
 - **Account actions** (`kc_action`: edit profile, password, 2FA): a new browser round trip without `prompt=login`; the new
   tokens are kept only when their `sub` equals the current session's, otherwise they are revoked (`runAction`).
 - **Access token** (15 min, Keycloak): memory only, in `createTokenProvider` (`src/lib/auth-token.ts`); never persisted or logged.

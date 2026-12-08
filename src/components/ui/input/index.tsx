@@ -2,9 +2,10 @@
 import React from 'react';
 import { createInput } from '@gluestack-ui/core/input/creator';
 import { View, Pressable, TextInput } from 'react-native';
-import { tva, withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
+import { withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
 
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
+import { inputFieldStyle, inputIconStyle, inputSlotStyle, inputStyle } from '@/skin/input';
 import { StyledUIIcon } from '../icon';
 
 const SCOPE = 'INPUT';
@@ -14,22 +15,6 @@ const UIInput = createInput({
   Icon: StyledUIIcon,
   Slot: Pressable,
   Input: TextInput,
-});
-
-const inputStyle = tva({
-  base: 'min-h-12 w-full flex-row items-center rounded-2xl border-2 border-transparent bg-secondary overflow-hidden data-[focus=true]:border-ring data-[invalid=true]:border-destructive data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 px-3 gap-2',
-});
-
-const inputIconStyle = tva({
-  base: 'justify-center items-center text-muted-foreground fill-none h-4 w-4',
-});
-
-const inputSlotStyle = tva({
-  base: 'justify-center items-center',
-});
-
-const inputFieldStyle = tva({
-  base: 'flex-1 text-foreground text-sm py-1 h-full',
 });
 
 type IInputProps = React.ComponentProps<typeof UIInput> &

@@ -6,7 +6,7 @@ Opened: 2026-12-05. Source: `docs/work/2026-12-05-mobile-native-auth/spec.md`.
 An iOS release that offers Google sign-in needs a second option that keeps the email private (App Store guideline 4.8).
 
 ## Facts (measured or verified)
-- The app offers Google and email sign-in (file: `src/screens/auth/sign-in.tsx`). No iOS build or device has been tried.
+- The app offers Google and email sign-in (route: `src/app/(auth)/sign-in.tsx`). No iOS build or device has been tried.
 
 ## Ideas (not verified)
 - unverified: Keycloak can broker it without a backend change.

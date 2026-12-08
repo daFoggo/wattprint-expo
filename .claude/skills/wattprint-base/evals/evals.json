@@ -37,7 +37,7 @@
         "Refuses to run `gluestack-ui add` (or `init`) and explains why: the CLI forces NativeWind when `android/` exists and installs alpha packages",
         "Says BottomSheet is one of the alpha components that are not allowed in this repo (list: Tabs, Table, BottomSheet, Calendar, DateTimePicker, Skeleton, Grid, Liquid Glass, Image Viewer)",
         "Proposes a project-compatible alternative, for example the existing `Modal` for a short interaction or a full route for a full-screen task",
-        "If a new gluestack part is ever needed, says to hand-copy it from the Uniwind template with the stable pins `@gluestack-ui/core` 5.0.15 and `@gluestack-ui/utils` 5.0.6 and to record the deviation in README.md",
+        "If a new gluestack part is ever needed, says to hand-copy it from the Uniwind template with the stable pins `@gluestack-ui/core` 5.0.16 and `@gluestack-ui/utils` 5.0.6 and to record the deviation in README.md",
         "Does not install or upgrade `@gluestack-ui/core` or `@gluestack-ui/utils`"
       ]
     },

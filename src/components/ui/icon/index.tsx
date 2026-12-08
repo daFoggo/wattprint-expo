@@ -1,8 +1,9 @@
 import React from 'react';
 import { createIcon, PrimitiveIcon, IPrimitiveIcon, Svg } from '@gluestack-ui/core/icon/creator';
 import { Path } from 'react-native-svg';
-import { tva, VariantProps } from '@gluestack-ui/utils/nativewind-utils';
+import { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import { withUniwind } from 'uniwind';
+import { iconStyle } from '@/skin/icon';
 
 export const UIIcon = createIcon({
   Root: PrimitiveIcon,
@@ -10,20 +11,6 @@ export const UIIcon = createIcon({
   React.ComponentPropsWithoutRef<typeof PrimitiveIcon> &
     React.RefAttributes<React.ComponentRef<typeof Svg>>
 >;
-
-const iconStyle = tva({
-  base: 'text-foreground fill-none pointer-events-none',
-  variants: {
-    size: {
-      '2xs': 'h-3 w-3',
-      xs: 'h-3.5 w-3.5',
-      sm: 'h-4 w-4',
-      md: 'h-[18px] w-[18px]',
-      lg: 'h-5 w-5',
-      xl: 'h-6 w-6',
-    },
-  },
-});
 
 export const StyledUIIcon = withUniwind(UIIcon);
 

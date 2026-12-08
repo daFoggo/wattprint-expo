@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { View } from 'react-native';
-import { cardStyle } from './styles';
+import { cardStyle } from '@/skin/card';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 
 type ICardProps = React.ComponentPropsWithoutRef<typeof View> &

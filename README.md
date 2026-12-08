@@ -7,14 +7,13 @@ Stack: Expo Router with native tabs, Uniwind (Tailwind CSS v4) and gluestack-ui 
 Zustand with MMKV persistence, expo-secure-store, i18next, a validated env module, lint/format/typecheck/test, git hooks,
 EAS config (no builds yet) and GitHub Actions CI.
 
-The app has five tabs: **Now**, **Money**, **Wappi**, **Stats** and **Devices**.
+The app has five tabs: **Now**, **Money**, **Wappi**, **Stats** and **Devices** (`Now` and `Wappi` are live; `Money`, `Stats` and `Devices` show placeholders during the v2 redesign).
 Sign-in is real: Keycloak with Google or email (register, password reset and verification on Keycloak's pages; `src/lib/auth-service.ts`), then a profile read from `GET /users/me` (served by the backend's account service behind its Envoy gateway)
 (`src/features/profile`). Real backend calls: the profile, account actions (edit profile, password and 2FA through Keycloak `kc_action`,
 account deletion `DELETE /users/me`), the home and its members and invite codes (`src/features/household`), the demo
 homes and the read-only demo guest session without an account (`POST /demo/homes/{key}/guest/mobile`, refreshed and closed through
 `/demo/guest/*`; the app keeps no secret), and Privacy with its JSON export (`src/features/privacy`). Energy, billing, devices, alerts,
 plan and Wappi chat are still mock data.
-The dev-only `/settings/dev` route selects mock scenarios (they only affect those mock screens) and holds the modal, sample form and secure storage checks.
 
 ## Requirements
 
@@ -83,14 +82,12 @@ scripts/config-guard.test.ts    guards config (no web, no template leftovers, Me
 scripts/app-identity.js|.test.ts  env => application id suffix; eas.json assertions (app-config.test.ts covers app.config.ts)
 src/app/                        routes only: _layout.tsx (ErrorBoundary, auth guard), +not-found.tsx, (auth) sign-in (Keycloak), (app) Stack for detail routes and flat (tabs) routes
 src/skin/                       design-system `tva` style definitions for the 13 vendored gluestack parts (role tokens only, no `dark:` pairs)
-src/components/ui/              gluestack-ui v5 components (hand-copied): button, input, modal, icon, provider, card, switch, badge, progress, heading, text, pressable, divider
-src/components/                 shared: collapsing-scroll-view, screen-header, detail-header, round-icon-button
-src/features/profile/           backend-backed slice: GET /users/me, profile card
-src/features/auth/              sign-in error mapping and hooks
+src/components/ui/              gluestack-ui v5 components (hand-copied): actionsheet, badge, button, card, divider, heading, icon, input, modal, pressable, provider, progress, switch, text
+src/components/                 shared: collapsing-scroll-view, screen-header, detail-header, round-icon-button, segmented-control, floating-tab-bar
+src/features/profile/           backend-backed slice: GET /users/me, hooks
+src/features/auth/              sign-in error mapping, guest detection and hooks
 src/screens/now/                Now tab
-src/screens/settings-dev/       mock scenarios and base checks
-src/screens/auth/               sign-in screen
-src/screens/settings/           settings: profile card, sign-out, theme buttons, sample form, modal, SecureStore (base checks)
+src/screens/wappi/              Wappi chat tab
 src/screens/not-found/          not-found screen (used by +not-found.tsx)
 src/screens/route-error/        error screen (used by the root ErrorBoundary)
 src/hooks/                      shared hooks
@@ -125,7 +122,7 @@ Resolved from `pnpm-lock.yaml` (`pnpm list --depth 0`).
 | ------------------------------ | ------- | -------------------------- | ---------------- |
 | expo                           | 58.1.1  | uniwind                    | 1.13.0           |
 | react-native                   | 0.88.1  | tailwindcss                | 4.3.3            |
-| react                          | 19.3.0  | @gluestack-ui/core         | 5.0.15           |
+| react                          | 19.3.0  | @gluestack-ui/core         | 5.0.16           |
 | expo-router                    | 58.0.34 | @gluestack-ui/utils        | 5.0.6            |
 | expo-dev-client                | 58.0.22 | @tanstack/react-query      | 5.104.5          |
 | react-native-reanimated        | 4.7.1   | @tanstack/react-form       | 1.33.5           |
@@ -205,7 +202,7 @@ Expect API changes.
 `android/` exists (it then classifies the app as a library; gluestack's docs support `--uniwind`, so this is not a deliberate Uniwind gap: the CLI misclassified this project, cause not found; verified: <https://gluestack.io/ui/docs/home/getting-started/cli> and this history) and installs alpha `core`/`utils`, downgrades
 uniwind, tailwindcss and safe-area-context, and rewrites Metro/Babel config. All of that was reverted. The
 components (provider, icon, button, input, modal) were hand-copied from the CLI's cached Uniwind template with
-stable `@gluestack-ui/core` 5.0.15 and `@gluestack-ui/utils` 5.0.6; web variants were not copied. Later added from the same template: card, switch, badge, progress, heading, text, pressable, divider (`heading` needs `@expo/html-elements`; `box`, `hstack`, `vstack`, `avatar` and alpha parts were not copied; the copied files were converted from CRLF to LF and formatted with Prettier; duplicate imports from `@gluestack-ui/utils/nativewind-utils` were merged for lint). Deviations from upstream: `switch` drops `web:cursor-pointer`, `disabled:cursor-not-allowed` and the `ring-indicator-primary` class (no such token) and binds `trackColorOnClassName="accent-primary"`, `trackColorOffClassName="accent-input"`, `thumbColorClassName="accent-switch-thumb"` on the native Switch (token `--switch-thumb`, white in both themes, registered in `src/global.css`; ratios in `docs/design-system.md` section 2) (Uniwind types it as `className?: never`); `badge` destructive text and icon use `text-destructive-foreground` (upstream `text-white`) and reuse `StyledUIIcon` from `@/components/ui/icon`; `heading` and `text` drop the `highlight` variant (`bg-yellow-500`, a palette class) and `text` `isTruncated` uses `line-clamp-1` (upstream `web:truncate`; Uniwind maps it to `numberOfLines` through `WebkitLineClamp`, `truncate` would be a no-op on native; verified: `node_modules/uniwind/dist/common/components/native/Text.js`). `heading` and `text` use `font-heading`, `font-body` and `tracking-sm`, which are not defined in `src/global.css`, so Uniwind drops them (verified: grep of `src/global.css` and `src/components/ui`); `pressable` base is `data-[disabled=true]:opacity-40` only (`data-[focus-visible=true]` classes are banned by `scripts/uniwind-guard.test.ts`). `divider` is unchanged; `card` and `progress` were restyled on 2026-10-26 (`bg-card rounded-3xl`, `bg-primary-strong`). Of the vendored boolean props our code passes only `bold`. For the original five parts, three edits: `Input` is `min-h-12` (upstream `min-h-9`) and is a filled `bg-secondary rounded-2xl` field with a transparent `border-2` (see `docs/design-system.md`); every `Button` size has at least `min-h-12` (48 dp Android touch target; upstream uses `min-h-8`/`min-h-9`/`min-h-10`/none, see the
+stable `@gluestack-ui/core` 5.0.16 and `@gluestack-ui/utils` 5.0.6; web variants were not copied. Later added from the same template: card, switch, badge, progress, heading, text, pressable, divider (`heading` needs `@expo/html-elements`; `box`, `hstack`, `vstack`, `avatar` and alpha parts were not copied; the copied files were converted from CRLF to LF and formatted with Prettier; duplicate imports from `@gluestack-ui/utils/nativewind-utils` were merged for lint). Deviations from upstream: `switch` drops `web:cursor-pointer`, `disabled:cursor-not-allowed` and the `ring-indicator-primary` class (no such token) and binds `trackColorOnClassName="accent-primary"`, `trackColorOffClassName="accent-input"`, `thumbColorClassName="accent-switch-thumb"` on the native Switch (token `--switch-thumb`, white in both themes, registered in `src/global.css`; ratios in `docs/design-system.md` section 2) (Uniwind types it as `className?: never`); `badge` destructive text and icon use `text-destructive-foreground` (upstream `text-white`) and reuse `StyledUIIcon` from `@/components/ui/icon`; `heading` and `text` drop the `highlight` variant (`bg-yellow-500`, a palette class) and `text` `isTruncated` uses `line-clamp-1` (upstream `web:truncate`; Uniwind maps it to `numberOfLines` through `WebkitLineClamp`, `truncate` would be a no-op on native; verified: `node_modules/uniwind/dist/common/components/native/Text.js`). `heading` and `text` use `font-heading`, `font-body` and `tracking-sm`, which are not defined in `src/global.css`, so Uniwind drops them (verified: grep of `src/global.css` and `src/components/ui`); `pressable` base is `data-[disabled=true]:opacity-40` only (`data-[focus-visible=true]` classes are banned by `scripts/uniwind-guard.test.ts`). `divider` is unchanged; `card` and `progress` were restyled on 2026-10-26 (`bg-card rounded-3xl`, `bg-primary-strong`). Of the vendored boolean props our code passes only `bold`. For the original five parts, three edits: `Input` is `min-h-12` (upstream `min-h-9`) and is a filled `bg-secondary rounded-2xl` field with a transparent `border-2` (see `docs/design-system.md`); every `Button` size has at least `min-h-12` (48 dp Android touch target; upstream uses `min-h-8`/`min-h-9`/`min-h-10`/none, see the
 comment in `src/components/ui/button/index.tsx`); and `opacity: 0` removed from the modal `ZoomIn` `withInitialValues`: Reanimated builds ZoomIn's initial values from transform keys only, so the `opacity` key was ignored (and `tsc` rejected the type); removing it is a runtime no-op. Do not run
 `gluestack-ui add` or `init` blindly, and use no alpha components (Tabs, Table, BottomSheet, Calendar,
 DateTimePicker, Skeleton, Grid, Liquid Glass, Image Viewer).

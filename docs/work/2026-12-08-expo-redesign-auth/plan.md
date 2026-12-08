@@ -78,11 +78,11 @@ radius + font tokens), `eslint.boundaries.js`, `scripts/design-guard.test.ts`, `
 ### Task 3: Shared components
 
 **Files:** create `src/components/{list-group,avatar,banner,form-field,sheet-header,choice,radio-row,switch-row,confirm-dialog,snackbar}.tsx`
-with colocated `*.test.tsx`; `src/stores/snackbar-store.ts` (+test); modify `src/app/(app)/_layout.tsx` and
+with colocated `*.test.tsx`; snackbar store (plus test); modify `src/app/(app)/_layout.tsx` and
 `src/app/(auth)/_layout.tsx` to mount the snackbar host; `docs/design-system.md` section 6.
 **Standards:** `docs/components.md`, `docs/design-system.md#5-android-rules`, `.claude/rules/ui.md`.
 **Interfaces:** Produces exactly the props in spec section 3. `showSnackbar(text: string): void` from
-`@/stores/snackbar-store`'s `useSnackbarStore.getState().show`. Consumes Task 2 skin.
+the snackbar store's `useSnackbarStore.getState().show`. Consumes Task 2 skin.
 
 - [ ] Step 1: per component, the failing render test: renders title/subtitle, calls `onPress`, has `accessibilityRole`,
       `selected` shows the check icon and no border class, danger tone uses `text-destructive`.
@@ -92,7 +92,7 @@ with colocated `*.test.tsx`; `src/stores/snackbar-store.ts` (+test); modify `src
 
 ### Task 4: Sign-in, demo sheet, no-home
 
-**Files:** create `src/screens/auth/{sign-in,demo-homes-sheet}.tsx`, `src/screens/no-home/index.tsx`, tests;
+**Files:** create `src/screens/auth/{sign-in,demo-homes-sheet}.tsx`, no-home screen, tests;
 modify `src/app/(auth)/sign-in.tsx`, route that renders no-home (`src/app/(app)/...` gate), `src/features/household/api.ts`
 only for a missing call; locales prefix `auth.*`, `noHome.*`.
 **Standards:** `docs/data-fetching.md`, `src/features/auth/**` is risky: tests first.

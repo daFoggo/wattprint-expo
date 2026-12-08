@@ -26,7 +26,7 @@ Goal: the look of every gluestack part is data in one place; the vendored file k
 - Each vendored `src/components/ui/<part>/index.tsx` imports its styles from `@/skin/<part>` and defines none inline.
   That is the only edit made to vendored files; it is recorded in `README.md` Decisions and `docs/components.md`
   (Vendored UI). An upgrade = re-copy the part, replace the inline `tva` blocks by the import.
-- `src/skin/tokens.md` is not created. New design tokens that are not colour (radius scale `s 8 / m 12 / l 16 / xl 24`,
+- A separate skin tokens markdown file is not created. New design tokens that are not colour (radius scale `s 8 / m 12 / l 16 / xl 24`,
   font families Geist / Geist Mono / Geist Serif, number type) are added to `src/global.css` `@theme`, mirroring
   `docs/design-system/tokens.css`.
 - Values come from `DESIGN.md` Components + `gallery.html`: Button pill (`rounded-full`), visible height 40 (`lg` 48),
@@ -112,7 +112,7 @@ checked on device by screenshot; verifier report in `review.md`.
 
 - `riskyPaths` include `src/features/auth/**`: any change there needs a test first and the full R1.
 - Vendored edit under protect: the skin edit is a recorded deviation, applied through the user-approved path.
-- Button hit area: visible 40 and `hitSlop` 4 each side must pass `scripts/design-guard` 48 dp rule or the guard is
+- Button hit area: visible 40 and `hitSlop` 4 each side must pass `scripts/design-guard.test.ts` 48 dp rule or the guard is
   changed in the same commit with the reason (design system says visible 40, touch 48).
 - Demo home guest tokens expire: sign-out on 401 must still work after the rebuild.
 - Deleting old routes may break deep links in `+native-intent.tsx` and `auth-redirect.ts`.

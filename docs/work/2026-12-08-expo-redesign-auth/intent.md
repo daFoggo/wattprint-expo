@@ -31,4 +31,4 @@ mixed into the vendored files, so a gluestack upgrade or a design change means e
 ## Open questions (decided, not asked)
 
 - Web has no "create home" route found: no-home offers join-by-code and demo homes only.
-- `src/theme/` ban: the skin lives in `src/skin/` (it is the one place for looks; a rule change is recorded in docs).
+- No src/theme/ folder: the skin lives in `src/skin/` (it is the one place for looks; a rule change is recorded in docs).

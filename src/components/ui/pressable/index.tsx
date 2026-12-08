@@ -3,15 +3,12 @@ import React from 'react';
 import { createPressable } from '@gluestack-ui/core/pressable/creator';
 import { Pressable as RNPressable } from 'react-native';
 
-import { tva, withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
+import { withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
+import { pressableStyle } from '@/skin/pressable';
 
 const UIPressable = createPressable({
   Root: withStyleContext(RNPressable),
-});
-
-const pressableStyle = tva({
-  base: 'data-[disabled=true]:opacity-40',
 });
 
 type IPressableProps = Omit<React.ComponentProps<typeof UIPressable>, 'context'> &

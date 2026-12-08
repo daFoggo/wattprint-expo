@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -209,15 +209,26 @@ export function WidgetView({ widget }: { widget: Widget }) {
         </>
       );
       break;
-    case 'links':
+    case 'links': {
+      // Deleted v1 detail routes point to their parent tab until the v2 screens are rebuilt.
+      const linkHref: Record<(typeof widget.routes)[number], Href> = {
+        '/bill': '/money',
+        '/money': '/money',
+        '/plan': '/money',
+        '/alerts': '/money',
+        '/stats': '/stats',
+        '/stats/peers': '/stats',
+        '/stats/standby': '/stats',
+      };
       content = widget.routes.map((route) => (
-        <Link key={route} href={route} asChild>
+        <Link key={route} href={linkHref[route]} asChild>
           <Button variant="outline">
             <ButtonText>{t(`wappi.links.${route.slice(1).replaceAll('/', '_')}`)}</ButtonText>
           </Button>
         </Link>
       ));
       break;
+    }
   }
 
   return (

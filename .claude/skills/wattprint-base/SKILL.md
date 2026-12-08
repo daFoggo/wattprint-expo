@@ -52,7 +52,7 @@ Read the digest for the pattern, then the doc section for the rule and the reaso
    (`scripts/design-guard.test.ts`, `scripts/uniwind-guard.test.ts`, `scripts/contrast.test.ts`).
 5. **Own components take `ref` as a prop**, never `forwardRef` or `useContext`; vendored `src/components/ui/**` keeps upstream.
    Use `variant` or `size`, never call-site size or colour overrides, never boolean look props.
-6. **48 dp touch targets.** `Button` and `Input` enforce `min-h-12`; `InputSlot` has no minimum size.
+6. **48 dp touch targets.** `Button` (`default`/`sm` 40 dp visible + 4 dp vertical `hitSlop`; `lg`/`icon` `min-h-12`) and `Input` (`min-h-12`) enforce 48 dp targets; `InputSlot` has no minimum size.
 7. **Packages.** `npx expo install <pkg>`; `pnpm add -D` for dev deps on Windows; keep the gluestack pins; never run
    `gluestack-ui add` or `init`; no alpha components.
 8. **State has one home.** Query data is not store state; no tokens in MMKV; one store per concern.

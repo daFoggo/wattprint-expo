@@ -102,7 +102,7 @@ true.
   the working tree (a merge once deleted the untracked `claude-config-summary.md`; it is git-ignored now).
 - `npx expo install ... -- --dev` misbehaves on Windows: use `pnpm add -D`.
 - The gluestack CLI forces NativeWind when `android/` exists and installs alpha packages: never run it; components are hand-copied
-  (stable core 5.0.15, utils 5.0.6).
+  (stable core 5.0.16, utils 5.0.6).
 - Skills are installed globally with `npx skills add <repo> --skill '*' -g -y` in PowerShell (Windows junctions from
   `~/.claude/skills` to `~/.agents/skills`). Git Bash symlinks are not readable by native Windows tools. The only tracked repo skill is
   `wattprint-base` (`.claude/skills/wattprint-base`); shared ones are linked untracked into `.claude/skills` (`AGENTS.md`).

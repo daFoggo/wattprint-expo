@@ -6,10 +6,9 @@ Opened: 2026-10-26. Source: Opus review of Phases B and C of the smarthome UI de
 Four review points were judged not worth the demo's time; each is small but could grow when real features arrive.
 
 ## Facts (measured or verified)
-- Three hand-written segmented-choice blocks exist (`EnergyRangeSwitch`, the
-  Settings theme buttons, the Home scenes) with the same selected-state pattern (verified: src/features/energy/components/energy-range-switch.tsx,
-  `src/screens/settings/index.tsx`, src/screens/home/index.tsx).
-- The Settings screen draws an in-page title that repeats the Stack header title (verified: `src/screens/settings/index.tsx`, `src/app/(settings)/_layout.tsx`).
+- Three hand-written segmented-choice blocks existed in the v1 demo (`EnergyRangeSwitch`, the
+  Settings theme buttons, the Home scenes) with the same selected-state pattern (v1 screens were removed in the 2026-12-08 redesign; shared `SegmentedControl` now lives in `src/components/segmented-control.tsx`).
+- The v1 Settings screen drew an in-page title that repeated the Stack header title (resolved when v1 Settings was removed).
 - Top-device names in the energy mock repeat the device names and ids of the devices mock by hand; no test links them
   (verified: src/features/energy/mock-data.ts, src/features/devices/mock-data.ts).
 - Currency uses `Intl.NumberFormat` with `style: 'currency'`; Jest runs it on Node, not Hermes (verified: `src/lib/format.test.ts`).

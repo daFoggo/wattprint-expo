@@ -6,9 +6,9 @@ import { EyebrowCard } from './eyebrow-card';
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 test('labels the navigation action with the eyebrow and opens its route', async () => {
-  await render(<EyebrowCard eyebrow="Các kỳ" href="/bill/history" />);
+  await render(<EyebrowCard eyebrow="Các kỳ" href="/money" />);
   await fireEvent.press(screen.getByRole('button', { name: 'Các kỳ' }));
-  expect(router.push).toHaveBeenCalledWith('/bill/history');
+  expect(router.push).toHaveBeenCalledWith('/money');
 });
 
 test('renders a card without a navigation action when there is no href', async () => {

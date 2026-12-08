@@ -52,7 +52,7 @@ Work records: `docs/superpowers/HANDOFF.md` (gates, standing rules), `specs/`, `
 - `src/app` is routes only. Screen bodies go in `src/screens`, wiring in `src/lib`, `src/stores`, `src/i18n`.
 - File names are kebab-case.
 - Install packages with `npx expo install <pkg>` only (versions come from the SDK). Exception: keep the exact pins
-  `@gluestack-ui/core@5.0.15` and `@gluestack-ui/utils@5.0.6` (installed with `pnpm add` because their dist-tags
+  `@gluestack-ui/core@5.0.16` and `@gluestack-ui/utils@5.0.6` (installed with `pnpm add` because their dist-tags
   include alphas); never `expo install` or upgrade them blindly. On Windows, add dev
   deps with `pnpm add -D` (`npx expo install ... -- --dev` misplaces them). Never type versions from memory.
 - Style with Uniwind classes and semantic tokens only (`bg-background`, `text-foreground`, ...); no
@@ -113,5 +113,4 @@ Work records: `docs/superpowers/HANDOFF.md` (gates, standing rules), `specs/`, `
 - Application ids: `com.dafoggo.wattprint` (production, in `app.json`), `.dev` (development) and `.preview`
   suffixes added by `app.config.ts`. Local `pnpm android` installs `com.dafoggo.wattprint.dev`; use it for
   `adb` commands. The id is cheap to change only until the first `eas build`.
-- The first tab is Đang dùng (`src/screens/now`). Theme and language controls live in `src/screens/settings`;
-  mock scenarios and the modal, sample form and SecureStore checks live in `src/screens/settings-dev`.
+- The first tab is Đang dùng (`src/screens/now`).

@@ -71,7 +71,7 @@ test('offers the highest saving suggestion and opens the plan with its id', asyn
   expect(screen.getByText('Hạ bình nóng lạnh 5°C −25k đ')).toBeTruthy();
   await fireEvent.press(button);
   expect(router.push).toHaveBeenCalledWith({
-    pathname: '/plan',
+    pathname: '/money',
     params: { pick: 'reduce-water-heater' },
   });
 });

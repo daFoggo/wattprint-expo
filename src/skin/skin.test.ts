@@ -1,3 +1,6 @@
+import fs from 'fs';
+import path from 'path';
+
 import {
   actionsheetBackdropStyle,
   actionsheetContentStyle,
@@ -182,5 +185,15 @@ describe('skin layer', () => {
     expect(tokens(iconStyle({ size: 'lg' }))).toEqual(
       expect.arrayContaining(['text-foreground', 'h-5', 'w-5']),
     );
+  });
+
+  test('vendored src/components/ui contains no inline tva( calls', () => {
+    const uiDir = path.resolve(__dirname, '../components/ui');
+    const offenders = fs
+      .readdirSync(uiDir, { recursive: true, withFileTypes: true })
+      .filter((e) => e.isFile() && /\.tsx?$/.test(e.name) && !/\.test\.tsx?$/.test(e.name))
+      .map((e) => path.join(e.parentPath, e.name))
+      .filter((f) => /\btva\s*\(/.test(fs.readFileSync(f, 'utf8')));
+    expect(offenders).toEqual([]);
   });
 });

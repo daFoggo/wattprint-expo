@@ -13,7 +13,7 @@ The mobile mock shell update targets Expo SDK 58 and TanStack Query 5. See [data
 src/
   app/                routes only: read params, render a screen, layouts, ErrorBoundary, +not-found
     (auth)/           sign-in
-    (app)/            Stack for detail routes (billing, alerts, settings and more)
+    (app)/            Stack for signed-in routes
       (tabs)/         flat tab routes (NativeTabs on iOS, floating JS tab bar on Android): index, money, wappi, stats, devices
   features/<name>/    api.ts          fetch + Zod parse; the only caller of the http client
                       schemas.ts      Zod DTOs + inferred types (only fields the UI uses)
@@ -45,30 +45,29 @@ The first three are enforced by `eslint.boundaries.js` (proved by `scripts/bound
 
 ## Current features
 
-The signed-in Stack hides native headers and presents the new-alert and privacy-log routes as form sheets
-(verified: `src/app/(app)/_layout.tsx`). Each tab renders its own screen through a flat route
-(verified: `src/app/(app)/(tabs)/_layout.tsx`).
+The signed-in Stack hides native headers (verified: `src/app/(app)/_layout.tsx`). Each tab renders its own screen through
+a flat route (verified: `src/app/(app)/(tabs)/_layout.tsx`); `money`, `stats` and `devices` render an `EmptyState`
+placeholder while the v2 screens are being rebuilt.
 
-Mock queries can use `mockResponse` for a delayed result, a pending request or a network error. The development
-screen at `/settings/dev` selects the scenario in a non-persisted Zustand store and resets queries so active
-screens refetch (verified: `src/lib/mock.ts`, `src/screens/settings-dev/index.tsx`, `src/stores/mock-scenario-store.ts`).
+Mock queries can use `mockResponse` for a delayed result, a pending request or a network error, controlled by a
+non-persisted Zustand store (verified: `src/lib/mock.ts`, `src/stores/mock-scenario-store.ts`).
 
-`profile` is the first backend-backed slice: `api.ts` (GET `/users/me`), `schemas.ts`, `queries.ts`, `hooks/`, `components/`.
-`auth` holds `auth-error.ts` and `hooks/`; the Keycloak flow itself is in `src/lib/auth-service.ts`.
+`profile` is the first backend-backed slice: `api.ts` (GET `/users/me`), `schemas.ts`, `queries.ts`, `hooks/`.
+`auth` holds `auth-error.ts`, `guest.ts` and `hooks/`; the Keycloak flow itself is in `src/lib/auth-service.ts`.
 
 Every other feature is mock data only, not connected to FastAPI. Mock writes live in the query cache
 (`staleTime: Infinity`) or in a store, and are lost on app restart.
 
-| Feature | Screens (`src/screens`) | Holds |
+| Feature | Current screens (`src/screens`) | Holds |
 | --- | --- | --- |
-| `devices` | `now`, `devices` | Devices, power, runs |
-| `billing` | `now`, `money`, `bill` | Current and past bills, tariff tiers |
-| `energy` | `stats` | Usage by range, peers, standby, rooms |
-| `alerts` | `alerts` | Alerts and watches |
-| `plan` | `plan`, `money` | Savings plan, history, records |
-| `household` | `settings`, `no-home` | Home profile, members, role, data detail |
-| `privacy` | `settings` | Sent-outside log, retention, deletion |
-| `notifications` | `settings` | Email and automatic alert switches |
+| `devices` | `now` | Devices, power, runs |
+| `billing` | `now` | Current and past bills, tariff tiers |
+| `energy` | — | Usage by range, peers, standby, rooms |
+| `alerts` | — | Alerts and watches |
+| `plan` | — | Savings plan, history, records |
+| `household` | — | Home profile, members, role, demo homes |
+| `privacy` | — | Sent-outside log, retention, export, deletion |
+| `notifications` | — | Email and automatic alert preferences |
 | `copilot` | `wappi` | Chat, scripted replies, widgets, consent |
 
 (verified: `src/features`, `src/screens`.)

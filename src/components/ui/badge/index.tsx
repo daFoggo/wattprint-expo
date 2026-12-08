@@ -1,49 +1,14 @@
 'use client';
 import { PrimitiveIcon } from '@gluestack-ui/core/icon/creator';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
-import { tva, useStyleContext, withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
+import { useStyleContext, withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Svg } from 'react-native-svg';
+import { badgeIconStyle, badgeStyle, badgeTextStyle } from '@/skin/badge';
 import { StyledUIIcon } from '@/components/ui/icon';
 
 const SCOPE = 'BADGE';
-
-const badgeStyle = tva({
-  base: 'flex-row items-center justify-center rounded-sm px-2 py-0.5',
-  variants: {
-    variant: {
-      default: 'bg-primary-strong',
-      secondary: 'bg-secondary',
-      destructive: 'bg-destructive dark:bg-destructive/60',
-      outline: 'border border-border dark:border-border/90 bg-transparent',
-    },
-  },
-});
-
-const badgeTextStyle = tva({
-  base: 'text-xs font-medium tracking-normal uppercase',
-  parentVariants: {
-    variant: {
-      default: 'text-primary-foreground',
-      secondary: 'text-secondary-foreground',
-      destructive: 'text-destructive-foreground',
-      outline: 'text-foreground',
-    },
-  },
-});
-
-const badgeIconStyle = tva({
-  base: 'fill-none h-3 w-3 pointer-events-none',
-  parentVariants: {
-    variant: {
-      default: 'text-primary-foreground',
-      secondary: 'text-secondary-foreground',
-      destructive: 'text-destructive-foreground',
-      outline: 'text-foreground',
-    },
-  },
-});
 
 const ContextView = withStyleContext(View, SCOPE);
 

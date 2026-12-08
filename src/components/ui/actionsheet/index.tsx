@@ -2,7 +2,6 @@
 import { H4 } from '@expo/html-elements';
 import { createActionsheet } from '@gluestack-ui/core/actionsheet/creator';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
-import { tva } from '@gluestack-ui/utils/nativewind-utils';
 import React from 'react';
 import {
   FlatList,
@@ -16,6 +15,21 @@ import {
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { withUniwind } from 'uniwind';
 
+import {
+  actionsheetBackdropStyle,
+  actionsheetContentStyle,
+  actionsheetDragIndicatorStyle,
+  actionsheetDragIndicatorWrapperStyle,
+  actionsheetFlatListStyle,
+  actionsheetIconStyle,
+  actionsheetItemStyle,
+  actionsheetItemTextStyle,
+  actionsheetScrollViewStyle,
+  actionsheetSectionHeaderTextStyle,
+  actionsheetSectionListStyle,
+  actionsheetStyle,
+  actionsheetVirtualizedListStyle,
+} from '@/skin/actionsheet';
 import { StyledUIIcon } from '@/components/ui/icon';
 
 type SheetMotionProps = {
@@ -55,90 +69,6 @@ export const UIActionsheet = createActionsheet({
   SectionList: SectionList,
   SectionHeaderText: H4,
   Icon: StyledUIIcon,
-});
-
-const actionsheetStyle = tva({ base: 'w-full h-full' });
-
-const actionsheetContentStyle = tva({
-  base: 'absolute inset-x-0 bottom-0 max-h-[80%] items-center rounded-t-3xl bg-card p-4 pb-safe-offset-4',
-});
-
-const actionsheetItemStyle = tva({
-  base: 'min-h-12 w-full flex-row items-center gap-2 rounded-xl px-3 py-2 data-[disabled=true]:opacity-40 data-[active=true]:bg-accent',
-});
-
-const actionsheetItemTextStyle = tva({
-  base: 'text-foreground font-normal text-base',
-  variants: {
-    isTruncated: {
-      true: '',
-    },
-    bold: {
-      true: 'font-bold',
-    },
-    underline: {
-      true: 'underline',
-    },
-    strikeThrough: {
-      true: 'line-through',
-    },
-  },
-});
-
-const actionsheetDragIndicatorStyle = tva({
-  base: 'h-1 w-10 rounded-full bg-input',
-});
-
-const actionsheetDragIndicatorWrapperStyle = tva({
-  base: 'min-h-12 w-full items-center justify-center',
-});
-
-const actionsheetBackdropStyle = tva({
-  base: 'absolute inset-0 bg-overlay/50',
-});
-
-const actionsheetScrollViewStyle = tva({
-  base: 'w-full h-auto',
-});
-
-const actionsheetVirtualizedListStyle = tva({
-  base: 'w-full h-auto',
-});
-
-const actionsheetFlatListStyle = tva({
-  base: 'w-full h-auto',
-});
-
-const actionsheetSectionListStyle = tva({
-  base: 'w-full h-auto',
-});
-
-const actionsheetSectionHeaderTextStyle = tva({
-  base: 'leading-5 font-semibold my-0 text-muted-foreground p-3 uppercase text-xs',
-  variants: {
-    isTruncated: {
-      true: '',
-    },
-    bold: {
-      true: 'font-bold',
-    },
-    underline: {
-      true: 'underline',
-    },
-    strikeThrough: {
-      true: 'line-through',
-    },
-    sub: {
-      true: 'text-xs',
-    },
-    italic: {
-      true: 'italic',
-    },
-  },
-});
-
-const actionsheetIconStyle = tva({
-  base: 'text-foreground fill-none h-4 w-4',
 });
 
 type IActionsheetProps = VariantProps<typeof actionsheetStyle> &

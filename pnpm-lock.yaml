@@ -170,8 +170,8 @@ importers:
         specifier: ^58.0.3
         version: 58.0.3(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       '@gluestack-ui/core':
-        specifier: 5.0.15
-        version: 5.0.15(7ad5b59b0a98c7f5cffc6536828b210e)
+        specifier: 5.0.16
+        version: 5.0.16(7ad5b59b0a98c7f5cffc6536828b210e)
       '@gluestack-ui/utils':
         specifier: 5.0.6
         version: 5.0.6(@react-spectrum/provider@3.11.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(tailwindcss@4.3.3)
@@ -1222,8 +1222,8 @@ packages:
     resolution: {integrity: sha512-EbxYllZ7/ozONVZd425cm4XnolfW+AmSFT5aP7Jdno6oc3WrYQcHz2CO20z/2rwWwYgztmV2PXvYH+BQ8YFjqg==}
     hasBin: true
 
-  '@gluestack-ui/core@5.0.15':
-    resolution: {integrity: sha512-H9dOYlofbraLbdxt0B0WFuWp+n4ZBNJcFTThiC6y5gvVZlrOoWLG67OehcAsPr7iD+yiV3dAXMkVjRZyWltnAQ==}
+  '@gluestack-ui/core@5.0.16':
+    resolution: {integrity: sha512-yGPByCsZWE9Tlu8QGPCl+G2Uz2irZBlnuPAacNrVrMMhEUV2FStuWjdozLZudN1EPgU/EKVkZ8iq/gQ6rzPWvQ==}
     engines: {node: '>=18'}
     peerDependencies:
       '@gluestack-ui/utils': '*'
@@ -7611,7 +7611,7 @@ snapshots:
       chalk: 4.1.2
       js-yaml: 4.3.2
 
-  '@gluestack-ui/core@5.0.15(7ad5b59b0a98c7f5cffc6536828b210e)':
+  '@gluestack-ui/core@5.0.16(7ad5b59b0a98c7f5cffc6536828b210e)':
     dependencies:
       '@gluestack-ui/utils': 5.0.6(@react-spectrum/provider@3.11.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(tailwindcss@4.3.3)
       '@react-aria/checkbox': 3.17.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)

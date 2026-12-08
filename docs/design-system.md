@@ -1,7 +1,7 @@
 # Design system
 
 Tokens, type, spacing, Android rules, component usage and accessibility for this app. Written 2026-10-25 against
-Expo SDK 58.0.19, React Native 0.88.0, React 19.3.0, Uniwind 1.13.0, Tailwind CSS 4.3.3, `@gluestack-ui/core` 5.0.15,
+Expo SDK 58.0.19, React Native 0.88.0, React 19.3.0, Uniwind 1.13.0, Tailwind CSS 4.3.3, `@gluestack-ui/core` 5.0.16,
 `react-native-reanimated` 4.7.1. Related: [components.md](components.md) (composition and variants),
 [architecture.md](architecture.md), [client-state.md](client-state.md) (the theme preference store),
 [performance.md](performance.md). Theme changed 2026-10-26: Sense-style tonal surfaces (grey page, white flat cards, no
@@ -155,14 +155,14 @@ No custom font or `--text-*` token is defined (verified: `src/global.css`).
 
 | Role                  | Classes in use                                               | Seen in                                        |
 | --------------------- | ------------------------------------------------------------ | ---------------------------------------------- |
-| Screen title          | `text-foreground text-3xl font-bold`, `text-2xl font-bold`    | `ScreenHeader`, `screens/settings`, `screens/not-found` |
+| Screen title          | `text-foreground text-3xl font-bold`, `text-2xl font-bold`    | `ScreenHeader`, `screens/not-found` |
 | Section or card title | `text-foreground text-lg font-semibold`                      | state titles, modal title         |
 | Row title, list body  | `text-foreground text-base font-semibold`, `text-base`       | list rows                   |
 | Secondary text        | `text-muted-foreground text-sm` (`text-center` in states)    | descriptions, banners            |
-| Button label          | `text-sm` (`text-xs` for `size="sm"`), colour from variant   | `ButtonText`                                   |
-| Error or helper       | `text-destructive text-sm` with `accessibilityLiveRegion`    | Sample form email error in development settings |
+| Button label          | `text-base` (`text-xs` for `size="sm"`), colour from variant | `ButtonText`                                   |
+| Error or helper       | `text-destructive text-sm` with `accessibilityLiveRegion`    | inline field errors and error states |
 
-Headings carry `accessibilityRole="header"` (verified: `empty-state.tsx`, `error-state.tsx`, `screens/settings/index.tsx`).
+Headings carry `accessibilityRole="header"` (verified: `empty-state.tsx`, `error-state.tsx`).
 Use these roles; add a new one only after a second screen needs it (opinion).
 
 ## 4. Spacing, radius, size
@@ -176,17 +176,17 @@ No spacing token exists beyond Tailwind's scale (4 px steps). Used as:
 | loose | `gap-4`, `p-6`, `px-6` | stacked controls on a screen, state container padding |
 | gutter | `px-4`, `py-3` | list and row horizontal gutter 16 dp, vertical 12 dp |
 
-Radius: `rounded-3xl` Card (24 dp), `rounded-2xl` Button and Input (16 dp) since 2026-10-26; `rounded-md` for image thumbnails. Do not add arbitrary values
+Radius: `rounded-3xl` Card (24 dp), `rounded-full` Button, `rounded-2xl` Input (16 dp); `rounded-md` for image thumbnails. Do not add arbitrary values
 (`w-[320px]`, `p-[13px]`) (opinion; not guarded). Screens use `bg-background flex-1` as root and
-`contentContainerClassName` on scroll views (verified: `screens/settings/index.tsx`).
+`contentContainerClassName` on scroll views (verified: `src/screens/now/index.tsx`).
 
 ## 5. Android rules
 
 - **Touch targets: 48dp minimum**
   (verified: <https://support.google.com/accessibility/android/answer/7101858>: "a width and height of at least 48dp").
-  `Button` enforces it: `default` `min-h-12`, `sm` `min-h-12`, `lg` `min-h-14`, `icon` `min-h-12 min-w-12`; Tailwind `h-12` is
-  48 dp (verified: `button/index.tsx`, `button.test.tsx`). The modal close button adds `min-h-12 min-w-12`
-  (verified: `screens/settings-dev/index.tsx`). A pressable row sets its own `min-h-12`; do not rely on content height (see Pressable). `Input` is `min-h-12` (48 dp; tested in `input.test.tsx`).
+  `Button` enforces it: `default` and `sm` are 40 dp visible (`min-h-10`) with 4 dp vertical `hitSlop`, `lg` is `min-h-12`, `icon` is `min-h-12 min-w-12`; Tailwind `h-12` is
+  48 dp (verified: `src/skin/button.ts`, `button/index.tsx`, `button.test.tsx`). `ModalCloseButton` uses `min-h-12 min-w-12`
+  (verified: `src/skin/modal.ts`). A pressable row sets its own `min-h-12`; do not rely on content height (see Pressable). `Input` is `min-h-12` (48 dp; tested in `input.test.tsx`).
   **Known gap:** `InputSlot` has no minimum size (verified: `input/index.tsx`); no screen uses a slot yet.
 - **Dark mode:** the preference is `system | light | dark` in `usePreferencesStore`; the root layout calls
   `Uniwind.setTheme(usePreferencesStore.getState().theme)` at module load, before the first render (comment in
@@ -197,8 +197,7 @@ Radius: `rounded-3xl` Card (24 dp), `rounded-2xl` Button and Input (16 dp) since
 - **Status bar:** `<StatusBar style="auto" />` from `expo-status-bar` in the root layout (verified: `src/app/_layout.tsx`).
 - **Safe areas:** on iOS `NativeTabs` handles the tab bar bottom inset; on Android a tab screen ends its content with
   `useTabBarInset()` (`src/hooks/use-tab-bar-inset.ts`) so the floating bar never covers it. `ScreenHeader` and `DetailHeader` add the top inset with
-  `useSafeAreaInsets` (see "Headers and tab bar" in section 6). Sign-in wraps its scroll view in `SafeAreaView`
-  (verified: `src/screens/auth/sign-in.tsx`).
+  `useSafeAreaInsets` (see "Headers and tab bar" in section 6).
 - **Predictive back** is off (`predictiveBackGestureEnabled: false`, verified: `app.json`).
 - **Keyboard:** set `keyboardShouldPersistTaps="handled"` on scroll views that contain inputs (opinion).
 
@@ -212,7 +211,7 @@ Detailed composition rules: [components.md](components.md). The components are v
 | Need                   | Use                                                                            |
 | ---------------------- | ------------------------------------------------------------------------------ |
 | Main action            | `<Button><ButtonText>...</ButtonText></Button>` (`variant="default"`, pill `rounded-full`, 40 dp visible + 4 dp vertical `hitSlop` = 48 dp target) |
-| Selected toggle option | `variant={selected ? 'default' : 'outline'}` plus `accessibilityState={{ selected }}` (`screens/settings/index.tsx`) |
+| Selected toggle option | `variant={selected ? 'default' : 'outline'}` plus `accessibilityState={{ selected }}` |
 | Dangerous action       | `variant="destructive"` (`bg-destructive`)                                     |
 | Secondary, quiet       | `secondary`, `outline`, `ghost`, `link`                                        |
 | Compact in a toolbar   | `size="sm"` (40 dp visible + 4 dp vertical `hitSlop` = 48 dp target); `size="lg"` (48 dp); icon only: `size="icon"` (48 dp) with `accessibilityLabel` |
@@ -242,8 +241,8 @@ Disabled looks like `opacity-40` through `data-[disabled=true]`. Label text is a
 
 `Input` (frame) + `InputField` (the `TextInput`) + optional `InputIcon`/`InputSlot`. The frame is a filled `bg-secondary`
 `rounded-2xl` field with a transparent `border-2`; focus shows `border-ring`. Pass `isInvalid` for the error border
-and render the error text below with `selectable` and `accessibilityLiveRegion="polite"` (verified: `screens/settings-dev/sample-form.tsx`).
-Always set `accessibilityLabel` or `aria-label` on `InputField` (verified: `screens/settings-dev/sample-form.tsx`).
+and render the error text below with `selectable` and `accessibilityLiveRegion="polite"`.
+Always set `accessibilityLabel` or `aria-label` on `InputField`.
 Placeholder, cursor and selection colours come from `*ClassName` bindings already inside `InputField`; do not pass
 `placeholderTextColor`.
 
@@ -263,8 +262,7 @@ title is iOS only (verified: `headerLargeTitleEnabled` is marked `@platform ios`
 global Reanimated mock in `jest.setup.ts` (the official mock does not load without the native worklets runtime).
 `DetailHeader` (`src/components/detail-header.tsx`) is the same idea for a detail screen: a `RoundIconButton`
 (`src/components/round-icon-button.tsx`, 48 dp, `bg-card`, no border or shadow) for back, an optional centred title and a
-trailing slot. Settings and development settings use it (verified: `src/screens/settings/index.tsx`,
-`src/screens/settings-dev/index.tsx`).
+trailing slot (verified: `src/components/detail-header.test.tsx`).
 
 The tab bar follows the iOS 26 floating bar (verified: `src/app/(app)/(tabs)/_layout.ios.tsx`, `_layout.tsx`):
 
@@ -398,7 +396,7 @@ converted by `toCssColor` (verified: `src/features/energy/hooks/use-chart-bar-co
 - **Labels:** if a touchable has no `accessibilityLabel`, TalkBack reads its child text; icon-only controls and images that
   are decoration need one or `accessible={false}` (give the row one full label and hide the thumbnail).
 - **Live regions:** `accessibilityLiveRegion` `polite` for changing status and errors; `assertive` interrupts and is for
-  urgent cases only (verified: <https://reactnative.dev/docs/accessibility>; used in `error-state.tsx`, `screens/settings-dev/sample-form.tsx`).
+  urgent cases only (verified: <https://reactnative.dev/docs/accessibility>; used in `error-state.tsx`).
 - **State:** expose selection with `accessibilityState={{ selected }}`, disabled with `accessibilityState`/`isDisabled`.
 - **Font scaling:** `allowFontScaling` defaults to `true` and follows the system text size; `maxFontSizeMultiplier` caps it
   (verified: <https://reactnative.dev/docs/text>). Nothing in `src` sets either, so text scales without limit. Do not

@@ -1,7 +1,7 @@
 # Components and composition
 
 How we build and use components. Written 2026-10-25 against React 19.3.0, React Native 0.88.0, Uniwind 1.13.0,
-`@gluestack-ui/core` 5.0.15, `@gluestack-ui/utils` 5.0.6, `tailwind-variants` (the library under `tva`) as
+`@gluestack-ui/core` 5.0.16, `@gluestack-ui/utils` 5.0.6, `tailwind-variants` (the library under `tva`) as
 installed in `node_modules`. Related: [architecture.md](architecture.md) (where components live),
 [design-system.md](design-system.md) (tokens, sizes, touch targets), [client-state.md](client-state.md) (state that
 a compound component may read), [performance.md](performance.md) (list rows).
@@ -40,15 +40,14 @@ prop per part. Existing examples, all vendored gluestack (verified: `src/compone
   `withStyleContext(Pressable, 'BUTTON')` and passes `context={{ variant, size }}`; each part reads it with
   `useStyleContext('BUTTON')` and styles itself through a `tva` `parentVariants` block.
 - `Modal` + `ModalBackdrop` + `ModalContent` + `ModalHeader` + `ModalBody` + `ModalFooter` + `ModalCloseButton`
-  (the demo in `src/screens/settings-dev/index.tsx` uses a header close button).
+  (verified: `src/components/ui/modal/index.tsx`).
 - `Actionsheet` + `ActionsheetBackdrop` + `ActionsheetContent`, with `ActionsheetItem` and `ActionsheetItemText` for
   action rows (verified: `src/components/ui/actionsheet/actionsheet.test.tsx`).
 - `Input` + `InputField` + `InputIcon` + `InputSlot`.
 
 ```tsx
-// src/screens/settings-dev/sample-form.tsx (verified)
-<Button onPress={() => form.handleSubmit()}>
-  <ButtonText>{t('form.submit')}</ButtonText>
+<Button onPress={onSubmit}>
+  <ButtonText>{t('common.save')}</ButtonText>
 </Button>
 ```
 
@@ -72,13 +71,13 @@ grow. Use one of:
 
 State props that mirror platform or gluestack state are not a violation: `isInvalid`, `isDisabled`, `isOpen` are
 interaction state, and `data-[invalid=true]:` styling reads them (verified: `Input` in
-`src/components/ui/input/index.tsx`; `<Input isInvalid=...>` in `sample-form.tsx`).
+`src/components/ui/input/index.tsx`).
 
 ### Add a variant
 
-1. Add the key to the `variants` object of the component's `tva` (and to `parentVariants` blocks of every part that
+1. Add the key to the `variants` object of the component's `tva` in `src/skin/<part>.ts` (and to `parentVariants` blocks of every part that
    reads it: text, icon, spinner), using semantic tokens only.
-2. Keep the Android touch target: every `Button` size has `min-h-12` or larger (`button.test.tsx` asserts it). See [design-system.md](design-system.md).
+2. Keep the Android 48 dp touch target: `default`/`sm` `Button` sizes use `min-h-10` with 4 dp vertical `hitSlop`, and `lg`/`icon` use `min-h-12` (`button.test.tsx` asserts it). See [design-system.md](design-system.md).
 3. Add a test that the host element receives the class or binding (Uniwind does not resolve classes to numbers
    under Jest; assert whole class tokens, as `button.test.tsx` does).
 4. Record the vendored deviation in `README.md` "Decisions" if you edit a file under `src/components/ui/` (the
@@ -137,7 +136,7 @@ In this repo (verified in the files named):
 | Place                                                                     | Why a render prop is correct                       |
 | ------------------------------------------------------------------------- | -------------------------------------------------- |
 | FlashList / FlatList `renderItem`                                         | the list supplies `item` and `index` per row       |
-| `<form.Field name="email">{(field) => ...}</form.Field>` (`sample-form`)  | TanStack Form supplies `field` state and handlers  |
+| `<form.Field name="email">{(field) => ...}</form.Field>`                  | TanStack Form supplies `field` state and handlers  |
 
 Do not add `renderHeader`, `renderFooter`, `renderIcon` to our own components; accept children. A value-in, value-out wrapper
 (`value`, `onChangeText`, `label`, `placeholder`) has no slots because it has one job.
@@ -259,5 +258,5 @@ was removed 2026-10-26.
   (local copy `~/.claude/skills/vercel-composition-patterns`).
 - React `forwardRef`: <https://react.dev/reference/react/forwardRef>; React `use`: <https://react.dev/reference/react/use>.
 - gluestack-ui v5 / Uniwind (project decisions): `README.md` "Decisions and recorded deviations".
-- Our code: `src/components/ui/**`, `src/components/states/**`, `src/screens/settings-dev/**`,
+- Our code: `src/components/ui/**`, `src/skin/**`, `src/components/states/**`,
   `src/components/segmented-control.tsx`, `src/features/billing/components/tier-ladder.tsx`.

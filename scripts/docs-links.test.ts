@@ -68,8 +68,17 @@ export const GLOBAL_SKILLS = new Set([
 ]);
 
 // Point-in-time records that name files since removed or only planned (`scripts/reset-project.js`,
-// `src/app/explore.tsx`): the original implementation plan. Specs, reports and the backlog are checked.
-const HISTORICAL = ['docs/superpowers/plans/'];
+// `src/app/explore.tsx`, and pre-redesign v1 screens deleted in Task 1 of the 2026-12-08 redesign).
+// Live docs, active work docs (`docs/work/2026-12-08-*`), specs and backlog are checked.
+const HISTORICAL = [
+  'docs/superpowers/plans/',
+  'docs/superpowers/reports/2026-10-25-vercel-rn-audit.md',
+  'docs/superpowers/reports/2026-10-26-smarthome-ui-demo.md',
+  'docs/work/2026-12-05-mobile-auth-parity/',
+  'docs/work/2026-12-05-mobile-full-mock/',
+  'docs/work/2026-12-05-mobile-native-auth/',
+  'docs/work/2026-12-06-mobile-auth-stage2-3/',
+];
 export const isHistorical = (file: string) => HISTORICAL.some((h) => file.startsWith(h));
 
 const DOC_FILES = ['AGENTS.md', 'README.md', 'CLAUDE.md'];
@@ -209,7 +218,7 @@ export const resolvesCodePath = (file: string, candidate: string, all: string[])
   const first = p.split('/')[0];
   if (NOT_PATHS.has(p) || GENERATED.has(first) || GENERATED.has(p) || ABSENT_ON_PURPOSE.has(p))
     return true;
-  // npm packages (`@tanstack/react-query`, `zustand/react/shallow`, `@gluestack-ui/core@5.0.15`).
+  // npm packages (`@tanstack/react-query`, `zustand/react/shallow`, `@gluestack-ui/core@5.0.16`).
   if (exists(`node_modules/${p.replace(/(.)@[\w.-]+$/, '$1')}`)) return true;
   if (exists(first)) return exists(p) || fs.existsSync(path.join(fileDir, p));
   // Slash-only words that do not start at a repo folder (`expo/fetch`, `bg-overlay/50`)

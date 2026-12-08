@@ -22,7 +22,7 @@ export function ActionCard({ suggestion }: { suggestion: PlanSuggestion }) {
           components={{ em: <HeadlineEm /> }}
         />
       </Text>
-      <Button onPress={() => router.push({ pathname: '/plan', params: { pick: suggestion.id } })}>
+      <Button onPress={() => router.push({ pathname: '/money', params: { pick: suggestion.id } })}>
         <ButtonText>{t('now.makePlan')}</ButtonText>
       </Button>
     </EyebrowCard>

@@ -9,7 +9,7 @@ import {
   ActionsheetItemText,
 } from '.';
 
-test('renders a 48 dp action and dismisses through the backdrop', async () => {
+test('renders a 56 dp action and dismisses through the backdrop', async () => {
   const onClose = jest.fn();
   const onPick = jest.fn();
   await render(
@@ -26,7 +26,7 @@ test('renders a 48 dp action and dismisses through the backdrop', async () => {
   );
 
   const item = await screen.findByRole('button', { name: 'Pick a date' });
-  expect(item.props.className.split(' ')).toContain('min-h-12');
+  expect(item.props.className.split(' ')).toContain('min-h-14');
   await fireEvent.press(item);
   expect(onPick).toHaveBeenCalledTimes(1);
   await fireEvent.press(screen.getByTestId('backdrop', { includeHiddenElements: true }));

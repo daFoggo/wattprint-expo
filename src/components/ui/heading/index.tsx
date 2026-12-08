@@ -7,7 +7,7 @@ import {
   H5 as H5Base,
   H6 as H6Base,
 } from '@expo/html-elements';
-import { headingStyle } from './styles';
+import { headingStyle } from '@/skin/heading';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import { withUniwind } from 'uniwind';
 

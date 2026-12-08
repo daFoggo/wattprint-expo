@@ -9,7 +9,7 @@ Use before installing a package, touching gluestack, reading env vars, verifying
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Add a dependency                | `npx expo install <pkg>`; never type a version from memory                                                                                                   |
 | Add a dev dependency on Windows | `pnpm add -D <pkg>` (`npx expo install ... -- --dev` misplaces it)                                                                                           |
-| `@gluestack-ui/core`, `utils`   | Keep exact pins 5.0.15 and 5.0.6 (alpha dist-tags); install with `pnpm add`; never upgrade blindly                                                           |
+| `@gluestack-ui/core`, `utils`   | Keep exact pins 5.0.16 and 5.0.6 (alpha dist-tags); install with `pnpm add`; never upgrade blindly                                                           |
 | A new gluestack component       | Hand-copy from the Uniwind template with stable packages; never `gluestack-ui add` or `init` (forces NativeWind when `android/` exists, installs alphas)     |
 | Alpha components                | None: Tabs, Table, BottomSheet, Calendar, DateTimePicker, Skeleton, Grid, Liquid Glass, Image Viewer                                                         |
 | Skia and victory-native         | Skia is Expo's pin (2.14.0); victory-native stays 42.0.1 until Expo bumps Skia to 2.15.1 or later (`backlog/2026-10-26-victory-native-43-upgrade.md`)        |
