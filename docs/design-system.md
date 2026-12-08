@@ -353,6 +353,21 @@ Provide an `accessibilityLabel` summary on the chart container and render axis l
 the Skia canvas so they follow the font scale (opinion). The bar colour comes from `useCSSVariable('--primary')`
 converted by `toCssColor` (verified: `src/features/energy/hooks/use-chart-bar-color.ts`).
 
+### Shared design components
+
+| Component | Parts and props | Usage |
+| --- | --- | --- |
+| `ListGroup` / `ListRow` | `icon?`, `title`, `subtitle?`, `value?`, `trailing?: 'chevron' \| 'none' \| ReactNode`, `size?: 'default' \| 'tall'`, `tone?: 'default' \| 'danger'`, `onPress?`, `leading?` | Grouped rows in a `bg-card rounded-3xl` card with hairline `Divider`s; 56 dp (`tall` 64 dp), pressed `bg-accent`, `button` role when pressable. |
+| `Avatar` | `initials`, `tone?: 'default' \| 'me'` | 40 dp circle (`bg-muted` default; `me` uses tinted primary). |
+| `Banner` | `tone: 'info' \| 'success' \| 'warning' \| 'error'`, `icon?`, `children` | Inline status strip (`rounded-2xl`). `error` uses solid `bg-destructive` and `role="alert"`; other tones use `accessibilityLiveRegion="polite"`. |
+| `FormField` | `label?`, `error?`, `hint?`, `children` | Wraps `Input` with label above and `selectable` `text-destructive` error (or `hint`) below, linking the error `nativeID` via `accessibilityHint`. |
+| `SheetHeader` | `title`, `onClose`, `onConfirm?`, `confirmLabel` | Top bar inside an `Actionsheet` with close and optional confirm action. |
+| `ChoiceGroup` / `ChoiceItem` | `icon?`, `selected` | Mutually exclusive choice tiles; selected uses tinted primary fill + check, never a border. |
+| `RadioRow` | `title`, `subtitle?`, `selected`, `onPress` | Full-row selectable radio option with trailing radio indicator. |
+| `SwitchRow` | `title`, `subtitle?`, `value`, `onValueChange`, `disabled?` | Full-row accessible switch (`accessibilityRole="switch"`, `min-h-12`). |
+| `ConfirmDialog` | `title`, `body`, `confirmLabel`, `tone?: 'default' \| 'danger'`, `onConfirm`, `onCancel` | Short confirmation built on `Modal`; required before destructive actions. |
+| `SnackbarHost` / `showSnackbar` | `showSnackbar(text)` (`useSnackbarStore`), `SnackbarHost` (`aboveTabBar?`) | Polite live-region toast (`bg-foreground`, `text-background`, `rounded-xl`) auto-hiding after 4 s; mounted in `(app)` and `(auth)` layouts above the tab bar or bottom safe area. |
+
 ### Mock dashboard components
 
 | Component | Usage |

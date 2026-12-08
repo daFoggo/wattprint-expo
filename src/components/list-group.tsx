@@ -1,0 +1,171 @@
+import { tva } from '@gluestack-ui/utils/nativewind-utils';
+import { Children, Fragment, type ElementType, type ReactNode } from 'react';
+import { View, type ViewProps } from 'react-native';
+
+import { Divider } from '@/components/ui/divider';
+import { ChevronRightIcon, Icon } from '@/components/ui/icon';
+import { Pressable } from '@/components/ui/pressable';
+import { Text } from '@/components/ui/text';
+
+const listGroupStyle = tva({
+  base: 'bg-card rounded-3xl py-1 overflow-hidden',
+});
+
+const listRowStyle = tva({
+  base: 'flex-row items-center gap-3 px-4 py-2',
+  variants: {
+    size: {
+      default: 'min-h-14',
+      tall: 'min-h-16',
+    },
+    interactive: {
+      true: 'data-[active=true]:bg-accent',
+      false: '',
+    },
+  },
+  defaultVariants: {
+    size: 'default',
+    interactive: false,
+  },
+});
+
+const listRowTitleStyle = tva({
+  base: 'font-semibold',
+  variants: {
+    tone: {
+      default: 'text-foreground',
+      danger: 'text-destructive',
+    },
+  },
+  defaultVariants: {
+    tone: 'default',
+  },
+});
+
+const listRowIconStyle = tva({
+  base: 'shrink-0',
+  variants: {
+    tone: {
+      default: 'text-muted-foreground',
+      danger: 'text-destructive',
+    },
+  },
+  defaultVariants: {
+    tone: 'default',
+  },
+});
+
+export type ListGroupProps = Omit<ViewProps, 'className'> & {
+  children?: ReactNode;
+  className?: string;
+};
+
+export function ListGroup({ children, className, ...props }: ListGroupProps) {
+  const items = Children.toArray(children);
+  return (
+    <View {...props} className={listGroupStyle({ class: className })}>
+      {items.map((child, index) => (
+        <Fragment key={index}>
+          {index > 0 ? <Divider testID="list-group-divider" /> : null}
+          {child}
+        </Fragment>
+      ))}
+    </View>
+  );
+}
+
+export type ListRowProps = {
+  icon?: ElementType;
+  title: string;
+  subtitle?: string;
+  value?: ReactNode;
+  trailing?: 'chevron' | 'none' | ReactNode;
+  size?: 'default' | 'tall';
+  tone?: 'default' | 'danger';
+  onPress?: () => void;
+  leading?: ReactNode;
+  disabled?: boolean;
+  accessibilityLabel?: string;
+  testID?: string;
+  className?: string;
+};
+
+export function ListRow({
+  icon,
+  title,
+  subtitle,
+  value,
+  trailing,
+  size = 'default',
+  tone = 'default',
+  onPress,
+  leading,
+  disabled,
+  accessibilityLabel,
+  testID,
+  className,
+}: ListRowProps) {
+  const resolvedTrailing = trailing ?? (onPress ? 'chevron' : 'none');
+  const computedLabel =
+    accessibilityLabel ??
+    (typeof value === 'string' || typeof value === 'number' ? `${title}, ${value}` : title);
+
+  const content = (
+    <>
+      {leading !== undefined ? (
+        leading
+      ) : icon !== undefined ? (
+        <Icon as={icon} size="xl" className={listRowIconStyle({ tone })} />
+      ) : null}
+      <View className="min-w-0 flex-1 gap-0.5">
+        <Text size="md" className={listRowTitleStyle({ tone })}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text size="sm" className="text-muted-foreground">
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+      {typeof value === 'string' || typeof value === 'number' ? (
+        <Text size="md" className="text-foreground text-right font-semibold">
+          {value}
+        </Text>
+      ) : value !== undefined && value !== null ? (
+        value
+      ) : null}
+      {resolvedTrailing === 'chevron' ? (
+        <View testID="list-row-chevron" className="shrink-0">
+          <Icon as={ChevronRightIcon} size="md" className="text-muted-foreground" />
+        </View>
+      ) : resolvedTrailing === 'none' ? null : (
+        resolvedTrailing
+      )}
+    </>
+  );
+
+  if (onPress) {
+    return (
+      <Pressable
+        testID={testID}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={computedLabel}
+        onPress={onPress}
+        className={listRowStyle({ size, interactive: true, class: className })}
+      >
+        {content}
+      </Pressable>
+    );
+  }
+
+  return (
+    <View
+      testID={testID}
+      accessibilityLabel={accessibilityLabel}
+      className={listRowStyle({ size, interactive: false, class: className })}
+    >
+      {content}
+    </View>
+  );
+}

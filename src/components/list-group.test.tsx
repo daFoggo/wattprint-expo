@@ -1,0 +1,87 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Text } from 'react-native';
+
+import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { InfoIcon } from '@/components/ui/icon';
+
+import { ListGroup, ListRow } from './list-group';
+
+const renderInProvider = (ui: React.ReactElement) =>
+  render(<GluestackUIProvider>{ui}</GluestackUIProvider>);
+
+test('ListGroup renders card container with 24 radius and dividers between rows', async () => {
+  await renderInProvider(
+    <ListGroup testID="list-group">
+      <ListRow title="First" />
+      {false}
+      <ListRow title="Second" />
+      <ListRow title="Third" />
+    </ListGroup>,
+  );
+
+  const group = screen.getByTestId('list-group');
+  expect(group.props.className).toContain('bg-card');
+  expect(group.props.className).toContain('rounded-3xl');
+  expect(screen.getAllByTestId('list-group-divider')).toHaveLength(2);
+});
+
+test('pressable ListRow has button role, label from title+value, pressed accent class, and default chevron', async () => {
+  const onPress = jest.fn();
+  await renderInProvider(
+    <ListGroup>
+      <ListRow
+        testID="row-ac"
+        icon={InfoIcon}
+        title="Air conditioner"
+        subtitle="Running"
+        value="1.2 kW"
+        onPress={onPress}
+      />
+    </ListGroup>,
+  );
+
+  const row = screen.getByRole('button', { name: 'Air conditioner, 1.2 kW' });
+  expect(row.props.className).toContain('min-h-14');
+  expect(row.props.className).toContain('data-[active=true]:bg-accent');
+  expect(screen.getByText('Running')).toBeOnTheScreen();
+  expect(screen.getByTestId('list-row-chevron')).toBeOnTheScreen();
+
+  await fireEvent.press(row);
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+test('non-pressable ListRow has no button role, no default chevron, supports tall size and danger tone', async () => {
+  await renderInProvider(
+    <ListGroup>
+      <ListRow
+        testID="row-danger"
+        title="Delete account"
+        size="tall"
+        tone="danger"
+        leading={<Text>Lead</Text>}
+        trailing={<Text>Trail</Text>}
+        value={<Text testID="custom-value">48%</Text>}
+      />
+    </ListGroup>,
+  );
+
+  expect(screen.queryByRole('button')).toBeNull();
+  const row = screen.getByTestId('row-danger');
+  expect(row.props.className).toContain('min-h-16');
+  expect(screen.getByText('Delete account').props.className).toContain('text-destructive');
+  expect(screen.getByText('Lead')).toBeOnTheScreen();
+  expect(screen.getByText('Trail')).toBeOnTheScreen();
+  expect(screen.getByTestId('custom-value')).toHaveTextContent('48%');
+  expect(screen.queryByTestId('list-row-chevron')).toBeNull();
+});
+
+test('pressable ListRow with trailing="none" hides chevron', async () => {
+  await renderInProvider(
+    <ListGroup>
+      <ListRow title="Sign out" trailing="none" onPress={jest.fn()} />
+    </ListGroup>,
+  );
+
+  expect(screen.getByRole('button', { name: 'Sign out' })).toBeOnTheScreen();
+  expect(screen.queryByTestId('list-row-chevron')).toBeNull();
+});
