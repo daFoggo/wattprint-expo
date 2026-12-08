@@ -105,13 +105,12 @@ export function SignInScreen() {
         contentContainerClassName="grow justify-center gap-4 px-6 py-6"
         keyboardShouldPersistTaps="handled"
       >
-        <View className="items-end">
-          <SegmentedControl
-            value={i18n.language === 'en' ? 'en' : 'vi'}
-            options={LANGUAGES}
-            onChange={setLanguage}
-          />
-        </View>
+        <SegmentedControl
+          fit
+          value={i18n.language === 'en' ? 'en' : 'vi'}
+          options={LANGUAGES}
+          onChange={setLanguage}
+        />
 
         <View className="my-auto gap-4">
           <View className="items-center">

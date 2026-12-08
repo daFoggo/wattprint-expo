@@ -91,6 +91,8 @@ describe('skin layer', () => {
     expect(root).toContain('data-[invalid=true]:border-destructive');
     expect(root).toContain('data-[disabled=true]:opacity-40');
     expect(tokens(inputFieldStyle({}))).toContain('text-base');
+    // the 2 dp border shrinks the wrapper's content box, so the field spans the full 48 dp touch target
+    expect(tokens(inputFieldStyle({}))).toEqual(expect.arrayContaining(['h-12', '-my-0.5']));
     expect(tokens(inputIconStyle({}))).toContain('text-muted-foreground');
   });
 
