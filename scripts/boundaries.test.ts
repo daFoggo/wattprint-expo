@@ -86,6 +86,14 @@ describe('shared layers', () => {
     ['src/components/states/error-state.tsx', '@/app/_layout'],
     ['src/screens/home/index.tsx', '@/app/_layout'],
     ['src/screens/home/index.tsx', '../../app/_layout'],
+    ['src/lib/http.ts', '@/skin/button'],
+    ['src/skin/button.ts', '@/components/ui/button'],
+    ['src/skin/button.ts', '@/lib/http'],
+    ['src/skin/button.ts', '@/stores/preferences-store'],
+    ['src/skin/button.ts', '@/features/alpha/api'],
+    ['src/skin/button.ts', '@/screens/home'],
+    ['src/skin/button.ts', '@/app/_layout'],
+    ['src/skin/button.ts', '@/env'],
   ])('%s must not import %s', async (file, source) => {
     const messages = await lint(features, file, imp(source));
     expect(messages).toHaveLength(1);
@@ -98,6 +106,8 @@ describe('shared layers', () => {
     ['src/stores/preferences-store.ts', '@/lib/storage'],
     ['src/hooks/use-thing.ts', '@/stores/preferences-store'],
     ['src/components/states/error-state.tsx', '@/components/ui/button'],
+    ['src/components/ui/button/index.tsx', '@/skin/button'],
+    ['src/skin/button.ts', '@gluestack-ui/utils/nativewind-utils'],
     ['src/components/states/error-state.tsx', '@/lib/errors'],
     ['src/screens/home/index.tsx', '@/features/alpha/screens/a-screen'],
     ['src/app/(app)/(home)/index.tsx', '@/screens/home'],

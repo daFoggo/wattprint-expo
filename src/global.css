@@ -91,3 +91,13 @@
   --color-grid: rgb(var(--grid));
   --color-neutral: rgb(var(--neutral));
 }
+
+/* ─── Non-colour design tokens (mirroring docs/design-system/tokens.css) ───
+   Font families (Geist, Geist Mono, Geist Serif) are intentionally omitted until the font
+   files are bundled via expo-font: Uniwind native requires loaded single font names. */
+@theme {
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --radius-xl: 24px;
+}

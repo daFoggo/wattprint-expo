@@ -20,9 +20,11 @@ Use when writing or changing a component, a variant, a ref, or anything under `s
 
 ## Vendored exception
 
-`src/components/ui/**` is hand-copied gluestack code. It keeps `React.forwardRef`, `dark:` pairs (`badge`, `button`, `input`) and the upstream API so a re-copy
-diffs cleanly; do not convert it piecemeal and record any edit in `README.md` "Decisions and recorded deviations". New files next to
-it only for gluestack parts. Everything else is ours: no `forwardRef`, no `useContext`.
+`src/components/ui/**` is hand-copied gluestack code. It keeps `React.forwardRef` and the upstream API so a re-copy
+diffs cleanly; do not convert it piecemeal and record any edit in `README.md` "Decisions and recorded deviations".
+All `tva` style blocks for the 13 vendored parts live in `src/skin/<part>.ts` (role tokens only, no `dark:` pairs);
+each vendored `src/components/ui/<part>/index.tsx` imports its styles from `@/skin/<part>` as its single recorded
+deviation. New files under `src/components/ui` are only for gluestack parts. Everything else is ours: no `forwardRef`, no `useContext`.
 
 ## Never do
 

@@ -22,7 +22,7 @@ Read the digest for the pattern, then the doc section for the rule and the reaso
 | Loading, empty, error, offline UI | `components/states/*`; keep cached data on refresh error | [digest][data] / [doc][ds-states] |
 | Query persistence, chat streaming (auth is decided: Keycloak OIDC, `docs/data-fetching.md`) | Not decided: read the backlog first | [digest][data] / [doc][data-open] |
 | Build or extend a component | Compound parts, `variant`/`size`, `ref` as a prop | [digest][comp] / [doc][comp-variants] |
-| Edit or add a gluestack part | Hand-copy, stable pins, note deviation; never the CLI | [digest][tool] / [doc][comp-vendored], [README][decisions] |
+| Edit or add a gluestack part | Hand-copy, stable pins, styles in `src/skin/<part>.ts`, note deviation; never the CLI | [digest][tool] / [doc][comp-vendored], [README][decisions] |
 | Move a component to shared | Only when a second feature needs it | [digest][comp] / [doc][comp-extract] |
 | Colour, dark mode, spacing, type | Tokens from `src/global.css`; green text and Button fills use `primary-strong`; Input is a filled field | [digest][ds] / [doc][ds-tokens] |
 | Page header, back button, tab bar | `CollapsingScrollView` (large title to compact bar) / `DetailHeader` with `headerShown: false`; `NativeTabs` on iOS, `FloatingTabBar` on Android (`useTabBarStore`, `useTabBarInset`); Settings still native | [digest][ds] / [doc][ds-headers] |

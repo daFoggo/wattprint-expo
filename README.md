@@ -82,6 +82,7 @@ scripts/docs-links.test.ts      guards docs: relative links, backticked repo pat
 scripts/config-guard.test.ts    guards config (no web, no template leftovers, Metro/Uniwind wiring)
 scripts/app-identity.js|.test.ts  env => application id suffix; eas.json assertions (app-config.test.ts covers app.config.ts)
 src/app/                        routes only: _layout.tsx (ErrorBoundary, auth guard), +not-found.tsx, (auth) sign-in (Keycloak), (app) Stack for detail routes and flat (tabs) routes
+src/skin/                       design-system `tva` style definitions for the 13 vendored gluestack parts (role tokens only, no `dark:` pairs)
 src/components/ui/              gluestack-ui v5 components (hand-copied): button, input, modal, icon, provider, card, switch, badge, progress, heading, text, pressable, divider
 src/components/                 shared: collapsing-scroll-view, screen-header, detail-header, round-icon-button
 src/features/profile/           backend-backed slice: GET /users/me, profile card
@@ -208,6 +209,13 @@ stable `@gluestack-ui/core` 5.0.15 and `@gluestack-ui/utils` 5.0.6; web variants
 comment in `src/components/ui/button/index.tsx`); and `opacity: 0` removed from the modal `ZoomIn` `withInitialValues`: Reanimated builds ZoomIn's initial values from transform keys only, so the `opacity` key was ignored (and `tsc` rejected the type); removing it is a runtime no-op. Do not run
 `gluestack-ui add` or `init` blindly, and use no alpha components (Tabs, Table, BottomSheet, Calendar,
 DateTimePicker, Skeleton, Grid, Liquid Glass, Image Viewer).
+
+**Skin layer deviation (vendored UI).** All `tva` style definitions for the 13 vendored gluestack parts live in
+`src/skin/<part>.ts` (button, input, text, heading, card, badge, switch, progress, modal, actionsheet, divider,
+pressable, icon) using role tokens only (no `dark:` colour pairs; scanned by `scripts/design-guard.test.ts`). The
+one recorded deviation in vendored `src/components/ui/<part>/index.tsx` is importing its styles (and `buttonHitSlop`
+for 40 dp visible / 48 dp touch-target buttons) from `@/skin/<part>` instead of defining `tva` blocks inline.
+Upgrading a vendored part is a re-copy plus replacing the inline `tva` blocks with the `@/skin/<part>` import.
 
 **Web packages.** `react-native-web` and `react-dom` are direct dependencies only because they are required
 peers (react-native-web: gluestack core/utils; react-dom: `@tanstack/react-pacer`) and `npx expo-doctor` flags

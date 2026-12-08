@@ -206,6 +206,13 @@ Vendored `Text` and `Heading` expose typography props such as `bold`, `italic`, 
 For example, `Headline` passes `bold` as a weight toggle (verified: `src/components/headline.tsx`). Keep the upstream
 API for clean re-copies. Add new files under `src/components/ui` for vendored gluestack parts only.
 
+**Skin layer (`src/skin/`).** Visual styling (`tva` blocks and `buttonHitSlop`) for the 13 vendored parts lives in
+`src/skin/<part>.ts` (verified: `src/skin/skin.test.ts`). Each vendored `src/components/ui/<part>/index.tsx` imports
+its styles from `@/skin/<part>` as its single recorded deviation (see `README.md` "Decisions and recorded deviations").
+`eslint.boundaries.js` allows `src/components` to import `src/skin`, while `src/skin` imports nothing from app layers
+(verified: `scripts/boundaries.test.ts`). `scripts/design-guard.test.ts` scans `src/skin` with no hex colours and no
+`dark:` colour pairs.
+
 ## 8. When to extract a component
 
 Consistent with [architecture.md](architecture.md): extract to shared (`src/components`, `src/lib`) only when

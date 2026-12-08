@@ -15,7 +15,7 @@ table: [docs/design-system.md](../../../../docs/design-system.md); native pitfal
 | Border of a control (input, checkbox, select, custom control) | `border-input` (3:1); `border-border` is for dividers only                                                                                                                |
 | New or changed token                                          | Edit both theme blocks in `src/global.css`, add the pair to `PAIRS`, run `node scripts/contrast-report.js`; `scripts/contrast.test.ts` must pass; update the table        |
 | Third-party component with `className`                        | `withUniwind` once in one file (`StyledUIIcon`, `StyledImage`)                                                                                                            |
-| Pressable size                                                | At least 48 dp wide and tall; `Button` sizes enforce `min-h-12`; text containers use `min-h-*`, never `h-*`                                                               |
+| Pressable size                                                | At least 48 dp wide and tall; `Button` `default`/`sm` are 40 dp visible + 4 dp vertical `hitSlop` (`lg`/`icon` 48 dp); text containers use `min-h-*`, never `h-*`         |
 | Switch row                                                    | The `Pressable` row is the target (`min-h-12`, `accessibilityRole="switch"`); the native `Switch` inside is `pointerEvents="none"` and hidden from TalkBack (`DeviceRow`) |
 | Chart colour (Skia)                                           | `useCSSVariable('--primary')` plus `toCssColor`, read outside the canvas, so it follows the theme (`useChartBarColor`)                                                    |
 | Input field                                                   | `Input` is `min-h-12` (48 dp) with a 3:1 `border-input`; `InputSlot` has no minimum size                                                                                  |
@@ -26,7 +26,7 @@ table: [docs/design-system.md](../../../../docs/design-system.md); native pitfal
 ## Guards
 
 `scripts/design-guard.test.ts` fails on hex, `rgb()`/`hsl()`, literal `*Color` values and `dark:` colour pairs outside
-`src/components/ui`. `scripts/uniwind-guard.test.ts` fails on unsupported classes in string literals and missing colour bindings on
+`src/components/ui` (including `src/skin/`). `scripts/uniwind-guard.test.ts` fails on unsupported classes in string literals and missing colour bindings on
 `ActivityIndicator` and `TextInput`. Palette classes (`bg-red-500`), Svg/Lucide icons and arbitrary sizes are not guarded.
 
 ## Never do

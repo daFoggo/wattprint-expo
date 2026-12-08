@@ -49,18 +49,19 @@ and `bg-overlay/50` all exist (verified: `src/global.css`). `Uniwind.setTheme` s
 | `switch-thumb`           | 255 255 255     | 255 255 255     | Switch thumb (`accent-switch-thumb`)                                           |
 
 Surface rule (opinion, from the Sense app measured on 2026-10-24): depth comes from the step from `background` to `card`,
-never from a border or shadow. Cards are `rounded-3xl`, Buttons and Inputs `rounded-2xl`.
+never from a border or shadow. Non-colour radius tokens (`--radius-s: 8px`, `--radius-m: 12px`, `--radius-l: 16px`,
+`--radius-xl: 24px`) are defined in `src/global.css` `@theme`, mirroring `docs/design-system/tokens.css` (Geist font
+families are deferred until bundled via `expo-font`). Cards are `rounded-3xl` (24 dp), Buttons are pill (`rounded-full`,
+40 dp visible with 4 dp vertical `hitSlop` for a 48 dp target; `lg` 48 dp), and Inputs are `rounded-2xl` (16 dp).
 
 Rules:
 
 - Use only these token class names for colour: `bg-*`, `text-*`, `border-*`, `accent-*` (non-style colour props such as
   `ActivityIndicator`, see `README.md` "Uniwind native rules"). No hex, `rgb()`, `hsl()` or palette classes
-  (`bg-red-500`). Enforced by `scripts/design-guard.test.ts` for hex colours in a colour position, colour functions (`rgb()`, `hsl()`, `color-mix()`, ...), literal values of `*Color` style props (`color: 'white'`) and `dark:` colour pairs;
+  (`bg-red-500`). Enforced by `scripts/design-guard.test.ts` across `src/` (including `src/skin/`) for hex colours in a colour position, colour functions (`rgb()`, `hsl()`, `color-mix()`, ...), literal values of `*Color` style props (`color: 'white'`) and `dark:` colour pairs;
   palette classes are not guarded (opinion: add if they appear).
-- No `dark:` colour pairs outside `src/components/ui` (the tokens already switch). The guard allows `dark:` pairs anywhere
-  under `src/components/ui/` (vendored upstream code); today `badge` and `button` have them (verified: `grep -rln 'dark:' src --include=*.tsx
-  --include=*.ts --exclude-dir=ui` finds no file with a `dark:` class outside `ui`; inside `ui`, `badge` and `button`
-  `index.tsx` match, 2026-10-26). One `rgb(` template is
+- No `dark:` colour pairs outside `src/components/ui` (the tokens already switch, and `src/skin/` uses role tokens only). The guard allows `dark:` pairs only
+  under `src/components/ui/` (vendored upstream code). One `rgb(` template is
   allow-listed in `src/lib/nav-theme.ts`: the exact literal `rgb(${parts.join(', ')})`, which turns a token triple into the CSS
   colour React Navigation needs.
 - Never put `text-destructive-foreground` on a solid `bg-destructive` in dark: that pair is 2.77:1 (section 2). The Button
@@ -204,17 +205,17 @@ Radius: `rounded-3xl` Card (24 dp), `rounded-2xl` Button and Input (16 dp) since
 ## 6. Component usage
 
 Detailed composition rules: [components.md](components.md). The components are vendored gluestack v5 under
-`src/components/ui` (verified: `README.md`).
+`src/components/ui` skinned by `src/skin/<part>.ts` (verified: `README.md`, `src/skin/skin.test.ts`).
 
 ### Button
 
 | Need                   | Use                                                                            |
 | ---------------------- | ------------------------------------------------------------------------------ |
-| Main action            | `<Button><ButtonText>...</ButtonText></Button>` (`variant="default"`)          |
+| Main action            | `<Button><ButtonText>...</ButtonText></Button>` (`variant="default"`, pill `rounded-full`, 40 dp visible + 4 dp vertical `hitSlop` = 48 dp target) |
 | Selected toggle option | `variant={selected ? 'default' : 'outline'}` plus `accessibilityState={{ selected }}` (`screens/settings/index.tsx`) |
-| Dangerous action       | `variant="destructive"`                                                        |
+| Dangerous action       | `variant="destructive"` (`bg-destructive`)                                     |
 | Secondary, quiet       | `secondary`, `outline`, `ghost`, `link`                                        |
-| Compact in a toolbar   | `size="sm"` (still 48 dp tall); icon only: `size="icon"` with `accessibilityLabel` |
+| Compact in a toolbar   | `size="sm"` (40 dp visible + 4 dp vertical `hitSlop` = 48 dp target); `size="lg"` (48 dp); icon only: `size="icon"` (48 dp) with `accessibilityLabel` |
 | Busy                   | add `<ButtonSpinner />` as a child; its colour follows the variant             |
 | Layout in a row        | `className="flex-1"` only                                                      |
 
@@ -284,16 +285,16 @@ The tabs are Now, Money, Wappi, Stats and Devices. Wappi uses a static PNG with 
 
 ### Modal
 
-`Modal isOpen onClose` > `ModalBackdrop` + `ModalContent` > `ModalHeader` (title `Text` with `accessibilityRole="header"` and
-a `ModalCloseButton` with `accessibilityLabel`, 48 dp) + `ModalBody` + `ModalFooter` (verified: `src/screens/settings-dev/index.tsx`). Sizes
+`Modal isOpen onClose` > `ModalBackdrop` + `ModalContent` (`bg-popover`, radius 28 dp, `p-6`, `gap-4`) > `ModalHeader` (title `Text` with `accessibilityRole="header"` and
+a `ModalCloseButton` with `accessibilityLabel`, 48 dp) + `ModalBody` + `ModalFooter` (verified: `src/skin/modal.ts`). Sizes
 `xs` to `full`, default `md`. Use for short confirmations; a full-screen task is a route, not a modal (opinion).
 
 ### Actionsheet
 
-Use `Actionsheet isOpen onClose` with `ActionsheetBackdrop` and `ActionsheetContent` for choices within a screen.
-Give content an accessibility label and put each action in an `ActionsheetItem` with `ActionsheetItemText`.
+Use `Actionsheet isOpen onClose` with `ActionsheetBackdrop` and `ActionsheetContent` (`bg-popover`, top radius 24 dp, 32 x 4 dp grabber) for choices within a screen.
+Give content an accessibility label and put each action in an `ActionsheetItem` (56 dp tall) with `ActionsheetItemText`.
 Use `ActionsheetScrollView` for a list that exceeds the panel height
-(verified: `src/components/ui/actionsheet/index.tsx` and `src/components/ui/actionsheet/actionsheet.test.tsx`).
+(verified: `src/skin/actionsheet.ts` and `src/components/ui/actionsheet/actionsheet.test.tsx`).
 
 ### Icon
 
@@ -318,7 +319,7 @@ Full screen by default; pass `className="flex-none p-2"` to embed (verified: `st
 ### Card, Heading, Text, Divider
 
 `Card` is `bg-card rounded-3xl` (no border, no shadow); `size="default"` is `p-4 gap-3`, `size="sm"` is `p-3 gap-3`
-(verified: `src/components/ui/card/styles.tsx`). The dashboard and list screens use `size="sm"`. `Heading` takes `size` and
+(verified: `src/skin/card.ts`). The dashboard and list screens use `size="sm"`. `Heading` takes `size` and
 carries `accessibilityRole="header"` at the call site; `Text` takes `size` (`2xs` to `3xl`) and class colour tokens
 (`text-muted-foreground`). `Text` `isTruncated` maps to `line-clamp-1`; it is not used by our code and was not exercised on a
 device (verified: `README.md` "gluestack-ui"; opinion: wrap long names). `Divider` is `h-px bg-border`
@@ -329,20 +330,19 @@ and no screen uses it yet (verified: grep of `src` outside `components/ui`).
 The whole row is the control: a `Pressable` with `accessibilityRole="switch"`, `accessibilityState={{ checked, disabled }}`,
 `accessibilityLabel` and `min-h-12`, containing a `Switch` wrapped in a `View` with `pointerEvents="none"` and
 `importantForAccessibility="no-hide-descendants"`, so TalkBack sees one node and the small native Switch is only an indicator
-(opinion). Colour bindings are inside `Switch`:
-`trackColorOnClassName="accent-primary"`, `trackColorOffClassName="accent-input"`, `thumbColorClassName="accent-switch-thumb"`
-(verified: `src/components/ui/switch/index.tsx`); the contrast pairs are in section 2.
+(opinion). Skin (`src/skin/switch.ts`) defines 52 x 32 dp pill sizing and `accent-primary-strong` / `accent-input` /
+`accent-switch-thumb` track and thumb bindings.
 
 ### Badge
 
-`Badge variant="default | secondary | destructive | outline"` with a `BadgeText` child (`text-xs uppercase`)
-(verified: `src/components/ui/badge/index.tsx`).
+`Badge variant="default | secondary | destructive | outline"` (`rounded-full`) with a `BadgeText` child (`text-xs uppercase`)
+(verified: `src/skin/badge.ts`).
 
 ### Progress
 
 `<Progress value={n}><ProgressFilledTrack /></Progress>` takes a 0–100 percentage. The default `md` track is 8 dp thick
-and `size="lg"` is 12 dp. The track uses `bg-primary/20` and the fill uses `bg-primary-strong`
-(verified: `src/components/ui/progress/progress.test.tsx`). Guard the calculation when the total is zero (opinion).
+and `size="lg"` is 12 dp. The track uses `bg-muted` and the fill uses `bg-primary`
+(verified: `src/skin/progress.ts`). Guard the calculation when the total is zero (opinion).
 
 ### Pressable
 

@@ -56,8 +56,25 @@ function boundaryConfigs(features) {
         'src/i18n/**/*.{ts,tsx,js,jsx}',
         'src/env.ts',
       ],
-      toFolders(['components', 'features', 'screens', 'app']),
-      'lib, stores, hooks, i18n and env must not import UI, features, screens or app',
+      toFolders(['components', 'skin', 'features', 'screens', 'app']),
+      'lib, stores, hooks, i18n and env must not import UI, skin, features, screens or app',
+    ),
+    restrict(
+      ['src/skin/**/*.{ts,tsx,js,jsx}'],
+      [
+        ...toFolders([
+          'components',
+          'features',
+          'screens',
+          'app',
+          'lib',
+          'stores',
+          'hooks',
+          'i18n',
+        ]),
+        '^@/env$',
+      ],
+      'skin must not import from app layers (it defines pure style tokens only)',
     ),
     restrict(
       ['src/screens/**/*.{ts,tsx,js,jsx}'],

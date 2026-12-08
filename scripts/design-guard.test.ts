@@ -212,11 +212,13 @@ describe('findDesignViolations (self-test)', () => {
     }
   });
 
-  test('dark: pairs are allowed only under src/components/ui', () => {
+  test('dark: pairs are allowed only under src/components/ui (never in src/skin)', () => {
     const code = "const a = 'dark:bg-input/30';";
     expect(check(code, 'src/components/ui/input/index.tsx')).toEqual([]);
     expect(check(code, 'src/components/ui/new-part/index.tsx')).toEqual([]);
     expect(check(code, 'src/components/states/x.tsx')).not.toEqual([]);
+    expect(check(code, 'src/skin/button.ts')).not.toEqual([]);
+    expect(check("const a = 'bg-[#fff]';", 'src/skin/button.ts')).not.toEqual([]);
   });
 
   test('hex colours and colour props are never allowed, not even in vendored code', () => {
