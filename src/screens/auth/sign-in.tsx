@@ -1,6 +1,6 @@
 import { onlineManager } from '@tanstack/react-query';
 import * as WebBrowser from 'expo-web-browser';
-import { useState, useSyncExternalStore } from 'react';
+import { Fragment, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -30,7 +30,6 @@ const SafeArea = withUniwind(SafeAreaView);
 const emailSchema = z.string().trim().pipe(z.email());
 const LEGAL = ['terms', 'privacy'] as const;
 // Each language is named in itself, so these labels are the same in both locales.
-
 const LANGUAGES = [
   { value: 'en', label: 'English' },
   { value: 'vi', label: 'Tiếng Việt' },
@@ -223,17 +222,18 @@ export function SignInScreen() {
           <Text size="xs" className="text-muted-foreground text-center">
             {t('auth.signIn.agree')}
           </Text>
-          <View className="flex-row flex-wrap justify-center">
-            {LEGAL.map((page) => (
-              <Button
-                key={page}
-                variant="link"
-                size="lg"
-                role="link"
-                onPress={() => openLegal(page)}
-              >
-                <ButtonText>{t(`auth.signIn.${page}`)}</ButtonText>
-              </Button>
+          <View className="flex-row flex-wrap items-center justify-center">
+            {LEGAL.map((page, index) => (
+              <Fragment key={page}>
+                {index > 0 ? (
+                  <Text size="xs" className="text-muted-foreground">
+                    {t('auth.signIn.and')}
+                  </Text>
+                ) : null}
+                <Button variant="link" size="lg" role="link" onPress={() => openLegal(page)}>
+                  <ButtonText numberOfLines={1}>{t(`auth.signIn.${page}`)}</ButtonText>
+                </Button>
+              </Fragment>
             ))}
           </View>
         </View>

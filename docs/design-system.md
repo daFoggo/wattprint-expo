@@ -376,7 +376,7 @@ A control that has a design-system part (segmented, switch, choice, list row, sh
 | --- | --- |
 | `Headline` and `HeadlineEm` | A 24 dp accessible heading. Pass `HeadlineEm` to i18n `Trans` as the inline `em` part. |
 | `EyebrowCard` | A labeled card. Pass `href` to add the 48 dp chevron action. |
-| `SegmentedControl` | A controlled tab list: a 48 dp `bg-muted` pill track holding 40 dp options (selected = `bg-card`). Give it the current value and handle `onChange`. The sign-in language switch uses it. |
+| `SegmentedControl` | A controlled tab list: a 48 dp `bg-muted` pill track holding 40 dp options (selected = `bg-card`). Give it the current value and handle `onChange`. The sign-in language toggle is a deliberate exception: a short ghost `Button` that switches to the other language (user decision 2026-12-08). |
 | `StackBar` and `Legend` | A proportional bar and matching legend. Use the same tone for a segment and its legend entry. |
 | `BarChart` | Relative heights with an optional dashed projection; `used` fills the part already spent. Pass translated labels and a chart summary. |
 | `TierLadder` | Tariff tiers with used and forecast markers. Pass translated marker labels and a chart summary. |

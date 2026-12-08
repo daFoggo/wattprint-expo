@@ -99,6 +99,22 @@ beforeEach(async () => {
 });
 
 describe('SettingsScreen', () => {
+  it('lets a demo guest sign out from the hub', async () => {
+    const mutate = jest.fn();
+    jest.mocked(useSignOut).mockReturnValue({ mutate, isPending: false } as never);
+    useAuthStore.getState().setSignedIn(guestMe);
+    jest.mocked(fetchMe).mockResolvedValue(guestMe);
+    jest.mocked(fetchCurrentHome).mockResolvedValue(sampleHome);
+    jest.mocked(fetchMembers).mockResolvedValue(sampleMembers);
+
+    await renderSettings();
+    const signOut = await screen.findByRole('button', { name: 'Đăng xuất' });
+    expect(signOut.props.accessibilityState?.disabled).toBeFalsy();
+    await fireEvent.press(signOut);
+
+    expect(mutate).toHaveBeenCalledTimes(1);
+  });
+
   it('signs out once, without confirmation, from the root screen', async () => {
     const mutate = jest.fn();
     jest.mocked(useSignOut).mockReturnValue({ mutate, isPending: false } as never);
