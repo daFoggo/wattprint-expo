@@ -4,7 +4,6 @@ import * as WebBrowser from 'expo-web-browser';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { useAccountAction } from '@/features/auth/hooks/use-account-action';
-import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 import { deleteMe, fetchMe } from '@/features/profile/api';
 import type { Me } from '@/features/profile/schemas';
 import { i18n } from '@/i18n';
@@ -39,10 +38,6 @@ jest.mock('@/features/auth/hooks/use-account-action', () => ({
   useAccountAction: jest.fn(),
 }));
 
-jest.mock('@/features/auth/hooks/use-sign-out', () => ({
-  useSignOut: jest.fn(),
-}));
-
 const sampleMe: Me = {
   id: 'u1',
   email: 'dinh@example.com',
@@ -52,7 +47,6 @@ const sampleMe: Me = {
 };
 
 const runAccountActionMock = jest.fn();
-const signOutMutateMock = jest.fn();
 
 function renderAccount() {
   const client = new QueryClient({
@@ -83,10 +77,6 @@ beforeEach(async () => {
   jest.mocked(WebBrowser.openBrowserAsync).mockResolvedValue({ type: 'opened' } as never);
   jest.mocked(useAccountAction).mockReturnValue({
     mutateAsync: runAccountActionMock,
-    isPending: false,
-  } as never);
-  jest.mocked(useSignOut).mockReturnValue({
-    mutate: signOutMutateMock,
     isPending: false,
   } as never);
 });
@@ -140,14 +130,6 @@ describe('AccountScreen', () => {
     await fireEvent.press(await screen.findByRole('radio', { name: 'English' }));
 
     expect(usePreferencesStore.getState().language).toBe('en');
-  });
-
-  it('calls sign-out hook once without confirmation', async () => {
-    await renderAccount();
-
-    await fireEvent.press(await screen.findByRole('button', { name: 'Đăng xuất' }));
-
-    expect(signOutMutateMock).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the session and shows an inline offline message when deleting account while offline', async () => {
@@ -245,11 +227,5 @@ describe('AccountScreen', () => {
 
     const languageRow = screen.getByRole('button', { name: /Ngôn ngữ/ });
     expect(languageRow.props.accessibilityState?.disabled).toBeFalsy();
-
-    const signOutBtn = screen.getByRole('button', { name: 'Đăng xuất' });
-    expect(signOutBtn.props.className.split(/\s+/)).toContain('min-h-12');
-    expect(signOutBtn.props.accessibilityState?.disabled).toBeFalsy();
-    await fireEvent.press(signOutBtn);
-    expect(signOutMutateMock).toHaveBeenCalledTimes(1);
   });
 });

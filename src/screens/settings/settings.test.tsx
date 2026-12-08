@@ -6,6 +6,7 @@ import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { fetchCurrentHome, fetchMembers } from '@/features/household/api';
 import { householdKeys } from '@/features/household/queries';
 import type { Home, Member } from '@/features/household/schemas';
+import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 import { fetchMe } from '@/features/profile/api';
 import { profileKeys } from '@/features/profile/queries';
 import type { Me } from '@/features/profile/schemas';
@@ -18,6 +19,10 @@ import SettingsScreen from './index';
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },
+}));
+
+jest.mock('@/features/auth/hooks/use-sign-out', () => ({
+  useSignOut: jest.fn(),
 }));
 
 jest.mock('expo-constants', () => ({
@@ -94,6 +99,19 @@ beforeEach(async () => {
 });
 
 describe('SettingsScreen', () => {
+  it('signs out once, without confirmation, from the root screen', async () => {
+    const mutate = jest.fn();
+    jest.mocked(useSignOut).mockReturnValue({ mutate, isPending: false } as never);
+    jest.mocked(fetchMe).mockResolvedValue(sampleMe);
+    jest.mocked(fetchCurrentHome).mockResolvedValue(sampleHome);
+    jest.mocked(fetchMembers).mockResolvedValue(sampleMembers);
+
+    await renderSettings();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Đăng xuất' }));
+
+    expect(mutate).toHaveBeenCalledTimes(1);
+  });
+
   it('shows loading state while profile is pending', async () => {
     jest.mocked(fetchMe).mockReturnValue(new Promise(() => undefined));
     jest.mocked(fetchCurrentHome).mockReturnValue(new Promise(() => undefined));

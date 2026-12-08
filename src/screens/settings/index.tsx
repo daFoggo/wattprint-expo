@@ -11,9 +11,11 @@ import { ListGroup, ListRow } from '@/components/list-group';
 import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
+import { Button, ButtonText } from '@/components/ui/button';
 import { BellIcon, InfoIcon, MoonIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { isGuestEmail } from '@/features/auth/guest';
+import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 import { homeQuery, membersQuery } from '@/features/household/queries';
 import { useMe } from '@/features/profile/hooks/use-me';
 import { initialsOf } from '@/lib/initials';
@@ -34,6 +36,7 @@ export default function SettingsScreen() {
   const authUser = useAuthStore((s) => s.user);
   const theme = usePreferencesStore((s) => s.theme);
   const me = useMe();
+  const signOut = useSignOut();
   const home = useQuery(homeQuery());
   const homeId = home.data?.id ?? '';
   const members = useQuery({
@@ -137,6 +140,16 @@ export default function SettingsScreen() {
           />
           <ListRow icon={InfoIcon} title={t('settings.about')} onPress={() => setAboutOpen(true)} />
         </ListGroup>
+
+        <Button
+          variant="outline"
+          size="lg"
+          isDisabled={signOut.isPending}
+          onPress={() => signOut.mutate()}
+          className="w-full"
+        >
+          <ButtonText>{t('account.signOut')}</ButtonText>
+        </Button>
 
         <Text size="xs" className="text-muted-foreground pt-2 text-center tabular-nums">
           {`WattPrint ${version}`}

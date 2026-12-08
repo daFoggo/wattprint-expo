@@ -170,13 +170,14 @@ describe('SignInScreen', () => {
     await waitFor(() => expect(guest.mutate).toHaveBeenCalledWith('cau-giay'));
   });
 
-  it('switches the language through the segmented control and persists it', async () => {
+  it('toggles the language with one short button and persists it', async () => {
     await renderScreen(<SignInScreen />);
 
-    expect(screen.getByRole('tab', { name: 'Tiếng Việt', selected: true })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('tab', { name: 'English' }));
-
+    await fireEvent.press(screen.getByRole('button', { name: 'English' }));
     expect(usePreferencesStore.getState().language).toBe('en');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Tiếng Việt' }));
+    expect(usePreferencesStore.getState().language).toBe('vi');
   });
 
   it('gives demo link and legal links a 48 dp touch target', async () => {

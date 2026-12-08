@@ -9,9 +9,9 @@ import { z } from 'zod';
 
 import { Banner } from '@/components/banner';
 import { FormField } from '@/components/form-field';
-import { SegmentedControl } from '@/components/segmented-control';
-import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
+import { Button, ButtonIcon, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
+import { GlobeIcon } from '@/components/ui/icon';
 import { Heading } from '@/components/ui/heading';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
@@ -30,6 +30,7 @@ const SafeArea = withUniwind(SafeAreaView);
 const emailSchema = z.string().trim().pipe(z.email());
 const LEGAL = ['terms', 'privacy'] as const;
 // Each language is named in itself, so these labels are the same in both locales.
+
 const LANGUAGES = [
   { value: 'en', label: 'English' },
   { value: 'vi', label: 'Tiếng Việt' },
@@ -49,6 +50,8 @@ export function SignInScreen() {
   const [emailError, setEmailError] = useState<string | null>(null);
   const [demoOpen, setDemoOpen] = useState(false);
   const [openFailed, setOpenFailed] = useState(false);
+
+  const otherLanguage = LANGUAGES[i18n.language === 'en' ? 1 : 0];
 
   const isPending = signIn.isPending || signInGuest.isPending;
   const isDisabled = isPending || !isOnline;
@@ -105,12 +108,16 @@ export function SignInScreen() {
         contentContainerClassName="grow justify-center gap-4 px-6 py-6"
         keyboardShouldPersistTaps="handled"
       >
-        <SegmentedControl
-          fit
-          value={i18n.language === 'en' ? 'en' : 'vi'}
-          options={LANGUAGES}
-          onChange={setLanguage}
-        />
+        <Button
+          variant="ghost"
+          size="sm"
+          className="self-end"
+          accessibilityLabel={otherLanguage.label}
+          onPress={() => setLanguage(otherLanguage.value)}
+        >
+          <ButtonIcon as={GlobeIcon} />
+          <ButtonText>{otherLanguage.label}</ButtonText>
+        </Button>
 
         <View className="my-auto gap-4">
           <View className="items-center">

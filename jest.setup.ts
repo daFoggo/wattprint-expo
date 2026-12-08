@@ -29,6 +29,8 @@ jest.mock('react-native-reanimated', () => {
     Easing: { linear: 'linear' },
     FadeIn: chain,
     FadeOut: chain,
+    SlideInDown: chain,
+    SlideOutDown: chain,
     ZoomIn: chain,
     LinearTransition: chain,
     ReduceMotion: { System: 'system' },

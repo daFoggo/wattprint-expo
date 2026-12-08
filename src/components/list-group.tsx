@@ -8,7 +8,7 @@ import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 
 const listGroupStyle = tva({
-  base: 'bg-card rounded-3xl py-1 overflow-hidden',
+  base: 'bg-card rounded-3xl overflow-hidden',
 });
 
 const listRowStyle = tva({

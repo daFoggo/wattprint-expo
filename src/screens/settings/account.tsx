@@ -22,14 +22,12 @@ import {
   ActionsheetDragIndicator,
   ActionsheetDragIndicatorWrapper,
 } from '@/components/ui/actionsheet';
-import { Button, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EditIcon, GlobeIcon, TrashIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { env } from '@/env';
 import { isGuestEmail } from '@/features/auth/guest';
 import { useAccountAction } from '@/features/auth/hooks/use-account-action';
-import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 import {
   deleteAccountErrorKey,
   isOfflineDeleteError,
@@ -60,7 +58,6 @@ export default function AccountScreen() {
 
   const me = useMe();
   const accountAction = useAccountAction();
-  const signOut = useSignOut();
   const deleteAccount = useDeleteAccount();
 
   const currentLanguage: SupportedLanguage =
@@ -197,16 +194,6 @@ export default function AccountScreen() {
             onPress={() => setLanguageOpen(true)}
           />
         </ListGroup>
-
-        <Button
-          variant="outline"
-          size="lg"
-          isDisabled={signOut.isPending}
-          onPress={() => signOut.mutate()}
-          className="w-full"
-        >
-          <ButtonText>{t('account.signOut')}</ButtonText>
-        </Button>
 
         {deleteOfflineError ? <Banner tone="error">{deleteOfflineError}</Banner> : null}
 

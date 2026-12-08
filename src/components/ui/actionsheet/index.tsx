@@ -12,7 +12,7 @@ import {
   View,
   VirtualizedList,
 } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { withUniwind } from 'uniwind';
 
 import {
@@ -50,7 +50,13 @@ function SheetPanel({
   transition: _transition,
   ...props
 }: React.ComponentProps<typeof AnimatedPanel> & SheetMotionProps) {
-  return <AnimatedPanel entering={FadeIn.duration(200)} {...props} />;
+  return (
+    <AnimatedPanel
+      entering={SlideInDown.duration(280)}
+      exiting={SlideOutDown.duration(220)}
+      {...props}
+    />
+  );
 }
 
 const AnimatedPressable = withUniwind(Animated.createAnimatedComponent(Pressable));
@@ -226,6 +232,7 @@ const ActionsheetBackdrop = React.forwardRef<
   return (
     <UIActionsheet.Backdrop
       entering={FadeIn.duration(200)}
+      exiting={FadeOut.duration(200)}
       {...props}
       className={actionsheetBackdropStyle({
         class: className,
