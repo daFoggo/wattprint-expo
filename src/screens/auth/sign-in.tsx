@@ -202,7 +202,7 @@ export function SignInScreen() {
           </Button>
 
           <Button
-            variant="link"
+            variant="secondary"
             size="lg"
             isDisabled={isDisabled}
             accessibilityLabel={t('auth.signIn.tryDemo')}
