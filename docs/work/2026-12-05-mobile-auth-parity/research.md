@@ -1,4 +1,4 @@
-# Mobile ngang web về auth: nghiên cứu (2026-12-05)
+﻿# Mobile ngang web về auth: nghiên cứu (2026-12-05)
 
 Chỉ đọc code và gọi GET vào stack local. Chưa chạy đăng nhập, Google, email, 2FA, xoá tài khoản, chưa đụng emulator.
 
@@ -92,7 +92,6 @@ Viết tắt đường dẫn (tính từ gốc workspace):
 
 Ngoài phạm vi, ghi để biết:
 - R:100 mô tả "no client of this realm has [password grant]" nhưng `wattprint-web` bật `directAccessGrantsEnabled` (R:115).
-- Lúc kiểm tra, `auth.wattprint.ptitai.org` và `api.wattprint.ptitai.org` đều trả 502; đây là URL mặc định của app (`src/env.ts`). Stack local 21093/21095 chạy được, `/users/me` không token trả 401.
 
 ## 5. Câu hỏi cần người dùng quyết
 

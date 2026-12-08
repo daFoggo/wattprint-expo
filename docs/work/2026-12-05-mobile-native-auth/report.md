@@ -1,4 +1,4 @@
-# Report: đăng nhập trình duyệt hệ thống (T1-T5), 2026-12-05
+﻿# Report: đăng nhập trình duyệt hệ thống (T1-T5), 2026-12-05
 
 Chưa commit, chưa review. Thiết bị: emulator-5554 (thay Pixel theo coordinator), stack local.
 
@@ -34,7 +34,6 @@ Full `format:check && check` vì vậy CHƯA xanh; cần chạy lại khi cây �
 
 ## Chưa kiểm
 - `access_denied` thật (chỉ có unit test): local không cấu hình Google, trang Keycloak không có nút huỷ.
-- Google: public trả 502 (`auth.wattprint.ptitai.org`).
 - iOS (N3), Pixel 8a, theme client `wattprint-web` trên Keycloak thật (chỉ đọc code: điều kiện chỉ khớp `wattprint-mobile`).
 
 ## Ghi nhận

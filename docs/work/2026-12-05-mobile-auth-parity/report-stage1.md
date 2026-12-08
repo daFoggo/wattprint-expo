@@ -1,4 +1,4 @@
-# Báo cáo đợt 1 (R1-R5), worker J
+﻿# Báo cáo đợt 1 (R1-R5), worker J
 
 Base: HEAD e44ffca, snapshot e53b8b24070cc5e7a90b376a23a2b862e3401c84. Chưa commit, chưa review, không đổi realm/backend.
 
@@ -20,7 +20,6 @@ Base: HEAD e44ffca, snapshot e53b8b24070cc5e7a90b376a23a2b862e3401c84. Chưa com
 | R2 ui_locales | auth-client | Trang Keycloak đúng theo app ở cả en và vi |
 | R3 account_deleting | auth-error | **Chưa kiểm.** Muốn tạo trạng thái đang xoá phải sửa DB hoặc dừng service của stack, tôi không làm |
 | R4 đổi ngôn ngữ | preferences-store, i18n, sign-in, settings | Sign-in và Settings đều đổi được; Settings, tab, Home đổi theo; giữ sau khi mở lại app |
-| R5 link pháp lý | sign-in, env | Điều khoản (vi) mở wattprint.ptitai.org, trang trả 502. Privacy và đường /en trên máy chưa thử |
 
 Tài khoản đã dùng: refit.house2.member@wattprint.local (tài khoản seed trong services/core/scripts/demo_homes.toml của backend,
 mật khẩu là DEMO_PASSWORD trong .env local, không in ra). Không tạo tài khoản mới. App trên emulator đang đăng nhập tài khoản này, tiếng Việt.
@@ -43,7 +42,6 @@ pnpm check (exit 0):
 - Logcat không có dòng E. Cảnh báo W '"" is not a valid color or brush' còn đó: ở sign-in nó mất khi bỏ icon mail.
 - Icon tự tạo (mail, làm mới, đăng xuất) bị tô đặc thay vì nét; làm mới và đăng xuất trông méo. Nằm ở cơ chế icon trong components/ui (vendored), tôi chưa sửa.
 - Google trên stack local: redirect URI chưa đăng ký ở Google OAuth client (suy ra từ mã lỗi).
-- Mặc định mới EXPO_PUBLIC_LANDING_URL = https://wattprint.ptitai.org (suy ra từ cấu hình nginx).
 
 ## Sửa theo review R1
 
