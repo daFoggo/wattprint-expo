@@ -1,0 +1,33 @@
+{
+  "title": "Cài đặt",
+  "back": "Quay lại",
+  "close": "Đóng",
+  "language": "Ngôn ngữ",
+  "accountSubtitle": "Tài khoản và bảo mật",
+  "groups": {
+    "home": "Nhà",
+    "app": "Ứng dụng"
+  },
+  "noHome": "Chưa vào nhà",
+  "membersCount": "{{count}} người",
+  "electricityInfo": "Thông tin điện",
+  "billingDay": "chốt số ngày {{day}}",
+  "notifications": "Thông báo",
+  "privacy": "Quyền riêng tư",
+  "appearance": "Giao diện",
+  "about": "Giới thiệu",
+  "theme": {
+    "system": "Tự động",
+    "light": "Sáng",
+    "dark": "Tối"
+  },
+  "guest": {
+    "name": "Khách",
+    "accountHint": "Đăng nhập để quản lý tài khoản",
+    "notificationsHint": "Đăng nhập để cài đặt thông báo"
+  },
+  "aboutSheet": {
+    "description": "Theo dõi điện trong nhà",
+    "version": "Phiên bản {{version}}"
+  }
+}

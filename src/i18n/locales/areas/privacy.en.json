@@ -1,4 +1,76 @@
 {
+  "title": "Privacy",
+  "back": "Back",
+  "cancel": "Cancel",
+  "close": "Close",
+  "statement": "Meter readings only leave our servers when you ask Wappi.",
+  "wappiSection": "What Wappi can see",
+  "wappi": {
+    "off": {
+      "title": "None",
+      "subtitle": "Wappi does not read home data"
+    },
+    "daily": {
+      "title": "Summary",
+      "subtitle": "Daily totals and per device"
+    },
+    "hourly": {
+      "title": "Detailed",
+      "subtitle": "Each reading for sharper answers"
+    },
+    "saved": "Updated Wappi visibility."
+  },
+  "outbound": {
+    "title": "Outbound data",
+    "places": "{{count}} places",
+    "sheetTitle": "Outbound data (last 30 days)",
+    "empty": "No data was sent outside in the last 30 days.",
+    "missing": "Could not read logs from: {{services}}.",
+    "calls": "{{count}} calls"
+  },
+  "kept": {
+    "title": "Data retention",
+    "days": "{{days}} days",
+    "forever": "Indefinitely",
+    "sheetTitle": "Data retention",
+    "levels": {
+      "raw": "Live readings",
+      "1m": "Per minute",
+      "1h": "Hourly",
+      "1d": "Daily"
+    },
+    "oldest": "Since {{date}}",
+    "none": "No data yet",
+    "erased": "Erased data before {{date}}."
+  },
+  "export": {
+    "title": "Download my data",
+    "done": "Data file ready."
+  },
+  "eraseHistory": {
+    "title": "Erase history",
+    "subtitle": "Choose before a date or everything",
+    "sheetTitle": "Erase energy history",
+    "before": "Before a date",
+    "all": "All",
+    "datePlaceholder": "YYYY-MM-DD",
+    "dateHint": "For example 2026-01-01 (not after today)",
+    "dateInvalid": "Enter a valid YYYY-MM-DD date not after today.",
+    "continue": "Continue",
+    "dialogTitle": "Erase energy history",
+    "dialogBodyBefore": "All readings before {{date}} will be erased and cannot be undone.",
+    "dialogBodyAll": "All energy history for this home will be erased and cannot be undone.",
+    "confirm": "Erase history",
+    "done": "Erased energy history."
+  },
+  "eraseAll": {
+    "title": "Erase all home data",
+    "subtitle": "Cannot be undone",
+    "dialogTitle": "Erase all home data",
+    "dialogBody": "All readings, bills, and plans for this home will be permanently erased.",
+    "confirm": "Erase all",
+    "done": "Erased all home data."
+  },
   "errors": {
     "forbidden": "You can only view this home.",
     "noHome": "Join a home first.",

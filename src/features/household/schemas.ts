@@ -58,7 +58,12 @@ export const toHome = (read: z.infer<typeof homeReadSchema>): Home => ({
   },
 });
 
-export const demoHomeOptionSchema = z.object({ key: z.string(), name: z.string() });
+export const demoHomeOptionSchema = z.object({
+  key: z.string(),
+  name: z.string(),
+  province: z.string().nullish(),
+  occupants: z.number().int().nullish(),
+});
 export type DemoHomeOption = z.infer<typeof demoHomeOptionSchema>;
 
 export const memberReadSchema = z.object({

@@ -4,12 +4,22 @@ import { initReactI18next } from 'react-i18next';
 
 import { usePreferencesStore } from '@/stores/preferences-store';
 
+import accountEn from './locales/areas/account.en.json';
+import accountVi from './locales/areas/account.vi.json';
+import authEn from './locales/areas/auth.en.json';
+import authVi from './locales/areas/auth.vi.json';
+import homeEn from './locales/areas/home.en.json';
+import homeVi from './locales/areas/home.vi.json';
 import noHomeEn from './locales/areas/noHome.en.json';
 import noHomeVi from './locales/areas/noHome.vi.json';
+import notificationsEn from './locales/areas/notifications.en.json';
+import notificationsVi from './locales/areas/notifications.vi.json';
 import nowEn from './locales/areas/now.en.json';
 import nowVi from './locales/areas/now.vi.json';
 import privacyEn from './locales/areas/privacy.en.json';
 import privacyVi from './locales/areas/privacy.vi.json';
+import settingsEn from './locales/areas/settings.en.json';
+import settingsVi from './locales/areas/settings.vi.json';
 import wappiEn from './locales/areas/wappi.en.json';
 import wappiVi from './locales/areas/wappi.vi.json';
 import en from './locales/en.json';
@@ -37,18 +47,28 @@ void i18n.use(initReactI18next).init({
     en: {
       translation: {
         ...en,
+        account: accountEn,
+        auth: authEn,
+        home: homeEn,
         noHome: noHomeEn,
+        notifications: notificationsEn,
         now: nowEn,
         privacy: privacyEn,
+        settings: settingsEn,
         wappi: wappiEn,
       },
     },
     vi: {
       translation: {
         ...vi,
+        account: accountVi,
+        auth: authVi,
+        home: homeVi,
         noHome: noHomeVi,
+        notifications: notificationsVi,
         now: nowVi,
         privacy: privacyVi,
+        settings: settingsVi,
         wappi: wappiVi,
       },
     },

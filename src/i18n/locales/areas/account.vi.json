@@ -1,0 +1,29 @@
+{
+  "title": "Tài khoản",
+  "editName": "Sửa tên",
+  "password": "Mật khẩu",
+  "twoFactor": "Xác thực 2 bước",
+  "sessions": "Phiên đăng nhập",
+  "language": "Ngôn ngữ",
+  "signOut": "Đăng xuất",
+  "actionStatus": {
+    "success": "Đã cập nhật tài khoản",
+    "error": "Không cập nhật được tài khoản. Hãy thử lại.",
+    "mismatch": "Trình duyệt đang đăng nhập tài khoản khác. Hãy đăng xuất ở đó rồi thử lại.",
+    "openFailed": "Không mở được trang tài khoản. Hãy thử lại."
+  },
+  "delete": {
+    "title": "Xoá tài khoản",
+    "subtitle": "Không thể hoàn tác",
+    "dialogTitle": "Xoá tài khoản",
+    "dialogBody": "Tài khoản và dữ liệu của bạn sẽ bị xoá vĩnh viễn. Nếu nhà chỉ có một mình bạn, nhà và toàn bộ số đo cũng sẽ bị xoá.",
+    "confirm": "Xoá tài khoản",
+    "cancel": "Huỷ",
+    "offline": "Không có kết nối. Hãy kết nối mạng để xoá tài khoản.",
+    "errors": {
+      "homeHasMembers": "Hãy xoá các thành viên khác hoặc rời nhà trước khi xoá tài khoản.",
+      "alreadyDeleting": "Tài khoản đang được xoá. Việc này xong sau ít phút.",
+      "unavailable": "Hiện chưa xoá được tài khoản. Hãy thử lại sau."
+    }
+  }
+}

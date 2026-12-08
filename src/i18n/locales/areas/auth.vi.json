@@ -1,0 +1,31 @@
+{
+  "errors": {
+    "emailTaken": "Email này thuộc về một tài khoản khác",
+    "inactiveUser": "Tài khoản này đã bị vô hiệu hóa",
+    "accountDeleting": "Tài khoản đang được xóa. Việc này xong sau ít phút.",
+    "openPage": "Không mở được trang. Hãy thử lại.",
+    "demoFull": "Bản demo đang đầy. Thử lại sau.",
+    "demoBusy": "Thử quá nhiều lần. Chờ một phút.",
+    "demoDown": "Chưa dùng được bản demo. Thử lại."
+  },
+  "signIn": {
+    "title": "Hiểu điện nhà mình",
+    "google": "Tiếp tục với Google",
+    "or": "hoặc",
+    "emailLabel": "Email",
+    "emailPlaceholder": "Email",
+    "emailInvalid": "Nhập địa chỉ email hợp lệ.",
+    "continue": "Tiếp tục",
+    "tryDemo": "Xem thử nhà mẫu",
+    "agree": "Bằng cách tiếp tục, bạn đồng ý với",
+    "terms": "Điều khoản",
+    "privacy": "Quyền riêng tư"
+  },
+  "demo": {
+    "title": "Chọn nhà mẫu",
+    "close": "Đóng",
+    "readOnly": "chỉ đọc",
+    "people": "người",
+    "empty": "Chưa có nhà mẫu nào."
+  }
+}

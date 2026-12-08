@@ -50,6 +50,15 @@ describe('useSignIn', () => {
     expect(signIn).toHaveBeenCalledWith('google');
   });
 
+  it('forwards loginHint for email sign-in', async () => {
+    signIn.mockResolvedValue(null);
+    const { result } = await renderHook(() => useSignIn(), { wrapper });
+
+    await act(() => result.current.mutateAsync({ loginHint: 'an@example.com' }));
+
+    expect(signIn).toHaveBeenCalledWith(undefined, 'an@example.com');
+  });
+
   it('stays signed out when the user closes the browser', async () => {
     signIn.mockResolvedValue(null);
     const { result } = await renderHook(() => useSignIn(), { wrapper });

@@ -1,4 +1,13 @@
 {
+  "title": "Vào nhà của bạn",
+  "description": "Nhập mã mời từ chủ nhà để xem điện trong nhà, hoặc mở một nhà mẫu.",
+  "codeLabel": "Mã mời",
+  "codePlaceholder": "Nhập mã mời",
+  "codeRequired": "Nhập mã mời để tiếp tục.",
+  "codeTooLong": "Mã mời tối đa 32 ký tự.",
+  "join": "Vào nhà",
+  "viewDemo": "Xem nhà mẫu",
+  "signOut": "Đăng xuất",
   "invalid": "Mã mời không đúng.",
   "rateLimited": "Thử quá nhiều lần. Hãy thử lại sau.",
   "alreadyHasHome": "Bạn đã thuộc một nhà.",

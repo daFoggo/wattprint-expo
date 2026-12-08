@@ -1,5 +1,1 @@
-import { Text } from '@/components/ui/text';
-
-export default function SignInRoute() {
-  return <Text>sign-in</Text>;
-}
+export { SignInScreen as default } from '@/screens/auth/sign-in';

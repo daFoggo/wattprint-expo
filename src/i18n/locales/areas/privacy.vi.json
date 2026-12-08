@@ -1,4 +1,76 @@
 {
+  "title": "Quyền riêng tư",
+  "back": "Quay lại",
+  "cancel": "Huỷ",
+  "close": "Đóng",
+  "statement": "Số liệu công tơ chỉ rời máy chủ khi bạn hỏi Wappi.",
+  "wappiSection": "Wappi được xem",
+  "wappi": {
+    "off": {
+      "title": "Không",
+      "subtitle": "Wappi không đọc số liệu nhà"
+    },
+    "daily": {
+      "title": "Tóm tắt",
+      "subtitle": "Tổng theo ngày và theo thiết bị"
+    },
+    "hourly": {
+      "title": "Chi tiết",
+      "subtitle": "Từng lần đo, trả lời sát hơn"
+    },
+    "saved": "Đã cập nhật quyền xem của Wappi."
+  },
+  "outbound": {
+    "title": "Dữ liệu gửi đi",
+    "places": "{{count}} nơi",
+    "sheetTitle": "Dữ liệu gửi đi (30 ngày qua)",
+    "empty": "Chưa có dữ liệu nào gửi ra ngoài trong 30 ngày qua.",
+    "missing": "Chưa đọc được nhật ký từ: {{services}}.",
+    "calls": "{{count}} lần"
+  },
+  "kept": {
+    "title": "Giữ dữ liệu",
+    "days": "{{days}} ngày",
+    "forever": "Không giới hạn",
+    "sheetTitle": "Thời gian giữ dữ liệu",
+    "levels": {
+      "raw": "Đo trực tiếp",
+      "1m": "Từng phút",
+      "1h": "Từng giờ",
+      "1d": "Từng ngày"
+    },
+    "oldest": "Từ {{date}}",
+    "none": "Chưa có dữ liệu",
+    "erased": "Đã xoá dữ liệu trước {{date}}."
+  },
+  "export": {
+    "title": "Tải dữ liệu về",
+    "done": "Đã tạo tệp dữ liệu."
+  },
+  "eraseHistory": {
+    "title": "Xoá lịch sử",
+    "subtitle": "Chọn trước một ngày hoặc tất cả",
+    "sheetTitle": "Xoá lịch sử điện",
+    "before": "Trước một ngày",
+    "all": "Tất cả",
+    "datePlaceholder": "YYYY-MM-DD",
+    "dateHint": "Ví dụ 2026-01-01 (không vượt quá hôm nay)",
+    "dateInvalid": "Nhập ngày đúng định dạng YYYY-MM-DD và không sau hôm nay.",
+    "continue": "Tiếp tục",
+    "dialogTitle": "Xoá lịch sử điện",
+    "dialogBodyBefore": "Toàn bộ số liệu trước {{date}} sẽ bị xoá và không thể hoàn tác.",
+    "dialogBodyAll": "Toàn bộ lịch sử điện của nhà sẽ bị xoá và không thể hoàn tác.",
+    "confirm": "Xoá lịch sử",
+    "done": "Đã xoá lịch sử điện."
+  },
+  "eraseAll": {
+    "title": "Xoá toàn bộ dữ liệu nhà",
+    "subtitle": "Không thể hoàn tác",
+    "dialogTitle": "Xoá toàn bộ dữ liệu nhà",
+    "dialogBody": "Toàn bộ lịch sử đo, hoá đơn và kế hoạch của nhà sẽ bị xoá vĩnh viễn.",
+    "confirm": "Xoá toàn bộ",
+    "done": "Đã xoá toàn bộ dữ liệu nhà."
+  },
   "errors": {
     "forbidden": "Bạn chỉ xem được nhà này.",
     "noHome": "Hãy vào một nhà trước.",

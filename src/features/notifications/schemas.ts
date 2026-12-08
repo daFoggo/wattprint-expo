@@ -1,12 +1,10 @@
 import { z } from 'zod';
 
-export const notificationSettingsSchema = z.object({
-  email: z.boolean(),
-  anomalyEmail: z.boolean(),
-  tierEmail: z.boolean(),
-  weekly: z.boolean(),
-  anomalyAlert: z.boolean(),
-  tierAlert: z.boolean(),
+export const notificationPreferencesSchema = z.object({
+  notify_anomaly: z.boolean(),
+  notify_tier: z.boolean(),
+  weekly_summary: z.boolean(),
 });
 
-export type NotificationPreferences = z.infer<typeof notificationSettingsSchema>;
+export type NotificationPreferences = z.infer<typeof notificationPreferencesSchema>;
+export type NotificationPreferencesPatch = Partial<NotificationPreferences>;

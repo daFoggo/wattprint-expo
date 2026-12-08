@@ -5,11 +5,18 @@ import type { AuthProvider } from '@/lib/auth-service';
 import { primeAccessToken } from '@/lib/session';
 import { useAuthStore } from '@/stores/auth-store';
 
+export type SignInInput =
+  AuthProvider | { provider?: AuthProvider; loginHint?: string } | undefined;
+
 // Opens the Keycloak login in the system browser. Resolves null when the user closes it.
 export function useSignIn() {
   return useMutation({
-    mutationFn: async (provider: AuthProvider | undefined) => {
-      const result = await authService.signIn(provider);
+    mutationFn: async (input?: SignInInput) => {
+      const provider = typeof input === 'string' ? input : input?.provider;
+      const loginHint = typeof input === 'object' ? input.loginHint : undefined;
+      const result = loginHint
+        ? await authService.signIn(provider, loginHint)
+        : await authService.signIn(provider);
       if (!result) return null;
       primeAccessToken(result.accessToken);
       useAuthStore.getState().setSignedIn(result.user);

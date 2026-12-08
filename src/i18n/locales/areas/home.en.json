@@ -1,0 +1,72 @@
+{
+  "title": "Home and members",
+  "back": "Back",
+  "cancel": "Cancel",
+  "close": "Close",
+  "editLabel": "Edit home details",
+  "inviteSection": "Invite code",
+  "inviteCreate": "Create invite code",
+  "inviteShare": "Share code",
+  "inviteShareMessage": "Join {{home}} on WattPrint with code {{code}}",
+  "inviteHint": "Anyone with this code can view your home energy",
+  "inviteRotate": "New code",
+  "inviteRotated": "Created a new invite code.",
+  "membersSection": "Members",
+  "membersEmpty": "No members yet.",
+  "you": "You",
+  "unnamed": "Unnamed",
+  "role": {
+    "owner": "Owner",
+    "hourly": "Hourly view",
+    "daily": "Daily only"
+  },
+  "memberSheet": {
+    "title": "Access for {{name}}",
+    "hourly": "Hourly view",
+    "hourlyDesc": "See hourly readings and devices",
+    "daily": "Daily only",
+    "dailyDesc": "See daily totals only",
+    "remove": "Remove from home",
+    "updated": "Updated member access.",
+    "removed": "Removed from home."
+  },
+  "removeDialog": {
+    "title": "Remove {{name}} from home",
+    "body": "They will no longer see your home energy data.",
+    "confirm": "Remove member"
+  },
+  "leave": {
+    "title": "Leave home",
+    "subtitle": "You will no longer see this home's energy data",
+    "dialogTitle": "Leave {{name}}",
+    "dialogBody": "You will need a new invite code to rejoin this home.",
+    "confirm": "Leave home",
+    "done": "Left home.",
+    "lastOwner": "You are the only owner and cannot leave this home."
+  },
+  "edit": {
+    "title": "Home",
+    "saveLabel": "Save changes",
+    "namePlaceholder": "Home name",
+    "nameRequired": "Enter a home name.",
+    "homeType": "Home type",
+    "types": {
+      "apartment": "Apartment",
+      "house": "Townhouse",
+      "other": "Villa"
+    },
+    "occupants": "People",
+    "occupantsBands": {
+      "1-2": "1–2",
+      "3-4": "3–4",
+      "5+": "5+"
+    },
+    "billingDay": "Billing day",
+    "billingDayValue": "Day {{day}}",
+    "billingDayTitle": "Choose billing day",
+    "province": "Province",
+    "provinceUnset": "Not set",
+    "provinceTitle": "Choose province",
+    "saved": "Saved home details."
+  }
+}

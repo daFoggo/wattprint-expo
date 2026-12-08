@@ -1,5 +1,5 @@
-import en from './locales/en.json';
-import vi from './locales/vi.json';
+import settingsEn from './locales/areas/settings.en.json';
+import settingsVi from './locales/areas/settings.vi.json';
 
 import { usePreferencesStore } from '@/stores/preferences-store';
 
@@ -19,9 +19,9 @@ describe('i18n', () => {
   });
 
   it('translates vi and falls back to en for missing keys', () => {
-    expect(i18n.t('settings.title', { lng: 'vi' })).toBe(vi.settings.title);
+    expect(i18n.t('settings.title', { lng: 'vi' })).toBe(settingsVi.title);
     i18n.addResource('en', 'translation', 'test.enOnly', 'only in en');
     expect(i18n.t('test.enOnly', { lng: 'vi' })).toBe('only in en');
-    expect(i18n.t('settings.title', { lng: 'en' })).toBe(en.settings.title);
+    expect(i18n.t('settings.title', { lng: 'en' })).toBe(settingsEn.title);
   });
 });

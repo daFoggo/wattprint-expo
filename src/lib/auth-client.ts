@@ -38,7 +38,7 @@ const scheme = Constants.expoConfig?.scheme;
 if (typeof scheme !== 'string') throw new Error('app.config.ts sets no URL scheme');
 export const redirectUri = makeRedirectUri({ scheme, path: 'auth' });
 
-async function promptLogin(provider?: AuthProvider) {
+async function promptLogin(provider?: AuthProvider, loginHint?: string) {
   const request = new AuthRequest({
     clientId: KEYCLOAK_CLIENT_ID,
     redirectUri,
@@ -47,6 +47,7 @@ async function promptLogin(provider?: AuthProvider) {
     extraParams: {
       // The hint skips Keycloak's page; without it the user gets email sign-in, register and reset.
       ...(provider && { kc_idp_hint: provider }),
+      ...(loginHint && { login_hint: loginHint }),
       ui_locales: i18n.language,
     },
     // Without it Keycloak's browser SSO cookie would sign the previous user straight back in.

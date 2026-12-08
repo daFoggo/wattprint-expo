@@ -1,0 +1,72 @@
+{
+  "title": "Nhà và thành viên",
+  "back": "Quay lại",
+  "cancel": "Huỷ",
+  "close": "Đóng",
+  "editLabel": "Sửa thông tin nhà",
+  "inviteSection": "Mã mời",
+  "inviteCreate": "Tạo mã mời",
+  "inviteShare": "Chia sẻ mã",
+  "inviteShareMessage": "Vào {{home}} trên WattPrint bằng mã {{code}}",
+  "inviteHint": "Ai có mã sẽ xem được điện nhà mình",
+  "inviteRotate": "Đổi mã",
+  "inviteRotated": "Đã tạo mã mời mới.",
+  "membersSection": "Thành viên",
+  "membersEmpty": "Chưa có thành viên nào.",
+  "you": "Bạn",
+  "unnamed": "Chưa có tên",
+  "role": {
+    "owner": "Chủ nhà",
+    "hourly": "Xem theo giờ",
+    "daily": "Chỉ xem theo ngày"
+  },
+  "memberSheet": {
+    "title": "Quyền của {{name}}",
+    "hourly": "Xem theo giờ",
+    "hourlyDesc": "Xem chi tiết từng giờ và thiết bị",
+    "daily": "Chỉ xem theo ngày",
+    "dailyDesc": "Chỉ xem tổng điện mỗi ngày",
+    "remove": "Xoá khỏi nhà",
+    "updated": "Đã cập nhật quyền thành viên.",
+    "removed": "Đã xoá khỏi nhà."
+  },
+  "removeDialog": {
+    "title": "Xoá {{name}} khỏi nhà",
+    "body": "Người này sẽ không còn xem được số liệu điện của nhà.",
+    "confirm": "Xoá khỏi nhà"
+  },
+  "leave": {
+    "title": "Rời nhà",
+    "subtitle": "Bạn sẽ không còn xem được số liệu của nhà này",
+    "dialogTitle": "Rời {{name}}",
+    "dialogBody": "Bạn sẽ cần mã mời mới nếu muốn quay lại nhà này.",
+    "confirm": "Rời nhà",
+    "done": "Đã rời nhà.",
+    "lastOwner": "Bạn là chủ nhà duy nhất nên không thể rời nhà."
+  },
+  "edit": {
+    "title": "Nhà",
+    "saveLabel": "Lưu thay đổi",
+    "namePlaceholder": "Tên nhà",
+    "nameRequired": "Nhập tên nhà.",
+    "homeType": "Loại nhà",
+    "types": {
+      "apartment": "Căn hộ",
+      "house": "Nhà phố",
+      "other": "Biệt thự"
+    },
+    "occupants": "Số người",
+    "occupantsBands": {
+      "1-2": "1–2",
+      "3-4": "3–4",
+      "5+": "5+"
+    },
+    "billingDay": "Ngày chốt số",
+    "billingDayValue": "Ngày {{day}}",
+    "billingDayTitle": "Chọn ngày chốt số",
+    "province": "Tỉnh",
+    "provinceUnset": "Chưa chọn",
+    "provinceTitle": "Chọn tỉnh",
+    "saved": "Đã lưu thông tin nhà."
+  }
+}

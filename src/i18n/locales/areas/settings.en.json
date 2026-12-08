@@ -1,0 +1,33 @@
+{
+  "title": "Settings",
+  "back": "Go back",
+  "close": "Close",
+  "language": "Language",
+  "accountSubtitle": "Account and security",
+  "groups": {
+    "home": "Home",
+    "app": "App"
+  },
+  "noHome": "No home yet",
+  "membersCount": "{{count}} people",
+  "electricityInfo": "Electricity info",
+  "billingDay": "Billing day {{day}}",
+  "notifications": "Notifications",
+  "privacy": "Privacy",
+  "appearance": "Appearance",
+  "about": "About",
+  "theme": {
+    "system": "Automatic",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "guest": {
+    "name": "Guest",
+    "accountHint": "Sign in to manage account",
+    "notificationsHint": "Sign in to manage notifications"
+  },
+  "aboutSheet": {
+    "description": "Track home electricity usage",
+    "version": "Version {{version}}"
+  }
+}

@@ -9,10 +9,6 @@
   "comingSoon": {
     "title": "Coming soon"
   },
-  "settings": {
-    "title": "Settings",
-    "language": "Language"
-  },
   "errors": {
     "title": "Something went wrong",
     "retry": "Try again",
@@ -28,17 +24,6 @@
     "emptyTitle": "Nothing here yet",
     "pausedTitle": "You are offline",
     "pausedDescription": "Content will load when the connection is back."
-  },
-  "auth": {
-    "errors": {
-      "emailTaken": "This email belongs to another account",
-      "inactiveUser": "This account is disabled",
-      "accountDeleting": "The account is already being deleted. It finishes in a few minutes.",
-      "openPage": "Could not open the page. Try again.",
-      "demoFull": "The demo is full right now. Try again later.",
-      "demoBusy": "Too many tries. Wait a minute.",
-      "demoDown": "The demo is not available. Try again."
-    }
   },
   "languages": {
     "en": "English",

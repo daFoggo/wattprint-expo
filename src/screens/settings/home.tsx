@@ -1,0 +1,426 @@
+import { useQuery } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ScrollView, Share, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Avatar } from '@/components/avatar';
+import { Banner } from '@/components/banner';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { DetailHeader } from '@/components/detail-header';
+import { ListGroup, ListRow } from '@/components/list-group';
+import { RadioRow } from '@/components/radio-row';
+import { RoundIconButton } from '@/components/round-icon-button';
+import { SheetHeader } from '@/components/sheet-header';
+import { EmptyState } from '@/components/states/empty-state';
+import { ErrorState } from '@/components/states/error-state';
+import { LoadingState } from '@/components/states/loading-state';
+import { OfflineState } from '@/components/states/offline-state';
+import {
+  Actionsheet,
+  ActionsheetBackdrop,
+  ActionsheetContent,
+  ActionsheetDragIndicator,
+  ActionsheetDragIndicatorWrapper,
+} from '@/components/ui/actionsheet';
+import { Button, ButtonIcon, ButtonSpinner, ButtonText } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Divider } from '@/components/ui/divider';
+import { EditIcon, Icon, ShareIcon, TrashIcon } from '@/components/ui/icon';
+import { Pressable } from '@/components/ui/pressable';
+import { Text } from '@/components/ui/text';
+import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
+import {
+  useCreateInvite,
+  useLeaveHome,
+  useRemoveMember,
+  useSetMemberDetail,
+} from '@/features/household/hooks/use-household-actions';
+import { homeQuery, membersQuery } from '@/features/household/queries';
+import type { Member } from '@/features/household/schemas';
+import { errorCode } from '@/lib/errors';
+import { useAuthStore } from '@/stores/auth-store';
+import { showSnackbar } from '@/stores/snackbar-store';
+
+import { HomeEditSheet } from './home-edit-sheet';
+
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+export function HomeSettingsScreen() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { bottom } = useSafeAreaInsets();
+  const user = useAuthStore((s) => s.user);
+  const homeErrorText = useHomeErrorText();
+
+  const home = useQuery(homeQuery());
+  const canListMembers = Boolean(home.data && !home.data.isDemo);
+  const members = useQuery({
+    ...membersQuery(home.data?.id ?? ''),
+    enabled: canListMembers,
+  });
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [inviteCode, setInviteCode] = useState<string | null>(null);
+  const [selectedMember, setSelectedMember] = useState<Member | null>(null);
+  const [removeTarget, setRemoveTarget] = useState<Member | null>(null);
+  const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
+  const [inlineError, setInlineError] = useState<string | null>(null);
+
+  const createInvite = useCreateInvite();
+  const setMemberDetail = useSetMemberDetail(home.data?.id ?? '');
+  const removeMember = useRemoveMember(home.data?.id ?? '');
+  const leaveHome = useLeaveHome();
+
+  if (home.data === undefined) {
+    return (
+      <View className="bg-background flex-1 px-4">
+        <DetailHeader
+          onBack={() => router.back()}
+          backLabel={t('home.back')}
+          title={t('home.title')}
+        />
+        {home.isError ? (
+          <ErrorState error={home.error} onRetry={() => void home.refetch()} />
+        ) : home.fetchStatus === 'paused' ? (
+          <OfflineState />
+        ) : (
+          <LoadingState />
+        )}
+      </View>
+    );
+  }
+
+  if (home.data === null) {
+    return (
+      <View className="bg-background flex-1 px-4">
+        <DetailHeader
+          onBack={() => router.back()}
+          backLabel={t('home.back')}
+          title={t('home.title')}
+        />
+        <EmptyState title={t('home.membersEmpty')} />
+      </View>
+    );
+  }
+
+  const currentHome = home.data;
+  const isOwner = currentHome.role === 'owner' && !currentHome.isDemo;
+  const memberList = members.data ?? [];
+  const ownerCount = memberList.filter((m) => m.role === 'owner').length;
+  const isLastOwner = isOwner && ownerCount <= 1;
+
+  const roleLabel = (member: Member) => {
+    if (member.role === 'owner') return t('home.role.owner');
+    return member.detail === 'hourly' ? t('home.role.hourly') : t('home.role.daily');
+  };
+
+  const handleGenerateInvite = async (rotated: boolean) => {
+    setInlineError(null);
+    try {
+      const created = await createInvite.mutateAsync();
+      setInviteCode(created.code);
+      if (rotated) showSnackbar(t('home.inviteRotated'));
+    } catch (error) {
+      setInlineError(homeErrorText(error));
+    }
+  };
+
+  const handleShareInvite = async () => {
+    if (!inviteCode) return;
+    await Share.share({
+      message: t('home.inviteShareMessage', { home: currentHome.name, code: inviteCode }),
+    });
+  };
+
+  const handleChangeDetail = async (member: Member, detail: 'hourly' | 'daily') => {
+    if (member.detail === detail) {
+      setSelectedMember(null);
+      return;
+    }
+    setInlineError(null);
+    try {
+      await setMemberDetail.mutateAsync({ userId: member.id, detail });
+      setSelectedMember(null);
+      showSnackbar(t('home.memberSheet.updated'));
+    } catch (error) {
+      setSelectedMember(null);
+      setInlineError(homeErrorText(error));
+    }
+  };
+
+  const handleConfirmRemove = async () => {
+    if (!removeTarget) return;
+    setInlineError(null);
+    try {
+      await removeMember.mutateAsync(removeTarget.id);
+      setRemoveTarget(null);
+      showSnackbar(t('home.memberSheet.removed'));
+    } catch (error) {
+      setRemoveTarget(null);
+      setInlineError(homeErrorText(error));
+    }
+  };
+
+  const handlePressLeave = () => {
+    if (isLastOwner) {
+      setInlineError(t('home.leave.lastOwner'));
+      return;
+    }
+    setLeaveConfirmOpen(true);
+  };
+
+  const handleConfirmLeave = async () => {
+    setInlineError(null);
+    try {
+      await leaveHome.mutateAsync();
+      setLeaveConfirmOpen(false);
+      showSnackbar(t('home.leave.done'));
+      router.replace('/');
+    } catch (error) {
+      setLeaveConfirmOpen(false);
+      if (errorCode(error) === 'home_read_only') {
+        setInlineError(t('home.leave.lastOwner'));
+      } else {
+        setInlineError(homeErrorText(error));
+      }
+    }
+  };
+
+  return (
+    <View className="bg-background flex-1">
+      <View className="px-4 pb-2">
+        <DetailHeader
+          onBack={() => router.back()}
+          backLabel={t('home.back')}
+          title={currentHome.name}
+          trailing={
+            isOwner ? (
+              <RoundIconButton
+                accessibilityLabel={t('home.editLabel')}
+                onPress={() => setEditOpen(true)}
+              >
+                <Icon as={EditIcon} size="lg" />
+              </RoundIconButton>
+            ) : undefined
+          }
+        />
+      </View>
+
+      <ScrollView
+        contentContainerClassName="gap-4 px-4 pt-2"
+        contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) }}
+      >
+        {inlineError ? <Banner tone="error">{inlineError}</Banner> : null}
+
+        {isOwner ? (
+          <View className="gap-2">
+            <Text size="sm" className="text-muted-foreground px-2 font-semibold">
+              {t('home.inviteSection')}
+            </Text>
+            <Card className="items-center gap-3">
+              {inviteCode ? (
+                <>
+                  <Text
+                    selectable
+                    size="2xl"
+                    bold
+                    className="text-foreground text-center font-mono tracking-widest tabular-nums"
+                  >
+                    {inviteCode}
+                  </Text>
+                  <Button className="w-full" onPress={() => void handleShareInvite()}>
+                    <ButtonIcon as={ShareIcon} />
+                    <ButtonText>{t('home.inviteShare')}</ButtonText>
+                  </Button>
+                  <View className="flex-row flex-wrap items-center justify-center gap-1">
+                    <Text size="sm" className="text-muted-foreground text-center">
+                      {t('home.inviteHint')}
+                    </Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={t('home.inviteRotate')}
+                      disabled={createInvite.isPending}
+                      onPress={() => void handleGenerateInvite(true)}
+                      className="min-h-12 justify-center px-2"
+                    >
+                      <Text size="sm" className="text-primary-strong font-semibold underline">
+                        {t('home.inviteRotate')}
+                      </Text>
+                    </Pressable>
+                  </View>
+                </>
+              ) : (
+                <>
+                  <Text size="sm" className="text-muted-foreground text-center">
+                    {t('home.inviteHint')}
+                  </Text>
+                  <Button
+                    className="w-full"
+                    isDisabled={createInvite.isPending}
+                    onPress={() => void handleGenerateInvite(false)}
+                  >
+                    {createInvite.isPending ? <ButtonSpinner /> : null}
+                    <ButtonText>{t('home.inviteCreate')}</ButtonText>
+                  </Button>
+                </>
+              )}
+            </Card>
+          </View>
+        ) : null}
+
+        {canListMembers ? (
+          <View className="gap-2">
+            <Text size="sm" className="text-muted-foreground px-2 font-semibold">
+              {t('home.membersSection')}
+            </Text>
+            {members.isError && members.data === undefined ? (
+              <ErrorState
+                className="flex-none"
+                error={members.error}
+                onRetry={() => void members.refetch()}
+              />
+            ) : members.data === undefined && members.fetchStatus === 'paused' ? (
+              <OfflineState className="flex-none" />
+            ) : members.data === undefined ? (
+              <LoadingState className="flex-none" />
+            ) : (
+              <>
+                {members.isError ? (
+                  <ErrorState
+                    className="flex-none"
+                    error={members.error}
+                    onRetry={() => void members.refetch()}
+                  />
+                ) : null}
+                {memberList.length === 0 ? (
+                  <EmptyState className="flex-none" title={t('home.membersEmpty')} />
+                ) : (
+                  <ListGroup>
+                    {memberList.map((member) => {
+                      const isMe = user?.id === member.id;
+                      const displayName = member.name || t('home.unnamed');
+                      const canManage = isOwner && !isMe && member.role !== 'owner';
+                      return (
+                        <ListRow
+                          key={member.id}
+                          leading={
+                            <Avatar
+                              initials={initialsOf(displayName)}
+                              tone={isMe ? 'me' : 'default'}
+                            />
+                          }
+                          title={displayName}
+                          subtitle={isMe ? t('home.you') : undefined}
+                          value={roleLabel(member)}
+                          onPress={canManage ? () => setSelectedMember(member) : undefined}
+                          trailing={canManage ? 'chevron' : 'none'}
+                        />
+                      );
+                    })}
+                  </ListGroup>
+                )}
+              </>
+            )}
+          </View>
+        ) : null}
+
+        {!currentHome.isDemo && (currentHome.role === 'member' || isLastOwner) ? (
+          <ListGroup>
+            <ListRow
+              tone="danger"
+              size="tall"
+              title={t('home.leave.title')}
+              subtitle={t('home.leave.subtitle')}
+              trailing="none"
+              onPress={handlePressLeave}
+            />
+          </ListGroup>
+        ) : null}
+      </ScrollView>
+
+      {isOwner ? (
+        <HomeEditSheet open={editOpen} home={currentHome} onClose={() => setEditOpen(false)} />
+      ) : null}
+
+      <Actionsheet isOpen={selectedMember !== null} onClose={() => setSelectedMember(null)}>
+        <ActionsheetBackdrop />
+        <ActionsheetContent>
+          <ActionsheetDragIndicatorWrapper>
+            <ActionsheetDragIndicator />
+          </ActionsheetDragIndicatorWrapper>
+          {selectedMember ? (
+            <>
+              <SheetHeader
+                title={t('home.memberSheet.title', {
+                  name: selectedMember.name || t('home.unnamed'),
+                })}
+                onClose={() => setSelectedMember(null)}
+                closeLabel={t('home.close')}
+              />
+              <View className="w-full pb-6">
+                <RadioRow
+                  title={t('home.memberSheet.hourly')}
+                  subtitle={t('home.memberSheet.hourlyDesc')}
+                  selected={selectedMember.detail === 'hourly'}
+                  onPress={() => void handleChangeDetail(selectedMember, 'hourly')}
+                />
+                <Divider />
+                <RadioRow
+                  title={t('home.memberSheet.daily')}
+                  subtitle={t('home.memberSheet.dailyDesc')}
+                  selected={selectedMember.detail === 'daily'}
+                  onPress={() => void handleChangeDetail(selectedMember, 'daily')}
+                />
+                <Divider />
+                <ListRow
+                  icon={TrashIcon}
+                  tone="danger"
+                  title={t('home.memberSheet.remove')}
+                  trailing="none"
+                  onPress={() => {
+                    const target = selectedMember;
+                    setSelectedMember(null);
+                    setRemoveTarget(target);
+                  }}
+                />
+              </View>
+            </>
+          ) : null}
+        </ActionsheetContent>
+      </Actionsheet>
+
+      <ConfirmDialog
+        open={removeTarget !== null}
+        title={t('home.removeDialog.title', { name: removeTarget?.name || t('home.unnamed') })}
+        body={t('home.removeDialog.body')}
+        confirmLabel={t('home.removeDialog.confirm')}
+        cancelLabel={t('home.cancel')}
+        tone="danger"
+        busy={removeMember.isPending}
+        onConfirm={() => void handleConfirmRemove()}
+        onCancel={() => setRemoveTarget(null)}
+      />
+
+      <ConfirmDialog
+        open={leaveConfirmOpen}
+        title={t('home.leave.dialogTitle', { name: currentHome.name })}
+        body={t('home.leave.dialogBody')}
+        confirmLabel={t('home.leave.confirm')}
+        cancelLabel={t('home.cancel')}
+        tone="danger"
+        busy={leaveHome.isPending}
+        onConfirm={() => void handleConfirmLeave()}
+        onCancel={() => setLeaveConfirmOpen(false)}
+      />
+    </View>
+  );
+}
+
+export default HomeSettingsScreen;

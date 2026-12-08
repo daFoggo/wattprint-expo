@@ -1,0 +1,255 @@
+import { useQuery } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ScrollView, View } from 'react-native';
+
+import { Banner } from '@/components/banner';
+import { ChoiceGroup, ChoiceItem } from '@/components/choice';
+import { FormField } from '@/components/form-field';
+import { ListRow } from '@/components/list-group';
+import { RadioRow } from '@/components/radio-row';
+import { SegmentedControl } from '@/components/segmented-control';
+import { SheetHeader } from '@/components/sheet-header';
+import {
+  Actionsheet,
+  ActionsheetBackdrop,
+  ActionsheetContent,
+  ActionsheetDragIndicator,
+  ActionsheetDragIndicatorWrapper,
+} from '@/components/ui/actionsheet';
+import { Divider } from '@/components/ui/divider';
+import { CalendarDaysIcon, GlobeIcon } from '@/components/ui/icon';
+import { Input, InputField } from '@/components/ui/input';
+import { Text } from '@/components/ui/text';
+import type { HomePatch } from '@/features/household/api';
+import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
+import { useUpdateHome } from '@/features/household/hooks/use-household-actions';
+import { provincesQuery } from '@/features/household/queries';
+import type { Home, HomeProfile } from '@/features/household/schemas';
+import { showSnackbar } from '@/stores/snackbar-store';
+
+type OccupantsBand = '1-2' | '3-4' | '5+';
+
+const BILLING_DAYS = Array.from({ length: 28 }, (_, i) => i + 1);
+const HOME_TYPES: readonly NonNullable<HomeProfile['type']>[] = ['apartment', 'house', 'other'];
+const OCCUPANT_BANDS: readonly OccupantsBand[] = ['1-2', '3-4', '5+'];
+
+function occupantsToBand(occupants: number | null): OccupantsBand | null {
+  if (occupants === null) return null;
+  if (occupants <= 2) return '1-2';
+  if (occupants <= 4) return '3-4';
+  return '5+';
+}
+
+function bandToOccupants(band: OccupantsBand): number {
+  if (band === '1-2') return 2;
+  if (band === '3-4') return 4;
+  return 5;
+}
+
+export type HomeEditSheetProps = {
+  open: boolean;
+  home: Home;
+  onClose: () => void;
+};
+
+export function HomeEditSheet({ open, home, onClose }: HomeEditSheetProps) {
+  if (!open) return null;
+  return <HomeEditSheetBody home={home} onClose={onClose} />;
+}
+
+function HomeEditSheetBody({ home, onClose }: { home: Home; onClose: () => void }) {
+  const { t } = useTranslation();
+  const homeErrorText = useHomeErrorText();
+  const provinces = useQuery(provincesQuery());
+  const update = useUpdateHome();
+
+  const initialBand = occupantsToBand(home.profile.occupants);
+  const [name, setName] = useState(home.name);
+  const [homeType, setHomeType] = useState<HomeProfile['type']>(home.profile.type);
+  const [band, setBand] = useState<OccupantsBand | null>(initialBand);
+  const [billingDay, setBillingDay] = useState(home.profile.billingDay);
+  const [provinceCode, setProvinceCode] = useState<string | null>(home.province);
+  const [picker, setPicker] = useState<'day' | 'province' | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const trimmedName = name.trim();
+  const nameValid = trimmedName.length >= 1 && trimmedName.length <= 255;
+
+  const patch = useMemo<HomePatch>(() => {
+    const next: HomePatch = {};
+    if (trimmedName !== home.name) next.name = trimmedName;
+    if (homeType !== home.profile.type) next.home_type = homeType;
+    if (band !== initialBand && band !== null) next.occupants = bandToOccupants(band);
+    if (billingDay !== home.profile.billingDay) next.billing_cycle_day = billingDay;
+    if (provinceCode !== home.province) next.province_code = provinceCode;
+    return next;
+  }, [trimmedName, home, homeType, band, initialBand, billingDay, provinceCode]);
+
+  const isDirty = Object.keys(patch).length > 0;
+  const canSave = isDirty && nameValid && !update.isPending;
+
+  const provinceName = useMemo(() => {
+    if (!provinceCode) return t('home.edit.provinceUnset');
+    const found = provinces.data?.find((p) => p.code === provinceCode);
+    return found?.name ?? provinceCode;
+  }, [provinceCode, provinces.data, t]);
+
+  const handleSave = async () => {
+    if (!canSave) return;
+    setSaveError(null);
+    try {
+      await update.mutateAsync(patch);
+      showSnackbar(t('home.edit.saved'));
+      onClose();
+    } catch (error) {
+      setSaveError(homeErrorText(error));
+    }
+  };
+
+  return (
+    <>
+      <Actionsheet isOpen={picker === null} onClose={onClose}>
+        <ActionsheetBackdrop />
+        <ActionsheetContent>
+          <ActionsheetDragIndicatorWrapper>
+            <ActionsheetDragIndicator />
+          </ActionsheetDragIndicatorWrapper>
+          <SheetHeader
+            title={t('home.edit.title')}
+            onClose={onClose}
+            closeLabel={t('home.close')}
+            onConfirm={canSave ? () => void handleSave() : undefined}
+            confirmLabel={t('home.edit.saveLabel')}
+          />
+          <ScrollView className="w-full" contentContainerClassName="gap-4 pb-6">
+            <View className="gap-4 px-4">
+              {saveError ? <Banner tone="error">{saveError}</Banner> : null}
+              <FormField error={!nameValid ? t('home.edit.nameRequired') : undefined}>
+                <Input isInvalid={!nameValid}>
+                  <InputField
+                    value={name}
+                    onChangeText={setName}
+                    placeholder={t('home.edit.namePlaceholder')}
+                    accessibilityLabel={t('home.edit.namePlaceholder')}
+                    maxLength={255}
+                  />
+                </Input>
+              </FormField>
+
+              <View className="gap-2">
+                <Text size="sm" className="text-foreground font-semibold">
+                  {t('home.edit.homeType')}
+                </Text>
+                <ChoiceGroup accessibilityLabel={t('home.edit.homeType')}>
+                  {HOME_TYPES.map((type) => (
+                    <ChoiceItem
+                      key={type}
+                      label={t(`home.edit.types.${type}`)}
+                      selected={homeType === type}
+                      onPress={() => setHomeType(type)}
+                    />
+                  ))}
+                </ChoiceGroup>
+              </View>
+
+              <View className="gap-2">
+                <Text size="sm" className="text-foreground font-semibold">
+                  {t('home.edit.occupants')}
+                </Text>
+                <SegmentedControl
+                  value={band ?? ('' as OccupantsBand)}
+                  options={OCCUPANT_BANDS.map((b) => ({
+                    value: b,
+                    label: t(`home.edit.occupantsBands.${b}`),
+                  }))}
+                  onChange={setBand}
+                />
+              </View>
+            </View>
+
+            <Divider />
+
+            <View>
+              <ListRow
+                icon={CalendarDaysIcon}
+                title={t('home.edit.billingDay')}
+                value={t('home.edit.billingDayValue', { day: billingDay })}
+                onPress={() => setPicker('day')}
+              />
+              <Divider />
+              <ListRow
+                icon={GlobeIcon}
+                title={t('home.edit.province')}
+                value={provinceName}
+                onPress={() => setPicker('province')}
+              />
+            </View>
+          </ScrollView>
+        </ActionsheetContent>
+      </Actionsheet>
+
+      <Actionsheet isOpen={picker === 'day'} onClose={() => setPicker(null)}>
+        <ActionsheetBackdrop />
+        <ActionsheetContent>
+          <ActionsheetDragIndicatorWrapper>
+            <ActionsheetDragIndicator />
+          </ActionsheetDragIndicatorWrapper>
+          <SheetHeader
+            title={t('home.edit.billingDayTitle')}
+            onClose={() => setPicker(null)}
+            closeLabel={t('home.close')}
+          />
+          <ScrollView className="max-h-96 w-full" contentContainerClassName="pb-6">
+            {BILLING_DAYS.map((day) => (
+              <RadioRow
+                key={day}
+                title={t('home.edit.billingDayValue', { day })}
+                selected={billingDay === day}
+                onPress={() => {
+                  setBillingDay(day);
+                  setPicker(null);
+                }}
+              />
+            ))}
+          </ScrollView>
+        </ActionsheetContent>
+      </Actionsheet>
+
+      <Actionsheet isOpen={picker === 'province'} onClose={() => setPicker(null)}>
+        <ActionsheetBackdrop />
+        <ActionsheetContent>
+          <ActionsheetDragIndicatorWrapper>
+            <ActionsheetDragIndicator />
+          </ActionsheetDragIndicatorWrapper>
+          <SheetHeader
+            title={t('home.edit.provinceTitle')}
+            onClose={() => setPicker(null)}
+            closeLabel={t('home.close')}
+          />
+          <ScrollView className="max-h-96 w-full" contentContainerClassName="pb-6">
+            <RadioRow
+              title={t('home.edit.provinceUnset')}
+              selected={provinceCode === null}
+              onPress={() => {
+                setProvinceCode(null);
+                setPicker(null);
+              }}
+            />
+            {(provinces.data ?? []).map((p) => (
+              <RadioRow
+                key={p.code}
+                title={p.name}
+                selected={provinceCode === p.code}
+                onPress={() => {
+                  setProvinceCode(p.code);
+                  setPicker(null);
+                }}
+              />
+            ))}
+          </ScrollView>
+        </ActionsheetContent>
+      </Actionsheet>
+    </>
+  );
+}

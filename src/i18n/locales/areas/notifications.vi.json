@@ -1,0 +1,30 @@
+{
+  "title": "Thông báo",
+  "back": "Quay lại",
+  "close": "Đóng",
+  "guestHint": "Tài khoản khách không thể thay đổi cài đặt thông báo.",
+  "email": {
+    "title": "Email",
+    "allowed": "Đã cho phép",
+    "off": "Đang tắt",
+    "sheetTitle": "Gửi thông báo qua email",
+    "sheetDesc": "Cho phép WattPrint gửi cảnh báo và tổng kết về email của bạn.",
+    "allow": "Cho phép gửi email",
+    "saved": "Đã cập nhật quyền gửi email."
+  },
+  "alertsSection": "Cảnh báo",
+  "anomaly": {
+    "title": "Bất thường",
+    "subtitle": "Thiết bị chạy lạ so với thường lệ"
+  },
+  "summarySection": "Tổng kết",
+  "weekly": {
+    "title": "Hằng tuần",
+    "subtitle": "Sáng thứ Hai"
+  },
+  "tier": {
+    "title": "Sắp lên bậc",
+    "subtitle": "Trước khi sang bậc giá mới"
+  },
+  "saveFailed": "Chưa lưu được cài đặt thông báo. Thử lại nhé."
+}

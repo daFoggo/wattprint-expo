@@ -66,6 +66,18 @@ describe('auth client', () => {
     },
   );
 
+  it('forwards login_hint to Keycloak when provided for email sign-in', async () => {
+    await i18n.changeLanguage('vi');
+    jest.mocked(AuthRequest).mockImplementation(function () {
+      return { promptAsync: async () => ({ type: 'cancel' }) } as never;
+    });
+    await expect(authService.signIn(undefined, 'an@example.com')).resolves.toBeNull();
+    expect(jest.mocked(AuthRequest).mock.calls[0]![0].extraParams).toEqual({
+      login_hint: 'an@example.com',
+      ui_locales: 'vi',
+    });
+  });
+
   const promptWith = (result: object) => {
     const promptAsync = jest.fn().mockResolvedValue(result);
     jest.mocked(AuthRequest).mockImplementation(function () {

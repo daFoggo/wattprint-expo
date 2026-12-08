@@ -44,7 +44,7 @@ export type AuthServiceOptions = {
   clientId: string;
   storage: AuthStorage;
   // Opens the Keycloak login in the system browser. null: the user closed it.
-  prompt: (provider?: AuthProvider) => Promise<AuthCode | null>;
+  prompt: (provider?: AuthProvider, loginHint?: string) => Promise<AuthCode | null>;
   // Opens a Keycloak required action (no `prompt=login`, so the browser's SSO session is used). null: closed.
   promptAction?: (action: AccountAction) => Promise<ActionCode | null>;
   fetchFn?: typeof fetch;
@@ -183,8 +183,8 @@ export function createAuthService(options: AuthServiceOptions) {
     ).catch(() => undefined);
 
   // null: the user closed the browser, nothing changed.
-  async function signIn(provider?: AuthProvider): Promise<SignInResult | null> {
-    const auth = await prompt(provider);
+  async function signIn(provider?: AuthProvider, loginHint?: string): Promise<SignInResult | null> {
+    const auth = loginHint ? await prompt(provider, loginHint) : await prompt(provider);
     if (!auth) return null;
     const reply = await form(tokenEndpoint, {
       grant_type: 'authorization_code',
@@ -302,12 +302,14 @@ export function createAuthService(options: AuthServiceOptions) {
         });
 
     if (startedIn !== epoch) return STALE;
-    // Keycloak answers 400 invalid_grant when the session ended or the token expired. Other 4xx
-    // (invalid_client, a wrong realm URL) are deployment mistakes and must not sign everyone out.
-    if (
-      reply.status === 400 &&
-      (reply.body as { error?: unknown } | undefined)?.error === 'invalid_grant'
-    ) {
+    // Keycloak answers 400 invalid_grant when the session ended or the token expired; a demo guest
+    // refresh may also answer 401 when the guest session expired. Other 4xx (invalid_client, a wrong
+    // realm URL) are deployment mistakes and must not sign everyone out.
+    const expired =
+      (reply.status === 400 &&
+        (reply.body as { error?: unknown } | undefined)?.error === 'invalid_grant') ||
+      (guest && reply.status === 401);
+    if (expired) {
       unsaved = null;
       await storage.remove(key).catch(() => undefined);
       await setGuest(false);

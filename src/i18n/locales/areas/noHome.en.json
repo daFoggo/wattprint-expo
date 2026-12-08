@@ -1,4 +1,13 @@
 {
+  "title": "Join your home",
+  "description": "Enter an invite code from your home owner to see your home's electricity, or explore a demo home.",
+  "codeLabel": "Invite code",
+  "codePlaceholder": "Enter invite code",
+  "codeRequired": "Enter an invite code to continue.",
+  "codeTooLong": "Invite code must be at most 32 characters.",
+  "join": "Join home",
+  "viewDemo": "View demo home",
+  "signOut": "Sign out",
   "invalid": "Invalid invite code.",
   "rateLimited": "Too many attempts. Try again later.",
   "alreadyHasHome": "You already belong to a home.",

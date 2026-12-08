@@ -1,0 +1,29 @@
+{
+  "title": "Account",
+  "editName": "Edit name",
+  "password": "Password",
+  "twoFactor": "Two-factor authentication",
+  "sessions": "Sign-in sessions",
+  "language": "Language",
+  "signOut": "Sign out",
+  "actionStatus": {
+    "success": "Account updated",
+    "error": "Could not update account. Try again.",
+    "mismatch": "Browser is signed in as another account. Sign out there and try again.",
+    "openFailed": "Could not open account page. Try again."
+  },
+  "delete": {
+    "title": "Delete account",
+    "subtitle": "Cannot be undone",
+    "dialogTitle": "Delete account",
+    "dialogBody": "Your account and data will be permanently deleted. If you are the only member, your home and readings are removed too.",
+    "confirm": "Delete account",
+    "cancel": "Cancel",
+    "offline": "No connection. Connect to the internet to delete your account.",
+    "errors": {
+      "homeHasMembers": "Remove other members or leave the home before deleting your account.",
+      "alreadyDeleting": "Your account is already being deleted. It finishes in a few minutes.",
+      "unavailable": "Account deletion is not available right now. Try again later."
+    }
+  }
+}

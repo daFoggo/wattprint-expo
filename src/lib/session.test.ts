@@ -326,5 +326,29 @@ describe('user scope', () => {
     await new Promise((resolve) => setImmediate(resolve));
 
     expect(signOut).toHaveBeenCalledTimes(1);
+    expect(useAuthStore.getState().status).toBe('signedOut');
+  });
+
+  it('signs out once and does not loop when a guest refresh returns null on 401', async () => {
+    useAuthStore.setState({
+      status: 'signedIn',
+      user: {
+        id: 'g1',
+        email: 'g1@guest.wattprint.local',
+        full_name: null,
+        is_active: true,
+        roles: [],
+      },
+    });
+    mockFetchApiToken.mockResolvedValueOnce(jwt(900)).mockResolvedValue(null);
+    fetchMock.mockImplementation(() => ok({ detail: 'Invalid or expired token' }, 401));
+
+    await expect(apiClient.request('/homes/current', { schema })).rejects.toMatchObject({
+      status: 401,
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(useAuthStore.getState().status).toBe('signedOut');
   });
 });

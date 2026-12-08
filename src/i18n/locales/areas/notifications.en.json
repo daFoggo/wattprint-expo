@@ -1,0 +1,30 @@
+{
+  "title": "Notifications",
+  "back": "Back",
+  "close": "Close",
+  "guestHint": "Guest accounts cannot change notification settings.",
+  "email": {
+    "title": "Email",
+    "allowed": "Allowed",
+    "off": "Off",
+    "sheetTitle": "Email notifications",
+    "sheetDesc": "Allow WattPrint to send alerts and summaries to your email.",
+    "allow": "Allow email notifications",
+    "saved": "Updated email permission."
+  },
+  "alertsSection": "Alerts",
+  "anomaly": {
+    "title": "Anomalies",
+    "subtitle": "When a device runs differently than usual"
+  },
+  "summarySection": "Summaries",
+  "weekly": {
+    "title": "Weekly",
+    "subtitle": "Monday morning"
+  },
+  "tier": {
+    "title": "Approaching next tier",
+    "subtitle": "Before moving to a higher tariff tier"
+  },
+  "saveFailed": "Could not save notification settings. Try again."
+}
