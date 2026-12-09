@@ -11,3 +11,18 @@ Audit of `src/components` and `src/screens/{now,wappi,not-found,route-error}` ag
 | `src/screens/not-found/index.tsx` | Title is a bare `Text` with `text-2xl font-bold` instead of `Heading` (`heading-3`). |
 | `src/components/bar-chart.tsx` | No gallery counterpart for the bar chart. The `border-2 border-dashed` forecast bar has no gallery rule. Decide with the charts redesign. |
 
+
+## 2026-12-09 Code with no production importer (kept)
+
+Checked by grep over src without *.test.*. Not deleted: each is the mock-era half of a domain that the real-API
+work (billing, energy, devices, alerts, plan, copilot; course-docs plan EX-3) will wire to screens. Remove whatever
+is still unused when that work ends.
+
+| File | Why it is kept |
+| --- | --- |
+| src/features/alerts/hooks/use-alert-mutations.ts (and lerts/queries.ts) | Alert acknowledge and mute; screen wiring comes with the alerts API. |
+| src/features/plan/hooks/use-plan-mutations.ts | Plan edit actions; same reason. |
+| src/features/energy/queries.ts, energy/hooks/use-chart-bar-color.ts | Chart data and bar colour for the energy screens. |
+| src/components/collapsing-scroll-view.tsx | The tab-screen header pattern in docs/design-system.md section 6; tabs still use ScreenHeader. |
+| src/features/household/mock-data.ts | Test fixture (home, dailyHome, iewerHome), not production code. |
+| src/components/device-icon.tsx | Listed above: delete it or use it in the devices screen. |
