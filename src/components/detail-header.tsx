@@ -6,6 +6,9 @@ import { RoundIconButton } from '@/components/round-icon-button';
 import { Heading } from '@/components/ui/heading';
 import { ChevronLeftIcon, Icon } from '@/components/ui/icon';
 
+// Gap under the status bar (dp); the inset itself is only known at run time, so it goes in style.
+const TOP_GAP = 8;
+
 type Props = { onBack: () => void; backLabel: string; title?: string; trailing?: ReactNode };
 
 // A bar-less header for a detail screen: a round back button, an optional centred title and an optional trailing
@@ -16,7 +19,7 @@ export function DetailHeader({ onBack, backLabel, title, trailing }: Props) {
     <View
       testID="detail-header"
       className="flex-row items-center justify-between gap-3 pb-2"
-      style={{ paddingTop: top + 8 }}
+      style={{ paddingTop: top + TOP_GAP }}
     >
       <RoundIconButton accessibilityLabel={backLabel} onPress={onBack}>
         <Icon as={ChevronLeftIcon} size="xl" />

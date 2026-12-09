@@ -13,6 +13,7 @@ import { useTabBarStore } from '@/stores/tab-bar-store';
 
 const AnimatedView = withUniwind(Animated.createAnimatedComponent(View));
 const StyledSymbol = withUniwind(SymbolView);
+const StyledImage = withUniwind(Image);
 
 const symbols: Readonly<Record<string, AndroidSymbol>> = {
   index: 'bolt',
@@ -34,11 +35,11 @@ const fadeOut = FadeOut.duration(120).reduceMotion(ReduceMotion.System);
 function TabIcon({ name }: { name: string }) {
   if (name === 'wappi') {
     return (
-      <Image
+      <StyledImage
         accessible={false}
         source={wappi}
         // The PNG's face fills about 55% of its box, so 40 dp draws a ~22 dp face, level with the 24 dp symbols.
-        style={{ width: 40, height: 40 }}
+        className="size-10"
         contentFit="contain"
       />
     );
