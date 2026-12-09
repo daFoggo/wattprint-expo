@@ -55,6 +55,7 @@ export const toDevice = (read: z.infer<typeof deviceReadSchema>): Device => ({
   on: read.on,
   watts: read.watts,
   todayKwh: read.today_kwh,
+  // Calendar month (`month_kwh`), not the bill cycle that starts on `billing_cycle_day`: never add it to bill money.
   periodKwh: read.month_kwh,
   confidence: read.estimate?.level ?? null,
 });
