@@ -47,7 +47,11 @@ test('joins the running bill and its forecast', async () => {
 test('404 forecast_unavailable is a bill without forecast, not a failure', async () => {
   const unavailable = new ApiError(404, 'x', { code: 'forecast_unavailable' });
   request.mockImplementation(routes(unavailable));
-  await expect(fetchCurrentBill()).resolves.toMatchObject({ missingData: true, forecastCost: 0 });
+  await expect(fetchCurrentBill()).resolves.toMatchObject({
+    missingData: true,
+    forecastKwh: 312.5,
+    forecastCost: 0,
+  });
 });
 
 test('any other forecast error is thrown', async () => {

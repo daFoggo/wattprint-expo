@@ -35,7 +35,8 @@ export type CurrentBill = {
   forecastCost: number;
   tier: number;
   nextTier: { index: number; date: string } | null;
-  // The backend has no forecast yet (404 `forecast_unavailable`): the forecast fields are 0.
+  // The backend has no forecast yet (404 `forecast_unavailable`, under 7 full days): `forecastKwh`
+  // is the usage so far and `forecastCost` is 0, which screens must not show.
   missingData: boolean;
   tiers: Tier[];
 };
@@ -47,7 +48,7 @@ export const toBill = (
   forecast: z.infer<typeof forecastReadSchema> | null,
 ): CurrentBill => ({
   kwhToDate: read.kwh,
-  forecastKwh: forecast?.kwh ?? 0,
+  forecastKwh: forecast?.kwh ?? read.kwh,
   forecastCost: forecast?.amount ?? 0,
   tier: read.tier_no,
   nextTier: forecast?.next ? { index: forecast.next.tier_no, date: forecast.next.on } : null,

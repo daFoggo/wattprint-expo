@@ -38,7 +38,11 @@ const bill: CurrentBill = {
   tiers,
 };
 
-function renderNow(scenario: MockScenario = 'normal', cachedPlan?: typeof plan) {
+function renderNow(
+  scenario: MockScenario = 'normal',
+  cachedPlan?: typeof plan,
+  cachedBill?: CurrentBill,
+) {
   useMockScenarioStore.getState().setScenario(scenario);
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
@@ -54,10 +58,13 @@ function renderNow(scenario: MockScenario = 'normal', cachedPlan?: typeof plan) 
           ? dailyHome
           : home,
   );
-  // The bill comes from the API; `empty` is a home the backend has no forecast for.
+  // The bill comes from the API; `empty` is a home with no readings at all.
   client.setQueryData(
     billingKeys.current,
-    scenario === 'empty' ? { ...bill, missingData: true } : bill,
+    cachedBill ??
+      (scenario === 'empty'
+        ? { ...bill, kwhToDate: 0, forecastKwh: 0, forecastCost: 0, missingData: true }
+        : bill),
   );
   // The device list comes from the API too (`daily` homes get no on/watts from the backend).
   client.setQueryData(devicesKeys.list, scenario === 'daily' ? dailyDevices : devices);
@@ -127,6 +134,23 @@ test('hides the suggestion card when there is no plan or suggestion', async () =
 test('shows the no-readings state when the bill has no measurements', async () => {
   await renderNow('empty');
   expect(await screen.findByRole('header', { name: 'Chưa có số đo' })).toBeTruthy();
+});
+
+test('without a forecast yet, shows the usage so far and the ladder, never a zero bill', async () => {
+  // Under 7 full days the backend has no forecast (404 forecast_unavailable).
+  await renderNow('normal', undefined, {
+    ...bill,
+    kwhToDate: 40,
+    forecastKwh: 40,
+    forecastCost: 0,
+    tier: 1,
+    nextTier: null,
+    missingData: true,
+  });
+  expect(await screen.findByRole('header', { name: 'Đã dùng 40 kWh kỳ này.' })).toBeTruthy();
+  expect(screen.getByTestId('tier-today-1')).toBeTruthy();
+  expect(screen.queryByText(/≈/)).toBeNull();
+  expect(screen.getByText('1.300 W')).toBeTruthy();
 });
 
 test('shows loading while data is pending', async () => {

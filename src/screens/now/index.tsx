@@ -57,7 +57,8 @@ function NowContent() {
   }
 
   const { forecastCost, forecastKwh, kwhToDate, missingData, nextTier, tier, tiers } = bill.data;
-  if (missingData) return <EmptyState title={t('now.noReadings')} />;
+  if (missingData && kwhToDate === 0) return <EmptyState title={t('now.noReadings')} />;
+  const used = formatNumber(kwhToDate, locale, { maximumFractionDigits: 1 });
 
   const supportingLine = [
     nextTier &&
@@ -84,11 +85,19 @@ function NowContent() {
       <View className="bg-card gap-6 px-5 pb-8">
         <View className="gap-1">
           <Headline>
-            <Trans
-              i18nKey="now.forecast"
-              values={{ money: formatMoneyShort(forecastCost, locale) }}
-              components={{ em: <HeadlineEm /> }}
-            />
+            {missingData ? (
+              <Trans
+                i18nKey="now.noForecast"
+                values={{ kwh: used }}
+                components={{ em: <HeadlineEm /> }}
+              />
+            ) : (
+              <Trans
+                i18nKey="now.forecast"
+                values={{ money: formatMoneyShort(forecastCost, locale) }}
+                components={{ em: <HeadlineEm /> }}
+              />
+            )}
           </Headline>
           {supportingLine ? (
             <Text size="sm" className="text-muted-foreground">
@@ -102,11 +111,15 @@ function NowContent() {
           forecastKwh={forecastKwh}
           todayLabel={t('now.today')}
           endLabel={t('now.periodEnd')}
-          accessibilityLabel={t('now.tierChart', {
-            tier,
-            used: formatNumber(kwhToDate, locale, { maximumFractionDigits: 1 }),
-            forecast: formatNumber(forecastKwh, locale, { maximumFractionDigits: 1 }),
-          })}
+          accessibilityLabel={
+            missingData
+              ? t('now.tierChartNoForecast', { tier, used })
+              : t('now.tierChart', {
+                  tier,
+                  used,
+                  forecast: formatNumber(forecastKwh, locale, { maximumFractionDigits: 1 }),
+                })
+          }
         />
       </View>
       <View className="gap-3 px-4 py-3">

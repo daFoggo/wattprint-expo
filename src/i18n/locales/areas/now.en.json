@@ -4,6 +4,8 @@
   "today": "Today",
   "periodEnd": "Period end",
   "tierChart": "Current tier {{tier}}. Used {{used}} kWh. Forecast {{forecast}} kWh.",
+  "noForecast": "Used <em>{{kwh}} kWh</em> this period.",
+  "tierChartNoForecast": "Current tier {{tier}}. Used {{used}} kWh.",
   "daily": "Daily data.",
   "noReadings": "No readings yet",
   "suggested": "Suggested",
