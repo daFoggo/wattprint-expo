@@ -55,7 +55,8 @@ non-persisted Zustand store (verified: `src/lib/mock.ts`, `src/stores/mock-scena
 `profile` is the first backend-backed slice: `api.ts` (GET `/users/me`), `schemas.ts`, `queries.ts`, `hooks/`.
 `auth` holds `auth-error.ts`, `guest.ts` and `hooks/`; the Keycloak flow itself is in `src/lib/auth-service.ts`.
 
-Every other feature is mock data only, not connected to FastAPI. Mock writes live in the query cache
+`billing` (`api.ts`: running bill with forecast, history) and `devices` (list only, `api.ts`) are backed by FastAPI
+too; `deviceQuery` (detail), `alerts`, `energy`, `plan` and `copilot` are mock data only. Mock writes live in the query cache
 (`staleTime: Infinity`) or in a store, and are lost on app restart.
 
 | Feature | Current screens (`src/screens`) | Holds |

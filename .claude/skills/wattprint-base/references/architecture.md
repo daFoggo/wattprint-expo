@@ -28,8 +28,9 @@ No barrel files. File names are kebab-case; component files are feature-prefixed
 - Put screen logic in `src/app`, or add an `index.ts` that re-exports.
 - Compose two features inside one of them: do it in `src/screens` or in the route.
 
-`alerts`, `billing`, `devices`, `energy`, `household`, and `plan` use Zod schemas, parsed fixtures, and query options.
-Their query functions call `mockResponse` in `src/lib/mock.ts`. The developer screen at `/settings/dev` sets the
+`billing` and the `devices` list call FastAPI through `api.ts` (Zod schema, `apiClient`). `alerts`, `energy`, `household`
+fixtures, `plan` and the device detail use Zod schemas, parsed fixtures, and query options whose functions call
+`mockResponse` in `src/lib/mock.ts`. The developer screen at `/settings/dev` sets the
 scenario through `src/stores/mock-scenario-store.ts` and resets the query cache.
 
 Guards: `eslint.boundaries.js`, `scripts/boundaries.test.ts` (per-feature rules are generated from the folders in `src/features`).
