@@ -1,3 +1,5 @@
+import type { z } from 'zod';
+
 import { ApiError } from '@/lib/errors';
 import { apiClient } from '@/lib/session';
 
@@ -21,12 +23,14 @@ const forecast = {
   next: { tier_no: 6, from_kwh: 400, price_per_kwh: 2006, on: '2026-12-11' },
 };
 
-const routes = (forecastResult: unknown) => (path: string) => {
-  if (path === '/billing/current') return Promise.resolve(current);
-  return forecastResult instanceof Error
-    ? Promise.reject(forecastResult)
-    : Promise.resolve(forecastResult);
-};
+// The real client parses the body with the call's schema; the mock does the same.
+const reply = (body: unknown, { schema }: { schema: z.ZodType }) =>
+  body instanceof Error ? Promise.reject(body) : Promise.resolve(schema.parse(body));
+
+const routes =
+  (forecastResult: unknown, currentBody: unknown = current) =>
+  (path: string, options: { schema: z.ZodType }) =>
+    reply(path === '/billing/current' ? currentBody : forecastResult, options);
 
 beforeEach(() => request.mockReset());
 
@@ -60,16 +64,29 @@ test('any other forecast error is thrown', async () => {
   await expect(fetchCurrentBill()).rejects.toBe(other);
 });
 
+test('a renamed forecast field or a short tier list fails the contract', async () => {
+  const { on, ...rest } = forecast.next;
+  request.mockImplementation(routes({ ...forecast, next: { ...rest, date: on } }));
+  await expect(fetchCurrentBill()).rejects.toThrow();
+  request.mockImplementation(routes(forecast, { ...current, tiers: tiers.slice(0, 5) }));
+  await expect(fetchCurrentBill()).rejects.toThrow();
+});
+
 test('maps the bill history', async () => {
-  request.mockResolvedValue([
-    {
-      period_start: '2026-10-15',
-      period_end: '2026-11-14',
-      kwh: 400,
-      amount: 900_000,
-      coverage: 1,
-    },
-  ]);
+  request.mockImplementation((_path: string, options: { schema: z.ZodType }) =>
+    reply(
+      [
+        {
+          period_start: '2026-10-15',
+          period_end: '2026-11-14',
+          kwh: 400,
+          amount: 900_000,
+          coverage: 1,
+        },
+      ],
+      options,
+    ),
+  );
   await expect(fetchBillHistory()).resolves.toEqual([
     { periodStart: '2026-10-15', periodEnd: '2026-11-14', kwh: 400, cost: 900_000 },
   ]);
