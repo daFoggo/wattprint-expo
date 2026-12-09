@@ -69,3 +69,32 @@ describe('useViewDemoHome', () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: householdKeys.home });
   });
 });
+
+describe('entering a new home', () => {
+  it.each([
+    [
+      'accepting an invite',
+      () => useAcceptInvite(),
+      (r: { mutateAsync: (k: string) => Promise<unknown> }) => r.mutateAsync('ABC123'),
+      mockAccept,
+    ],
+    [
+      'viewing a demo home',
+      () => useViewDemoHome(),
+      (r: { mutateAsync: (k: string) => Promise<unknown> }) => r.mutateAsync('house-2'),
+      mockViewDemo,
+    ],
+  ])('drops the previous home data after %s', async (_name, hook, run, mock) => {
+    mock.mockResolvedValue(sampleHome);
+    const { client, wrapper } = createWrapper();
+    client.setQueryData(['billing', 'current'], { total: 1 });
+    client.setQueryData(['privacy', 'consents'], [{ purpose: 'wappi' }]);
+    const { result } = await renderHook(hook, { wrapper });
+
+    await act(() => run(result.current));
+
+    expect(client.getQueryData(['billing', 'current'])).toBeUndefined();
+    expect(client.getQueryData(['privacy', 'consents'])).toBeUndefined();
+    expect(client.getQueryData(householdKeys.home)).toEqual(sampleHome);
+  });
+});

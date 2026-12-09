@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +16,6 @@ import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
 import { useAcceptInvite } from '@/features/household/hooks/use-accept-invite';
 import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
 import { useViewDemoHome } from '@/features/household/hooks/use-view-demo-home';
-import { profileKeys } from '@/features/profile/queries';
 import { DemoHomesSheet } from '@/screens/auth/demo-homes-sheet';
 
 const SafeArea = withUniwind(SafeAreaView);
@@ -26,7 +24,6 @@ const MAX_INVITE_LENGTH = 32;
 export function NoHome() {
   const { t } = useTranslation();
   const router = useRouter();
-  const queryClient = useQueryClient();
   const acceptInvite = useAcceptInvite();
   const viewDemoHome = useViewDemoHome();
   const signOut = useSignOut();
@@ -40,7 +37,6 @@ export function NoHome() {
   const isPending = acceptInvite.isPending || viewDemoHome.isPending || signOut.isPending;
 
   const finishJoin = () => {
-    void queryClient.invalidateQueries({ queryKey: profileKeys.me });
     router.replace('/');
   };
 

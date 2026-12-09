@@ -8,14 +8,12 @@ import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 import { fetchDemoHomes } from '@/features/household/api';
 import { useAcceptInvite } from '@/features/household/hooks/use-accept-invite';
 import { useViewDemoHome } from '@/features/household/hooks/use-view-demo-home';
-import { profileKeys } from '@/features/profile/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 
 import { NoHome } from './index';
 
 jest.mock('expo-router', () => ({ useRouter: jest.fn() }));
-jest.mock('@/features/profile/queries', () => ({ profileKeys: { me: ['profile', 'me'] } }));
 jest.mock('@/features/auth/hooks/use-sign-out', () => ({ useSignOut: jest.fn() }));
 jest.mock('@/features/household/api', () => ({ fetchDemoHomes: jest.fn() }));
 jest.mock('@/features/household/hooks/use-accept-invite', () => ({ useAcceptInvite: jest.fn() }));
@@ -61,13 +59,11 @@ beforeEach(async () => {
 });
 
 describe('NoHome', () => {
-  it('trims invite code " abc " and sends "abc", then invalidates me and navigates to tabs', async () => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const invalidateSpy = jest.spyOn(client, 'invalidateQueries');
+  it('trims invite code " abc " and sends "abc", then navigates to tabs', async () => {
     const accept = makeMutation({ mutateAsync: jest.fn().mockResolvedValue({ id: 'h1' }) });
     mockUseAcceptInvite.mockReturnValue(accept);
 
-    await renderScreen(<NoHome />, client);
+    await renderScreen(<NoHome />);
 
     const input = screen.getByLabelText('Mã mời');
     expect(input.props.autoCapitalize).toBe('characters');
@@ -75,7 +71,6 @@ describe('NoHome', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Vào nhà' }));
 
     await waitFor(() => expect(accept.mutateAsync).toHaveBeenCalledWith('abc'));
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: profileKeys.me });
     expect(replace).toHaveBeenCalledWith('/');
   });
 

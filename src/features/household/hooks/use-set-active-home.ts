@@ -8,5 +8,7 @@ export function useSetActiveHome() {
   return (home: Home | null) => {
     void client.cancelQueries({ queryKey: householdKeys.home, exact: true });
     client.setQueryData<Home | null>(householdKeys.home, home);
+    // Every other key is implicitly the previous home's (the server resolves /homes/current): reset them.
+    void client.resetQueries({ predicate: (query) => query.queryKey !== householdKeys.home });
   };
 }
