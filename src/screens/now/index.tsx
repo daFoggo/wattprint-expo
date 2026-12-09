@@ -57,7 +57,7 @@ function NowContent() {
   }
 
   const { forecastCost, forecastKwh, kwhToDate, missingData, nextTier, tier, tiers } = bill.data;
-  if (missingData && kwhToDate === 0) return <EmptyState title={t('now.noReadings')} />;
+  if (missingData) return <EmptyState title={t('now.noReadings')} />;
 
   const supportingLine = [
     nextTier &&

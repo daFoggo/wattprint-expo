@@ -1,8 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import { mockResponse } from '@/lib/mock';
-
-import { currentBill, emptyBill, pastBills } from './mock-data';
+import { fetchBillHistory, fetchCurrentBill } from './api';
 
 export const billingKeys = {
   current: ['billing', 'current'] as const,
@@ -12,11 +10,11 @@ export const billingKeys = {
 export const currentBillQuery = () =>
   queryOptions({
     queryKey: billingKeys.current,
-    queryFn: () => mockResponse((scenario) => (scenario === 'empty' ? emptyBill : currentBill)),
+    queryFn: ({ signal }) => fetchCurrentBill(signal),
   });
 
 export const pastBillsQuery = () =>
   queryOptions({
     queryKey: billingKeys.past,
-    queryFn: () => mockResponse((scenario) => (scenario === 'empty' ? [] : pastBills)),
+    queryFn: ({ signal }) => fetchBillHistory(signal),
   });

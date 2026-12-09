@@ -3,6 +3,8 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { billingKeys } from '@/features/billing/queries';
+import type { CurrentBill, Tier } from '@/features/billing/schemas';
 import { dailyHome, home, viewerHome } from '@/features/household/mock-data';
 import { householdKeys } from '@/features/household/queries';
 import { plan } from '@/features/plan/mock-data';
@@ -14,6 +16,25 @@ import { Now } from './index';
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+
+const tiers = [
+  [0, 50, 1984],
+  [50, 100, 2050],
+  [100, 200, 2380],
+  [200, 300, 2998],
+  [300, 400, 3350],
+  [400, null, 3460],
+].map(([fromKwh, toKwh, price], i) => ({ index: i + 1, fromKwh, toKwh, price }) as Tier);
+
+const bill: CurrentBill = {
+  kwhToDate: 312,
+  forecastKwh: 445.7,
+  forecastCost: 1_330_000,
+  tier: 5,
+  nextTier: { index: 6, date: '2026-12-11' },
+  missingData: false,
+  tiers,
+};
 
 function renderNow(scenario: MockScenario = 'normal', cachedPlan?: typeof plan) {
   useMockScenarioStore.getState().setScenario(scenario);
@@ -30,6 +51,11 @@ function renderNow(scenario: MockScenario = 'normal', cachedPlan?: typeof plan) 
         : scenario === 'daily'
           ? dailyHome
           : home,
+  );
+  // The bill comes from the API; `empty` is a home the backend has no forecast for.
+  client.setQueryData(
+    billingKeys.current,
+    scenario === 'empty' ? { ...bill, missingData: true } : bill,
   );
   if (cachedPlan) client.setQueryData(planQuery().queryKey, cachedPlan);
   return render(
