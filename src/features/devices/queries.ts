@@ -3,7 +3,8 @@ import { queryOptions } from '@tanstack/react-query';
 import { ApiError } from '@/lib/errors';
 import { mockResponse } from '@/lib/mock';
 
-import { dailyDeviceDetails, dailyDevices, deviceDetails, devices } from './mock-data';
+import { fetchDevices } from './api';
+import { dailyDeviceDetails, deviceDetails } from './mock-data';
 
 export const devicesKeys = {
   list: ['devices', 'list'] as const,
@@ -13,11 +14,7 @@ export const devicesKeys = {
 export const devicesQuery = () =>
   queryOptions({
     queryKey: devicesKeys.list,
-    queryFn: () =>
-      mockResponse((scenario) => {
-        if (scenario === 'empty') return [];
-        return scenario === 'daily' ? dailyDevices : devices;
-      }),
+    queryFn: ({ signal }) => fetchDevices(signal),
   });
 
 export const deviceQuery = (id: string) =>

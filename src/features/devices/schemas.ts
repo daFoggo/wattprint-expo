@@ -20,7 +20,7 @@ export const deviceSchema = z.object({
   watts: z.number().nonnegative().nullable(),
   todayKwh: z.number().nonnegative(),
   periodKwh: z.number().nonnegative(),
-  confidence: z.enum(['high', 'medium', 'low']),
+  confidence: z.enum(['high', 'medium', 'low']).nullable(),
 });
 export type Device = z.infer<typeof deviceSchema>;
 
@@ -32,3 +32,29 @@ export const deviceDetailSchema = deviceSchema.extend({
   ),
 });
 export type DeviceDetail = z.infer<typeof deviceDetailSchema>;
+
+// Backend `Device` row of GET /energy/devices (openapi-energy.json); unlisted fields are dropped.
+// `type` is a catalog code (cat_device_type) wider than the icons the app has: those become `unknown`.
+export const deviceReadSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  room: z.string().nullable(),
+  type: deviceTypeSchema.catch('unknown'),
+  on: z.boolean().nullable(),
+  watts: z.number().nonnegative().nullable(),
+  today_kwh: z.number().nonnegative(),
+  month_kwh: z.number().nonnegative(),
+  estimate: z.object({ level: z.enum(['high', 'medium', 'low']) }).nullable(),
+});
+
+export const toDevice = (read: z.infer<typeof deviceReadSchema>): Device => ({
+  id: read.id,
+  name: read.name,
+  type: read.type,
+  room: read.room,
+  on: read.on,
+  watts: read.watts,
+  todayKwh: read.today_kwh,
+  periodKwh: read.month_kwh,
+  confidence: read.estimate?.level ?? null,
+});

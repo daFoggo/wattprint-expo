@@ -5,6 +5,8 @@ import { router } from 'expo-router';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { billingKeys } from '@/features/billing/queries';
 import type { CurrentBill, Tier } from '@/features/billing/schemas';
+import { dailyDevices, devices } from '@/features/devices/mock-data';
+import { devicesKeys } from '@/features/devices/queries';
 import { dailyHome, home, viewerHome } from '@/features/household/mock-data';
 import { householdKeys } from '@/features/household/queries';
 import { plan } from '@/features/plan/mock-data';
@@ -57,6 +59,8 @@ function renderNow(scenario: MockScenario = 'normal', cachedPlan?: typeof plan) 
     billingKeys.current,
     scenario === 'empty' ? { ...bill, missingData: true } : bill,
   );
+  // The device list comes from the API too (`daily` homes get no on/watts from the backend).
+  client.setQueryData(devicesKeys.list, scenario === 'daily' ? dailyDevices : devices);
   if (cachedPlan) client.setQueryData(planQuery().queryKey, cachedPlan);
   return render(
     <QueryClientProvider client={client}>

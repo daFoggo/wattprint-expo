@@ -1,11 +1,14 @@
 import { QueryClient } from '@tanstack/react-query';
 
 import { alertsKeys, alertsQuery } from '@/features/alerts/queries';
-import { deviceQuery, devicesQuery } from '@/features/devices/queries';
+import { dailyDevices, devices } from '@/features/devices/mock-data';
+import { deviceQuery } from '@/features/devices/queries';
 import { peersQuery, seriesQuery, standbyQuery } from '@/features/energy/queries';
 import { planHistoryQuery, planKeys, planQuery, planRecordQuery } from '@/features/plan/queries';
 import { ApiError } from '@/lib/errors';
 import { useMockScenarioStore } from '@/stores/mock-scenario-store';
+
+jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 
 const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
 
@@ -15,8 +18,7 @@ afterEach(() => {
 });
 
 test('meter and device figures describe the same home and period', async () => {
-  const [devices, month, day] = await Promise.all([
-    client.query(devicesQuery()),
+  const [month, day] = await Promise.all([
     client.query(seriesQuery('month')),
     client.query(seriesQuery('day')),
   ]);
@@ -26,8 +28,7 @@ test('meter and device figures describe the same home and period', async () => {
 });
 
 test('alerts and plans reference known devices, and history records are individually accessible', async () => {
-  const [devices, inbox, plan, history] = await Promise.all([
-    client.query(devicesQuery()),
+  const [inbox, plan, history] = await Promise.all([
     client.query(alertsQuery()),
     client.query(planQuery()),
     client.query(planHistoryQuery()),
@@ -63,9 +64,8 @@ test('alerts and plans reference known devices, and history records are individu
 
 test('daily strips device telemetry while preserving the daily totals', async () => {
   useMockScenarioStore.getState().setScenario('daily');
-  const devices = await client.query(devicesQuery());
-  expect(devices.every(({ on, watts }) => on === null && watts === null)).toBe(true);
-  const detail = await client.query(deviceQuery(devices[0].id));
+  expect(dailyDevices.every(({ on, watts }) => on === null && watts === null)).toBe(true);
+  const detail = await client.query(deviceQuery(dailyDevices[0].id));
   expect(detail).toMatchObject({ on: null, watts: null, power24h: [], cycles: [] });
   expect(detail.dailyKwh).toHaveLength(30);
   expect(detail.dailyKwh.reduce((sum, day) => sum + day.kwh, 0)).toBeCloseTo(detail.periodKwh);
@@ -74,8 +74,7 @@ test('daily strips device telemetry while preserving the daily totals', async ()
 
 test('empty is a resolved scenario without measurements, alerts or plan history', async () => {
   useMockScenarioStore.getState().setScenario('empty');
-  const [devices, energy, peers, standby, inbox, plan, history] = await Promise.all([
-    client.query(devicesQuery()),
+  const [energy, peers, standby, inbox, plan, history] = await Promise.all([
     client.query(seriesQuery('day')),
     client.query(peersQuery()),
     client.query(standbyQuery()),
@@ -83,7 +82,6 @@ test('empty is a resolved scenario without measurements, alerts or plan history'
     client.query(planQuery()),
     client.query(planHistoryQuery()),
   ]);
-  expect(devices).toEqual([]);
   expect(energy).toEqual({ points: [], previous: [], totalKwh: 0, previousKwh: 0 });
   expect(peers.groupSize).toBe(0);
   expect(standby.daily).toEqual([]);
