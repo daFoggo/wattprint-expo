@@ -4,9 +4,9 @@ import { authErrorKey } from './auth-error';
 
 describe('authErrorKey', () => {
   it('maps an email owned by another account (409) to the email-taken key', () => {
-    expect(authErrorKey(new ApiError(409, 'Email belongs to another account', {}))).toBe(
-      'auth.errors.emailTaken',
-    );
+    expect(
+      authErrorKey(new ApiError(409, 'Email belongs to another account', { code: 'email_taken' })),
+    ).toBe('auth.errors.emailTaken');
   });
 
   it('does not report an account being deleted (409) as a taken email', () => {
@@ -25,14 +25,21 @@ describe('authErrorKey', () => {
   });
 
   it('maps the backend inactive-user answer (403) to the inactive-user key', () => {
-    expect(authErrorKey(new ApiError(403, 'Inactive user', {}))).toBe('auth.errors.inactiveUser');
+    expect(authErrorKey(new ApiError(403, 'Inactive user', { code: 'inactive_user' }))).toBe(
+      'auth.errors.inactiveUser',
+    );
   });
 
   it('reads the ApiError wrapped as the cause of a failed profile load', () => {
     const wrapped = new Error('Could not load the signed-in user (HTTP 409)', {
-      cause: new ApiError(409, 'Email belongs to another account', {}),
+      cause: new ApiError(409, 'Email belongs to another account', { code: 'email_taken' }),
     });
     expect(authErrorKey(wrapped)).toBe('auth.errors.emailTaken');
+  });
+
+  it('ignores the English detail and the status when there is no code', () => {
+    expect(authErrorKey(new ApiError(409, 'x', {}))).toBeNull();
+    expect(authErrorKey(new ApiError(403, 'Inactive user', {}))).toBeNull();
   });
 
   it('has no key for other 403s or other errors, so the caller shows the raw message', () => {

@@ -1,8 +1,8 @@
 import { ApiError, errorCode } from '@/lib/errors';
 
 // i18n key for the errors a user can fix; null means show the error's own message.
-// Keycloak handles bad credentials in its own login page. FastAPI answers `{detail}` after sign-in:
-// 403 "Inactive user", 409 the account is being deleted or its email belongs to another local account.
+// Keycloak handles bad credentials in its own login page. FastAPI answers `{detail, code}` after sign-in:
+// 403 `inactive_user`, 409 `account_deleting` or `email_taken` (the email belongs to another local account).
 export function authErrorKey(error: unknown): string | null {
   // The service wraps a failed profile load as `Error(..., { cause: ApiError })`.
   if (error instanceof Error && error.cause instanceof ApiError) error = error.cause;
@@ -14,7 +14,7 @@ export function authErrorKey(error: unknown): string | null {
   if (code === 'demo_full') return 'auth.errors.demoFull';
   if (code === 'demo_rate_limited') return 'auth.errors.demoBusy';
   if (code === 'demo_unavailable') return 'auth.errors.demoDown';
-  if (error.status === 409) return 'auth.errors.emailTaken';
-  if (error.status === 403 && error.detail === 'Inactive user') return 'auth.errors.inactiveUser';
+  if (code === 'email_taken') return 'auth.errors.emailTaken';
+  if (code === 'inactive_user') return 'auth.errors.inactiveUser';
   return null;
 }
