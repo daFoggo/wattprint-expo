@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { errorCode, NetworkError } from '@/lib/errors';
 
-const KEYS: Record<string, string> = {
+// s const keeps each value a literal, so 	() checks the key against the i18n resources.
+const KEYS = {
   invite_invalid: 'noHome.invalid',
   invite_rate_limited: 'noHome.rateLimited',
   already_has_home: 'noHome.alreadyHasHome',
@@ -13,14 +14,17 @@ const KEYS: Record<string, string> = {
   home_owner_required: 'noHome.ownerOnly',
   home_read_only: 'noHome.readOnly',
   demo_home_read_only: 'noHome.readOnly',
-};
+} as const;
+
+const isKnownCode = (code: string | undefined): code is keyof typeof KEYS =>
+  code !== undefined && code in KEYS;
 
 // User text for a failed household call; a network failure asks for a retry, the rest is generic.
 export function useHomeErrorText() {
   const { t } = useTranslation();
   return (error: unknown): string => {
     if (error instanceof NetworkError) return t('noHome.retry');
-    const key = KEYS[errorCode(error) ?? ''];
-    return t((key ?? 'noHome.failed') as 'noHome.failed');
+    const code = errorCode(error);
+    return t(isKnownCode(code) ? KEYS[code] : 'noHome.failed');
   };
 }
