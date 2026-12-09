@@ -187,7 +187,9 @@ test('erase history all scope explains readings and bills and never fires withou
 });
 
 test('shows mapped snackbar message when a privacy mutation fails', async () => {
-  putConsentMock.mockRejectedValue(new ApiError(403, 'forbidden', { detail: 'forbidden' }));
+  putConsentMock.mockRejectedValue(
+    new ApiError(403, 'forbidden', { detail: 'forbidden', code: 'home_read_only' }),
+  );
 
   await renderScreen();
   const offRadio = await screen.findByRole('radio', { name: /None|Không/i });
