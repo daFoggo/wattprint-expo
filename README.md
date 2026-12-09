@@ -212,7 +212,9 @@ for 40 dp visible / 48 dp touch-target buttons) from `@/skin/<part>` instead of 
 Upgrading a vendored part is a re-copy plus replacing the inline `tva` blocks with the `@/skin/<part>` import.
 
 **Web packages.** `react-native-web` and `react-dom` are direct dependencies only because they are required
-peers (gluestack core/utils) and `npx expo-doctor` flags
+peers (
+eact-native-web: gluestack core/utils;
+eact-dom: react-native-web) and `npx expo-doctor` flags
 them otherwise. Recorded exception: they are never imported under `src/` (guarded by
 `scripts/config-guard.test.ts`) and there is no web config, script or output.
 

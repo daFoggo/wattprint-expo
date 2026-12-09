@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { errorCode, NetworkError } from '@/lib/errors';
 
-// s const keeps each value a literal, so 	() checks the key against the i18n resources.
+// `as const` keeps each value a literal, so `t()` checks the key against the i18n resources.
 const KEYS = {
   invite_invalid: 'noHome.invalid',
   invite_rate_limited: 'noHome.rateLimited',

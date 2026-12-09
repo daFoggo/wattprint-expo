@@ -69,7 +69,7 @@ describe('createApiClient.request', () => {
     expect(error).toMatchObject({ status: 422, detail, message: 'Field required' });
   });
 
-  it('keeps the 422 detail list and reads the alidation_error code the backend now adds', async () => {
+  it('keeps the 422 detail list and reads the validation_error code the backend now adds', async () => {
     const detail = [{ loc: ['body', 'name'], msg: 'Field required', type: 'missing' }];
     fetchMock.mockResolvedValue(reply(422, { detail, code: 'validation_error' }));
     const error = await client.request('/x', { schema: itemSchema }).catch((e: unknown) => e);
