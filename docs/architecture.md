@@ -46,8 +46,8 @@ The first three are enforced by `eslint.boundaries.js` (proved by `scripts/bound
 ## Current features
 
 The signed-in Stack hides native headers (verified: `src/app/(app)/_layout.tsx`). Each tab renders its own screen through
-a flat route (verified: `src/app/(app)/(tabs)/_layout.tsx`); `money`, `stats` and `devices` render an `EmptyState`
-placeholder while the v2 screens are being rebuilt.
+a flat route (verified: `src/app/(app)/(tabs)/_layout.tsx`); `money`, `stats` and `devices` render `ComingSoonTab`
+(`@/screens/coming-soon`) while the v2 screens are being rebuilt.
 
 Mock queries can use `mockResponse` for a delayed result, a pending request or a network error, controlled by a
 non-persisted Zustand store (verified: `src/lib/mock.ts`, `src/stores/mock-scenario-store.ts`).
@@ -66,10 +66,13 @@ too; `deviceQuery` (detail), `alerts`, `energy`, `plan` and `copilot` are mock d
 | `energy` | — | Usage by range, peers, standby, rooms |
 | `alerts` | — | Alerts and watches |
 | `plan` | — | Savings plan, history, records |
-| `household` | — | Home profile, members, role, demo homes |
-| `privacy` | — | Sent-outside log, retention, export, deletion |
-| `notifications` | — | Email and automatic alert preferences |
+| `household` | `settings` | Home profile, members, role, demo homes |
+| `privacy` | `settings` | Sent-outside log, retention, export, deletion |
+| `notifications` | `settings` | Email and automatic alert preferences |
 | `copilot` | `wappi` | Chat, scripted replies, widgets, consent |
+
+`src/screens` also holds screens that belong to no feature: `auth` (sign-in, demo homes), `coming-soon`, `no-home`, `not-found`,
+`route-error` and `app-header`.
 
 (verified: `src/features`, `src/screens`.)
 
