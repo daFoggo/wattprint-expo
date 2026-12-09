@@ -12,6 +12,8 @@ import { householdKeys } from '@/features/household/queries';
 import { plan } from '@/features/plan/mock-data';
 import { planQuery } from '@/features/plan/queries';
 import { i18n } from '@/i18n';
+import { ApiError } from '@/lib/errors';
+import { apiClient } from '@/lib/session';
 import { useMockScenarioStore, type MockScenario } from '@/stores/mock-scenario-store';
 
 import { Now } from './index';
@@ -41,7 +43,7 @@ const bill: CurrentBill = {
 function renderNow(
   scenario: MockScenario = 'normal',
   cachedPlan?: typeof plan,
-  cachedBill?: CurrentBill,
+  cachedBill?: CurrentBill | null,
 ) {
   useMockScenarioStore.getState().setScenario(scenario);
   const client = new QueryClient({
@@ -59,13 +61,16 @@ function renderNow(
           : home,
   );
   // The bill comes from the API; `empty` is a home with no readings at all.
-  client.setQueryData(
-    billingKeys.current,
-    cachedBill ??
-      (scenario === 'empty'
-        ? { ...bill, kwhToDate: 0, forecastKwh: 0, forecastCost: 0, missingData: true }
-        : bill),
-  );
+  // `null` leaves the bill unseeded, so the (mocked) API request runs.
+  if (cachedBill !== null) {
+    client.setQueryData(
+      billingKeys.current,
+      cachedBill ??
+        (scenario === 'empty'
+          ? { ...bill, kwhToDate: 0, forecastKwh: 0, forecastCost: 0, missingData: true }
+          : bill),
+    );
+  }
   // The device list comes from the API too (`daily` homes get no on/watts from the backend).
   client.setQueryData(devicesKeys.list, scenario === 'daily' ? dailyDevices : devices);
   if (cachedPlan) client.setQueryData(planQuery().queryKey, cachedPlan);
@@ -151,6 +156,13 @@ test('without a forecast yet, shows the usage so far and the ladder, never a zer
   expect(screen.getByTestId('tier-today-1')).toBeTruthy();
   expect(screen.queryByText(/≈/)).toBeNull();
   expect(screen.getByText('1.300 W')).toBeTruthy();
+});
+
+test('a failing bill request shows the error state with a retry', async () => {
+  (apiClient.request as jest.Mock).mockRejectedValueOnce(new ApiError(500, 'boom', null));
+  await renderNow('normal', undefined, null);
+  expect(await screen.findByRole('button', { name: 'Thử lại' })).toBeTruthy();
+  expect(screen.queryByText(/Cuối kỳ ≈/)).toBeNull();
 });
 
 test('shows loading while data is pending', async () => {
