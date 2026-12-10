@@ -1,3 +1,4 @@
+import { useMappingHelper } from '@shopify/flash-list';
 import { DashPathEffect } from '@shopify/react-native-skia';
 import { View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
@@ -115,6 +116,7 @@ export function LineChart({
   height = DEFAULT_HEIGHT,
   className,
 }: LineChartProps) {
+  const { getMappingKey } = useMappingHelper();
   const [primary, neutral, warning, card] = useCSSVariable([
     '--primary',
     '--neutral',
@@ -198,8 +200,12 @@ export function LineChart({
         {formatY ? (
           // Placement is approximate: the labels name the scale's ends, not exact pixel rows.
           <View className="mr-2 justify-between pt-1" style={{ height }}>
-            {[maxY, minY].map((value) => (
-              <Text key={value} size="xs" className="text-muted-foreground text-right">
+            {[maxY, minY].map((value, index) => (
+              <Text
+                key={getMappingKey(value, index)}
+                size="xs"
+                className="text-muted-foreground text-right"
+              >
                 {formatY(value)}
               </Text>
             ))}
@@ -228,7 +234,7 @@ export function LineChart({
                 <>
                   {bandSegments.map((segment, index) => (
                     <AreaRange
-                      key={index}
+                      key={getMappingKey(index, index)}
                       upperPoints={segment.upper}
                       lowerPoints={segment.lower}
                       color={bandColor}
@@ -301,7 +307,11 @@ export function LineChart({
       {xLabels && xLabels.length > 0 ? (
         <View className="mt-2 flex-row justify-between gap-2">
           {xLabels.map((label, index) => (
-            <Text key={`${index}-${label}`} size="xs" className="text-muted-foreground">
+            <Text
+              key={getMappingKey(`${index}-${label}`, index)}
+              size="xs"
+              className="text-muted-foreground"
+            >
               {label}
             </Text>
           ))}

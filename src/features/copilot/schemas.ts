@@ -1,80 +1,233 @@
 import { z } from 'zod';
 
-const points = z.array(z.number().nonnegative()).min(2);
-const metric = z.enum(['energy', 'money']);
-const deviceCost = z.object({
-  id: z.string(),
-  name: z.string(),
-  cost: z.number().nonnegative(),
-  estimated: z.boolean(),
-});
-const route = z.enum([
-  '/bill',
-  '/money',
-  '/stats',
-  '/stats/peers',
-  '/stats/standby',
-  '/plan',
-  '/alerts',
-]);
+// Reply and SSE shapes from the FastAPI copilot service.
 
-export const widgetSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('kpi'), metric, value: z.number().nonnegative() }),
-  z.object({ kind: z.literal('donut'), rows: z.array(deviceCost).min(1) }),
-  z.object({ kind: z.literal('area'), points }),
-  z.object({ kind: z.literal('combo'), points, previous: points }),
-  z.object({ kind: z.literal('table'), rows: z.array(deviceCost).min(1) }),
+/** Data tiering (hồ sơ §4.2): every answer says how its figures were obtained. */
+const DataTierSchema = z.enum(['measured', 'document', 'estimated', 'inferred']);
+
+const StepSchema = z.object({
+  /** The backend tool behind the step (absent on answers stored before it was sent). */
+  tool: z.string().optional(),
+  label: z.string(),
+  detail: z.string(),
+});
+type Step = z.infer<typeof StepSchema>;
+
+/** A citation: an http(s) page or one of the app's own paths, nothing a link could run. */
+const SourceSchema = z.object({
+  title: z.string(),
+  url: z.string().regex(/^(https?:\/\/|\/(?!\/))/),
+});
+
+/** Charts under an answer, built by the backend from the tools' results (never written by the model). */
+const WidgetSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('devices'),
-    rows: z.array(deviceCost).min(1),
-    total: z.number().positive(),
+    slices: z.array(z.object({ id: z.string(), label: z.string(), value: z.number() })),
+  }),
+  z.object({
+    kind: z.literal('compare'),
+    period: z.enum(['week', 'cycle']),
+    /** `key` is the current period's day (yyyy-mm-dd); `previous` the same day of the period before. */
+    data: z.array(z.object({ key: z.string(), current: z.number(), previous: z.number() })),
   }),
   z.object({
     kind: z.literal('forecast'),
-    cost: z.number(),
-    tier: z.number().int(),
-    date: z.iso.date(),
+    used: z.number(),
+    /** The next tier's start, or the top of the current one; null in the last tier. */
+    limit: z.number().nullable(),
+    kwh: z.number(),
+    vnd: z.number(),
   }),
-  z.object({ kind: z.literal('compare'), current: z.number(), previous: z.number().positive() }),
+  z.object({
+    kind: z.literal('weather'),
+    temp: z.number(),
+    feels: z.number(),
+    humidity: z.number(),
+  }),
+  /** Up to three of the device advice; `id` (`<deviceId>.<key>`) is the plan page's `?add=`. Older plans (a 14-day trial) no longer parse and drop. */
+  z.object({
+    kind: z.literal('plan'),
+    actions: z.array(
+      z.object({
+        id: z.string(),
+        key: z.string(),
+        device: z.string(),
+        params: z.record(z.string(), z.number()),
+        kwh: z.number(),
+        vnd: z.number(),
+      }),
+    ),
+    kwh: z.number(),
+    /** Each action's saving summed; the plan page prices them together. */
+    vnd: z.number(),
+  }),
   z.object({
     kind: z.literal('peers'),
-    deltaPct: z.number(),
-    groupSize: z.number().int().positive(),
+    you: z.number(),
+    median: z.number(),
+    days: z.number(),
+    homes: z.number(),
   }),
-  z.object({ kind: z.literal('plan'), saved: z.number(), target: z.number().positive() }),
-  z.object({ kind: z.literal('standby'), dailyKwh: z.number().nonnegative() }),
+  z.object({
+    kind: z.literal('standby'),
+    watts: z.array(z.number()),
+    kwh: z.number(),
+    vnd: z.number().nullable(),
+  }),
+  z.object({
+    kind: z.literal('links'),
+    links: z.array(
+      z.object({
+        key: z.enum(['devices', 'bill', 'statistics', 'settings']),
+        href: z.string(),
+      }),
+    ),
+  }),
+  /** A text2sql result: drawn as `type`, or a table (`columns`, `rows`) when it cannot be drawn as is. */
+  z.object({
+    kind: z.literal('chart'),
+    type: z.enum(['line', 'area', 'bar', 'donut', 'kpi', 'table']),
+    title: z.string().nullable(),
+    labels: z.array(z.string()),
+    series: z.array(
+      z.object({
+        label: z.string(),
+        unit: z.string().nullable(),
+        values: z.array(z.number().nullable()),
+      }),
+    ),
+    columns: z.array(z.string()),
+    rows: z.array(z.array(z.union([z.string(), z.number(), z.null()]))),
+  }),
+  /** An alert Wappi just saved; its card links to the row on the alerts page. `ends_at` stays ISO. */
   z.object({
     kind: z.literal('watch'),
-    items: z.array(z.object({ id: z.string(), label: z.string() })),
-  }),
-  z.object({ kind: z.literal('weather'), temp: z.number(), feels: z.number() }),
-  z.object({ kind: z.literal('links'), routes: z.array(route).min(1) }),
-]);
-export type Widget = z.infer<typeof widgetSchema>;
-
-const messageSchema = z.object({
-  id: z.string(),
-  role: z.enum(['user', 'assistant']),
-  text: z.string(),
-  widgets: z.array(widgetSchema),
-  at: z.iso.datetime(),
-  feedback: z.enum(['up', 'down']).nullable(),
-  feedbackDetails: z
-    .object({
-      reason: z.enum(['incorrect', 'unclear', 'other']),
-      includeConversation: z.boolean(),
-    })
-    .optional(),
-});
-export type Message = z.infer<typeof messageSchema>;
-
-export const conversationsSchema = z.array(
-  z.object({
     id: z.string(),
-    title: z.string(),
-    pinned: z.boolean(),
-    updatedAt: z.iso.datetime(),
-    messages: z.array(messageSchema),
+    label: z.string(),
+    op: z.enum(['gt', 'lt']),
+    threshold: z.number(),
+    unit: z.string(),
+    value: z.number().nullable(),
+    ends_at: z.iso.datetime({ offset: true }),
+  }),
+]);
+export type Widget = z.infer<typeof WidgetSchema>;
+
+/** Widgets one by one: one the client cannot read is dropped, never the whole answer. */
+const WidgetsSchema = z.array(z.unknown()).transform((items) =>
+  items.flatMap((item) => {
+    const parsed = WidgetSchema.safeParse(item);
+    if (parsed.success) return [parsed.data];
+    return [];
   }),
 );
-export type Conversation = z.infer<typeof conversationsSchema>[number];
+
+/** What left WattPrint for one answer: party and data ids, and how fine the home's figures were. */
+const SentSchema = z.object({
+  parties: z.array(z.string()),
+  data: z.array(z.string()),
+  detail: z.enum(['daily', 'hourly']).nullable(),
+});
+
+const ReplySchema = z.object({
+  intent: z.string(),
+  tier: DataTierSchema,
+  steps: z.array(StepSchema),
+  /** The read-only query behind the figures (text2sql), shown for transparency. */
+  sql: z.string().nullable(),
+  /** The answer; `[n]` cites `sources[n - 1]`. */
+  text: z.string(),
+  sources: z.array(SourceSchema),
+  widgets: WidgetsSchema,
+  followUps: z.array(z.string()),
+  /** Absent on answers stored before the backend recorded it. */
+  sent: SentSchema.nullish(),
+});
+export type Reply = z.infer<typeof ReplySchema>;
+
+const timestamp = z.iso.datetime({ offset: true }).transform((v) => Date.parse(v));
+
+export const conversationSummaryReadSchema = z.object({
+  id: z.string(),
+  title: z.string().nullable(),
+  pinned: z.boolean(),
+  updated_at: timestamp,
+});
+
+export const conversationReadSchema = conversationSummaryReadSchema.extend({
+  messages: z.array(
+    z.object({
+      id: z.string(),
+      role: z.enum(['user', 'assistant']),
+      content: z.string(),
+      reply: ReplySchema.nullable(),
+      feedback: z.enum(['up', 'down']).nullable(),
+      created_at: timestamp,
+    }),
+  ),
+});
+
+/** POST /copilot/chat's server-sent events. */
+export const chatEventSchema = z.discriminatedUnion('event', [
+  z.object({
+    event: z.literal('meta'),
+    data: z.object({ conversation_id: z.string(), message_id: z.string() }),
+  }),
+  z.object({ event: z.literal('step'), data: StepSchema }),
+  z.object({ event: z.literal('token'), data: z.object({ text: z.string() }) }),
+  z.object({
+    event: z.literal('done'),
+    data: z.object({ message_id: z.string(), reply: ReplySchema }),
+  }),
+  z.object({
+    event: z.literal('error'),
+    data: z.object({
+      code: z.string(),
+      message: z.string(),
+      reply: ReplySchema.nullable(),
+    }),
+  }),
+]);
+export type ChatEvent = z.infer<typeof chatEventSchema>;
+
+export type Rating = 'up' | 'down' | null;
+export type UserMessage = { id: string; role: 'user'; text: string };
+export type AssistantMessage = {
+  id: string;
+  role: 'assistant';
+  phase: 'thinking' | 'working' | 'streaming' | 'done' | 'stopped' | 'error';
+  text: string;
+  steps: Step[];
+  reply?: Reply;
+  feedback: Rating;
+  error?: string;
+};
+export type Message = UserMessage | AssistantMessage;
+
+export type Conversation = {
+  id: string;
+  title: string | null;
+  pinned: boolean;
+  updatedAt: number;
+};
+
+export function toConversation(read: z.infer<typeof conversationSummaryReadSchema>): Conversation {
+  return { id: read.id, title: read.title, pinned: read.pinned, updatedAt: read.updated_at };
+}
+
+export function toMessages(read: z.infer<typeof conversationReadSchema>): Message[] {
+  return read.messages.map((message) =>
+    message.role === 'user'
+      ? { id: message.id, role: 'user', text: message.content }
+      : {
+          id: message.id,
+          role: 'assistant',
+          phase: 'done',
+          text: message.content,
+          steps: message.reply?.steps ?? [],
+          reply: message.reply ?? undefined,
+          feedback: message.feedback,
+        },
+  );
+}

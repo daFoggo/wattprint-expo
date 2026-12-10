@@ -1,20 +1,21 @@
-import { queryOptions } from '@tanstack/react-query';
+import { queryOptions, skipToken } from '@tanstack/react-query';
 
-import { mockResponse } from '@/lib/mock';
-
-import { conversations } from './mock-data';
+import { fetchConversations, fetchMessages } from './api';
 
 export const copilotKeys = {
-  conversations: () => ['copilot', 'conversations'] as const,
-  reply: () => ['copilot', 'reply'] as const,
-  threadReply: (id: string) => [...copilotKeys.reply(), id] as const,
+  conversations: (homeId: string) => ['copilot', homeId, 'conversations'] as const,
+  messages: (homeId: string) => ['copilot', homeId, 'messages'] as const,
+  thread: (homeId: string, id: string | null) => [...copilotKeys.messages(homeId), id] as const,
 };
 
-export const conversationsQuery = () =>
+export const conversationsQuery = (homeId: string) =>
   queryOptions({
-    queryKey: copilotKeys.conversations(),
-    queryFn: () => mockResponse((scenario) => (scenario === 'empty' ? [] : conversations)),
-    // Mock sends and edits only live in the per-session query cache.
-    staleTime: Infinity,
-    gcTime: Infinity,
+    queryKey: copilotKeys.conversations(homeId),
+    queryFn: ({ signal }) => fetchConversations(signal),
+  });
+
+export const messagesQuery = (homeId: string, id: string | null) =>
+  queryOptions({
+    queryKey: copilotKeys.thread(homeId, id),
+    queryFn: id === null ? skipToken : ({ signal }) => fetchMessages(id, signal),
   });

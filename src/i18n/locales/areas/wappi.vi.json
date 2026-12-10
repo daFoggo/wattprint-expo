@@ -1,5 +1,5 @@
 {
-  "greeting": "Hỏi gì về nhà mình cũng được.",
+  "greeting": "Hỏi mình bất cứ điều gì về điện nhà bạn.",
   "new": "Hội thoại mới",
   "composer": "Hỏi Wappi…",
   "send": "Gửi",
@@ -7,10 +7,13 @@
   "cancel": "Huỷ",
   "save": "Lưu",
   "suggest": {
-    "devices": "Thiết bị nào tốn nhất kỳ này?",
-    "plan": "Làm sao bớt?",
-    "compare": "So với kỳ trước?",
-    "forecast": "Có sang bậc không?"
+    "devices": "Thiết bị nào tốn điện nhất?",
+    "bill": "Vì sao tiền điện kỳ này cao hơn kỳ trước?",
+    "forecast": "Cuối kỳ mình sẽ trả bao nhiêu?",
+    "weather": "Hôm nay nóng, dùng điện thế nào cho hợp lý?",
+    "plan": "Lập giúp mình kế hoạch tiết kiệm",
+    "peers": "So sánh nhà mình với các hộ khác",
+    "standby": "Điện nền là gì, nhà mình có cao không?"
   },
   "history": {
     "title": "Lịch sử hội thoại",
@@ -20,68 +23,157 @@
     "pin": "Ghim hội thoại",
     "unpin": "Bỏ ghim hội thoại",
     "delete": "Xoá hội thoại",
-    "deleted": "Đã xoá hội thoại",
-    "undo": "Hoàn tác"
+    "untitled": "Hội thoại chưa đặt tên",
+    "deleteAll": "Xoá tất cả hội thoại",
+    "deleteBody": "Hội thoại và các tin nhắn sẽ bị xoá vĩnh viễn.",
+    "deleteAllBody": "Tất cả hội thoại Wappi của bạn trong nhà này sẽ bị xoá vĩnh viễn.",
+    "confirmDelete": "Xoá"
   },
   "consent": {
-    "title": "Bật Wappi?",
-    "data": "Gửi câu hỏi và dữ liệu điện của nhà.",
-    "recipient": "Bên nhận: Wappi. Bản mẫu không gửi dữ liệu.",
+    "title": "Cho Wappi xem số liệu nhà?",
+    "data": "Để trả lời, Wappi gửi câu hỏi, hội thoại và số liệu điện liên quan của nhà bạn đến dịch vụ AI bên ngoài.",
     "accept": "Đồng ý",
-    "decline": "Không"
+    "decline": "Để sau"
   },
   "feedback": {
     "good": "Hữu ích",
     "bad": "Chưa hữu ích",
-    "incorrect": "Sai số liệu",
-    "unclear": "Khó hiểu",
-    "other": "Khác",
-    "share": "Chia sẻ hội thoại",
+    "share": "Gửi kèm nội dung câu hỏi và câu trả lời cho người bảo trì",
     "send": "Gửi đánh giá"
   },
+  "clipboard": {
+    "copy": "Chép câu trả lời",
+    "copied": "Đã chép câu trả lời",
+    "failed": "Không chép được câu trả lời"
+  },
   "source": {
-    "title": "Nguồn câu trả lời",
-    "query": "Câu hỏi",
-    "records": "Dữ liệu đã dùng",
-    "none": "Không dùng dữ liệu của nhà",
-    "local": "Dữ liệu gửi ra: không có trong bản mẫu."
+    "title": "Nguồn"
   },
   "reply": {
-    "kpi": "Điện dùng kỳ này",
-    "donut": "Tiền theo thiết bị",
-    "area": "Điện theo ngày",
-    "combo": "So điện theo ngày",
-    "table": "Bảng tiền thiết bị",
-    "devices": "Thiết bị tốn nhất",
+    "devices": "Điện theo thiết bị",
     "forecast": "Dự kiến cuối kỳ",
-    "compare": "So điện dùng với kỳ trước",
+    "compare": "So sánh mức dùng",
     "peers": "So với hộ tương tự",
     "plan": "Kế hoạch tiết kiệm",
     "standby": "Điện chờ",
-    "watch": "Đang theo dõi",
+    "watch": "Theo dõi",
     "weather": "Thời tiết ở nhà",
     "links": "Xem thêm về nhà mình",
-    "fallback": "Thử hỏi về thiết bị, tiền điện hoặc cách tiết kiệm."
+    "chart": "Kết quả truy vấn"
   },
   "widget": {
-    "other": "Còn lại",
+    "otherDevices_one": "{{count}} thiết bị khác",
+    "otherDevices_other": "{{count}} thiết bị khác",
     "kwh": "{{value}} kWh",
-    "share": "{{value}} tiền kỳ này.",
-    "tier": "Sang bậc {{tier}} từ {{date}}.",
-    "vsPrevious": "so với kỳ trước",
-    "previous": "Kỳ trước",
-    "current": "Kỳ này",
-    "group": "{{count}} hộ tương tự",
-    "perDay": "/ ngày",
-    "feels": "Cảm giác {{value}}°C"
+    "feels": "Cảm giác {{value}}°C",
+    "comparison": {
+      "week": "Tuần này và tuần trước",
+      "cycle": "Kỳ này và kỳ trước"
+    },
+    "tierLimit": "Ngưỡng bậc {{value}}",
+    "humidity": "Độ ẩm {{value}}%",
+    "planAction": "{{device}} · tiết kiệm khoảng {{saving}}",
+    "peerGroup": "{{homes}} hộ tương tự trong {{days}} ngày",
+    "home": "Nhà bạn",
+    "typical": "Trung vị",
+    "you": "Nhà bạn dùng {{value}}",
+    "median": "Mức trung vị {{value}}",
+    "active": "Đang theo dõi",
+    "ended": "Đã kết thúc",
+    "gt": "Báo khi trên {{value}}",
+    "lt": "Báo khi dưới {{value}}",
+    "watchValue": "Hiện tại {{value}}",
+    "until": "Theo dõi đến {{date}}"
   },
   "links": {
     "bill": "Hoá đơn",
-    "money": "Tiền điện",
-    "stats": "Thống kê",
-    "stats_peers": "Hộ tương tự",
-    "stats_standby": "Điện chờ",
     "plan": "Kế hoạch",
-    "alerts": "Cảnh báo"
+    "alerts": "Cảnh báo",
+    "devices": "Thiết bị",
+    "statistics": "Thống kê",
+    "settings": "Cài đặt",
+    "peers": "Hộ tương tự",
+    "standby": "Điện chờ"
+  },
+  "privacy": {
+    "labels": {
+      "email": "[email]",
+      "card": "[số thẻ]",
+      "id": "[số giấy tờ]",
+      "phone": "[số điện thoại]",
+      "account": "[số tài khoản]"
+    },
+    "blocked": "Câu hỏi có thông tin cá nhân. Xoá rồi gửi."
+  },
+  "sent": {
+    "title": "Dữ liệu đã gửi ra ngoài",
+    "to": "Gửi tới",
+    "data": "Gồm",
+    "detail": "Mức chi tiết",
+    "levels": {
+      "daily": "Số liệu theo ngày",
+      "hourly": "Số liệu theo giờ"
+    },
+    "parties": {
+      "openrouter": "OpenRouter (ngoài Việt Nam)",
+      "openweather": "OpenWeather",
+      "telegram": "Telegram",
+      "smtp": "Máy chủ email",
+      "former": "Nhà cung cấp cũ"
+    },
+    "kinds": {
+      "question": "câu hỏi",
+      "conversation": "cuộc trò chuyện",
+      "toolResults": "kết quả tra cứu",
+      "homeNumbers": "số liệu của nhà",
+      "voiceRecording": "bản ghi giọng nói",
+      "answerText": "chữ của câu trả lời",
+      "provinceLocation": "vị trí tỉnh của nhà",
+      "rating": "đánh giá",
+      "answer": "câu trả lời",
+      "emailAddress": "địa chỉ email",
+      "alert": "cảnh báo",
+      "weeklySummary": "tóm tắt tuần"
+    },
+    "count_one": "Đã gửi {{count}} mục ra ngoài",
+    "count_other": "Đã gửi {{count}} mục ra ngoài"
+  },
+  "stop": "Dừng trả lời",
+  "stopped": "Đã dừng trả lời",
+  "close": "Đóng",
+  "retry": "Gửi lại",
+  "sql": "Xem truy vấn",
+  "offline": "Đang ngoại tuyến. Kết nối lại để hỏi Wappi.",
+  "noHome": "Hãy thiết lập nhà để dùng Wappi.",
+  "steps": {
+    "title": "Các bước",
+    "count_one": "{{count}} bước",
+    "count_other": "{{count}} bước"
+  },
+  "errors": {
+    "network": "Mất kết nối. Phần đã trả lời vẫn còn ở đây.",
+    "other": "Wappi chưa trả lời xong.",
+    "copilot_unavailable": "Wappi đang bận. Hãy thử lại sau.",
+    "copilot_rate_limited": "Bạn đã hỏi quá nhiều. Hãy thử lại sau vài phút.",
+    "conversation_not_found": "Hội thoại này không còn nữa.",
+    "consent_required": "Cho phép Wappi xem số liệu nhà để gửi câu hỏi này.",
+    "history": "Chưa tải lại được hội thoại.",
+    "consent": "Chưa kiểm tra được quyền Wappi. Hãy thử gửi lại.",
+    "write": "Chưa lưu được thay đổi. Hãy thử lại.",
+    "link": "Chưa mở được nguồn này.",
+    "watches": "Chưa tải lại được trạng thái theo dõi."
+  },
+  "tiers": {
+    "measured": "Đo được",
+    "document": "Tài liệu",
+    "estimated": "Ước tính",
+    "inferred": "Suy luận"
+  },
+  "advice": {
+    "fewer_runs": "Giảm số lượt chạy",
+    "heater_setpoint": "Giảm nhiệt độ đặt của bình nóng lạnh",
+    "heater_earlier_off": "Tắt bình nóng lạnh sớm hơn",
+    "kettle_fill": "Đun ít nước hơn trong ấm",
+    "fridge_check": "Kiểm tra gioăng tủ lạnh"
   }
 }

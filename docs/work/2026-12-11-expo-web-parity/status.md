@@ -30,3 +30,5 @@ application-default login` (ghi trong D4).
 - Emulator (khách demo, stack local, Metro 11094 với env localhost) đã mở được Đang dùng, Tiền, Dự kiến, Thống kê và 4 màn con, Thiết bị, chi tiết, Cảnh báo; sáng và tối. Còn: luồng ghi bằng chủ nhà (mật khẩu demo ở docs/course/README.md).
 - GĐ 3 commit `ad7fb66` (R1 + R2 ship, 1100 test; trên emulator đã kiểm đã xem, phản hồi, thêm và huỷ theo dõi bằng tài khoản test `wp.emulator.test@example.test`, thành viên `daily` của nhà mẫu). GĐ 5 đang chạy (brief-gd5.md), base review `ad7fb66`.
 - GĐ 5 R1: should 2, minor 5; đang sửa (brief-gd5-fix.md). Snapshot R1 `fb044a924e37475251ad5d5302d1670de6468c84`.
+- GĐ 5 commit `2cec8eb` (R2 ship, 1156 test; emulator: tạo, xem, dừng kế hoạch chạy). GĐ 6 đang chạy (brief-gd6.md), base review `2cec8eb`. Còn: 7, 3b, 8.
+- GĐ 6 (Wappi chữ) xong, review đạt; emulator: SSE thật, đồng ý, widget, nguồn, lịch sử, chặn số điện thoại, chép, sáng và tối. App native đã build lại cho expo-clipboard. Tiếp: GĐ 7 (brief-gd7.md), rồi 3b, 8.

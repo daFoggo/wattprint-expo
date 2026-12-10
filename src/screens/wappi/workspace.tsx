@@ -1,53 +1,96 @@
-import { useQuery } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { FlashList, type FlashListRef, type ListRenderItem } from '@shopify/flash-list';
+import { onlineManager, useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Keyboard,
-  KeyboardAvoidingView,
-  ScrollView,
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Linking, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Banner } from '@/components/banner';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Headline } from '@/components/headline';
 import { RoundIconButton } from '@/components/round-icon-button';
-import { ScreenHeader } from '@/components/screen-header';
-import { Button, ButtonIcon, ButtonText } from '@/components/ui/button';
-import { AddIcon, ArrowUpIcon, ClockIcon, Icon } from '@/components/ui/icon';
+import { Heading } from '@/components/ui/heading';
+import { ErrorState } from '@/components/states/error-state';
+import { LoadingState } from '@/components/states/loading-state';
+import { OfflineState } from '@/components/states/offline-state';
+import { Button, ButtonIcon, ButtonSpinner, ButtonText } from '@/components/ui/button';
+import { AddIcon, ArrowUpIcon, ClockIcon, CloseIcon, Icon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
+import { watchesQuery } from '@/features/alerts/queries';
+import { isWatched } from '@/features/alerts/schemas';
 import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
 import { useChat } from '@/features/copilot/hooks/use-chat';
-import { demoQuestionId } from '@/features/copilot/mock-data';
+import { useConversationActions } from '@/features/copilot/hooks/use-conversation-actions';
+import { redact, type PersonalKind } from '@/features/copilot/privacy';
+import { conversationsQuery } from '@/features/copilot/queries';
 import { suggestions } from '@/features/copilot/replies';
-import type { Conversation, Message } from '@/features/copilot/schemas';
+import type { AssistantMessage, Conversation, Message, Rating } from '@/features/copilot/schemas';
+import { widgetHref } from '@/features/copilot/widget-links';
+import type { Home } from '@/features/household/schemas';
 import { useSetConsent } from '@/features/privacy/hooks/use-privacy-actions';
 import { consentsQuery } from '@/features/privacy/queries';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
-import { SettingsAvatarButton } from '@/screens/app-header';
 
-import { AnswerCard, ChatBubble } from './chat-thread';
+import { AnswerCard, ChatBubble, type AnswerSheet } from './chat-thread';
 import { ConversationSheet, WappiSheet } from './conversation-sheet';
 import { FeedbackSheet } from './feedback-sheet';
-import { useConversationHistory } from './use-conversation-history';
 
 type Sheet =
   | { kind: 'history' }
-  | { kind: 'consent'; question: string }
-  | { kind: 'feedback' | 'source'; answer: Message };
+  | { kind: 'consent'; question: string; retry: boolean }
+  | { kind: AnswerSheet; answer: AssistantMessage };
 
-export function WappiWorkspace({ conversations }: { conversations: Conversation[] }) {
-  const { t } = useTranslation();
-  const thread = useConversationHistory(conversations);
-  const { messages, send, isReplying } = useChat(thread.id);
+const messageKey = (message: Message) => message.id;
+const messageType = (message: Message) => message.role;
+const maintainPosition = { autoscrollToBottomThreshold: 0.15, startRenderingFromBottom: true };
+const subscribeOnline = (notify: () => void) => onlineManager.subscribe(notify);
+const isOnline = () => onlineManager.isOnline();
+const personalKinds = ['email', 'card', 'id', 'phone', 'account'] as const;
+
+export function WappiWorkspace({ home }: { home: Home }) {
+  const { t, i18n } = useTranslation();
+  const [id, setId] = useState<string | null>(null);
+  const [listKey, setListKey] = useState(0);
+  const chat = useChat(home.id, id, setId);
+  const actions = useConversationActions(home.id);
   const [draft, setDraft] = useState('');
   const [sheet, setSheet] = useState<Sheet>();
-  // The real consent (PUT /users/me/consents/wappi), the same one Privacy shows.
+  const [deleteTarget, setDeleteTarget] = useState<Conversation | 'all'>();
+  const history = useQuery({
+    ...conversationsQuery(home.id),
+    enabled: sheet?.kind === 'history' || Boolean(deleteTarget),
+  });
+  const hasWatch = chat.messages.some(
+    (message) =>
+      message.role === 'assistant' &&
+      message.reply?.widgets.some((widget) => widget.kind === 'watch'),
+  );
+  const watches = useQuery({ ...watchesQuery(home.id), enabled: hasWatch });
+  const ended = useMemo(
+    () => new Set(watches.data?.filter((watch) => !isWatched(watch)).map((watch) => watch.id)),
+    [watches.data],
+  );
   const consents = useQuery(consentsQuery());
   const grant = useSetConsent();
-  const wappiGranted = consents.data?.some((c) => c.purpose === 'wappi' && c.granted) ?? false;
-  const scroll = useRef<ScrollViewInstance>(null);
+  const wappiGranted = consents.data?.some(
+    (consent) => consent.purpose === 'wappi' && consent.granted,
+  );
+  const scroll = useRef<FlashListRef<Message>>(null);
   const tabBarInset = useTabBarInset();
+  const { top } = useSafeAreaInsets();
+  const online = useSyncExternalStore(subscribeOnline, isOnline);
+  const lang = i18n.resolvedLanguage === 'vi' ? 'vi' : 'en';
+  const labels = Object.fromEntries(
+    personalKinds.map((kind) => [kind, t(`wappi.privacy.labels.${kind}`)]),
+  ) as Record<PersonalKind, string>;
+  const privateDraft = redact(draft, labels).found.length > 0;
+  const cannotSend =
+    !online ||
+    consents.isPending ||
+    chat.isReplying ||
+    (id !== null && chat.messages.length === 0 && !chat.detail.data);
   const close = () => setSheet(undefined);
 
   function show(next: Sheet) {
@@ -55,182 +98,311 @@ export function WappiWorkspace({ conversations }: { conversations: Conversation[
     setSheet(next);
   }
 
-  function sendQuestion(value: string) {
-    const question = value.trim();
-    if (!question || isReplying || consents.isPending) return;
-    // Unknown consent is not "not granted": retry the read instead of asking again.
-    if (consents.isError) {
-      void consents.refetch();
-      return;
+  function openThread(next: string | null) {
+    if (next !== id || next === null) {
+      chat.clear();
+      setId(next);
+      setListKey((key) => key + 1);
+      setDraft('');
     }
-    if (!wappiGranted) {
-      show({ kind: 'consent', question });
-      return;
-    }
-    send(question);
-    setDraft('');
+    close();
   }
 
-  const orderedSuggestions = messages.length
-    ? [...suggestions.slice(1), suggestions[0]]
-    : suggestions;
-  const composer = t('wappi.composer');
+  function send(question: string, retry: boolean) {
+    void chat.send(question, lang, retry);
+    setDraft('');
+    void scroll.current?.scrollToEnd({ animated: false });
+  }
+
+  async function sendQuestion(value: string, retry = false, renewConsent = false) {
+    const question = value.trim();
+    if (!question || question.length > 2000 || cannotSend) return;
+    if (redact(question, labels).found.length) {
+      setDraft(question);
+      return;
+    }
+    if (renewConsent || (consents.isError && !consents.data)) {
+      const current = await consents.refetch();
+      if (current.isError) return;
+      if (current.data?.some((consent) => consent.purpose === 'wappi' && consent.granted)) {
+        send(question, retry);
+        return;
+      }
+    } else if (wappiGranted) {
+      send(question, retry);
+      return;
+    }
+    grant.reset();
+    show({ kind: 'consent', question, retry });
+  }
+
+  const { mutate: submitRating, reset: resetRating } = actions.rate;
+  const { updateRating } = chat;
+  const rate = useCallback(
+    (messageId: string, value: Rating, share = false) => {
+      submitRating(
+        { id: messageId, value, share },
+        {
+          onSuccess: () => {
+            updateRating(messageId, value);
+            if (value === 'down') setSheet(undefined);
+          },
+        },
+      );
+    },
+    [submitRating, updateRating],
+  );
+  const openAnswer = useCallback(
+    (kind: AnswerSheet, answer: AssistantMessage) => {
+      if (kind === 'feedback') resetRating();
+      Keyboard.dismiss();
+      setSheet({ kind, answer });
+    },
+    [resetRating],
+  );
+
+  const renderItem: ListRenderItem<Message> = ({ item, index }) => (
+    <View className="px-4 pb-2">
+      {item.role === 'user' ? (
+        <ChatBubble message={item} />
+      ) : (
+        <AnswerCard
+          message={item}
+          open={openAnswer}
+          feedback={rate}
+          retry={
+            index === chat.messages.length - 1 && chat.failedQuestion && online
+              ? () =>
+                  void sendQuestion(
+                    chat.failedQuestion ?? '',
+                    true,
+                    item.error === 'consent_required',
+                  )
+              : undefined
+          }
+          followUp={
+            index === chat.messages.length - 1 && !cannotSend
+              ? (text) => void sendQuestion(text)
+              : undefined
+          }
+          ended={ended}
+          daily={home.detail === 'daily'}
+          ratingPending={actions.rate.isPending || !online}
+        />
+      )}
+    </View>
+  );
 
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1">
+    <KeyboardAvoidingView testID="wappi-screen" behavior="padding" className="bg-background flex-1">
       <View className="px-4">
-        <ScreenHeader
-          title={t('tabs.wappi')}
-          action={
-            <View className="flex-row items-center">
-              <RoundIconButton
-                accessibilityLabel={t('wappi.new')}
-                onPress={() => {
-                  thread.newThread();
-                  setDraft('');
-                }}
-              >
-                <Icon as={AddIcon} size="lg" />
-              </RoundIconButton>
-              <RoundIconButton
-                accessibilityLabel={t('wappi.history.title')}
-                onPress={() => show({ kind: 'history' })}
-              >
-                <Icon as={ClockIcon} size="lg" />
-              </RoundIconButton>
-              <SettingsAvatarButton />
-            </View>
-          }
-        />
+        <View
+          className="flex-row items-center justify-between gap-2 pb-2"
+          style={{ paddingTop: top }}
+        >
+          <RoundIconButton
+            accessibilityLabel={t('wappi.history.title')}
+            disabled={chat.isReplying}
+            onPress={() => {
+              actions.edit.reset();
+              actions.remove.reset();
+              show({ kind: 'history' });
+            }}
+          >
+            <Icon as={ClockIcon} size="lg" />
+          </RoundIconButton>
+          <Heading size="lg" accessibilityRole="header">
+            {t('tabs.wappi')}
+          </Heading>
+          <RoundIconButton
+            accessibilityLabel={t('wappi.new')}
+            onPress={() => {
+              if (chat.isReplying) chat.stop();
+              openThread(null);
+            }}
+          >
+            <Icon as={AddIcon} size="lg" />
+          </RoundIconButton>
+        </View>
+        {!online ? <Banner tone="info">{t('wappi.offline')}</Banner> : null}
+        {chat.detail.isError && chat.messages.length > 0 ? (
+          <Banner tone="error">{t('wappi.errors.history')}</Banner>
+        ) : null}
+        {hasWatch && watches.isError ? (
+          <Banner tone="error">{t('wappi.errors.watches')}</Banner>
+        ) : null}
+        {consents.isError && !consents.data ? (
+          <Banner tone="error">{t('wappi.errors.consent')}</Banner>
+        ) : null}
+        {actions.rate.isError && sheet?.kind !== 'feedback' ? (
+          <Banner tone="error">{t('wappi.errors.write')}</Banner>
+        ) : null}
       </View>
-      <ScrollView
-        key={thread.id}
-        ref={scroll}
-        className="flex-1"
-        keyboardShouldPersistTaps="handled"
-        onContentSizeChange={() => {
-          // A frame later: on Android the native view still clamps to the old height here.
-          if (messages.length > 2 || isReplying)
-            requestAnimationFrame(() => scroll.current?.scrollToEnd({ animated: false }));
-        }}
-      >
-        <View className="gap-2 px-4 pt-2 pb-3">
-          <View className="items-center gap-1 pb-2">
+      <View className="flex-1">
+        {id !== null && chat.messages.length === 0 && chat.detail.isPending ? (
+          chat.detail.fetchStatus === 'paused' ? (
+            <OfflineState />
+          ) : (
+            <LoadingState />
+          )
+        ) : id !== null && chat.messages.length === 0 && chat.detail.isError ? (
+          <ErrorState error={chat.detail.error} onRetry={() => void chat.detail.refetch()} />
+        ) : chat.messages.length === 0 ? (
+          <View className="flex-1 items-center justify-center gap-2 px-4">
             <WappiAvatar state="playful" size={96} />
             <Headline>{t('wappi.greeting')}</Headline>
           </View>
-          {messages.map((message) =>
-            message.role === 'user' ? (
-              <ChatBubble key={message.id} message={message} />
-            ) : (
-              <AnswerCard
-                key={message.id}
-                message={message}
-                openSource={() => show({ kind: 'source', answer: message })}
-                feedback={{
-                  up: () =>
-                    thread.updateMessage(message.id, (current) => ({
-                      ...current,
-                      feedback: 'up',
-                      feedbackDetails: undefined,
-                    })),
-                  down: () => show({ kind: 'feedback', answer: message }),
-                }}
-              />
-            ),
-          )}
-          {isReplying ? (
-            <Text size="sm" className="text-muted-foreground" accessibilityLiveRegion="polite">
-              {t('wappi.replying')}
-            </Text>
-          ) : null}
-        </View>
-      </ScrollView>
-      {/* The floating tab bar (Android) sits under the composer, so the dock clears it. */}
+        ) : (
+          <FlashList
+            key={listKey}
+            ref={scroll}
+            data={chat.messages}
+            keyExtractor={messageKey}
+            getItemType={messageType}
+            renderItem={renderItem}
+            maintainVisibleContentPosition={maintainPosition}
+            keyboardShouldPersistTaps="handled"
+          />
+        )}
+      </View>
+
       <View className="gap-1 pb-2" style={{ marginBottom: tabBarInset }}>
-        <ScrollView
-          horizontal
-          keyboardShouldPersistTaps="handled"
-          showsHorizontalScrollIndicator={false}
-          className="grow-0"
-        >
-          <View className="flex-row gap-2 px-4">
-            {orderedSuggestions.map(({ kind }) => {
-              const label = t(`wappi.suggest.${kind}`);
-              return (
-                <Button
-                  key={kind}
-                  size="sm"
-                  variant="outline"
-                  isDisabled={isReplying}
-                  onPress={() => sendQuestion(label)}
-                >
-                  <ButtonText>{label}</ButtonText>
-                </Button>
-              );
-            })}
+        {privateDraft ? (
+          <View className="px-4">
+            <Banner tone="warning">{t('wappi.privacy.blocked')}</Banner>
           </View>
-        </ScrollView>
+        ) : null}
+        {chat.messages.length === 0 ? (
+          <ScrollView
+            horizontal
+            keyboardShouldPersistTaps="handled"
+            showsHorizontalScrollIndicator={false}
+            className="grow-0"
+          >
+            <View className="flex-row gap-2 px-4">
+              {suggestions.map((kind) => {
+                const question = t(`wappi.suggest.${kind}`);
+                return (
+                  <Button
+                    key={kind}
+                    size="sm"
+                    variant="outline"
+                    isDisabled={cannotSend}
+                    onPress={() => void sendQuestion(question)}
+                  >
+                    <ButtonText>{question}</ButtonText>
+                  </Button>
+                );
+              })}
+            </View>
+          </ScrollView>
+        ) : null}
         <View className="flex-row items-center gap-2 px-4">
           <View className="flex-1">
-            <Input>
+            <Input isDisabled={!online}>
               <InputField
-                aria-label={composer}
-                placeholder={composer}
+                aria-label={t('wappi.composer')}
+                placeholder={t('wappi.composer')}
                 value={draft}
                 onChangeText={setDraft}
+                maxLength={2000}
                 returnKeyType="send"
-                onSubmitEditing={() => sendQuestion(draft)}
+                onSubmitEditing={() => void sendQuestion(draft)}
               />
             </Input>
           </View>
-          <Button
-            size="icon"
-            accessibilityLabel={t('wappi.send')}
-            isDisabled={!draft.trim() || isReplying}
-            onPress={() => sendQuestion(draft)}
-          >
-            <ButtonIcon as={ArrowUpIcon} />
-          </Button>
+          {chat.isReplying ? (
+            <Button size="icon" accessibilityLabel={t('wappi.stop')} onPress={chat.stop}>
+              <ButtonIcon as={CloseIcon} />
+            </Button>
+          ) : (
+            <Button
+              size="icon"
+              accessibilityLabel={t('wappi.send')}
+              isDisabled={!draft.trim() || privateDraft || cannotSend}
+              onPress={() => void sendQuestion(draft)}
+            >
+              <ButtonIcon as={ArrowUpIcon} />
+            </Button>
+          )}
         </View>
       </View>
 
       {sheet?.kind === 'history' ? (
         <ConversationSheet
-          conversations={conversations}
+          conversations={history.data}
+          loading={history.isLoading}
+          paused={history.fetchStatus === 'paused'}
+          error={history.error}
+          reload={() => void history.refetch()}
           close={close}
-          open={(id) => {
-            thread.open(id);
-            setDraft('');
-            close();
+          open={openThread}
+          busy={actions.edit.isPending || actions.remove.isPending || !online}
+          failed={actions.edit.isError || actions.remove.isError}
+          edit={{
+            rename: (id, title, onSuccess) =>
+              actions.edit.mutate({ id, patch: { title } }, { onSuccess }),
+            pin: (id, pinned) => actions.edit.mutate({ id, patch: { pinned } }),
+            remove: (target) => {
+              close();
+              setDeleteTarget(target);
+            },
           }}
-          edit={thread.edit}
-          undo={thread.undo}
         />
       ) : null}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title={t(deleteTarget === 'all' ? 'wappi.history.deleteAll' : 'wappi.history.delete')}
+        body={t(
+          deleteTarget === 'all' ? 'wappi.history.deleteAllBody' : 'wappi.history.deleteBody',
+        )}
+        confirmLabel={t('wappi.history.confirmDelete')}
+        cancelLabel={t('wappi.cancel')}
+        tone="danger"
+        busy={actions.remove.isPending}
+        onCancel={() => {
+          setDeleteTarget(undefined);
+          show({ kind: 'history' });
+        }}
+        onConfirm={() => {
+          if (!deleteTarget) return;
+          const target = deleteTarget === 'all' ? undefined : deleteTarget.id;
+          actions.remove.mutate(target, {
+            onSuccess: () => {
+              if (target === undefined || target === id) openThread(null);
+              setDeleteTarget(undefined);
+              show({ kind: 'history' });
+            },
+            onError: () => {
+              setDeleteTarget(undefined);
+              show({ kind: 'history' });
+            },
+          });
+        }}
+      />
       {sheet?.kind === 'consent' ? (
         <WappiSheet title={t('wappi.consent.title')} close={close}>
           <Text>{t('wappi.consent.data')}</Text>
-          <Text>{t('wappi.consent.recipient')}</Text>
+          {grant.isError ? <Banner tone="error">{t('wappi.errors.write')}</Banner> : null}
           <View className="flex-row justify-end gap-2">
-            <Button variant="outline" onPress={close}>
+            <Button variant="ghost" onPress={close} isDisabled={grant.isPending}>
               <ButtonText>{t('wappi.consent.decline')}</ButtonText>
             </Button>
             <Button
-              isDisabled={grant.isPending}
-              onPress={() =>
+              isDisabled={grant.isPending || !online}
+              onPress={() => {
                 grant.mutate(
                   { purpose: 'wappi', granted: true },
                   {
                     onSuccess: () => {
-                      send(sheet.question);
-                      setDraft('');
+                      send(sheet.question, sheet.retry);
                       close();
                     },
                   },
-                )
-              }
+                );
+              }}
             >
+              {grant.isPending ? <ButtonSpinner /> : null}
               <ButtonText>{t('wappi.consent.accept')}</ButtonText>
             </Button>
           </View>
@@ -238,49 +410,114 @@ export function WappiWorkspace({ conversations }: { conversations: Conversation[
       ) : null}
       {sheet?.kind === 'feedback' ? (
         <FeedbackSheet
-          initial={sheet.answer.feedbackDetails}
           close={close}
-          submit={(feedbackDetails) => {
-            thread.updateMessage(sheet.answer.id, (current) => ({
-              ...current,
-              feedback: 'down',
-              feedbackDetails,
-            }));
-            close();
-          }}
+          pending={actions.rate.isPending || !online}
+          failed={actions.rate.isError}
+          submit={(share) => rate(sheet.answer.id, 'down', share)}
         />
       ) : null}
-      {sheet?.kind === 'source' ? (
-        <SourceSheet messages={messages} answer={sheet.answer} close={close} />
+      {sheet && 'answer' in sheet && sheet.kind !== 'feedback' ? (
+        <AnswerDetails kind={sheet.kind} answer={sheet.answer} close={close} />
       ) : null}
     </KeyboardAvoidingView>
   );
 }
 
-function SourceSheet({
-  messages,
+function AnswerDetails({
+  kind,
   answer,
   close,
 }: {
-  messages: Message[];
-  answer: Message;
+  kind: Exclude<AnswerSheet, 'feedback'>;
+  answer: AssistantMessage;
   close: () => void;
 }) {
-  const { t } = useTranslation();
-  const question = messages[messages.findIndex(({ id }) => id === answer.id) - 1];
+  const { t, i18n } = useTranslation();
+  const [failed, setFailed] = useState(false);
+  const { reply } = answer;
+  const title = {
+    source: 'wappi.source.title',
+    steps: 'wappi.steps.title',
+    sql: 'wappi.sql',
+    sent: 'wappi.sent.title',
+  }[kind];
+  const ids = (group: 'parties' | 'kinds', values: string[]) =>
+    values
+      .map((id) => {
+        const key = `wappi.sent.${group}.${id.replace(/ (\w)/g, (_, letter: string) => letter.toUpperCase())}`;
+        return i18n.exists(key)
+          ? t(key)
+          : group === 'parties'
+            ? t('wappi.sent.parties.former')
+            : id;
+      })
+      .join(', ');
+
   return (
-    <WappiSheet title={t('wappi.source.title')} close={close}>
-      <Text bold>{t('wappi.source.query')}</Text>
-      {question ? (
-        <Text selectable>{question.id === demoQuestionId ? t(question.text) : question.text}</Text>
+    <WappiSheet title={t(title)} close={close}>
+      {kind === 'steps'
+        ? answer.steps.map((step, index) => (
+            <View key={index}>
+              <Text bold>{step.label}</Text>
+              <Text selectable>{step.detail}</Text>
+            </View>
+          ))
+        : null}
+      {kind === 'source'
+        ? reply?.sources.map(({ title, url }, index) => {
+            const internal = widgetHref(url);
+            const external = /^https?:\/\//i.test(url);
+            return internal || external ? (
+              <Button
+                key={index}
+                size="sm"
+                variant="outline"
+                onPress={() => {
+                  if (internal) {
+                    close();
+                    router.push(internal);
+                  } else void Linking.openURL(url).catch(() => setFailed(true));
+                }}
+              >
+                <ButtonText>
+                  {index + 1}. {title}
+                </ButtonText>
+              </Button>
+            ) : (
+              <Text key={index} selectable>
+                {index + 1}. {title}
+              </Text>
+            );
+          })
+        : null}
+      {failed ? <Banner tone="error">{t('wappi.errors.link')}</Banner> : null}
+      {kind === 'sql' ? (
+        <Text className="font-mono" selectable>
+          {reply?.sql}
+        </Text>
       ) : null}
-      <Text bold>{t('wappi.source.records')}</Text>
-      {answer.widgets.length ? (
-        answer.widgets.map(({ kind }) => <Text key={kind}>{t(`wappi.reply.${kind}`)}</Text>)
-      ) : (
-        <Text>{t('wappi.source.none')}</Text>
-      )}
-      <Text>{t('wappi.source.local')}</Text>
+      {kind === 'sent' && reply?.sent ? (
+        <>
+          {reply.sent.parties.length ? (
+            <>
+              <Text bold>{t('wappi.sent.to')}</Text>
+              <Text>{ids('parties', reply.sent.parties)}</Text>
+            </>
+          ) : null}
+          {reply.sent.data.length ? (
+            <>
+              <Text bold>{t('wappi.sent.data')}</Text>
+              <Text>{ids('kinds', reply.sent.data)}</Text>
+            </>
+          ) : null}
+          {reply.sent.detail ? (
+            <>
+              <Text bold>{t('wappi.sent.detail')}</Text>
+              <Text>{t(`wappi.sent.levels.${reply.sent.detail}`)}</Text>
+            </>
+          ) : null}
+        </>
+      ) : null}
     </WappiSheet>
   );
 }

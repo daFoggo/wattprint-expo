@@ -1,3 +1,4 @@
+import { useMappingHelper } from '@shopify/flash-list';
 import { View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
@@ -20,6 +21,7 @@ export type BarChartProps = {
 };
 
 export function BarChart({ bars, accessibilityLabel, variant = 'default', target }: BarChartProps) {
+  const { getMappingKey } = useMappingHelper();
   const chartBars = bars.filter(({ value }) => Number.isFinite(value));
   const barMax = Math.max(0, ...chartBars.map(({ value }) => value));
   if (barMax === 0) return null;
@@ -37,11 +39,11 @@ export function BarChart({ bars, accessibilityLabel, variant = 'default', target
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
       <View className={`relative h-32 flex-row items-end ${gap}`}>
-        {chartBars.map(({ key, value, projected, current, used }) => {
+        {chartBars.map(({ key, value, projected, current, used }, index) => {
           const overTarget = finiteTarget !== undefined && value > finiteTarget;
           return (
             <View
-              key={key}
+              key={getMappingKey(key, index)}
               testID={`bar-${key}`}
               className={`flex-1 ${chartBars.length > 12 ? 'rounded-sm' : 'rounded-lg'} ${
                 projected
@@ -84,7 +86,7 @@ export function BarChart({ bars, accessibilityLabel, variant = 'default', target
         <View className={`mt-2 flex-row ${gap}`}>
           {labelBars.map(({ key, label, current }, index) => (
             <Text
-              key={key}
+              key={getMappingKey(key, index)}
               size="xs"
               bold={current}
               numberOfLines={1}

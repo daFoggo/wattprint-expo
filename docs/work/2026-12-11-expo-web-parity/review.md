@@ -76,3 +76,6 @@ GĐ 3 R2 (scoped, Opus): ship, 16/16 đã sửa, minor=1 (lỗi hợp đồng b�
 
 GĐ 5 R1 (Opus): should=2 minor=5. R2 (scoped): ship, 9/9 đã sửa, minor=1 (kéo tải lại báo lỗi khi mô hình dự báo hỏng), đã sửa. Base `ad7fb66`, snapshot R1 `fb044a9`.
 Ruling: nút lập kế hoạch rời màn Đang dùng theo ux.md §2; lối vào nằm ở thẻ dự kiến tab Tiền điện.
+
+GĐ 6 R1 (Opus): must=2 should=2 minor=5. R2 (scoped, Opus): ship, 9/9 đã sửa, minor=1 (lát "Khác" bằng 0 còn trong chú giải), đã sửa kèm test. Base `2cec8eb`, snapshot R1 `399a793`.
+Emulator: sheet thiếu lề, donut lặp màu, bàn phím che ô nhập đã sửa và kiểm lại.

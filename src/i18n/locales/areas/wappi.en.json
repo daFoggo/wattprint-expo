@@ -1,5 +1,5 @@
 {
-  "greeting": "Ask me anything about your home.",
+  "greeting": "Ask me anything about your home's electricity.",
   "new": "New conversation",
   "composer": "Ask Wappi…",
   "send": "Send",
@@ -7,10 +7,13 @@
   "cancel": "Cancel",
   "save": "Save",
   "suggest": {
-    "devices": "Which device cost the most?",
-    "plan": "How can I save?",
-    "compare": "Compared with last cycle?",
-    "forecast": "Will I reach the next tier?"
+    "devices": "Which device uses the most power?",
+    "bill": "Why is this cycle's bill higher than the last?",
+    "forecast": "How much will I pay at the cycle's end?",
+    "weather": "It's hot today. How should I use power?",
+    "plan": "Make me a savings plan",
+    "peers": "Compare my home with others",
+    "standby": "What is background load, and is mine high?"
   },
   "history": {
     "title": "Conversation history",
@@ -20,68 +23,157 @@
     "pin": "Pin conversation",
     "unpin": "Unpin conversation",
     "delete": "Delete conversation",
-    "deleted": "Conversation deleted",
-    "undo": "Undo"
+    "untitled": "Untitled conversation",
+    "deleteAll": "Delete all conversations",
+    "deleteBody": "This conversation and its messages will be permanently deleted.",
+    "deleteAllBody": "All your Wappi conversations in this home will be permanently deleted.",
+    "confirmDelete": "Delete"
   },
   "consent": {
-    "title": "Enable Wappi?",
-    "data": "Shares your question and household energy data.",
-    "recipient": "Recipient: Wappi. This demo sends no data.",
+    "title": "Let Wappi use your home data?",
+    "data": "To answer, Wappi sends your question, conversation and relevant home energy figures to an external AI service.",
     "accept": "Allow",
-    "decline": "Decline"
+    "decline": "Later"
   },
   "feedback": {
     "good": "Helpful",
     "bad": "Not helpful",
-    "incorrect": "Incorrect",
-    "unclear": "Unclear",
-    "other": "Other",
-    "share": "Include conversation",
+    "share": "Also send the question and answer to the maintainers",
     "send": "Send feedback"
   },
+  "clipboard": {
+    "copy": "Copy answer",
+    "copied": "Answer copied",
+    "failed": "Could not copy the answer"
+  },
   "source": {
-    "title": "Answer sources",
-    "query": "Question",
-    "records": "Records used",
-    "none": "No household records used",
-    "local": "External data sent: none in this demo."
+    "title": "Sources"
   },
   "reply": {
-    "kpi": "Usage this cycle",
-    "donut": "Cost breakdown",
-    "area": "Daily usage trend",
-    "combo": "Daily comparison",
-    "table": "Device costs",
-    "devices": "Highest device costs",
+    "devices": "Electricity by device",
     "forecast": "End-of-cycle forecast",
-    "compare": "Usage compared with last cycle",
+    "compare": "Usage comparison",
     "peers": "Compared with similar homes",
     "plan": "Savings plan",
     "standby": "Standby usage",
-    "watch": "Current watches",
+    "watch": "Watch",
     "weather": "Weather at home",
     "links": "Explore your home",
-    "fallback": "Try asking about devices, electricity costs, or savings."
+    "chart": "Query results"
   },
   "widget": {
-    "other": "Other devices",
+    "otherDevices_one": "{{count}} other device",
+    "otherDevices_other": "{{count}} other devices",
     "kwh": "{{value}} kWh",
-    "share": "{{value}} of this cycle’s cost.",
-    "tier": "Tier {{tier}} from {{date}}.",
-    "vsPrevious": "vs. last cycle",
-    "previous": "Last cycle",
-    "current": "This cycle",
-    "group": "{{count}} similar homes",
-    "perDay": "/ day",
-    "feels": "Feels like {{value}}°C"
+    "feels": "Feels like {{value}}°C",
+    "comparison": {
+      "week": "This week and last week",
+      "cycle": "This cycle and last cycle"
+    },
+    "tierLimit": "Tier threshold {{value}}",
+    "humidity": "Humidity {{value}}%",
+    "planAction": "{{device}} · save about {{saving}}",
+    "peerGroup": "{{homes}} similar homes over {{days}} days",
+    "home": "Your home",
+    "typical": "Median",
+    "you": "Your home used {{value}}",
+    "median": "Median home used {{value}}",
+    "active": "Watching",
+    "ended": "Ended",
+    "gt": "Alert above {{value}}",
+    "lt": "Alert below {{value}}",
+    "watchValue": "Current value {{value}}",
+    "until": "Watching until {{date}}"
   },
   "links": {
     "bill": "Bill",
-    "money": "Electricity costs",
-    "stats": "Usage",
-    "stats_peers": "Similar homes",
-    "stats_standby": "Standby",
     "plan": "Savings plan",
-    "alerts": "Alerts"
+    "alerts": "Alerts",
+    "devices": "Devices",
+    "statistics": "Statistics",
+    "settings": "Settings",
+    "peers": "Similar homes",
+    "standby": "Standby"
+  },
+  "privacy": {
+    "labels": {
+      "email": "[email]",
+      "card": "[card number]",
+      "id": "[ID number]",
+      "phone": "[phone number]",
+      "account": "[account number]"
+    },
+    "blocked": "Your question contains personal information. Remove it before sending."
+  },
+  "sent": {
+    "title": "Data sent outside WattPrint",
+    "to": "Sent to",
+    "data": "Included",
+    "detail": "Level of detail",
+    "levels": {
+      "daily": "Daily figures",
+      "hourly": "Hourly figures"
+    },
+    "parties": {
+      "openrouter": "OpenRouter (outside Vietnam)",
+      "openweather": "OpenWeather",
+      "telegram": "Telegram",
+      "smtp": "Email server",
+      "former": "Former provider"
+    },
+    "kinds": {
+      "question": "question",
+      "conversation": "conversation",
+      "toolResults": "lookup results",
+      "homeNumbers": "your home's figures",
+      "voiceRecording": "voice recording",
+      "answerText": "answer text",
+      "provinceLocation": "your home's province",
+      "rating": "rating",
+      "answer": "answer",
+      "emailAddress": "email address",
+      "alert": "alert",
+      "weeklySummary": "weekly summary"
+    },
+    "count_one": "Sent {{count}} item outside WattPrint",
+    "count_other": "Sent {{count}} items outside WattPrint"
+  },
+  "stop": "Stop reply",
+  "stopped": "Reply stopped",
+  "close": "Close",
+  "retry": "Send again",
+  "sql": "View query",
+  "offline": "You're offline. Reconnect to ask Wappi.",
+  "noHome": "Set up a home to use Wappi.",
+  "steps": {
+    "title": "Steps",
+    "count_one": "{{count}} step",
+    "count_other": "{{count}} steps"
+  },
+  "errors": {
+    "network": "Connection lost. The reply so far is still here.",
+    "other": "Wappi couldn't finish this reply.",
+    "copilot_unavailable": "Wappi is temporarily unavailable.",
+    "copilot_rate_limited": "Too many questions. Try again in a few minutes.",
+    "conversation_not_found": "This conversation is no longer available.",
+    "consent_required": "Allow Wappi to use your home data to send this question.",
+    "history": "Couldn't refresh conversations.",
+    "consent": "Couldn't check Wappi permission. Try sending again.",
+    "write": "Couldn't save this change. Try again.",
+    "link": "Couldn't open this source.",
+    "watches": "Couldn't refresh watch statuses."
+  },
+  "tiers": {
+    "measured": "Measured",
+    "document": "Documented",
+    "estimated": "Estimated",
+    "inferred": "Inferred"
+  },
+  "advice": {
+    "fewer_runs": "Reduce runs",
+    "heater_setpoint": "Lower the heater setpoint",
+    "heater_earlier_off": "Turn the heater off earlier",
+    "kettle_fill": "Heat less water in the kettle",
+    "fridge_check": "Check the fridge seal"
   }
 }

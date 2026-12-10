@@ -1,55 +1,48 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import * as Clipboard from 'expo-clipboard';
+import { Platform } from 'react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import { conversationsQuery } from '@/features/copilot/queries';
-import { replyTo, suggestions } from '@/features/copilot/replies';
+import * as widgets from '@/features/copilot/components/widget-view';
+import { conversationsQuery, messagesQuery } from '@/features/copilot/queries';
 import { home, viewerHome } from '@/features/household/mock-data';
 import { homeQuery } from '@/features/household/queries';
 import { consentsQuery } from '@/features/privacy/queries';
 import { i18n } from '@/i18n';
-import { apiClient } from '@/lib/session';
 import labels from '@/i18n/locales/areas/wappi.en.json';
-import { useMockScenarioStore } from '@/stores/mock-scenario-store';
+import { apiClient } from '@/lib/session';
+import { useSnackbarStore } from '@/stores/snackbar-store';
 
 import { Wappi } from './index';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
-jest.mock('expo-router', () => ({ Link: 'Link' }));
+jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn(), stream: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('@/hooks/use-tab-bar-inset', () => ({ useTabBarInset: () => 84 }));
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }));
+
+const question = 'How much will I pay this cycle?';
 
 beforeEach(async () => {
   await i18n.changeLanguage('en');
-  useMockScenarioStore.setState({ scenario: 'normal' });
-  jest.mocked(apiClient.request).mockResolvedValue({ purpose: 'wappi', granted: true });
+  jest.clearAllMocks();
 });
 
-async function openWappi(
-  options: { withHistory?: boolean; viewer?: boolean; consentsLoading?: boolean } = {},
-) {
+afterEach(() => useSnackbarStore.getState().hide());
+
+async function openWappi({ viewer = false, granted = false, hasHistory = false } = {}) {
+  const selectedHome = viewer ? viewerHome : home;
   const client = new QueryClient({
     defaultOptions: {
-      queries: { staleTime: Infinity, gcTime: Infinity },
+      queries: { staleTime: Infinity, gcTime: Infinity, retry: false },
       mutations: { gcTime: Infinity },
     },
   });
-  client.setQueryData(homeQuery().queryKey, options.viewer ? viewerHome : home);
-  if (!options.consentsLoading) {
-    client.setQueryData(consentsQuery().queryKey, [{ purpose: 'wappi', granted: false }]);
-  }
+  client.setQueryData(homeQuery().queryKey, selectedHome);
+  client.setQueryData(consentsQuery().queryKey, [{ purpose: 'wappi', granted }]);
   client.setQueryData(
-    conversationsQuery().queryKey,
-    options.withHistory
-      ? [
-          {
-            id: 'one',
-            title: 'First thread',
-            pinned: false,
-            updatedAt: '2026-12-05T12:00:00Z',
-            messages: [replyTo(suggestions[0].en)],
-          },
-        ]
-      : [],
+    conversationsQuery(selectedHome.id).queryKey,
+    hasHistory ? [{ id: 'thread', title: 'Our bill', pinned: false, updatedAt: 1 }] : [],
   );
   await render(
     <QueryClientProvider client={client}>
@@ -62,93 +55,307 @@ async function openWappi(
 }
 
 async function press(name: string) {
-  await fireEvent.press(screen.getByRole('button', { name }));
+  await act(async () => {
+    await fireEvent.press(screen.getByRole('button', { name }));
+  });
 }
 
-test('waits for consent, keeps a declined draft, and replies after 800 ms', async () => {
-  jest.useFakeTimers();
-  try {
-    const client = await openWappi();
-    await fireEvent.changeText(screen.getByLabelText(labels.composer), suggestions[0].en);
-    await press(labels.send);
-    expect(screen.getByText(labels.consent.title)).toBeTruthy();
-    expect(client.getQueryData(conversationsQuery().queryKey)).toEqual([]);
-
-    await press(labels.consent.decline);
-    expect(screen.getByLabelText(labels.composer).props.value).toBe(suggestions[0].en);
-    await press(labels.send);
-    await press(labels.consent.accept);
-    expect(apiClient.request).toHaveBeenCalledWith(
-      '/users/me/consents/wappi',
-      expect.objectContaining({ method: 'PUT', body: { granted: true } }),
-    );
-    expect(screen.queryByTestId('widget-devices')).toBeNull();
-    await act(() => jest.advanceTimersByTimeAsync(799));
-    expect(screen.queryByTestId('widget-devices')).toBeNull();
-    await act(() => jest.advanceTimersByTimeAsync(1));
-    expect(await screen.findByTestId('widget-devices')).toBeTruthy();
-  } finally {
-    jest.useRealTimers();
-  }
-});
-
-test('does not ask for consent again while the consents are still loading', async () => {
-  jest.mocked(apiClient.request).mockReturnValue(new Promise(() => {}));
-  await openWappi({ consentsLoading: true });
-  await fireEvent.changeText(screen.getByLabelText(labels.composer), suggestions[0].en);
-  await press(labels.send);
-  expect(screen.queryByText(labels.consent.title)).toBeNull();
-  expect(screen.getByLabelText(labels.composer).props.value).toBe(suggestions[0].en);
-});
-
-test('restores a deleted conversation within 5 seconds, then expires a later deletion', async () => {
-  jest.useFakeTimers();
-  try {
-    const client = await openWappi({ withHistory: true });
-    await press(labels.history.title);
-    await press(labels.history.delete);
-    await act(() => jest.advanceTimersByTimeAsync(0));
-    expect(screen.queryByText('First thread')).toBeNull();
-    await act(() => jest.advanceTimersByTimeAsync(4999));
-    await press(labels.history.undo);
-    await act(() => jest.advanceTimersByTimeAsync(0));
-    expect(screen.getByText('First thread')).toBeTruthy();
-    await press(labels.history.delete);
-    await act(() => jest.advanceTimersByTimeAsync(5000));
-    expect(screen.queryByRole('button', { name: labels.history.undo })).toBeNull();
-    expect(client.getQueryData(conversationsQuery().queryKey)).toEqual([]);
-  } finally {
-    jest.useRealTimers();
-  }
-});
-
-test('shows suggestions and a send action without a microphone', async () => {
-  await openWappi();
-  expect(screen.getByRole('button', { name: labels.send })).toBeTruthy();
-  expect(screen.getByRole('button', { name: suggestions[0].en })).toBeTruthy();
-  expect(screen.queryByRole('button', { name: /microphone|voice/i })).toBeNull();
-});
-
-test('lets demo guests ask Wappi (07-NV-01)', async () => {
-  await openWappi({ withHistory: true, viewer: true });
-  expect(screen.getByRole('button', { name: labels.send })).toBeTruthy();
-  expect(screen.getByLabelText(labels.composer)).toBeTruthy();
-});
-
-test('keeps the no-home state clear of the floating tab bar', async () => {
-  const client = new QueryClient({
-    defaultOptions: {
-      queries: { staleTime: Infinity, gcTime: Infinity },
-      mutations: { gcTime: Infinity },
+function streamEvents(events: [string, unknown][], keepOpen = false) {
+  let source!: ReadableStreamDefaultController<Uint8Array>;
+  const encode = (name: string, data: unknown) =>
+    new TextEncoder().encode(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`);
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      source = controller;
+      for (const [name, data] of events) controller.enqueue(encode(name, data));
+      if (!keepOpen) controller.close();
     },
   });
-  client.setQueryData(homeQuery().queryKey, null);
-  await render(
-    <QueryClientProvider client={client}>
-      <GluestackUIProvider>
-        <Wappi />
-      </GluestackUIProvider>
-    </QueryClientProvider>,
+  jest.mocked(apiClient.stream).mockResolvedValueOnce({
+    body,
+    headers: new Headers({ 'Content-Type': 'text/event-stream' }),
+  } as Awaited<ReturnType<typeof apiClient.stream>>);
+  return {
+    push: (name: string, data: unknown) => source.enqueue(encode(name, data)),
+    close: () => source.close(),
+  };
+}
+
+function streamPartial() {
+  streamEvents([['token', { text: 'The current bill' }]]);
+}
+
+test('keeps the composer above the Android keyboard', async () => {
+  const os = jest.replaceProperty(Platform, 'OS', 'android');
+  try {
+    await openWappi();
+    expect(screen.getByTestId('wappi-screen')).toHaveStyle({ paddingBottom: 0 });
+  } finally {
+    os.restore();
+  }
+});
+
+test('keeps the draft after declining, then sends only after granting consent', async () => {
+  jest.mocked(apiClient.request).mockResolvedValue({ purpose: 'wappi', granted: true });
+  streamPartial();
+  await openWappi();
+  await fireEvent.changeText(screen.getByLabelText(labels.composer), question);
+  await press(labels.send);
+  expect(apiClient.stream).not.toHaveBeenCalled();
+  await press(labels.consent.decline);
+  expect(screen.getByLabelText(labels.composer).props.value).toBe(question);
+  await press(labels.send);
+  await press(labels.consent.accept);
+  await waitFor(() =>
+    expect(apiClient.stream).toHaveBeenCalledWith(
+      '/copilot/chat',
+      expect.objectContaining({
+        body: { question, conversation_id: null, lang: 'en' },
+      }),
+    ),
   );
-  expect(screen.getByTestId('wappi-screen')).toHaveStyle({ paddingBottom: 84 });
+});
+
+test('a demo guest can send and keeps partial text when the stream drops', async () => {
+  streamPartial();
+  await openWappi({ viewer: true, granted: true });
+  await fireEvent.changeText(screen.getByLabelText(labels.composer), question);
+  await press(labels.send);
+  expect(await screen.findByText('The current bill')).toBeTruthy();
+  expect(await screen.findByText(labels.errors.network)).toBeTruthy();
+  streamPartial();
+  await press(labels.retry);
+  expect(apiClient.stream).toHaveBeenCalledTimes(2);
+});
+
+test('blocks personal details before asking for consent or sending chat', async () => {
+  await openWappi();
+  await fireEvent.changeText(
+    screen.getByLabelText(labels.composer),
+    'Email me at house@example.com',
+  );
+  expect(screen.getByText(labels.privacy.blocked)).toBeTruthy();
+  expect(screen.getByRole('button', { name: labels.send })).toBeDisabled();
+  await fireEvent(screen.getByLabelText(labels.composer), 'submitEditing');
+  expect(apiClient.stream).not.toHaveBeenCalled();
+  expect(screen.queryByText(labels.consent.title)).toBeNull();
+});
+
+test('requires confirmation before sending the delete-all request', async () => {
+  jest.mocked(apiClient.request).mockResolvedValue(undefined);
+  await openWappi({ hasHistory: true });
+  await press(labels.history.title);
+  await press(labels.history.deleteAll);
+  expect(apiClient.request).not.toHaveBeenCalledWith(
+    '/copilot/conversations',
+    expect.objectContaining({ method: 'DELETE' }),
+  );
+  await press(labels.history.confirmDelete);
+  await waitFor(() =>
+    expect(apiClient.request).toHaveBeenCalledWith(
+      '/copilot/conversations',
+      expect.objectContaining({ method: 'DELETE' }),
+    ),
+  );
+});
+
+function useServerThread() {
+  const reply = {
+    intent: 'usage',
+    tier: 'measured',
+    text: 'The bill is higher this cycle.',
+    steps: [],
+    sql: null,
+    sources: [],
+    widgets: [{ kind: 'weather', temp: 27, feels: 29, humidity: 65 }],
+    followUps: [],
+  };
+  const at = '2026-12-05T12:00:00Z';
+  const user = (id: string, content: string) => ({
+    role: 'user',
+    id,
+    content,
+    reply: null,
+    feedback: null,
+    created_at: at,
+  });
+  const assistant = (id: string, content: string) => ({
+    role: 'assistant',
+    id,
+    content,
+    reply: { ...reply, text: content },
+    feedback: null,
+    created_at: at,
+  });
+  const messages = [user('question', question), assistant('answer', reply.text)];
+  jest.mocked(apiClient.request).mockImplementation(async (path, options) => {
+    if (path === '/copilot/conversations/thread')
+      return options.schema.parse({
+        id: 'thread',
+        title: null,
+        pinned: false,
+        updated_at: at,
+        messages,
+      });
+    if (path === '/copilot/messages/answer/feedback') return undefined;
+    throw new Error('Unexpected API request');
+  });
+  streamEvents([
+    ['meta', { conversation_id: 'thread', message_id: 'answer' }],
+    ['done', { message_id: 'answer', reply }],
+  ]);
+  return { reply, messages, user, assistant };
+}
+
+async function sendQuestion(text: string) {
+  await fireEvent.changeText(screen.getByLabelText(labels.composer), text);
+  await press(labels.send);
+}
+
+test('uses server IDs and toggles an earlier rating after a stream error', async () => {
+  const { reply } = useServerThread();
+  const client = await openWappi({ granted: true });
+  await sendQuestion(question);
+  expect(await screen.findByText(reply.text)).toBeTruthy();
+  await waitFor(() =>
+    expect(client.getQueryData(messagesQuery(home.id, 'thread').queryKey)).toBeDefined(),
+  );
+  const next = 'How can I save?';
+  streamPartial();
+  await sendQuestion(next);
+  expect(await screen.findByText(labels.errors.network)).toBeTruthy();
+  expect(apiClient.stream).toHaveBeenLastCalledWith(
+    '/copilot/chat',
+    expect.objectContaining({
+      body: { question: next, conversation_id: 'thread', lang: 'en' },
+    }),
+  );
+  await press(labels.feedback.good);
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: labels.feedback.good, selected: true })).toBeTruthy(),
+  );
+  expect(apiClient.request).toHaveBeenLastCalledWith(
+    '/copilot/messages/answer/feedback',
+    expect.objectContaining({ method: 'PUT', body: { value: 'up', share_content: false } }),
+  );
+  await press(labels.feedback.good);
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: labels.feedback.good, selected: false }),
+    ).toBeTruthy(),
+  );
+  expect(apiClient.request).toHaveBeenLastCalledWith(
+    '/copilot/messages/answer/feedback',
+    expect.objectContaining({ method: 'PUT', body: { value: null, share_content: false } }),
+  );
+});
+
+test('keeps a stopped reply in sequence when the next turn refetches from the server', async () => {
+  const { messages, user, assistant, reply } = useServerThread();
+  const client = await openWappi({ granted: true });
+  await sendQuestion(question);
+  expect(await screen.findByText(reply.text)).toBeTruthy();
+  await waitFor(() =>
+    expect(client.getQueryData(messagesQuery(home.id, 'thread').queryKey)).toBeDefined(),
+  );
+  const repeated = 'How can I save?';
+  messages.push(user('stopped-question', repeated));
+  const stopped = streamEvents(
+    [
+      ['meta', { conversation_id: 'thread', message_id: 'stopped-answer' }],
+      ['token', { text: 'A partial reply' }],
+    ],
+    true,
+  );
+  await sendQuestion(repeated);
+  expect(await screen.findByText('A partial reply')).toBeTruthy();
+  await press(labels.stop);
+  stopped.close();
+  expect(await screen.findByText(labels.stopped)).toBeTruthy();
+  await waitFor(() =>
+    expect(client.getQueryData(messagesQuery(home.id, 'thread').queryKey)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: 'stopped-question' })]),
+    ),
+  );
+  expect(screen.getAllByText(repeated)).toHaveLength(1);
+
+  messages.push(user('next-question', repeated), assistant('next-answer', 'Try this instead.'));
+  streamEvents([
+    ['meta', { conversation_id: 'thread', message_id: 'next-answer' }],
+    ['done', { message_id: 'next-answer', reply: { ...reply, text: 'Try this instead.' } }],
+  ]);
+  await sendQuestion(repeated);
+  await waitFor(() =>
+    expect(client.getQueryData(messagesQuery(home.id, 'thread').queryKey)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: 'next-answer' })]),
+    ),
+  );
+  expect(screen.getAllByText(repeated)).toHaveLength(2);
+  expect(screen.getAllByText('A partial reply')).toHaveLength(1);
+  expect(screen.getAllByText('Try this instead.')).toHaveLength(1);
+});
+
+test('does not rerender an earlier widget when a token arrives', async () => {
+  const widget = jest.spyOn(widgets, 'WidgetView');
+  try {
+    const { reply } = useServerThread();
+    const client = await openWappi({ granted: true });
+    await sendQuestion(question);
+    expect(await screen.findByText(reply.text)).toBeTruthy();
+    await waitFor(() =>
+      expect(client.getQueryData(messagesQuery(home.id, 'thread').queryKey)).toBeDefined(),
+    );
+    const pending = streamEvents([['token', { text: 'One' }]], true);
+    await sendQuestion('What now?');
+    expect(await screen.findByText('One')).toBeTruthy();
+    expect(widget).toHaveBeenCalled();
+    widget.mockClear();
+    await act(async () => pending.push('token', { text: ' more token' }));
+    expect(await screen.findByText('One more token')).toBeTruthy();
+    expect(widget).not.toHaveBeenCalled();
+    await act(async () => pending.close());
+  } finally {
+    widget.mockRestore();
+  }
+});
+
+test.each([
+  [true, 'Answer copied'],
+  [false, 'Could not copy the answer'],
+])('reports the clipboard result (%s) in the snackbar', async (copied, confirmation) => {
+  const { reply } = useServerThread();
+  jest.mocked(Clipboard.setStringAsync).mockResolvedValueOnce(copied);
+  await openWappi({ granted: true });
+  await sendQuestion(question);
+  expect(await screen.findByText(reply.text)).toBeTruthy();
+  await press('Copy answer');
+  expect(Clipboard.setStringAsync).toHaveBeenCalledWith(reply.text);
+  expect(useSnackbarStore.getState().message).toBe(confirmation);
+});
+
+test('aborts the open stream when the home changes', async () => {
+  jest.useFakeTimers();
+  try {
+    jest.mocked(apiClient.stream).mockImplementationOnce(
+      (_path, options) =>
+        new Promise((_, reject) => {
+          options?.signal?.addEventListener('abort', () =>
+            reject(new DOMException('Aborted', 'AbortError')),
+          );
+        }),
+    );
+    const client = await openWappi({ granted: true });
+    await fireEvent.changeText(screen.getByLabelText(labels.composer), question);
+    await press(labels.send);
+    const signal = jest.mocked(apiClient.stream).mock.calls[0][1]?.signal;
+    expect(signal?.aborted).toBe(false);
+    await act(async () => {
+      client.setQueryData(homeQuery().queryKey, () => ({ ...home, id: 'other-home' }));
+      await jest.advanceTimersByTimeAsync(1);
+    });
+    expect(signal?.aborted).toBe(true);
+    expect(screen.queryByText(question)).toBeNull();
+  } finally {
+    jest.useRealTimers();
+  }
 });

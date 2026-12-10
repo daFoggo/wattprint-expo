@@ -1,243 +1,263 @@
-import { Link, type Href } from 'expo-router';
+import { useMappingHelper } from '@shopify/flash-list';
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { BarChart } from '@/components/bar-chart';
-import { Headline, HeadlineEm } from '@/components/headline';
+import { LineChart } from '@/components/line-chart';
+import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonText } from '@/components/ui/button';
-import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
+import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
+
 import type { Widget } from '@/features/copilot/schemas';
-import { formatMoneyShort, formatNumber } from '@/lib/format';
+import { widgetHref } from '@/features/copilot/widget-links';
 
-import { Donut, UsagePlot } from './widget-charts';
+import { Donut, QueryChart, type DonutItem } from './widget-charts';
 
-function AmountBar({
-  value,
-  estimated,
-  label,
+const ends = (labels: string[]) =>
+  labels.length > 1 ? [labels[0], labels[labels.length - 1]] : labels;
+
+const isUnassigned = (label: string) => label === 'Khác' || label === 'Other';
+
+export function WidgetView({
+  widget,
+  ended,
+  daily,
 }: {
-  value: number;
-  estimated: boolean;
-  label: string;
+  widget: Widget;
+  ended?: boolean;
+  daily?: boolean;
 }) {
-  return estimated ? (
-    <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={label}
-      className="bg-muted h-2 rounded-full"
-    >
-      <View
-        className="border-primary-strong h-full border-2 border-dashed"
-        style={{ width: `${value}%` }}
-      />
-    </View>
-  ) : (
-    <Progress value={value} accessibilityLabel={label}>
-      <ProgressFilledTrack />
-    </Progress>
-  );
-}
-
-export function WidgetView({ widget }: { widget: Widget }) {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language;
-  const title = t(`wappi.reply.${widget.kind}`);
-  const money = (value: number) => formatMoneyShort(value, locale);
+  const { getMappingKey } = useMappingHelper();
+  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const label = t(`wappi.reply.${widget.kind}`);
   const number = (value: number) => formatNumber(value, locale, { maximumFractionDigits: 1 });
-  const percent = (value: number) => formatNumber(value, locale, { style: 'percent' });
-  const kwh = (value: number) => t('wappi.widget.kwh', { value: number(value) });
-  const amount = (cost: number, estimated: boolean) => `${estimated ? '≈' : ''}${money(cost)}`;
+  const energy = (value: number) => t('wappi.widget.kwh', { value: number(value) });
+  const money = (value: number) => formatCurrency(value, locale, 'VND');
   let content: ReactNode;
 
   switch (widget.kind) {
-    case 'kpi':
-      content = (
-        <Headline>
-          <HeadlineEm>
-            {widget.metric === 'money' ? money(widget.value) : kwh(widget.value)}
-          </HeadlineEm>
-        </Headline>
-      );
-      break;
-    case 'donut':
-      content = (
-        <Donut
-          label={title}
-          items={widget.rows.map(({ id, name, cost, estimated }) => ({
-            key: id,
-            label: id === 'other' ? t('wappi.widget.other') : name,
-            value: amount(cost, estimated),
-            amount: cost,
-          }))}
-        />
-      );
-      break;
-    case 'area':
-    case 'combo':
-      content = (
-        <UsagePlot
-          points={widget.points}
-          previous={widget.kind === 'combo' ? widget.previous : undefined}
-          label={title}
-        />
-      );
-      break;
-    case 'devices':
-    case 'table': {
-      const [top] = widget.rows;
-      const max = Math.max(1, ...widget.rows.map(({ cost }) => cost));
-      content = (
-        <>
-          {widget.kind === 'devices' ? (
-            <>
-              <Headline>
-                {top.name}: <HeadlineEm>{amount(top.cost, top.estimated)}</HeadlineEm>
-              </Headline>
-              <Text size="sm" className="text-muted-foreground">
-                {t('wappi.widget.share', { value: percent(top.cost / widget.total) })}
-              </Text>
-            </>
-          ) : null}
-          <View className="gap-2">
-            {widget.rows.map(({ id, name, cost, estimated }) => (
-              <View key={id} className="gap-1">
-                <View className="flex-row justify-between gap-2">
-                  <Text size="sm" className="flex-1">
-                    {name}
-                  </Text>
-                  <Text size="sm" bold>
-                    {amount(cost, estimated)}
-                  </Text>
-                </View>
-                {widget.kind === 'devices' ? (
-                  <AmountBar
-                    value={(100 * cost) / max}
-                    estimated={estimated}
-                    label={`${name}: ${amount(cost, estimated)}`}
-                  />
-                ) : null}
-              </View>
-            ))}
-          </View>
-        </>
-      );
+    case 'devices': {
+      const ranked = widget.slices
+        .filter((slice) => slice.value > 0 && !isUnassigned(slice.label))
+        .sort((a, b) => b.value - a.value);
+      const rest = ranked.slice(3);
+      const items: DonutItem[] = ranked.slice(0, 3).map((slice) => ({
+        key: slice.id,
+        label: slice.label,
+        value: energy(slice.value),
+        amount: slice.value,
+      }));
+      if (rest.length > 0) {
+        const amount = rest.reduce((sum, slice) => sum + slice.value, 0);
+        items.push({
+          key: 'other-devices',
+          label: t('wappi.widget.otherDevices', { count: rest.length }),
+          value: energy(amount),
+          amount,
+          tone: 'neutral',
+        });
+      }
+      for (const slice of widget.slices.filter(
+        (slice) => slice.value > 0 && isUnassigned(slice.label),
+      )) {
+        items.push({
+          key: slice.id,
+          label: slice.label,
+          value: energy(slice.value),
+          amount: slice.value,
+          tone: 'warning',
+        });
+      }
+      content = <Donut label={label} items={items} />;
       break;
     }
-    case 'forecast': {
-      const date = new Intl.DateTimeFormat(locale, {
-        month: 'numeric',
-        day: 'numeric',
-        timeZone: 'UTC',
-      }).format(new Date(widget.date));
+    case 'compare':
       content = (
         <>
-          <Headline>
-            <HeadlineEm>≈ {money(widget.cost)}</HeadlineEm>
-          </Headline>
-          <Text>{t('wappi.widget.tier', { tier: widget.tier, date })}</Text>
-        </>
-      );
-      break;
-    }
-    case 'compare': {
-      const delta = (widget.current - widget.previous) / widget.previous;
-      content = (
-        <>
-          <Headline>
-            <HeadlineEm>{percent(delta)}</HeadlineEm> {t('wappi.widget.vsPrevious')}
-          </Headline>
-          <BarChart
-            accessibilityLabel={`${kwh(widget.current)} / ${kwh(widget.previous)}`}
-            bars={[
-              { key: 'previous', value: widget.previous, label: t('wappi.widget.previous') },
-              {
-                key: 'current',
-                value: widget.current,
-                label: t('wappi.widget.current'),
-                current: true,
-              },
-            ]}
+          <Text size="sm">{t(`wappi.widget.comparison.${widget.period}`)}</Text>
+          <LineChart
+            accessibilityLabel={label}
+            series={widget.data.map((row) => row.current)}
+            comparison={{ values: widget.data.map((row) => row.previous), style: 'dashed' }}
+            xLabels={ends(widget.data.map((row) => row.key)).map((key) =>
+              Number.isNaN(Date.parse(key)) ? key : formatVnDayLabel(key, locale),
+            )}
+            formatY={energy}
           />
         </>
       );
       break;
-    }
-    case 'peers':
+    case 'forecast':
       content = (
         <>
-          <Headline>
-            <HeadlineEm>{percent(widget.deltaPct / 100)}</HeadlineEm>
-          </Headline>
-          <Text>{t('wappi.widget.group', { count: widget.groupSize })}</Text>
+          <Text size="lg" bold>
+            ≈{money(widget.vnd)}
+          </Text>
+          <Text>≈{energy(widget.kwh)}</Text>
+          {widget.limit !== null ? (
+            <>
+              <BarChart
+                accessibilityLabel={t('wappi.widget.tierLimit', { value: energy(widget.limit) })}
+                bars={[
+                  { key: 'used', value: widget.used },
+                  { key: 'forecast', value: widget.kwh, projected: true },
+                ]}
+                target={widget.limit}
+                variant="actual"
+              />
+              <Text size="sm">{t('wappi.widget.tierLimit', { value: energy(widget.limit) })}</Text>
+            </>
+          ) : null}
+        </>
+      );
+      break;
+    case 'weather':
+      content = (
+        <>
+          <Text size="lg" bold>
+            {number(widget.temp)} °C
+          </Text>
+          <Text>{t('wappi.widget.feels', { value: number(widget.feels) })}</Text>
+          <Text>{t('wappi.widget.humidity', { value: number(widget.humidity) })}</Text>
         </>
       );
       break;
     case 'plan':
       content = (
         <>
-          <Headline>
-            <HeadlineEm>{money(widget.saved)}</HeadlineEm> / {money(widget.target)}
-          </Headline>
-          <AmountBar
-            value={Math.min(100, (100 * widget.saved) / widget.target)}
-            estimated={false}
-            label={title}
+          <Text size="lg" bold>
+            ≈{energy(widget.kwh)} · {money(widget.vnd)}
+          </Text>
+          {widget.actions.map(({ id, key, device, params, kwh }, index) => (
+            <Text key={getMappingKey(id, index)}>
+              {t('wappi.widget.planAction', { device, saving: energy(kwh) })}
+              {i18n.exists(`wappi.advice.${key}`) ? ` · ${t(`wappi.advice.${key}`, params)}` : ''}
+            </Text>
+          ))}
+          <Button
+            size="sm"
+            variant="outline"
+            onPress={() =>
+              router.push({
+                pathname: '/plan/new',
+                params: { add: widget.actions.map((action) => action.id) },
+              })
+            }
+          >
+            <ButtonText>{t('wappi.links.plan')}</ButtonText>
+          </Button>
+        </>
+      );
+      break;
+    case 'peers':
+      content = (
+        <>
+          <Text size="sm">
+            {t('wappi.widget.peerGroup', {
+              homes: number(widget.homes),
+              days: number(widget.days),
+            })}
+          </Text>
+          <Text>{t('wappi.widget.you', { value: energy(widget.you) })}</Text>
+          <Text>{t('wappi.widget.median', { value: energy(widget.median) })}</Text>
+          <BarChart
+            accessibilityLabel={label}
+            variant="actual"
+            bars={[
+              { key: 'you', value: widget.you, label: t('wappi.widget.home') },
+              { key: 'median', value: widget.median, label: t('wappi.widget.typical') },
+            ]}
           />
+          <Button size="sm" variant="outline" onPress={() => router.push('/stats/peers')}>
+            <ButtonText>{t('wappi.links.peers')}</ButtonText>
+          </Button>
         </>
       );
       break;
     case 'standby':
       content = (
-        <Headline>
-          <HeadlineEm>{kwh(widget.dailyKwh)}</HeadlineEm> {t('wappi.widget.perDay')}
-        </Headline>
-      );
-      break;
-    case 'watch':
-      content = widget.items.map(({ id, label }) => <Text key={id}>{label}</Text>);
-      break;
-    case 'weather':
-      content = (
         <>
-          <Headline>
-            <HeadlineEm>{number(widget.temp)}°C</HeadlineEm>
-          </Headline>
-          <Text>{t('wappi.widget.feels', { value: number(widget.feels) })}</Text>
+          <Text size="lg" bold>
+            ≈{energy(widget.kwh)}
+          </Text>
+          {widget.vnd !== null ? <Text>≈{money(widget.vnd)}</Text> : null}
+          {!daily && widget.watts.length > 0 ? (
+            <LineChart
+              accessibilityLabel={label}
+              series={widget.watts}
+              formatY={(value) => `${number(value)} W`}
+            />
+          ) : null}
+          <Button size="sm" variant="outline" onPress={() => router.push('/stats/standby')}>
+            <ButtonText>{t('wappi.links.standby')}</ButtonText>
+          </Button>
         </>
       );
       break;
-    case 'links': {
-      // Deleted v1 detail routes point to their parent tab until the v2 screens are rebuilt.
-      const linkHref: Record<(typeof widget.routes)[number], Href> = {
-        '/bill': '/money',
-        '/money': '/money',
-        '/plan': '/money',
-        '/alerts': '/money',
-        '/stats': '/stats',
-        '/stats/peers': '/stats',
-        '/stats/standby': '/stats',
-      };
-      content = widget.routes.map((route) => (
-        <Link key={route} href={linkHref[route]} asChild>
-          <Button variant="outline">
-            <ButtonText>{t(`wappi.links.${route.slice(1).replaceAll('/', '_')}`)}</ButtonText>
-          </Button>
-        </Link>
-      ));
+    case 'watch': {
+      const live = !ended;
+      const figure = (value: number) => `${number(value)} ${widget.unit}`;
+      const showValue = !daily || widget.unit !== 'W';
+      const until = formatVnDayLabel(widget.ends_at, locale, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      });
+      content = (
+        <>
+          <View className="flex-row flex-wrap items-center gap-2">
+            <Text bold>{widget.label}</Text>
+            <Badge variant={live ? 'success' : 'warning'}>
+              <BadgeText>{t(live ? 'wappi.widget.active' : 'wappi.widget.ended')}</BadgeText>
+            </Badge>
+          </View>
+          {showValue ? (
+            <Text>{t(`wappi.widget.${widget.op}`, { value: figure(widget.threshold) })}</Text>
+          ) : null}
+          {showValue && widget.value !== null ? (
+            <Text>{t('wappi.widget.watchValue', { value: figure(widget.value) })}</Text>
+          ) : null}
+          {live ? <Text size="sm">{t('wappi.widget.until', { date: until })}</Text> : null}
+          {live ? (
+            <Button size="sm" variant="outline" onPress={() => router.push('/alerts')}>
+              <ButtonText>{t('wappi.links.alerts')}</ButtonText>
+            </Button>
+          ) : null}
+        </>
+      );
       break;
     }
+    case 'chart':
+      content = <QueryChart widget={widget} label={label} locale={locale} />;
+      break;
+    case 'links':
+      content = (
+        <View className="flex-row flex-wrap gap-2">
+          {widget.links.map(({ key, href }, index) => {
+            const path = widgetHref(href);
+            if (!path) return null;
+            return (
+              <Button
+                key={getMappingKey(href, index)}
+                size="sm"
+                variant="outline"
+                onPress={() => router.push(path)}
+              >
+                <ButtonText>{t(`wappi.links.${key}`)}</ButtonText>
+              </Button>
+            );
+          })}
+        </View>
+      );
+      break;
   }
 
   return (
-    <View testID={`widget-${widget.kind}`} className="gap-2">
-      {widget.kind !== 'devices' ? (
-        <Text size="sm" className="text-muted-foreground">
-          {title}
-        </Text>
-      ) : null}
+    <View className="bg-muted gap-2 rounded-2xl p-3" testID={`widget-${widget.kind}`}>
+      <Text bold>{label}</Text>
       {content}
     </View>
   );

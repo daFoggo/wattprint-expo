@@ -1,9 +1,15 @@
+import { FlashList } from '@shopify/flash-list';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
+import { Banner } from '@/components/banner';
 import { RoundIconButton } from '@/components/round-icon-button';
+import { SheetHeader } from '@/components/sheet-header';
 import { EmptyState } from '@/components/states/empty-state';
+import { ErrorState } from '@/components/states/error-state';
+import { LoadingState } from '@/components/states/loading-state';
+import { OfflineState } from '@/components/states/offline-state';
 import {
   Actionsheet,
   ActionsheetBackdrop,
@@ -13,12 +19,35 @@ import {
   ActionsheetScrollView,
 } from '@/components/ui/actionsheet';
 import { Button, ButtonText } from '@/components/ui/button';
-import { Heading } from '@/components/ui/heading';
 import { EditIcon, Icon, StarIcon, TrashIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import type { Conversation } from '@/features/copilot/schemas';
+
+function SheetFrame({
+  title,
+  close,
+  children,
+}: {
+  title: string;
+  close: () => void;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Actionsheet isOpen onClose={close}>
+      <ActionsheetBackdrop />
+      <ActionsheetContent>
+        <ActionsheetDragIndicatorWrapper>
+          <ActionsheetDragIndicator />
+        </ActionsheetDragIndicatorWrapper>
+        <SheetHeader title={title} onClose={close} closeLabel={t('wappi.close')} />
+        {children}
+      </ActionsheetContent>
+    </Actionsheet>
+  );
+}
 
 export function WappiSheet({
   title,
@@ -30,129 +59,156 @@ export function WappiSheet({
   children: ReactNode;
 }) {
   return (
-    <Actionsheet isOpen onClose={close}>
-      <ActionsheetBackdrop />
-      <ActionsheetContent>
-        <ActionsheetDragIndicatorWrapper>
-          <ActionsheetDragIndicator />
-        </ActionsheetDragIndicatorWrapper>
-        <ActionsheetScrollView keyboardShouldPersistTaps="handled">
-          <View className="w-full gap-3">
-            <Heading size="lg" accessibilityRole="header">
-              {title}
-            </Heading>
-            {children}
-          </View>
-        </ActionsheetScrollView>
-      </ActionsheetContent>
-    </Actionsheet>
+    <SheetFrame title={title} close={close}>
+      <ActionsheetScrollView keyboardShouldPersistTaps="handled">
+        <View className="w-full gap-3 px-4 pb-6">{children}</View>
+      </ActionsheetScrollView>
+    </SheetFrame>
   );
 }
 
 type Props = {
-  conversations: Conversation[];
+  conversations?: Conversation[];
+  loading: boolean;
+  paused: boolean;
+  error: Error | null;
+  reload: () => void;
   close: () => void;
   open: (id: string) => void;
   edit: {
-    rename: (id: string, title: string) => void;
-    pin: (id: string) => void;
-    delete?: (id: string) => void;
+    rename: (id: string, title: string, onSuccess: () => void) => void;
+    pin: (id: string, pinned: boolean) => void;
+    remove: (target: Conversation | 'all') => void;
   };
-  undo?: () => void;
+  busy: boolean;
+  failed: boolean;
 };
 
 const fold = (text: string) =>
   text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
+const rowKey = (row: Conversation) => row.id;
 
-export function ConversationSheet({ conversations, close, open, edit, undo }: Props) {
+export function ConversationSheet({
+  conversations,
+  loading,
+  paused,
+  error,
+  reload,
+  close,
+  open,
+  edit,
+  busy,
+  failed,
+}: Props) {
   const { t } = useTranslation();
+  const { height } = useWindowDimensions();
   const [search, setSearch] = useState('');
   const [rename, setRename] = useState<{ id: string; title: string }>();
-  const threads = conversations
-    .map((thread) => ({ ...thread, title: thread.title || t('wappi.suggest.devices') }))
-    .filter(({ title }) => fold(title).includes(fold(search)))
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt));
   const searchLabel = t('wappi.history.search');
-
+  const query = fold(search);
+  const titleFor = (row: Conversation) => row.title || t('wappi.history.untitled');
+  const rows = conversations
+    ?.filter((row) => fold(titleFor(row)).includes(query))
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
   return (
-    <WappiSheet title={t('wappi.history.title')} close={close}>
-      <Input>
-        <InputField
-          aria-label={searchLabel}
-          placeholder={searchLabel}
-          value={search}
-          onChangeText={setSearch}
-        />
-      </Input>
-      {undo ? (
-        <View className="flex-row items-center justify-between gap-2">
-          <Text accessibilityLiveRegion="polite">{t('wappi.history.deleted')}</Text>
-          <Button size="sm" variant="link" onPress={undo}>
-            <ButtonText>{t('wappi.history.undo')}</ButtonText>
-          </Button>
-        </View>
-      ) : null}
-      {threads.length === 0 && !undo ? <EmptyState title={t('wappi.history.empty')} /> : null}
-      {threads.map(({ id, title, pinned }) =>
-        rename?.id === id ? (
-          <View key={id} className="gap-2">
-            <Input>
-              <InputField
-                aria-label={t('wappi.history.rename')}
-                value={rename.title}
-                onChangeText={(text) => setRename({ id, title: text })}
-              />
-            </Input>
-            <View className="flex-row justify-end gap-2">
-              <Button variant="ghost" onPress={() => setRename(undefined)}>
-                <ButtonText>{t('wappi.cancel')}</ButtonText>
-              </Button>
-              <Button
-                isDisabled={!rename.title.trim()}
-                onPress={() => {
-                  edit.rename(id, rename.title.trim());
-                  setRename(undefined);
-                }}
-              >
-                <ButtonText>{t('wappi.save')}</ButtonText>
-              </Button>
-            </View>
-          </View>
+    <SheetFrame title={t('wappi.history.title')} close={close}>
+      <View className="w-full gap-2 px-4 pb-4">
+        <Input>
+          <InputField
+            aria-label={searchLabel}
+            placeholder={searchLabel}
+            value={search}
+            onChangeText={setSearch}
+          />
+        </Input>
+        {failed || (rows && error) ? (
+          <Banner tone="error">{t(failed ? 'wappi.errors.write' : 'wappi.errors.history')}</Banner>
+        ) : null}
+        {loading ? (
+          <LoadingState />
+        ) : !rows && error ? (
+          <ErrorState error={error} onRetry={reload} />
+        ) : !rows && paused ? (
+          <OfflineState />
         ) : (
-          <View key={id} className="flex-row items-center border-b border-border">
-            <Pressable
-              accessibilityRole="button"
-              className="min-h-12 flex-1 justify-center"
-              onPress={() => open(id)}
-            >
-              <Text numberOfLines={2}>{title}</Text>
-            </Pressable>
-            <RoundIconButton
-              accessibilityLabel={t(pinned ? 'wappi.history.unpin' : 'wappi.history.pin')}
-              onPress={() => edit.pin(id)}
-            >
-              <Icon
-                as={StarIcon}
-                className={pinned ? 'text-primary-strong' : 'text-muted-foreground'}
-              />
-            </RoundIconButton>
-            <RoundIconButton
-              accessibilityLabel={t('wappi.history.rename')}
-              onPress={() => setRename({ id, title })}
-            >
-              <Icon as={EditIcon} />
-            </RoundIconButton>
-            {edit.delete ? (
-              <RoundIconButton
-                accessibilityLabel={t('wappi.history.delete')}
-                onPress={() => edit.delete?.(id)}
-              >
-                <Icon as={TrashIcon} className="text-destructive" />
-              </RoundIconButton>
-            ) : null}
+          <View style={{ height: height * 0.46 }}>
+            <FlashList
+              data={rows}
+              keyExtractor={rowKey}
+              keyboardShouldPersistTaps="handled"
+              ListEmptyComponent={<EmptyState title={t('wappi.history.empty')} />}
+              renderItem={({ item }) =>
+                rename?.id === item.id ? (
+                  <View className="gap-2">
+                    <Input>
+                      <InputField
+                        aria-label={t('wappi.history.rename')}
+                        value={rename.title}
+                        maxLength={200}
+                        onChangeText={(title) => setRename({ id: item.id, title })}
+                      />
+                    </Input>
+                    <View className="flex-row justify-end gap-2">
+                      <Button variant="ghost" onPress={() => setRename(undefined)}>
+                        <ButtonText>{t('wappi.cancel')}</ButtonText>
+                      </Button>
+                      <Button
+                        isDisabled={busy || !rename.title.trim()}
+                        onPress={() => {
+                          edit.rename(item.id, rename.title.trim(), () => setRename(undefined));
+                        }}
+                      >
+                        <ButtonText>{t('wappi.save')}</ButtonText>
+                      </Button>
+                    </View>
+                  </View>
+                ) : (
+                  <View className="flex-row items-center border-b border-border">
+                    <Pressable
+                      accessibilityRole="button"
+                      className="min-h-12 flex-1 justify-center"
+                      onPress={() => open(item.id)}
+                    >
+                      <Text numberOfLines={2}>{titleFor(item)}</Text>
+                    </Pressable>
+                    <RoundIconButton
+                      disabled={busy}
+                      accessibilityLabel={t(
+                        item.pinned ? 'wappi.history.unpin' : 'wappi.history.pin',
+                      )}
+                      onPress={() => edit.pin(item.id, !item.pinned)}
+                    >
+                      <Icon
+                        as={StarIcon}
+                        className={item.pinned ? 'text-primary-strong' : 'text-muted-foreground'}
+                      />
+                    </RoundIconButton>
+                    <RoundIconButton
+                      disabled={busy}
+                      accessibilityLabel={t('wappi.history.rename')}
+                      onPress={() => setRename({ id: item.id, title: item.title ?? '' })}
+                    >
+                      <Icon as={EditIcon} />
+                    </RoundIconButton>
+                    <RoundIconButton
+                      disabled={busy}
+                      accessibilityLabel={t('wappi.history.delete')}
+                      onPress={() => edit.remove(item)}
+                    >
+                      <Icon as={TrashIcon} className="text-destructive" />
+                    </RoundIconButton>
+                  </View>
+                )
+              }
+            />
           </View>
-        ),
-      )}
-    </WappiSheet>
+        )}
+        {conversations?.length ? (
+          <Button variant="destructive" isDisabled={busy} onPress={() => edit.remove('all')}>
+            <ButtonText>{t('wappi.history.deleteAll')}</ButtonText>
+          </Button>
+        ) : null}
+      </View>
+    </SheetFrame>
   );
 }

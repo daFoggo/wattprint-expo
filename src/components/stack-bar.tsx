@@ -1,14 +1,16 @@
+import { useMappingHelper } from '@shopify/flash-list';
 import { Pressable, View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
 
-export type Tone = 'primary-strong' | 'primary' | 'grid' | 'neutral';
+export type Tone = 'primary-strong' | 'primary' | 'grid' | 'neutral' | 'warning';
 
 const backgrounds = {
   'primary-strong': 'bg-primary-strong',
   primary: 'bg-primary',
   grid: 'bg-grid',
   neutral: 'bg-neutral',
+  warning: 'bg-warning',
 } satisfies Record<Tone, string>;
 
 type Segment = { key: string; value: number; tone: Tone; label?: string; onPress?: () => void };
@@ -67,9 +69,10 @@ export function StackBar({
 }
 
 export function Legend({ items }: { items: readonly LegendItem[] }) {
+  const { getMappingKey } = useMappingHelper();
   return (
     <View className="gap-2">
-      {items.map(({ key, label, value, tone, onPress }) => {
+      {items.map(({ key, label, value, tone, onPress }, index) => {
         const content = (
           <>
             <View className={`size-2.5 rounded-sm ${backgrounds[tone]}`} />
@@ -83,7 +86,7 @@ export function Legend({ items }: { items: readonly LegendItem[] }) {
         );
         return onPress ? (
           <Pressable
-            key={key}
+            key={getMappingKey(key, index)}
             accessibilityRole="button"
             accessibilityLabel={label}
             onPress={onPress}
@@ -92,7 +95,7 @@ export function Legend({ items }: { items: readonly LegendItem[] }) {
             {content}
           </Pressable>
         ) : (
-          <View key={key} className="flex-row items-center gap-2">
+          <View key={getMappingKey(key, index)} className="flex-row items-center gap-2">
             {content}
           </View>
         );
