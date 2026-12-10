@@ -21,3 +21,7 @@ application-default login` (ghi trong D4).
 - Hai worker bị đóng nhầm, đã chạy lại: backend ctx_372fae3f094f, GĐ 0 ctx_30d643cb3265.
 - Người dùng cấp toàn quyền (2026-12-11, đêm): migration và lệnh docker local không cần hỏi duyệt. Push/deploy chưa làm vì mục tiêu không cần.
 - Xong: GĐ 0 (expo c695dd4, R1 + R2 ship), backend thông báo đẩy (fastapi c86cb0c, R1 + R2 ship). Đang chạy: worker component dùng chung (ctx_34f050fea9c5, brief-shared.md); đã đăng ký sẵn area i18n money, devices, stats (chưa commit). Tiếp: GĐ 1, 2, 4 song song, rồi 3, 5, 6, 7, 3b (app), 8. Nghiệm thu emulator của GĐ 0 (SSE thật, voice quá 30 s) làm cùng GĐ 1.
+- Review R1: Thống kê (must 2, should 4) và Thiết bị (must 1, should 2) đang được worker sửa. Còn lại sau khi worker xong: gộp 3 bản fetch `/billing/current` và `/billing/devices/forecast` (billing, devices, stats) về một chỗ dùng chung (Thiết bị R1 mục 2), rồi R2 scoped cho cả ba giai đoạn.
+- agy hết quota (hồi lại khoảng 3h45 sau thời điểm này): worker mới dùng codex gpt-6.2-sol. Sửa lỗi Tiền đã chuyển sang codex.
+- 03:35 R2 của GĐ 1, 2, 4 xong, đang R3. Brief GĐ 3 sẵn (`brief-gd3.md`), giao worker sau khi commit.
+- Phải sửa trước khi xong (GĐ 8): tiền theo thiết bị và phòng chia `amount_total` của kỳ hoá đơn cho tổng `month_kwh` tính từ ngày 1 (`lib/pricing.ts`, web features/energy/queries.ts dòng 209). Sai khi ngày chốt kỳ khác 1. Sửa cả web và app: đơn giá = `amount_total / bill.kwh`.

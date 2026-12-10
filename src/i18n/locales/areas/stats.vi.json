@@ -1,1 +1,107 @@
-{}
+{
+  "back": "Quay lại",
+  "close": "Đóng",
+  "refreshFailed": "Chưa tải lại được",
+  "noHome": "Chưa có nhà",
+  "dailyNote": "Nhà này chỉ chia sẻ số theo ngày.",
+  "ranges": {
+    "day": "24h",
+    "week": "7 ngày",
+    "month": "30 ngày",
+    "quarter": "90 ngày"
+  },
+  "power": {
+    "average": {
+      "day": "Trung bình hôm nay",
+      "week": "Trung bình 7 ngày",
+      "month": "Trung bình 30 ngày",
+      "quarter": "Trung bình 90 ngày"
+    },
+    "dailyAverage": "Trung bình 30 ngày",
+    "vsUsual": "{{pct}} so với thường lệ",
+    "today": "Hôm nay",
+    "usage": "Mức sử dụng",
+    "usual": "Thường lệ",
+    "coarsened": "Gộp theo giờ · chi tiết theo phút chỉ giữ 90 ngày.",
+    "emptyTitle": "Chưa có số đo trong khoảng này",
+    "emptyDescription": "Thử chọn khoảng dài hơn để xem số liệu trước đó.",
+    "chartSummary": "Công suất trong {{range}}, trung bình {{avg}} W.",
+    "dailyChartSummary": "Điện năng mỗi ngày trong {{count}} ngày qua, trung bình {{avg}} kWh."
+  },
+  "links": {
+    "usage": "Theo ngày, tuần, kỳ",
+    "peers": "Nhà tương tự",
+    "standby": "Điện chờ",
+    "rooms": "Theo phòng",
+    "peersLess": "ít hơn {{pct}} số nhà",
+    "peersMore": "nhiều hơn {{pct}} số nhà"
+  },
+  "usage": {
+    "title": "Theo ngày, tuần, kỳ",
+    "modes": {
+      "day": "Ngày",
+      "week": "Tuần",
+      "cycle": "Kỳ"
+    },
+    "dayAverage": "Trung bình mỗi ngày",
+    "weekAverage": "Trung bình mỗi tuần",
+    "cycleTotal": "Cộng dồn kỳ này",
+    "vsPrevious": "{{pct}} so với kỳ trước",
+    "cycleLess": "Ít hơn {{pct}} so với kỳ trước",
+    "cycleMore": "Nhiều hơn {{pct}} so với kỳ trước",
+    "cycleNew": "Kỳ mới bắt đầu, chưa có ngày trọn vẹn để so sánh.",
+    "thisCycle": "Kỳ này",
+    "lastCycle": "Kỳ trước",
+    "recentDays": "Các ngày gần đây",
+    "weeklyBreakdown": "Theo từng tuần",
+    "dailyBreakdown": "7 ngày qua so với tuần trước",
+    "emptyTitle": "Chưa đủ số đo",
+    "emptyWeek": "Cần ít nhất 14 ngày trọn vẹn để so sánh theo tuần.",
+    "dayChartSummary": "Điện năng mỗi ngày trong {{count}} ngày qua, trung bình {{avg}} kWh.",
+    "weekChartSummary": "So sánh điện năng qua {{count}} khoảng.",
+    "cycleChartSummary": "Cộng dồn {{current}} kWh kỳ này so với kỳ trước."
+  },
+  "rooms": {
+    "title": "Theo phòng",
+    "byRoomHeading": "Tiền điện kỳ này theo phòng",
+    "byDeviceHeading": "Tiền điện kỳ này theo thiết bị",
+    "estimatedNote": "Ước tính từ công tơ tổng của nhà.",
+    "other": "Khác",
+    "devicesCount": "{{count}} thiết bị",
+    "forecastEnd": "Cuối kỳ ~{{money}}",
+    "emptyTitle": "Chưa có số liệu theo phòng",
+    "emptyDescription": "Số liệu sẽ hiện khi thiết bị có mức dùng trong kỳ này.",
+    "chartSummary": "Phân bổ tiền điện theo {{count}} mục, tổng khoảng {{total}}."
+  },
+  "standby": {
+    "title": "Điện chờ",
+    "dailyBlocked": "Nhà này chỉ chia sẻ số theo ngày nên chưa có mức điện chờ.",
+    "notEnoughDays": "Cần ít nhất 7 ngày trọn vẹn để tính điện chờ.",
+    "perCycle": "~{{money}} mỗi kỳ",
+    "perYear": "{{kwh}} kWh/năm",
+    "costPerYear": "~{{money}}/năm",
+    "chartTitle": "Mức nền thấp nhất mỗi đêm",
+    "chartSummary": "Điện chờ ban đêm trong {{count}} đêm qua, trung vị {{watts}} W.",
+    "tipTitle": "Điện chờ là gì?",
+    "tipBody": "Phần điện chạy suốt ngày đêm như modem, bộ sạc và thiết bị ở chế độ chờ. Mỗi 10 W tốn khoảng 88 kWh mỗi năm."
+  },
+  "peers": {
+    "title": "Nhà tương tự",
+    "tooSmallTitle": "Chưa đủ nhà tương tự để so sánh",
+    "tooSmallDescription": "Mục này sẽ hiện khi có đủ nhà tương tự tham gia.",
+    "missingMeterTitle": "Công tơ thiếu số nên chưa so được",
+    "missingMeterDescription": "Dữ liệu trong 30 ngày qua còn thiếu nhiều nên chưa thể so sánh chính xác.",
+    "less": "Dùng ít hơn {{pct}} nhà tương tự",
+    "more": "Dùng nhiều hơn {{pct}} nhà tương tự",
+    "comparedWith": "So với {{homes}} nhà, {{days}} ngày qua",
+    "yourHome": "Nhà bạn",
+    "scaleLabel": "Nhà bạn dùng {{kwh}} kWh so với nhà tương tự từ {{p10}} đến {{p90}} kWh.",
+    "lowEnd": "Thấp nhất 10%",
+    "typical": "Trung bình",
+    "highEnd": "Cao nhất 10%",
+    "yourRow": "Nhà bạn ({{days}} ngày)",
+    "medianRow": "Nhà tương tự điển hình ({{homes}} nhà)",
+    "p10Row": "Tiết kiệm nhất (10%)",
+    "p90Row": "Dùng nhiều nhất (90%)"
+  }
+}

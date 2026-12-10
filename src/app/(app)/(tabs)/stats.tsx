@@ -1,5 +1,5 @@
-import { ComingSoonTab } from '@/screens/coming-soon';
+import { StatsScreen } from '@/screens/stats';
 
 export default function StatsRoute() {
-  return <ComingSoonTab titleKey="tabs.stats" />;
+  return <StatsScreen />;
 }

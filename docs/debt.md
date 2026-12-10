@@ -22,8 +22,7 @@ is still unused when that work ends.
 | --- | --- |
 | src/features/alerts/hooks/use-alert-mutations.ts (and alerts/queries.ts) | Alert acknowledge and mute; screen wiring comes with the alerts API. |
 | src/features/plan/hooks/use-plan-mutations.ts | Plan edit actions; same reason. |
-| src/features/energy/queries.ts, energy/hooks/use-chart-bar-color.ts | Chart data and bar colour for the energy screens. |
-| src/features/billing/queries.ts (`pastBillsQuery`) | Real API call (`billing/api.ts`), but no screen shows the bill history yet. |
+| src/features/energy/hooks/use-chart-bar-color.ts | Bar colour for the energy screens. |
 | src/components/collapsing-scroll-view.tsx | The tab-screen header pattern in docs/design-system.md section 6; tabs still use ScreenHeader. |
 | src/features/household/mock-data.ts | Test fixture (home, dailyHome, viewerHome), not production code. |
 | src/components/device-icon.tsx | Listed above: delete it or use it in the devices screen. |

@@ -9,7 +9,7 @@ import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { Text } from '@/components/ui/text';
 import { TierLadder } from '@/features/billing/components/tier-ladder';
-import { currentBillQuery } from '@/features/billing/queries';
+import { billForecastQuery, currentBillQuery } from '@/features/billing/queries';
 import { devicesQuery } from '@/features/devices/queries';
 import { homeQuery } from '@/features/household/queries';
 import { planQuery } from '@/features/plan/queries';
@@ -30,9 +30,10 @@ function NowContent() {
   const hasHome = Boolean(home.data);
   const daily = home.data?.detail === 'daily';
   const bill = useQuery({ ...currentBillQuery(), enabled: hasHome });
+  const forecast = useQuery({ ...billForecastQuery(), enabled: hasHome });
   const plan = useQuery({ ...planQuery(), enabled: hasHome });
   const devices = useQuery({ ...devicesQuery(), enabled: hasHome && !daily });
-  const queries = [home, bill, plan, ...(daily ? [] : [devices])];
+  const queries = [home, bill, forecast, plan, ...(daily ? [] : [devices])];
   const failed = queries.filter((query) => query.isError);
   const retry = () => {
     for (const query of failed) void query.refetch();
@@ -47,7 +48,17 @@ function NowContent() {
     );
   }
 
-  if (!home.data || !bill.data || !plan.data || (!daily && !devices.data)) {
+  if (bill.data === null) {
+    return <EmptyState title={t('money.emptyTitle')} description={t('money.emptyDescription')} />;
+  }
+
+  if (
+    !home.data ||
+    !bill.data ||
+    forecast.data === undefined ||
+    !plan.data ||
+    (!daily && !devices.data)
+  ) {
     const failure = failed.find((query) => query.data === undefined);
     if (failure) return <ErrorState error={failure.error} onRetry={retry} />;
     if (queries.some((query) => query.data === undefined && query.fetchStatus === 'paused')) {
@@ -56,19 +67,21 @@ function NowContent() {
     return <LoadingState />;
   }
 
-  const { forecastCost, forecastKwh, kwhToDate, missingData, nextTier, tier, tiers } = bill.data;
-  if (missingData && kwhToDate === 0) return <EmptyState title={t('now.noReadings')} />;
-  const used = formatNumber(kwhToDate, locale, { maximumFractionDigits: 1 });
+  const { kwh, tier, tiers } = bill.data;
+  const prediction = forecast.data;
+  if (!prediction && kwh === 0) return <EmptyState title={t('now.noReadings')} />;
+  const used = formatNumber(kwh, locale, { maximumFractionDigits: 1 });
+  const nextTier = prediction?.next;
 
   const supportingLine = [
     nextTier &&
       t('now.nextTier', {
-        tier: nextTier.index,
+        tier: nextTier.tier,
         date: new Intl.DateTimeFormat(locale, {
           day: 'numeric',
           month: 'numeric',
           timeZone: 'UTC',
-        }).format(new Date(nextTier.date)),
+        }).format(new Date(nextTier.on)),
       }),
     daily && t('now.daily'),
   ]
@@ -85,7 +98,7 @@ function NowContent() {
       <View className="bg-card gap-6 px-5 pb-8">
         <View className="gap-1">
           <Headline>
-            {missingData ? (
+            {!prediction ? (
               <Trans
                 i18nKey="now.noForecast"
                 values={{ kwh: used }}
@@ -94,7 +107,7 @@ function NowContent() {
             ) : (
               <Trans
                 i18nKey="now.forecast"
-                values={{ money: formatMoneyShort(forecastCost, locale) }}
+                values={{ money: formatMoneyShort(prediction.amount, locale) }}
                 components={{ em: <HeadlineEm /> }}
               />
             )}
@@ -107,17 +120,17 @@ function NowContent() {
         </View>
         <TierLadder
           tiers={tiers}
-          usedKwh={kwhToDate}
-          forecastKwh={forecastKwh}
+          usedKwh={kwh}
+          forecastKwh={prediction?.kwh ?? kwh}
           todayLabel={t('now.today')}
           endLabel={t('now.periodEnd')}
           accessibilityLabel={
-            missingData
+            !prediction
               ? t('now.tierChartNoForecast', { tier, used })
               : t('now.tierChart', {
                   tier,
                   used,
-                  forecast: formatNumber(forecastKwh, locale, { maximumFractionDigits: 1 }),
+                  forecast: formatNumber(prediction.kwh, locale, { maximumFractionDigits: 1 }),
                 })
           }
         />

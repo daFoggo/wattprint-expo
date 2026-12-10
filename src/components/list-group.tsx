@@ -60,6 +60,18 @@ const listRowIconStyle = tva({
   },
 });
 
+const listRowSubtitleStyle = tva({
+  variants: {
+    tone: {
+      default: 'text-muted-foreground',
+      primary: 'text-primary-strong font-medium',
+    },
+  },
+  defaultVariants: {
+    tone: 'default',
+  },
+});
+
 export type ListGroupProps = Omit<ViewProps, 'className'> & {
   children?: ReactNode;
   className?: string;
@@ -83,6 +95,7 @@ export type ListRowProps = {
   icon?: ElementType;
   title: string;
   subtitle?: string;
+  subtitleTone?: 'default' | 'primary';
   value?: ReactNode;
   trailing?: 'chevron' | 'none' | ReactNode;
   size?: 'default' | 'tall';
@@ -99,6 +112,7 @@ export function ListRow({
   icon,
   title,
   subtitle,
+  subtitleTone = 'default',
   value,
   trailing,
   size = 'default',
@@ -127,7 +141,7 @@ export function ListRow({
           {title}
         </Text>
         {subtitle ? (
-          <Text size="sm" className="text-muted-foreground">
+          <Text size="sm" className={listRowSubtitleStyle({ tone: subtitleTone })}>
             {subtitle}
           </Text>
         ) : null}

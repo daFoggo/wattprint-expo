@@ -1,5 +1,5 @@
-import { ComingSoonTab } from '@/screens/coming-soon';
+import { DevicesScreen } from '@/screens/devices';
 
 export default function DevicesRoute() {
-  return <ComingSoonTab titleKey="tabs.devices" />;
+  return <DevicesScreen />;
 }

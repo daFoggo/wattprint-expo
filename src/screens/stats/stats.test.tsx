@@ -1,0 +1,465 @@
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { router, useRouter } from 'expo-router';
+import type { ReactNode } from 'react';
+
+import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { billingKeys } from '@/features/billing/queries';
+import { dailyHome, home } from '@/features/household/mock-data';
+import { householdKeys } from '@/features/household/queries';
+import { profileKeys } from '@/features/profile/queries';
+import type { DailyStatsData, PowerSeriesData } from '@/features/stats/api';
+import { dateStart, DAY } from '@/features/stats/days';
+import { statsKeys } from '@/features/stats/queries';
+import type { Cohort } from '@/features/stats/schemas';
+import { i18n } from '@/i18n';
+import { ApiError } from '@/lib/errors';
+import { vnDayKey } from '@/lib/format';
+import { apiClient } from '@/lib/session';
+
+import { StatsScreen } from './index';
+import { StatsPeersScreen } from './peers';
+import { StatsRoomsScreen } from './rooms';
+import { StatsStandbyScreen } from './standby';
+import { StatsUsageScreen } from './usage';
+
+const mockPush = jest.fn();
+const mockBack = jest.fn();
+
+jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), back: jest.fn() },
+  useRouter: jest.fn(),
+}));
+jest.mock('uniwind', () => {
+  const actual = jest.requireActual<typeof import('uniwind')>('uniwind');
+  return {
+    ...actual,
+    useCSSVariable: (name: string | readonly string[]) =>
+      Array.isArray(name) ? name.map(() => '10 155 84') : '10 155 84',
+  };
+});
+
+const NOW = Date.parse('2026-11-21T04:30:00Z'); // 2026-11-21 11:30 VN
+
+const powerDay: PowerSeriesData = {
+  range: 'day',
+  now: NOW,
+  points: [
+    { ts: Date.parse('2026-11-20T17:00:00Z'), watts: 500 },
+    { ts: Date.parse('2026-11-21T00:00:00Z'), watts: 720 },
+  ],
+  coarsened: true,
+  averageWatts: 610,
+  usual: [500, 600],
+  band: [
+    { low: 300, high: 700 },
+    { low: 400, high: 800 },
+  ],
+  deltaVsUsual: 0.12,
+};
+
+const powerWeek: PowerSeriesData = {
+  range: 'week',
+  now: NOW,
+  points: [
+    { ts: Date.parse('2026-11-15T00:00:00Z'), watts: 400 },
+    { ts: Date.parse('2026-11-21T00:00:00Z'), watts: 600 },
+  ],
+  coarsened: false,
+  averageWatts: 500,
+  usual: null,
+  band: null,
+  deltaVsUsual: null,
+};
+
+// 65 consecutive days ending 2026-11-21 so daily trend, weekly compare and cycle compare all have data.
+const allDays = Array.from({ length: 65 }, (_, i) => ({
+  date: vnDayKey(dateStart('2026-09-18') + i * DAY),
+  value: i < 34 ? 10 : 12,
+}));
+
+const baseline = allDays.slice(0, -1).map((d, i) => ({
+  date: d.date,
+  watts: 135 + (i % 5) * 5,
+}));
+
+const dailyData: DailyStatsData = {
+  now: NOW,
+  byDay: false,
+  days: allDays,
+  baseline,
+  today: { kwh: 6.5, typicalKwh: 6.0 },
+};
+
+const sampleCohort: Cohort = {
+  cohortKey: 'vn-apt',
+  period: '2026-11-20',
+  homes: 35,
+  days: 30,
+  p10: 130,
+  p33: 187,
+  p66: 274,
+  p90: 403,
+  kwh: 200,
+};
+
+const sampleBill = {
+  periodStart: '2026-11-01',
+  kwh: 250,
+  amountTotal: 750_000,
+};
+
+const roomDevices = [
+  { id: 'dev-ac', name: 'Điều hoà', room: 'Phòng ngủ', type: 'ac', monthKwh: 70 },
+  { id: 'dev-tv', name: 'TV', room: 'Phòng ngủ', type: 'tv', monthKwh: 20 },
+  { id: 'dev-fridge', name: 'Tủ lạnh', room: 'Bếp', type: 'fridge', monthKwh: 30 },
+];
+const roomForecasts = {
+  status: 'available',
+  data: {
+    devices: [
+      { deviceId: 'dev-ac', amount: 130_000 },
+      { deviceId: 'dev-tv', amount: 40_000 },
+    ],
+  },
+};
+
+function makeClient() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
+  });
+  client.setQueryData(profileKeys.me, {
+    id: 'u1',
+    email: 'an@example.com',
+    full_name: 'An',
+    status: 'active',
+  });
+  return client;
+}
+
+function renderWithClient(ui: ReactNode, client: QueryClient) {
+  return render(
+    <QueryClientProvider client={client}>
+      <GluestackUIProvider>{ui}</GluestackUIProvider>
+    </QueryClientProvider>,
+  );
+}
+
+beforeEach(async () => {
+  jest.clearAllMocks();
+  (useRouter as jest.Mock).mockReturnValue({ push: mockPush, back: mockBack });
+  await i18n.changeLanguage('vi');
+});
+
+afterEach(() => {
+  onlineManager.setOnline(true);
+});
+
+describe('StatsScreen', () => {
+  test('shows power chart, delta badge, coarsened note, range switching and 4 links', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.power('day'), powerDay);
+    client.setQueryData(statsKeys.power('week'), powerWeek);
+    client.setQueryData(statsKeys.daily(false), dailyData);
+    client.setQueryData(statsKeys.cohort, sampleCohort);
+
+    await renderWithClient(<StatsScreen />, client);
+
+    expect(await screen.findByText('610 W')).toBeTruthy();
+    expect(screen.getByText('+12% so với thường lệ')).toBeTruthy();
+    expect(screen.getByText(/Gộp theo giờ/)).toBeTruthy();
+    expect(screen.getByText('Hôm nay')).toBeTruthy();
+    expect(screen.getByText('Theo ngày, tuần, kỳ')).toBeTruthy();
+    expect(screen.getByText('Nhà tương tự')).toBeTruthy();
+    expect(screen.getByText('ít hơn 62% số nhà')).toBeTruthy();
+    expect(screen.getByText('Điện chờ')).toBeTruthy();
+    expect(screen.getByText('Theo phòng')).toBeTruthy();
+    expect(screen.getByText('145 W')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('tab', { name: '7 ngày' }));
+    expect(await screen.findByText('500 W')).toBeTruthy();
+    expect(screen.queryByText('Hôm nay')).toBeNull();
+    expect(screen.getByText('Mức sử dụng')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('stats-row-usage'));
+    expect(router.push).toHaveBeenCalledWith('/stats/usage');
+
+    await fireEvent.press(screen.getByTestId('stats-row-peers'));
+    expect(router.push).toHaveBeenCalledWith('/stats/peers');
+
+    await fireEvent.press(screen.getByTestId('stats-row-standby'));
+    expect(router.push).toHaveBeenCalledWith('/stats/standby');
+
+    await fireEvent.press(screen.getByTestId('stats-row-rooms'));
+    expect(router.push).toHaveBeenCalledWith('/stats/rooms');
+  });
+
+  test('in daily mode shows daily kWh chart and hides range segmented control and standby', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, dailyHome);
+    client.setQueryData(statsKeys.daily(true), { ...dailyData, byDay: true, baseline: [] });
+    client.setQueryData(statsKeys.cohort, null);
+
+    await renderWithClient(<StatsScreen />, client);
+
+    expect(await screen.findByText('Nhà này chỉ chia sẻ số theo ngày.')).toBeTruthy();
+    expect(screen.queryByTestId('segmented-control')).toBeNull();
+    expect(screen.queryByTestId('stats-row-standby')).toBeNull();
+    expect(screen.getByTestId('stats-row-usage')).toBeTruthy();
+    expect(screen.getByTestId('stats-row-rooms')).toBeTruthy();
+  });
+
+  test('renders error state inside power card and keeps range control when power query fails', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    (apiClient.request as jest.Mock).mockRejectedValue(new ApiError(500, 'boom', null));
+
+    await renderWithClient(<StatsScreen />, client);
+
+    expect(await screen.findByRole('button', { name: 'Thử lại' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: '24h' })).toBeTruthy();
+    expect(screen.getByTestId('stats-row-usage')).toBeTruthy();
+  });
+
+  test('renders offline state inside power card when first load is paused', async () => {
+    onlineManager.setOnline(false);
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+
+    await renderWithClient(<StatsScreen />, client);
+
+    expect(screen.getByText(i18n.t('states.pausedTitle'))).toBeTruthy();
+    expect(screen.getByRole('tab', { name: '24h' })).toBeTruthy();
+  });
+
+  test('keeps cached data and range control while switching to a loading range', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.power('day'), powerDay);
+    client.setQueryData(statsKeys.daily(false), dailyData);
+    client.setQueryData(statsKeys.cohort, sampleCohort);
+    (apiClient.request as jest.Mock).mockReturnValue(new Promise(() => {}));
+
+    await renderWithClient(<StatsScreen />, client);
+
+    expect(await screen.findByText('610 W')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('tab', { name: '7 ngày' }));
+
+    expect(screen.getByText('610 W')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: '7 ngày', selected: true })).toBeTruthy();
+    expect(screen.getByText('Trung bình hôm nay')).toBeTruthy();
+    expect(screen.getByRole('progressbar', { name: 'Đang tải' })).toBeTruthy();
+    expect(screen.getByTestId('stats-row-usage')).toBeTruthy();
+  });
+
+  test('keeps cached data and range control when switching range while offline', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.power('day'), powerDay);
+    client.setQueryData(statsKeys.daily(false), dailyData);
+    client.setQueryData(statsKeys.cohort, sampleCohort);
+
+    await renderWithClient(<StatsScreen />, client);
+    expect(await screen.findByText('610 W')).toBeTruthy();
+
+    onlineManager.setOnline(false);
+    await fireEvent.press(screen.getByRole('tab', { name: '30 ngày' }));
+
+    expect(screen.getByText('610 W')).toBeTruthy();
+    expect(screen.getByText(i18n.t('states.pausedTitle'))).toBeTruthy();
+    expect(screen.getByRole('tab', { name: '24h' })).toBeTruthy();
+  });
+
+  test('shows daily loading inside the card and keeps the statistics links', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, dailyHome);
+    client.setQueryData(statsKeys.cohort, null);
+    (apiClient.request as jest.Mock).mockReturnValue(new Promise(() => {}));
+
+    await renderWithClient(<StatsScreen />, client);
+
+    expect(screen.getByRole('progressbar', { name: 'Đang tải' })).toBeTruthy();
+    expect(screen.getByTestId('stats-row-rooms')).toBeTruthy();
+  });
+
+  test('formats peer share copy as share of homes in English', async () => {
+    await i18n.changeLanguage('en');
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.power('day'), powerDay);
+    client.setQueryData(statsKeys.daily(false), dailyData);
+    client.setQueryData(statsKeys.cohort, sampleCohort);
+
+    await renderWithClient(<StatsScreen />, client);
+
+    expect(await screen.findByText('less than 62% of homes')).toBeTruthy();
+  });
+});
+
+describe('StatsUsageScreen', () => {
+  test('switches between Day, Week and Cycle views', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.daily(false), dailyData);
+    client.setQueryData(billingKeys.current, sampleBill);
+
+    await renderWithClient(<StatsUsageScreen />, client);
+
+    expect(await screen.findByText('Trung bình mỗi ngày')).toBeTruthy();
+    expect(screen.getAllByText('12 kWh').length).toBeGreaterThanOrEqual(1);
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Tuần' }));
+    expect(await screen.findByText('Trung bình mỗi tuần')).toBeTruthy();
+    expect(screen.getAllByText('84 kWh').length).toBeGreaterThanOrEqual(1);
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Kỳ' }));
+    expect(await screen.findByText('Cộng dồn kỳ này')).toBeTruthy();
+  });
+});
+
+describe('StatsRoomsScreen', () => {
+  test('recalculates room spending when billing caches refresh', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.roomDevices, roomDevices);
+    client.setQueryData(billingKeys.current, { ...sampleBill, amountTotal: 600_000 });
+    client.setQueryData(billingKeys.deviceForecasts, roomForecasts);
+
+    await renderWithClient(<StatsRoomsScreen />, client);
+    expect(screen.getByText(/Cuối kỳ ~620k đ/)).toBeTruthy();
+
+    await act(() => {
+      client.setQueryData(billingKeys.current, { ...sampleBill, amountTotal: 720_000 });
+      client.setQueryData(billingKeys.deviceForecasts, {
+        ...roomForecasts,
+        data: {
+          devices: [
+            { deviceId: 'dev-ac', amount: 220_000 },
+            { deviceId: 'dev-tv', amount: 40_000 },
+          ],
+        },
+      });
+    });
+    expect(await screen.findByText('~720k đ')).toBeTruthy();
+    expect(screen.getByText(/Cuối kỳ ~800k đ/)).toBeTruthy();
+  });
+
+  test('shows spent + remaining as end-of-cycle total, opens room sheet and navigates to device detail', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.roomDevices, roomDevices);
+    client.setQueryData(billingKeys.current, { ...sampleBill, amountTotal: 600_000 });
+    client.setQueryData(billingKeys.deviceForecasts, roomForecasts);
+
+    await renderWithClient(<StatsRoomsScreen />, client);
+
+    expect(await screen.findByText('~600k đ')).toBeTruthy();
+    expect(screen.getByText(/Cuối kỳ ~620k đ/)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('room-row-Phòng ngủ'));
+
+    const acRow = await screen.findByTestId('room-device-dev-ac');
+    expect(screen.getByText('Cuối kỳ ~480k đ')).toBeTruthy();
+    expect(screen.getByText('Cuối kỳ ~140k đ')).toBeTruthy();
+    await fireEvent.press(acRow);
+    expect(mockPush).toHaveBeenCalledWith('/devices/dev-ac');
+  });
+});
+
+describe('StatsStandbyScreen', () => {
+  test('shows median standby watts, cycle cost and tip card', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.daily(false), dailyData);
+    client.setQueryData(billingKeys.current, sampleBill);
+
+    await renderWithClient(<StatsStandbyScreen />, client);
+
+    expect(await screen.findByText('145 W')).toBeTruthy();
+    expect(screen.getByText(/mỗi kỳ/)).toBeTruthy();
+    expect(screen.getByText('Điện chờ là gì?')).toBeTruthy();
+  });
+
+  test('shows daily blocked message for daily homes', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, dailyHome);
+
+    await renderWithClient(<StatsStandbyScreen />, client);
+
+    expect(
+      await screen.findByText('Nhà này chỉ chia sẻ số theo ngày nên chưa có mức điện chờ.'),
+    ).toBeTruthy();
+  });
+});
+
+describe('StatsPeersScreen', () => {
+  test('renders PeerScale and cohort percentile breakdown', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.cohort, sampleCohort);
+
+    await renderWithClient(<StatsPeersScreen />, client);
+
+    expect(await screen.findByText(/Dùng ít hơn/)).toBeTruthy();
+    expect(screen.getByText('So với 35 nhà, 30 ngày qua')).toBeTruthy();
+    expect(screen.getByTestId('peer-scale-marker')).toBeTruthy();
+  });
+
+  test('shows meter missing message when cohort.kwh is null', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.cohort, { ...sampleCohort, kwh: null });
+
+    await renderWithClient(<StatsPeersScreen />, client);
+
+    expect(await screen.findByText('Công tơ thiếu số nên chưa so được')).toBeTruthy();
+  });
+
+  test('shows too-small message when cohort is null', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.cohort, null);
+
+    await renderWithClient(<StatsPeersScreen />, client);
+
+    expect(await screen.findByText('Chưa đủ nhà tương tự để so sánh')).toBeTruthy();
+  });
+});
+
+describe('stats sub-screens home query gating', () => {
+  const screens = [
+    ['StatsPeersScreen', () => <StatsPeersScreen />],
+    ['StatsRoomsScreen', () => <StatsRoomsScreen />],
+    ['StatsUsageScreen', () => <StatsUsageScreen />],
+    ['StatsStandbyScreen', () => <StatsStandbyScreen />],
+  ] as const;
+
+  test.each(screens)('%s shows empty state when user has no home', async (_name, renderScreen) => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, null);
+
+    await renderWithClient(renderScreen(), client);
+
+    expect(await screen.findByText('Chưa có nhà')).toBeTruthy();
+  });
+
+  test.each(screens)('%s shows error state when home query fails', async (_name, renderScreen) => {
+    const client = makeClient();
+    (apiClient.request as jest.Mock).mockRejectedValue(new ApiError(500, 'boom', null));
+
+    await renderWithClient(renderScreen(), client);
+
+    expect(await screen.findByRole('button', { name: 'Thử lại' })).toBeTruthy();
+  });
+
+  test.each(screens)(
+    '%s shows offline state when loading the home is paused',
+    async (_name, renderScreen) => {
+      onlineManager.setOnline(false);
+      await renderWithClient(renderScreen(), makeClient());
+
+      expect(screen.getByText(i18n.t('states.pausedTitle'))).toBeTruthy();
+    },
+  );
+});

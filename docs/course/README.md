@@ -81,12 +81,11 @@ Trong 11 thư mục dưới `src/features`, các miền đã nối API thật g�
 - `privacy`: đồng ý AI, nhật ký gửi dữ liệu, lưu giữ, xóa lịch sử và xuất JSON (`src/features/privacy/api.ts:17-61`).
 - `notifications`: đọc và sửa tùy chọn thông báo `/users/me/preferences` (`src/features/notifications/api.ts:9-24`).
 - `billing`: hóa đơn hiện tại, dự báo và lịch sử hóa đơn (`src/features/billing/api.ts:17-40`, nối ở commit `905756e`).
-- `devices` (danh sách): đọc `GET /energy/devices` (`src/features/devices/api.ts:7-13`, nối ở commit `8c2a6de`).
+- `devices`: danh sách, chi tiết, lượt chạy và dự báo 7 ngày (`src/features/devices/api.ts`).
+- `stats`: công suất, điện theo ngày, so với hộ khác (`src/features/stats/api.ts`).
 
 Các miền còn dùng dữ liệu giả qua `mockResponse` (`src/lib/mock.ts`) gồm:
 
-- `devices` (chi tiết): `deviceQuery` giữ mock vì chưa có màn chi tiết (`src/features/devices/queries.ts:20-30`).
-- `energy`: tab Thống kê chưa có màn hình và backend chưa có endpoint riêng cho `standby` (`src/features/energy/queries.ts:14-30`).
 - `alerts`: chưa có màn hộp thư cảnh báo (`src/features/alerts/queries.ts:10-16`).
 - `plan`: màn Đang dùng đọc gợi ý tiết kiệm và mục tiêu tiền, khác cấu trúc `actions` và `days` hiện có ở backend (`src/features/plan/queries.ts:15-40`).
 - `copilot`: chat thật dùng luồng SSE, cần bộ đọc stream riêng nên chưa nối (`src/features/copilot/queries.ts:13-20`).

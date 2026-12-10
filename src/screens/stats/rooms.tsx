@@ -1,0 +1,284 @@
+import { useQuery } from '@tanstack/react-query';
+import { useRouter, type Href } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { RefreshControl, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Banner } from '@/components/banner';
+import { DetailHeader } from '@/components/detail-header';
+import { DeviceIcon } from '@/components/device-icon';
+import { ListGroup, ListRow } from '@/components/list-group';
+import { SheetHeader } from '@/components/sheet-header';
+import { Legend, StackBar, type Tone } from '@/components/stack-bar';
+import { EmptyState } from '@/components/states/empty-state';
+import { ErrorState } from '@/components/states/error-state';
+import { LoadingState } from '@/components/states/loading-state';
+import { OfflineState } from '@/components/states/offline-state';
+import {
+  Actionsheet,
+  ActionsheetBackdrop,
+  ActionsheetContent,
+  ActionsheetDragIndicator,
+  ActionsheetDragIndicatorWrapper,
+  ActionsheetScrollView,
+} from '@/components/ui/actionsheet';
+import { Card } from '@/components/ui/card';
+import { Text } from '@/components/ui/text';
+import { currentBillQuery, deviceForecastsQuery } from '@/features/billing/queries';
+import { homeQuery } from '@/features/household/queries';
+import { roomDevicesQuery } from '@/features/stats/queries';
+import { buildRoomSpending, type RoomCategory } from '@/features/stats/rooms';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
+import { errorMessage } from '@/lib/errors';
+import { formatMoneyShort, formatNumber } from '@/lib/format';
+import { showSnackbar } from '@/stores/snackbar-store';
+
+const TONES: readonly Tone[] = ['primary-strong', 'primary', 'grid', 'neutral'];
+
+function buildBarBreakdown(
+  categories: readonly RoomCategory[],
+  otherLabel: string,
+): { key: string; label: string; value: number; tone: Tone }[] {
+  if (categories.length <= 4) {
+    return categories.map((c, index) => ({
+      key: c.id,
+      label: c.label,
+      value: c.value,
+      tone: TONES[index] ?? 'neutral',
+    }));
+  }
+  const top = categories.slice(0, 3).map((c, index) => ({
+    key: c.id,
+    label: c.label,
+    value: c.value,
+    tone: TONES[index],
+  }));
+  const restValue = categories.slice(3).reduce((sum, c) => sum + c.value, 0);
+  return [...top, { key: 'other', label: otherLabel, value: restValue, tone: 'neutral' }];
+}
+
+export function StatsRoomsScreen() {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const router = useRouter();
+  const { bottom } = useSafeAreaInsets();
+  const [selectedRoom, setSelectedRoom] = useState<RoomCategory | null>(null);
+
+  const home = useQuery(homeQuery());
+  const enabled = Boolean(home.data);
+  const devices = useQuery({ ...roomDevicesQuery(), enabled });
+  const bill = useQuery({ ...currentBillQuery(), enabled });
+  const forecasts = useQuery({ ...deviceForecastsQuery(), enabled });
+  const queries = [devices, bill, forecasts];
+
+  const { refreshing, onRefresh } = usePullRefresh(
+    queries.map((query) => () => query.refetch()),
+    {
+      onError: () => showSnackbar(t('stats.refreshFailed')),
+    },
+  );
+
+  const openDevice = (deviceId: string) => {
+    setSelectedRoom(null);
+    router.push(`/devices/${encodeURIComponent(deviceId)}` as Href);
+  };
+
+  const renderBody = () => {
+    if (home.data === null) return <EmptyState title={t('stats.noHome')} />;
+    if (!home.data) {
+      if (home.isError) {
+        return <ErrorState error={home.error} onRetry={() => void home.refetch()} />;
+      }
+      if (home.fetchStatus === 'paused') return <OfflineState />;
+      return <LoadingState />;
+    }
+
+    if (devices.data === undefined || bill.data === undefined || forecasts.data === undefined) {
+      const missing = queries.filter((query) => query.data === undefined);
+      const failure = missing.find((query) => query.isError);
+      if (failure) {
+        return <ErrorState error={failure.error} onRetry={() => void failure.refetch()} />;
+      }
+      if (missing.some((query) => query.fetchStatus === 'paused')) return <OfflineState />;
+      return <LoadingState />;
+    }
+
+    const { byRoom, categories, totalAmount } = buildRoomSpending(
+      devices.data,
+      bill.data?.amountTotal,
+      forecasts.data.status === 'available' ? forecasts.data.data.devices : [],
+    );
+    const refreshError = queries.find((query) => query.isError)?.error;
+    if (categories.length === 0 || totalAmount <= 0) {
+      return (
+        <EmptyState
+          title={t('stats.rooms.emptyTitle')}
+          description={t('stats.rooms.emptyDescription')}
+        />
+      );
+    }
+
+    const breakdown = buildBarBreakdown(categories, t('stats.rooms.other'));
+    const formatShare = (value: number) =>
+      formatNumber(totalAmount > 0 ? value / totalAmount : 0, locale, {
+        style: 'percent',
+        maximumFractionDigits: 0,
+      });
+
+    return (
+      <ScrollView
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        contentContainerClassName="gap-4 px-4 pt-2"
+        contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) }}
+      >
+        {refreshError ? <Banner tone="error">{errorMessage(refreshError, t)}</Banner> : null}
+
+        <Card>
+          <Text size="sm" className="text-muted-foreground">
+            {t(byRoom ? 'stats.rooms.byRoomHeading' : 'stats.rooms.byDeviceHeading')}
+          </Text>
+          <Text size="3xl" bold className="text-foreground tabular-nums">
+            {`~${formatMoneyShort(totalAmount, locale)}`}
+          </Text>
+          <StackBar
+            segments={breakdown}
+            accessibilityLabel={t('stats.rooms.chartSummary', {
+              count: categories.length,
+              total: formatMoneyShort(totalAmount, locale),
+            })}
+          />
+          <Legend
+            items={breakdown.map((item) => ({
+              key: item.key,
+              label: item.label,
+              value: `${formatShare(item.value)} · ~${formatMoneyShort(item.value, locale)}`,
+              tone: item.tone,
+            }))}
+          />
+          <Text size="xs" className="text-muted-foreground">
+            {t('stats.rooms.estimatedNote')}
+          </Text>
+        </Card>
+
+        <ListGroup>
+          {categories.map((category) => {
+            const hasChildren = Boolean(category.children && category.children.length > 0);
+            const subtitleParts = [
+              hasChildren
+                ? t('stats.rooms.devicesCount', { count: category.children?.length ?? 0 })
+                : null,
+              category.forecastRemaining !== null
+                ? t('stats.rooms.forecastEnd', {
+                    money: formatMoneyShort(category.value + category.forecastRemaining, locale),
+                  })
+                : null,
+            ].filter(Boolean);
+
+            return (
+              <ListRow
+                key={category.id}
+                testID={`room-row-${category.id}`}
+                size="tall"
+                leading={
+                  !hasChildren && category.deviceType ? (
+                    <DeviceIcon type={category.deviceType} />
+                  ) : undefined
+                }
+                title={category.label}
+                subtitle={subtitleParts.length > 0 ? subtitleParts.join(' · ') : undefined}
+                value={
+                  <View className="items-end">
+                    <Text size="md" bold className="text-foreground tabular-nums">
+                      {`~${formatMoneyShort(category.value, locale)}`}
+                    </Text>
+                    <Text size="xs" className="text-muted-foreground tabular-nums">
+                      {formatShare(category.value)}
+                    </Text>
+                  </View>
+                }
+                onPress={() => {
+                  if (hasChildren) setSelectedRoom(category);
+                  else openDevice(category.id);
+                }}
+              />
+            );
+          })}
+        </ListGroup>
+      </ScrollView>
+    );
+  };
+
+  const selectedTotal = selectedRoom?.value ?? 0;
+
+  return (
+    <View className="bg-background flex-1">
+      <View className="px-4">
+        <DetailHeader
+          title={t('stats.rooms.title')}
+          backLabel={t('stats.back')}
+          onBack={() => router.back()}
+        />
+      </View>
+      {renderBody()}
+
+      <Actionsheet isOpen={selectedRoom !== null} onClose={() => setSelectedRoom(null)}>
+        <ActionsheetBackdrop />
+        <ActionsheetContent>
+          <ActionsheetDragIndicatorWrapper>
+            <ActionsheetDragIndicator />
+          </ActionsheetDragIndicatorWrapper>
+          {selectedRoom ? (
+            <>
+              <SheetHeader
+                title={selectedRoom.label}
+                closeLabel={t('stats.close')}
+                onClose={() => setSelectedRoom(null)}
+              />
+              <ActionsheetScrollView className="w-full">
+                <View className="w-full px-4 pb-6">
+                  <ListGroup>
+                    {(selectedRoom.children ?? []).map((device) => (
+                      <ListRow
+                        key={device.id}
+                        testID={`room-device-${device.id}`}
+                        size="tall"
+                        leading={<DeviceIcon type={device.deviceType ?? 'unknown'} />}
+                        title={device.label}
+                        subtitle={
+                          device.forecastRemaining !== null
+                            ? t('stats.rooms.forecastEnd', {
+                                money: formatMoneyShort(
+                                  device.value + device.forecastRemaining,
+                                  locale,
+                                ),
+                              })
+                            : undefined
+                        }
+                        value={
+                          <View className="items-end">
+                            <Text size="md" bold className="text-foreground tabular-nums">
+                              {`~${formatMoneyShort(device.value, locale)}`}
+                            </Text>
+                            <Text size="xs" className="text-muted-foreground tabular-nums">
+                              {formatNumber(
+                                selectedTotal > 0 ? device.value / selectedTotal : 0,
+                                locale,
+                                { style: 'percent', maximumFractionDigits: 0 },
+                              )}
+                            </Text>
+                          </View>
+                        }
+                        onPress={() => openDevice(device.id)}
+                      />
+                    ))}
+                  </ListGroup>
+                </View>
+              </ActionsheetScrollView>
+            </>
+          ) : null}
+        </ActionsheetContent>
+      </Actionsheet>
+    </View>
+  );
+}

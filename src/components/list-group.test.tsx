@@ -104,3 +104,19 @@ test('disabled ListRow applies opacity-40 via the disabled prop and blocks press
   const staticRow = screen.getByTestId('row-static-disabled');
   expect(staticRow.props.className.split(/\s+/)).toContain('opacity-40');
 });
+
+test('ListRow subtitleTone highlights the subtitle with primary-strong when primary', async () => {
+  await renderInProvider(
+    <ListGroup>
+      <ListRow title="Fridge" subtitle="Kitchen" />
+      <ListRow title="Air conditioner" subtitle="820 W · on" subtitleTone="primary" />
+    </ListGroup>,
+  );
+
+  expect(screen.getByText('Kitchen').props.className.split(/\s+/)).toContain(
+    'text-muted-foreground',
+  );
+  const activeSubtitleClasses = screen.getByText('820 W · on').props.className.split(/\s+/);
+  expect(activeSubtitleClasses).toContain('text-primary-strong');
+  expect(activeSubtitleClasses).toContain('font-medium');
+});

@@ -1,0 +1,203 @@
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
+
+import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { billingKeys } from '@/features/billing/queries';
+import type { BillForecast, PastBill, RunningBill } from '@/features/billing/schemas';
+import { home } from '@/features/household/mock-data';
+import { householdKeys } from '@/features/household/queries';
+import { profileKeys } from '@/features/profile/queries';
+import { i18n } from '@/i18n';
+import { ApiError } from '@/lib/errors';
+import { apiClient } from '@/lib/session';
+
+import { Money } from './index';
+
+jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
+
+const tiers = [
+  { index: 1, fromKwh: 0, toKwh: 50, price: 1984, kwh: 50, amount: 99_200 },
+  { index: 2, fromKwh: 50, toKwh: 100, price: 2050, kwh: 50, amount: 102_500 },
+  { index: 3, fromKwh: 100, toKwh: 200, price: 2380, kwh: 100, amount: 238_000 },
+  { index: 4, fromKwh: 200, toKwh: 300, price: 2998, kwh: 48, amount: 143_904 },
+  { index: 5, fromKwh: 300, toKwh: 400, price: 3350, kwh: 0, amount: 0 },
+  { index: 6, fromKwh: 400, toKwh: null, price: 3460, kwh: 0, amount: 0 },
+];
+
+const runningBill: RunningBill = {
+  periodStart: '2026-11-15',
+  periodEnd: '2026-12-14',
+  status: 'open',
+  coverage: 1,
+  tariffStraddle: false,
+  vatRate: 0.08,
+  tariffDoc: 'QĐ 2892/QĐ-BCT',
+  kwh: 248,
+  amountBeforeVat: 583_604,
+  vatAmount: 46_688,
+  amountTotal: 630_000,
+  tier: 4,
+  tiers,
+  todayKwh: 12,
+  todayAmount: 35_000,
+};
+
+const forecast: BillForecast = {
+  periodStart: '2026-11-15',
+  periodEnd: '2026-12-14',
+  kwh: 420,
+  amount: 1_220_000,
+  tier: 6,
+  next: {
+    tier: 6,
+    fromKwh: 400,
+    pricePerKwh: 3460,
+    on: '2026-12-11',
+    probability: 0.8,
+  },
+  basisDays: 30,
+  asOf: '2026-12-02',
+  method: 'context',
+  modelVersion: 'ctx-v1',
+  kwhP10: 385,
+  kwhP50: 420,
+  kwhP90: 460,
+  amountP10: 1_120_000,
+  amountP90: 1_330_000,
+  change: null,
+  accuracy: null,
+  simulated: [],
+};
+
+const pastBills: PastBill[] = [
+  {
+    periodStart: '2026-09-15',
+    periodEnd: '2026-10-14',
+    month: '2026-09',
+    kwh: 388,
+    cost: 1_120_000,
+    coverage: 1,
+    tariffStraddle: false,
+  },
+  {
+    periodStart: '2026-10-15',
+    periodEnd: '2026-11-14',
+    month: '2026-10',
+    kwh: 412,
+    cost: 1_190_000,
+    coverage: 1,
+    tariffStraddle: false,
+  },
+];
+
+type Seed = {
+  bill?: RunningBill | null;
+  forecast?: BillForecast | null;
+  past?: PastBill[] | undefined;
+  seedBill?: boolean;
+};
+
+function renderMoney(seed: Seed = {}) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
+  });
+  client.setQueryData(profileKeys.me, {
+    id: 'u1',
+    email: 'user@example.com',
+    full_name: 'Test User',
+  });
+  client.setQueryData(householdKeys.home, home);
+  if (seed.seedBill !== false) {
+    client.setQueryData(billingKeys.current, 'bill' in seed ? seed.bill : runningBill);
+  }
+  client.setQueryData(billingKeys.forecast, 'forecast' in seed ? seed.forecast : forecast);
+  client.setQueryData(billingKeys.past, 'past' in seed ? seed.past : pastBills);
+
+  return render(
+    <QueryClientProvider client={client}>
+      <GluestackUIProvider>
+        <Money />
+      </GluestackUIProvider>
+    </QueryClientProvider>,
+  );
+}
+
+beforeEach(async () => {
+  jest.clearAllMocks();
+  onlineManager.setOnline(true);
+  await i18n.changeLanguage('vi');
+});
+
+test('shows current bill, tier ladder, forecast card, and latest past bill with navigation', async () => {
+  await renderMoney();
+
+  expect(await screen.findByText(/630\.000/)).toBeOnTheScreen();
+  expect(screen.getByText(/248 kWh/)).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: 'Đang ở bậc 4' })).toBeOnTheScreen();
+  expect(screen.getByTestId('tier-today-4')).toBeOnTheScreen();
+  expect(screen.getByText(/Còn 52 kWh tới bậc 5/)).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: '~1,22tr đ, lên bậc 6' })).toBeOnTheScreen();
+  expect(screen.getByText('Kỳ 10/2026')).toBeOnTheScreen();
+  expect(screen.getByText('+6%')).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Dự kiến cuối kỳ' }));
+  expect(router.push).toHaveBeenCalledWith('/money/forecast');
+
+  await fireEvent.press(screen.getByTestId('money-past-bills-row'));
+  expect(router.push).toHaveBeenCalledWith('/money/bills');
+});
+
+test('shows the full-days requirement without counting from the cycle start', async () => {
+  const day4Now = Date.parse('2026-11-18T05:00:00Z');
+  const spy = jest.spyOn(Date, 'now').mockReturnValue(day4Now);
+  try {
+    await renderMoney({ forecast: null });
+    expect(await screen.findByText(i18n.t('money.needSevenDays'))).toBeOnTheScreen();
+    expect(screen.queryByText(/~0/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Dự kiến cuối kỳ' })).toBeNull();
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+test('retries a failed first history load from the past bills block', async () => {
+  const past = pastBills[1];
+  (apiClient.request as jest.Mock)
+    .mockRejectedValueOnce(new ApiError(500, 'history failed', null))
+    .mockResolvedValueOnce([
+      {
+        period_start: past.periodStart,
+        period_end: past.periodEnd,
+        kwh: past.kwh,
+        amount: past.cost,
+        coverage: past.coverage,
+        tariff_straddle: past.tariffStraddle,
+      },
+    ]);
+  await renderMoney({ past: undefined });
+
+  expect(await screen.findByText(i18n.t('money.pastBillsTitle'))).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: i18n.t('errors.retry') }));
+  expect(await screen.findByText('Kỳ 10/2026')).toBeOnTheScreen();
+});
+
+test('shows empty state with Electricity info button when tariff is missing', async () => {
+  await renderMoney({ bill: null, forecast: null, past: [] });
+  expect(await screen.findByRole('header', { name: 'Chưa tính được tiền điện' })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Thông tin điện' }));
+  expect(router.push).toHaveBeenCalledWith('/settings/home');
+});
+
+test('shows error state with retry when current bill fails without cache', async () => {
+  (apiClient.request as jest.Mock).mockRejectedValueOnce(new ApiError(500, 'boom', null));
+  await renderMoney({ seedBill: false });
+  expect(await screen.findByRole('button', { name: 'Thử lại' })).toBeOnTheScreen();
+});
+
+test('shows offline state when offline without cached bill', async () => {
+  onlineManager.setOnline(false);
+  await renderMoney({ seedBill: false });
+  expect(screen.getByText(i18n.t('states.pausedTitle'))).toBeOnTheScreen();
+});

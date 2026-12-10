@@ -1,5 +1,5 @@
-import { ComingSoonTab } from '@/screens/coming-soon';
+import { Money } from '@/screens/money';
 
 export default function MoneyRoute() {
-  return <ComingSoonTab titleKey="tabs.money" />;
+  return <Money />;
 }

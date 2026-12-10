@@ -1,0 +1,334 @@
+import { useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { RefreshControl, ScrollView, View } from 'react-native';
+
+import { Banner } from '@/components/banner';
+import { BarChart } from '@/components/bar-chart';
+import { DetailHeader } from '@/components/detail-header';
+import { DeviceIcon } from '@/components/device-icon';
+import { ListGroup, ListRow } from '@/components/list-group';
+import { EmptyState } from '@/components/states/empty-state';
+import { ErrorState } from '@/components/states/error-state';
+import { LoadingState } from '@/components/states/loading-state';
+import { OfflineState } from '@/components/states/offline-state';
+import { Badge, BadgeText } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { Heading } from '@/components/ui/heading';
+import { Text } from '@/components/ui/text';
+import { currentBillQuery, deviceForecastsQuery } from '@/features/billing/queries';
+import { DeviceForecastCard } from '@/features/devices/components/device-forecast-card';
+import { DeviceNotFound } from '@/features/devices/components/device-not-found';
+import { DeviceTipCard } from '@/features/devices/components/device-tip-card';
+import { buildDeviceDailyBars } from '@/features/devices/forecast-math';
+import { formatVnTime } from '@/features/devices/power-runs';
+import { isDeviceNotFound, isUnmatchedDevice } from '@/features/devices/pricing';
+import { deviceQuery, devicesQuery } from '@/features/devices/queries';
+import { homeQuery } from '@/features/household/queries';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
+import { errorMessage } from '@/lib/errors';
+import { formatMoneyShort, formatNumber, formatVnDayLabel } from '@/lib/format';
+import { pricePerKwh } from '@/lib/pricing';
+import { showSnackbar } from '@/stores/snackbar-store';
+
+export type DeviceDetailScreenProps = {
+  deviceId: string;
+};
+
+export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? i18n.language;
+
+  const home = useQuery(homeQuery());
+  const hasId = deviceId.length > 0;
+  const hasHome = Boolean(home.data);
+  const enabled = hasId && hasHome;
+  const detail = useQuery({ ...deviceQuery(deviceId), enabled });
+  const forecasts = useQuery({ ...deviceForecastsQuery(), enabled });
+  const devices = useQuery({ ...devicesQuery(), enabled });
+  const bill = useQuery({ ...currentBillQuery(), enabled });
+
+  const queries = [home, detail];
+  const failed = queries.filter((query) => query.isError);
+  const retry = () => {
+    for (const query of failed) void query.refetch();
+  };
+
+  const pullRefresh = usePullRefresh(
+    [
+      () => detail.refetch(),
+      () => forecasts.refetch(),
+      () => devices.refetch(),
+      () => bill.refetch(),
+    ],
+    { onError: () => showSnackbar(t('devices.refreshFailed')) },
+  );
+
+  const cachedSummary = devices.data?.find((item) => item.id === deviceId);
+
+  if (!hasId || (detail.isError && isDeviceNotFound(detail.error))) {
+    return (
+      <DeviceNotFound
+        onBack={() => router.back()}
+        onBackToList={() => router.replace('/devices')}
+      />
+    );
+  }
+
+  if (!home.data || !detail.data) {
+    const failure = failed.find((query) => query.data === undefined);
+    const paused = queries.some(
+      (query) => query.data === undefined && query.fetchStatus === 'paused',
+    );
+    return (
+      <View className="bg-background flex-1">
+        <View className="px-4">
+          <DetailHeader
+            title={cachedSummary?.name}
+            backLabel={t('devices.back')}
+            onBack={() => router.back()}
+          />
+        </View>
+        {failure ? (
+          <ErrorState error={failure.error} onRetry={retry} />
+        ) : paused ? (
+          <OfflineState />
+        ) : cachedSummary ? (
+          <View className="gap-3 px-4 pt-2">
+            <Card>
+              <View className="flex-row items-center gap-4">
+                <DeviceIcon type={cachedSummary.type} size="lg" />
+                <View className="min-w-0 flex-1 gap-1">
+                  <Heading size="xl" accessibilityRole="header">
+                    {cachedSummary.name}
+                  </Heading>
+                  {cachedSummary.room ? (
+                    <Text size="sm" className="text-muted-foreground">
+                      {cachedSummary.room}
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
+            </Card>
+            <LoadingState className="flex-none p-2" />
+          </View>
+        ) : (
+          <LoadingState />
+        )}
+      </View>
+    );
+  }
+
+  const device = detail.data;
+  const unmatched = isUnmatchedDevice(device);
+  const daily = home.data?.detail === 'daily' || (!unmatched && device.on === null);
+  const forecastData = forecasts.data?.status === 'available' ? forecasts.data.data : null;
+  const forecastUnavailableReason =
+    forecasts.data?.status === 'unavailable' ? forecasts.data.reason : null;
+  const myForecast = forecastData?.devices.find((item) => item.deviceId === device.id) ?? null;
+
+  const hasPrice = bill.isSuccess && devices.isSuccess;
+  const rate = hasPrice
+    ? pricePerKwh(
+        devices.data.map((item) => item.periodKwh),
+        bill.data?.amountTotal,
+      )
+    : null;
+  const periodMoney = rate !== null ? formatMoneyShort(device.periodKwh * rate, locale) : null;
+  const periodKwhText = t('devices.stats.kwh', {
+    kwh: formatNumber(device.periodKwh, locale, { maximumFractionDigits: 1 }),
+  });
+
+  const bars = buildDeviceDailyBars(device.days, myForecast?.nextDays);
+  const hasBarValues = bars.some((bar) => bar.value > 0);
+  const actualCount = Math.min(30, device.days.length);
+  const projectedCount = Math.max(0, bars.length - actualCount);
+  const firstActualDate = device.days.slice(-30)[0]?.date;
+  const lastActualDate = device.days[device.days.length - 1]?.date;
+  const lastForecastDate = myForecast?.nextDays[myForecast.nextDays.length - 1]?.date;
+
+  const dailyChartAccessibility =
+    projectedCount > 0
+      ? t('devices.dailyChart.accessibilityWithForecast', {
+          name: device.name,
+          days: actualCount,
+          forecast: projectedCount,
+        })
+      : t('devices.dailyChart.accessibility', { name: device.name, days: actualCount });
+
+  return (
+    <View className="bg-background flex-1">
+      <View className="px-4">
+        <DetailHeader
+          title={device.name}
+          backLabel={t('devices.back')}
+          onBack={() => router.back()}
+        />
+      </View>
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="gap-3 px-4 pt-2 pb-8"
+        refreshControl={
+          <RefreshControl refreshing={pullRefresh.refreshing} onRefresh={pullRefresh.onRefresh} />
+        }
+      >
+        {detail.isError ? <Banner tone="error">{errorMessage(detail.error, t)}</Banner> : null}
+
+        {detail.fetchStatus === 'paused' && detail.dataUpdatedAt > 0 ? (
+          <Banner tone="info">
+            {t('devices.offlineCached', {
+              time: formatVnTime(detail.dataUpdatedAt, locale),
+            })}
+          </Banner>
+        ) : null}
+
+        <Card>
+          <View className="flex-row items-center gap-4">
+            <DeviceIcon type={device.type} size="lg" />
+            <View className="min-w-0 flex-1 gap-1.5">
+              <Heading size="xl" accessibilityRole="header">
+                {device.name}
+              </Heading>
+              <View className="flex-row flex-wrap items-center gap-2">
+                {device.room ? (
+                  <Text size="sm" className="text-muted-foreground">
+                    {device.room}
+                  </Text>
+                ) : null}
+                {!daily && device.on !== null ? (
+                  <Badge variant={device.on ? 'success' : 'secondary'}>
+                    <BadgeText>
+                      {device.on
+                        ? device.watts !== null
+                          ? t('devices.badgeOnWatts', {
+                              watts: formatNumber(Math.round(device.watts), locale),
+                            })
+                          : t('devices.badgeOn')
+                        : t('devices.badgeOff')}
+                    </BadgeText>
+                  </Badge>
+                ) : null}
+              </View>
+            </View>
+          </View>
+        </Card>
+
+        {daily ? <Banner tone="info">{t('devices.dailyNote')}</Banner> : null}
+
+        <View className="flex-row gap-3">
+          {!daily ? (
+            <Card size="sm" className="flex-1">
+              <Text size="xs" className="text-muted-foreground">
+                {t('devices.stats.avgOn')}
+              </Text>
+              <Text size="xl" bold className="text-foreground tabular-nums">
+                {`${formatNumber(Math.round(device.avgOnW), locale)} W`}
+              </Text>
+              <Text size="xs" className="text-muted-foreground tabular-nums">
+                {device.typicalW !== null
+                  ? t('devices.stats.typical', {
+                      watts: formatNumber(Math.round(device.typicalW), locale),
+                    })
+                  : t('devices.stats.peak', {
+                      watts: formatNumber(Math.round(device.peakW), locale),
+                    })}
+              </Text>
+            </Card>
+          ) : null}
+
+          <Card size="sm" className="flex-1">
+            <Text size="xs" className="text-muted-foreground">
+              {t('devices.stats.period')}
+            </Text>
+            <Text size="xl" bold className="text-foreground tabular-nums">
+              {periodMoney ?? periodKwhText}
+            </Text>
+            <Text size="xs" className="text-muted-foreground tabular-nums">
+              {periodMoney
+                ? `${t('devices.stats.homeShare', { pct: Math.round(device.homeShare * 100) })} · ${periodKwhText}`
+                : t('devices.stats.homeShare', { pct: Math.round(device.homeShare * 100) })}
+            </Text>
+          </Card>
+        </View>
+
+        <Card>
+          <View className="gap-0.5">
+            <Heading size="md" accessibilityRole="header">
+              {t('devices.dailyChart.title')}
+            </Heading>
+            <Text size="xs" className="text-muted-foreground">
+              {projectedCount > 0
+                ? t('devices.dailyChart.withForecast')
+                : t('devices.dailyChart.actualOnly')}
+            </Text>
+          </View>
+          {hasBarValues ? (
+            <>
+              <BarChart bars={bars} accessibilityLabel={dailyChartAccessibility} />
+              <View className="flex-row justify-between gap-2">
+                {firstActualDate ? (
+                  <Text size="xs" className="text-muted-foreground tabular-nums">
+                    {formatVnDayLabel(firstActualDate, locale)}
+                  </Text>
+                ) : null}
+                {lastActualDate && projectedCount > 0 ? (
+                  <Text size="xs" className="text-muted-foreground">
+                    {t('devices.dailyChart.today')}
+                  </Text>
+                ) : null}
+                {projectedCount > 0 && lastForecastDate ? (
+                  <Text size="xs" className="text-primary-strong tabular-nums">
+                    {formatVnDayLabel(lastForecastDate, locale)}
+                  </Text>
+                ) : lastActualDate ? (
+                  <Text size="xs" className="text-muted-foreground tabular-nums">
+                    {formatVnDayLabel(lastActualDate, locale)}
+                  </Text>
+                ) : null}
+              </View>
+            </>
+          ) : (
+            <EmptyState className="flex-none p-2" title={t('devices.dailyChart.empty')} />
+          )}
+        </Card>
+
+        {!daily ? (
+          <ListGroup>
+            <ListRow
+              testID="device-runs-row"
+              title={t('devices.runs.rowTitle')}
+              subtitle={t('devices.runs.count', { count: device.cycles.length })}
+              onPress={() =>
+                router.push({ pathname: '/devices/[id]/runs', params: { id: device.id } })
+              }
+            />
+          </ListGroup>
+        ) : null}
+
+        {forecasts.isPending ? (
+          <LoadingState className="flex-none p-2" />
+        ) : forecasts.isError ? (
+          <Banner tone="error">{errorMessage(forecasts.error, t)}</Banner>
+        ) : myForecast && forecastData ? (
+          <DeviceForecastCard forecast={myForecast} periodEnd={forecastData.periodEnd} />
+        ) : forecastUnavailableReason && !unmatched ? (
+          <Card size="sm">
+            <Text size="sm" className="text-muted-foreground">
+              {forecastUnavailableReason === 'forecast_unavailable'
+                ? t('devices.forecast.unavailable')
+                : forecastUnavailableReason === 'tariff_not_found'
+                  ? t('devices.forecast.noTariff')
+                  : t('devices.forecast.noHome')}
+            </Text>
+          </Card>
+        ) : null}
+
+        <DeviceTipCard
+          catalogType={device.catalogType}
+          fallbackTip={device.tip}
+          advice={myForecast?.advice}
+        />
+      </ScrollView>
+    </View>
+  );
+}

@@ -1,10 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import { ApiError } from '@/lib/errors';
-import { mockResponse } from '@/lib/mock';
-
-import { fetchDevices } from './api';
-import { dailyDeviceDetails, deviceDetails } from './mock-data';
+import { fetchDevice, fetchDevices } from './api';
 
 export const devicesKeys = {
   list: ['devices', 'list'] as const,
@@ -20,11 +16,5 @@ export const devicesQuery = () =>
 export const deviceQuery = (id: string) =>
   queryOptions({
     queryKey: devicesKeys.detail(id),
-    queryFn: () =>
-      mockResponse((scenario) => {
-        const details = scenario === 'daily' ? dailyDeviceDetails : deviceDetails;
-        const detail = details.find((device) => device.id === id);
-        if (scenario === 'empty' || !detail) throw new ApiError(404, 'not_found', null);
-        return detail;
-      }),
+    queryFn: ({ signal }) => fetchDevice(id, signal),
   });

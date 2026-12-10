@@ -1,1 +1,107 @@
-{}
+{
+  "back": "Back",
+  "close": "Close",
+  "refreshFailed": "Couldn't refresh",
+  "noHome": "No home yet",
+  "dailyNote": "This home shares daily totals only.",
+  "ranges": {
+    "day": "24h",
+    "week": "7d",
+    "month": "30d",
+    "quarter": "90d"
+  },
+  "power": {
+    "average": {
+      "day": "Today's average",
+      "week": "7-day average",
+      "month": "30-day average",
+      "quarter": "90-day average"
+    },
+    "dailyAverage": "30-day daily average",
+    "vsUsual": "{{pct}} vs usual",
+    "today": "Today",
+    "usage": "Usage",
+    "usual": "Usual",
+    "coarsened": "Hourly summary · minute detail is kept for 90 days.",
+    "emptyTitle": "No readings in this range",
+    "emptyDescription": "Try a longer range to see earlier readings.",
+    "chartSummary": "Power over {{range}}, average {{avg}} W.",
+    "dailyChartSummary": "Daily energy over the last {{count}} days, average {{avg}} kWh."
+  },
+  "links": {
+    "usage": "By day, week, cycle",
+    "peers": "Similar homes",
+    "standby": "Standby power",
+    "rooms": "By room",
+    "peersLess": "less than {{pct}} of homes",
+    "peersMore": "more than {{pct}} of homes"
+  },
+  "usage": {
+    "title": "Usage",
+    "modes": {
+      "day": "Day",
+      "week": "Week",
+      "cycle": "Cycle"
+    },
+    "dayAverage": "Daily average",
+    "weekAverage": "Weekly average",
+    "cycleTotal": "This cycle so far",
+    "vsPrevious": "{{pct}} vs prior period",
+    "cycleLess": "{{pct}} less than last cycle",
+    "cycleMore": "{{pct}} more than last cycle",
+    "cycleNew": "New cycle — no full day to compare yet.",
+    "thisCycle": "This cycle",
+    "lastCycle": "Last cycle",
+    "recentDays": "Recent days",
+    "weeklyBreakdown": "By week",
+    "dailyBreakdown": "Last 7 days vs week before",
+    "emptyTitle": "Not enough readings yet",
+    "emptyWeek": "Need at least 14 full days to compare weeks.",
+    "dayChartSummary": "Daily energy over {{count}} days, average {{avg}} kWh.",
+    "weekChartSummary": "Usage comparison over {{count}} periods.",
+    "cycleChartSummary": "Running total {{current}} kWh this cycle against last cycle."
+  },
+  "rooms": {
+    "title": "By room",
+    "byRoomHeading": "This cycle by room",
+    "byDeviceHeading": "This cycle by device",
+    "estimatedNote": "Estimated from the home's meter.",
+    "other": "Other",
+    "devicesCount": "{{count}} devices",
+    "forecastEnd": "End of cycle ~{{money}}",
+    "emptyTitle": "No device spending yet",
+    "emptyDescription": "Usage by room appears once devices have readings this cycle.",
+    "chartSummary": "Spending split across {{count}} categories, total about {{total}}."
+  },
+  "standby": {
+    "title": "Standby power",
+    "dailyBlocked": "This home shares daily totals only, so standby power isn't available.",
+    "notEnoughDays": "Need at least 7 full days to estimate standby power.",
+    "perCycle": "~{{money}} per cycle",
+    "perYear": "{{kwh}} kWh/year",
+    "costPerYear": "~{{money}}/year",
+    "chartTitle": "Lowest draw each night",
+    "chartSummary": "Nightly standby power over {{count}} nights, median {{watts}} W.",
+    "tipTitle": "What is standby power?",
+    "tipBody": "Always-on load like routers, chargers and idle appliances. Every 10 W all year uses about 88 kWh."
+  },
+  "peers": {
+    "title": "Similar homes",
+    "tooSmallTitle": "Not enough similar homes yet",
+    "tooSmallDescription": "Comparison appears once enough homes like yours are tracked.",
+    "missingMeterTitle": "Not enough meter readings",
+    "missingMeterDescription": "The meter missed too many readings to compare fairly.",
+    "less": "Uses less than {{pct}} of similar homes",
+    "more": "Uses more than {{pct}} of similar homes",
+    "comparedWith": "Compared with {{homes}} homes, last {{days}} days",
+    "yourHome": "Your home",
+    "scaleLabel": "Your home at {{kwh}} kWh compared with similar homes from {{p10}} to {{p90}} kWh.",
+    "lowEnd": "Lowest 10%",
+    "typical": "Typical",
+    "highEnd": "Highest 10%",
+    "yourRow": "Your home ({{days}} days)",
+    "medianRow": "Typical home ({{homes}} homes)",
+    "p10Row": "Most efficient (10%)",
+    "p90Row": "Highest usage (90%)"
+  }
+}

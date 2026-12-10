@@ -5,36 +5,91 @@ import { apiClient } from '@/lib/session';
 
 import {
   currentBillReadSchema,
+  deviceForecastsReadSchema,
   forecastReadSchema,
   pastBillReadSchema,
-  toBill,
+  toBillForecast,
+  toDeviceForecasts,
   toPastBill,
-  type CurrentBill,
+  toRunningBill,
+  type BillForecast,
+  type DeviceForecasts,
   type PastBill,
+  type RunningBill,
 } from './schemas';
 
-// 404 `forecast_unavailable`: too few full days of readings, which is data (no forecast), not a failure.
-const forecastOrNull = async (signal?: AbortSignal) => {
-  try {
-    return await apiClient.request('/billing/forecast', { schema: forecastReadSchema, signal });
-  } catch (error) {
-    if (error instanceof ApiError && errorCode(error) === 'forecast_unavailable') return null;
-    throw error;
-  }
+const NO_BILL_CODES = new Set(['home_not_found', 'tariff_not_found']);
+const NO_HISTORY_CODES = new Set(['home_not_found']);
+const NO_FORECAST_CODES = ['home_not_found', 'tariff_not_found', 'forecast_unavailable'] as const;
+
+type DeviceForecastsResult =
+  | { status: 'available'; data: DeviceForecasts }
+  | {
+      status: 'unavailable';
+      reason: (typeof NO_FORECAST_CODES)[number];
+    };
+
+const isMissingCode = (error: unknown, codes: ReadonlySet<string>) => {
+  if (!(error instanceof ApiError) || error.status !== 404) return false;
+  const code = errorCode(error);
+  return code !== undefined && codes.has(code);
 };
 
-export async function fetchCurrentBill(signal?: AbortSignal): Promise<CurrentBill> {
-  const [read, forecast] = await Promise.all([
-    apiClient.request('/billing/current', { schema: currentBillReadSchema, signal }),
-    forecastOrNull(signal),
-  ]);
-  return toBill(read, forecast);
+function forecastUnavailableReason(error: unknown) {
+  if (!(error instanceof ApiError) || error.status !== 404) return undefined;
+  const code = errorCode(error);
+  return NO_FORECAST_CODES.find((reason) => reason === code);
+}
+
+export async function fetchRunningBill(signal?: AbortSignal): Promise<RunningBill | null> {
+  try {
+    const read = await apiClient.request('/billing/current', {
+      schema: currentBillReadSchema,
+      signal,
+    });
+    return toRunningBill(read);
+  } catch (error) {
+    if (isMissingCode(error, NO_BILL_CODES)) return null;
+    throw error;
+  }
+}
+
+export async function fetchBillForecast(signal?: AbortSignal): Promise<BillForecast | null> {
+  try {
+    const read = await apiClient.request('/billing/forecast', {
+      schema: forecastReadSchema,
+      signal,
+    });
+    return toBillForecast(read);
+  } catch (error) {
+    if (forecastUnavailableReason(error)) return null;
+    throw error;
+  }
 }
 
 export async function fetchBillHistory(signal?: AbortSignal): Promise<PastBill[]> {
-  const rows = await apiClient.request('/billing/history', {
-    schema: z.array(pastBillReadSchema),
-    signal,
-  });
-  return rows.map(toPastBill);
+  try {
+    const rows = await apiClient.request('/billing/history', {
+      schema: z.array(pastBillReadSchema),
+      signal,
+    });
+    return rows.map(toPastBill);
+  } catch (error) {
+    if (isMissingCode(error, NO_HISTORY_CODES)) return [];
+    throw error;
+  }
+}
+
+export async function fetchDeviceForecasts(signal?: AbortSignal): Promise<DeviceForecastsResult> {
+  try {
+    const read = await apiClient.request('/billing/devices/forecast', {
+      schema: deviceForecastsReadSchema,
+      signal,
+    });
+    return { status: 'available', data: toDeviceForecasts(read) };
+  } catch (error) {
+    const reason = forecastUnavailableReason(error);
+    if (reason) return { status: 'unavailable', reason };
+    throw error;
+  }
 }
