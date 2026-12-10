@@ -11,7 +11,9 @@ jest.mock('@/lib/auth-client', () => ({ authService: { runAction: jest.fn() } })
 jest.mock('@/lib/session', () => ({ primeAccessToken: jest.fn() }));
 
 const runAction = authService.runAction as unknown as jest.Mock;
-const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+const client = new QueryClient({
+  defaultOptions: { mutations: { retry: false, gcTime: Infinity } },
+});
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={client}>{children}</QueryClientProvider>
 );

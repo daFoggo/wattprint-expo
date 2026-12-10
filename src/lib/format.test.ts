@@ -1,4 +1,11 @@
-import { formatCurrency, formatMoneyShort, formatNumber } from './format';
+import {
+  VN_TIMEZONE,
+  formatCurrency,
+  formatMoneyShort,
+  formatNumber,
+  formatVnDayLabel,
+  vnDayKey,
+} from './format';
 
 test('formats numbers with the locale separators', () => {
   expect(formatNumber(1234.5, 'en', { maximumFractionDigits: 1 })).toBe('1,234.5');
@@ -22,4 +29,27 @@ test('formats currency with the digits the currency defines', () => {
   expect(formatCurrency(35725.5, 'en', 'VND')).toBe('₫35,726');
   expect(formatCurrency(35725.5, 'vi', 'VND')).toBe('35.726 ₫');
   expect(formatCurrency(12.345, 'en', 'USD')).toBe('$12.35');
+});
+
+describe('Asia/Ho_Chi_Minh date helpers', () => {
+  it('cuts day keys at Vietnam midnight (17:00 UTC) for strings, timestamps and Dates', () => {
+    expect(VN_TIMEZONE).toBe('Asia/Ho_Chi_Minh');
+    expect(vnDayKey('2026-12-11T16:59:59Z')).toBe('2026-12-11');
+    expect(vnDayKey('2026-12-11T17:00:00Z')).toBe('2026-12-12');
+    expect(vnDayKey('2026-12-11T00:30:00+07:00')).toBe('2026-12-11');
+    expect(vnDayKey('2026-12-11')).toBe('2026-12-11');
+    expect(vnDayKey(Date.UTC(2026, 11, 11, 17, 0, 0))).toBe('2026-12-12');
+    expect(vnDayKey(new Date('2026-12-11T16:59:59Z'))).toBe('2026-12-11');
+  });
+
+  it('formats day keys and instants as Asia/Ho_Chi_Minh labels', () => {
+    expect(formatVnDayLabel('2026-12-11', 'vi')).toBe('11/12');
+    expect(formatVnDayLabel('2026-12-11', 'en')).toBe('12/11');
+    expect(formatVnDayLabel('2026-12-11T17:00:00Z', 'vi')).toBe('12/12');
+    expect(formatVnDayLabel('2026-12-11T16:59:59Z', 'vi')).toBe('11/12');
+    expect(formatVnDayLabel('2026-12-11', 'en', { weekday: 'short' })).toBe('Fri');
+    expect(
+      formatVnDayLabel('2026-12-11', 'vi', { day: 'numeric', month: 'numeric', year: 'numeric' }),
+    ).toBe('11/12/2026');
+  });
 });

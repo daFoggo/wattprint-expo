@@ -64,6 +64,8 @@ function renderAccount() {
   );
 }
 
+afterEach(() => useSnackbarStore.getState().hide());
+
 beforeEach(async () => {
   jest.clearAllMocks();
   onlineManager.setOnline(true);

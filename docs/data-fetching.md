@@ -5,6 +5,7 @@ Backend: external FastAPI (no Expo `+api` routes). Real calls: the profile and a
 ## Rules
 
 - All HTTP goes through `createApiClient` (`src/lib/http.ts`): Zod `schema` per call, timeout via AbortController linked to TanStack's `signal`, single-flight 401 refresh (retry once, re-read the token so a late 401 does not refresh twice), `onSessionExpired` when a refresh yields no token (once per refresh) or the retried request still gets 401. `auth: false` requests (login, the refresh call itself) send no token and never refresh. Never put tokens in URLs (the `onRequest` hook logs paths).
+- Two things skip the schema, both through the same client (same 401 refresh): `rawBody` sends bytes or a Blob as they are (voice upload; give a slow one its own `timeoutMs`), and `stream()` returns the raw response with no total timeout, so the caller aborts it. SSE goes through `readSseEvents` (`src/lib/sse.ts`) with a Zod parser per event; bytes are read raw only for audio. JSON answers use `request` with a schema.
 - Auth: Keycloak issues the tokens (`src/lib/auth-service.ts`: authorization code + PKCE, the browser step is injected from
   `src/lib/auth-client.ts` with `expo-auth-session`; realm URL `EXPO_PUBLIC_KEYCLOAK_URL`, default
   `https://auth-wattprint.ript.vn/realms/wattprint` (the API's issuer); redirect `<scheme>://auth`, one scheme per build
@@ -34,4 +35,4 @@ Backend: external FastAPI (no Expo `+api` routes). Real calls: the profile and a
 ## Not decided yet
 
 - **Query persistence** (MMKV + `@tanstack/react-query-persist-client` with `@tanstack/query-async-storage-persister`): deferred. The benefit (skipping a cold refetch) and the hydration cost are both unmeasured. Spike only when a real read-mostly screen (dashboard summary) exists: measure hydration, set `maxAge` (`gcTime >= maxAge`), `buster` = app version, persist only small summaries, never chat or large lists.
-- **Chat streaming**: fetch reader + own SSE parser with fixtures, abort via AbortController, final message via `setQueryData`; confirm on the phone when the chat feature starts.
+- **Chat streaming**: `stream()` + `readSseEvents`, abort via AbortController, final message via `setQueryData`; confirm on the phone when the chat feature starts.

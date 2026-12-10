@@ -33,7 +33,10 @@ async function renderWithProviders(ui: ReactNode, client?: QueryClient) {
   const queryClient =
     client ??
     new QueryClient({
-      defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } },
+      defaultOptions: {
+        queries: { retry: false, gcTime: Infinity },
+        mutations: { retry: false, gcTime: Infinity },
+      },
     });
   queryClient.setQueryData(householdKeys.provinces, [
     { code: '01', name: 'Hà Nội' },
@@ -55,6 +58,8 @@ beforeEach(() => {
     { code: '79', name: 'TP.HCM' },
   ]);
 });
+
+afterEach(() => useSnackbarStore.getState().hide());
 
 test('confirm button is hidden until dirty and valid, then patches home on confirm', async () => {
   const onClose = jest.fn();

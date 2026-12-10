@@ -66,7 +66,10 @@ const memberHome: Home = { ...ownerHome, role: 'member' };
 
 async function renderScreen() {
   const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } },
+    defaultOptions: {
+      queries: { retry: false, gcTime: Infinity },
+      mutations: { retry: false, gcTime: Infinity },
+    },
   });
   await render(
     <QueryClientProvider client={client}>
@@ -77,6 +80,8 @@ async function renderScreen() {
   );
   return client;
 }
+
+afterEach(() => useSnackbarStore.getState().hide());
 
 beforeEach(() => {
   jest.clearAllMocks();

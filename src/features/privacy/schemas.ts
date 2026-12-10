@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { vnDayKey } from '@/lib/format';
+
 // Backend shapes (snake_case), as in the web app's features/privacy/schemas.ts.
 
 export const aiDetailSchema = z.enum(['daily', 'hourly']);
@@ -84,9 +86,6 @@ export const exportHomeSchema = z.object({
   ai_detail_effective: aiDetailSchema,
 });
 
-// Asia/Ho_Chi_Minh has no DST.
-const ICT = 7 * 3_600_000;
-
 // One line per local day, receiver, kinds of data and detail, with how many calls: newest first, as they came.
 export function groupOutbound(rows: Outbound) {
   const groups = new Map<
@@ -94,7 +93,7 @@ export function groupOutbound(rows: Outbound) {
     { day: string; party: string; data: string[]; detail: string | null; count: number }
   >();
   for (const { created_at, party, data, detail } of rows) {
-    const day = new Date(Date.parse(created_at) + ICT).toISOString().slice(0, 10);
+    const day = vnDayKey(created_at);
     const key = JSON.stringify([day, party, data, detail]);
     const group = groups.get(key);
     if (group) group.count++;

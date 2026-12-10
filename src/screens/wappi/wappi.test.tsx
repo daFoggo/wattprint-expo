@@ -136,7 +136,12 @@ test('lets demo guests ask Wappi (07-NV-01)', async () => {
 });
 
 test('keeps the no-home state clear of the floating tab bar', async () => {
-  const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+  const client = new QueryClient({
+    defaultOptions: {
+      queries: { staleTime: Infinity, gcTime: Infinity },
+      mutations: { gcTime: Infinity },
+    },
+  });
   client.setQueryData(homeQuery().queryKey, null);
   await render(
     <QueryClientProvider client={client}>

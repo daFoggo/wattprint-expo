@@ -22,7 +22,7 @@ const user = {
 };
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider
-    client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}
+    client={new QueryClient({ defaultOptions: { mutations: { retry: false, gcTime: Infinity } } })}
   >
     {children}
   </QueryClientProvider>

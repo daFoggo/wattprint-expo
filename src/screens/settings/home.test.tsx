@@ -74,7 +74,10 @@ async function renderScreen(client?: QueryClient) {
   const queryClient =
     client ??
     new QueryClient({
-      defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } },
+      defaultOptions: {
+        queries: { retry: false, gcTime: Infinity },
+        mutations: { retry: false, gcTime: Infinity },
+      },
     });
   const renderResult = await render(
     <QueryClientProvider client={queryClient}>
@@ -85,6 +88,8 @@ async function renderScreen(client?: QueryClient) {
   );
   return { queryClient, renderResult };
 }
+
+afterEach(() => useSnackbarStore.getState().hide());
 
 beforeEach(() => {
   jest.clearAllMocks();

@@ -38,6 +38,8 @@ import { privacyErrorKey } from '@/features/privacy/privacy-error';
 import { aiHomeQuery, consentsQuery, keptQuery, outboundQuery } from '@/features/privacy/queries';
 import { showSnackbar } from '@/stores/snackbar-store';
 
+import { vnDayKey } from '@/lib/format';
+
 import { OutboundDataSheet, RetentionSheet } from './privacy-data';
 
 type WappiLevel = 'off' | 'daily' | 'hourly';
@@ -45,16 +47,12 @@ type EraseScope = 'before' | 'all';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-function todayVietnam(): string {
-  return new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
-}
-
 function isValidCutoffDate(value: string): boolean {
   if (!DATE_RE.test(value)) return false;
   const parsed = new Date(`${value}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime())) return false;
   if (parsed.toISOString().slice(0, 10) !== value) return false;
-  return value <= todayVietnam();
+  return value <= vnDayKey(Date.now());
 }
 
 export function PrivacySettingsScreen() {

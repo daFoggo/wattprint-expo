@@ -38,7 +38,14 @@ function makeMutation(overrides: Record<string, unknown> = {}) {
 }
 
 function renderScreen(ui: ReactNode, client?: QueryClient) {
-  const qc = client ?? new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const qc =
+    client ??
+    new QueryClient({
+      defaultOptions: {
+        queries: { retry: false, gcTime: Infinity },
+        mutations: { retry: false, gcTime: Infinity },
+      },
+    });
   return render(
     <OverlayProvider>
       <QueryClientProvider client={qc}>{ui}</QueryClientProvider>
