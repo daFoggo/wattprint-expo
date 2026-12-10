@@ -1,4 +1,7 @@
+import { onlineManager } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
+
+import { NetworkError } from '@/lib/errors';
 
 export type PullRefreshTask = () => Promise<unknown>;
 
@@ -57,6 +60,11 @@ export function usePullRefresh(
   const onRefresh = () => {
     const tasks = typeof refetches === 'function' ? [refetches] : refetches;
     if (inFlightRef.current || tasks.length === 0) return;
+    // Offline, TanStack pauses the refetch until the network returns: the spinner would never stop.
+    if (!onlineManager.isOnline()) {
+      options?.onError?.(new NetworkError('Offline'));
+      return;
+    }
 
     inFlightRef.current = true;
     setRefreshing(true);

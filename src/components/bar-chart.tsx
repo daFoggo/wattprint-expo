@@ -65,7 +65,11 @@ export function BarChart({ bars, accessibilityLabel, target }: BarChartProps) {
             testID="bar-chart-target"
             pointerEvents="none"
             className="absolute inset-x-0 h-0.5 overflow-hidden"
-            style={{ bottom: `${(finiteTarget / max) * 100}%` }}
+            style={{
+              bottom: `${(finiteTarget / max) * 100}%`,
+              // At the very top the 2 dp rule would sit above the chart box.
+              marginBottom: finiteTarget === max ? -2 : 0,
+            }}
           >
             {/* Android draws borderStyle: 'dashed' only when all four borders carry width; clipping to h-0.5 keeps just the top rule. */}
             <View className="border-foreground/45 h-2 border-2 border-dashed" />

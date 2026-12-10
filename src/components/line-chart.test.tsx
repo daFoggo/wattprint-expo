@@ -11,7 +11,7 @@ test('renders CartesianChart with primary series, accessible summary and outside
     <LineChart
       series={[100, 150, 120]}
       xLabels={['00:00', '12:00', '23:00']}
-      yLabels={['150 W', '0 W']}
+      formatY={(value) => `${value} W`}
       accessibilityLabel="Power over 24 hours, peak 150 W"
     />,
   );

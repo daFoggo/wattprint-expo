@@ -40,8 +40,8 @@ export type LineChartProps = {
   reference?: LineChartReference;
   /** Optional x-axis labels rendered as React Native `Text` outside the Skia canvas. */
   xLabels?: readonly string[];
-  /** Optional y-axis labels (top to bottom) rendered as React Native `Text` outside the Skia canvas. */
-  yLabels?: readonly string[];
+  /** Labels the scale's top and bottom values (the chart owns the domain), as RN `Text`. */
+  formatY?: (value: number) => string;
   /** Index on `series` to mark with a halo dot (e.g. "today" on the forecast chart). */
   highlightIndex?: number;
   /** Accessible summary of the chart data for TalkBack and VoiceOver. */
@@ -109,7 +109,7 @@ export function LineChart({
   band,
   reference,
   xLabels,
-  yLabels,
+  formatY,
   highlightIndex,
   accessibilityLabel,
   height = DEFAULT_HEIGHT,
@@ -195,15 +195,12 @@ export function LineChart({
         </Text>
       ) : null}
       <View className="flex-row items-stretch">
-        {yLabels && yLabels.length > 0 ? (
-          <View className="mr-2 justify-between py-1">
-            {yLabels.map((label, index) => (
-              <Text
-                key={`${index}-${label}`}
-                size="xs"
-                className="text-muted-foreground text-right"
-              >
-                {label}
+        {formatY ? (
+          // pt-1 and pb-0 line the two labels up with domainPadding (12 top, 4 bottom).
+          <View className="mr-2 justify-between pt-1" style={{ height }}>
+            {[maxY, minY].map((value) => (
+              <Text key={value} size="xs" className="text-muted-foreground text-right">
+                {formatY(value)}
               </Text>
             ))}
           </View>

@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react-native';
 
 import { usePullRefresh } from './use-pull-refresh';
@@ -135,4 +136,20 @@ test('does not report errors after unmount', async () => {
   });
 
   expect(onError).not.toHaveBeenCalled();
+});
+
+test('offline: reports once, runs no refetch and shows no spinner', async () => {
+  onlineManager.setOnline(false);
+  const refetch = jest.fn(() => Promise.resolve());
+  const onError = jest.fn();
+  const { result } = await renderHook(() => usePullRefresh(refetch, { onError }));
+
+  await act(async () => {
+    result.current.onRefresh();
+  });
+
+  expect(result.current.refreshing).toBe(false);
+  expect(refetch).not.toHaveBeenCalled();
+  expect(onError).toHaveBeenCalledTimes(1);
+  onlineManager.setOnline(true);
 });

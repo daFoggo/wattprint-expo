@@ -335,7 +335,7 @@ The whole row is the control: a `Pressable` with `accessibilityRole="switch"`, `
 
 ### Badge
 
-`Badge variant="default | secondary | destructive | outline | success | warning"` (`rounded-full`) with a `BadgeText` child (`text-xs uppercase`); `success` (`bg-primary/15`, `text-primary-strong`) and `warning` (`bg-warning/15`, `text-warning`) reuse the same semantic tint pairs as `Banner` (verified: `src/skin/badge.ts`).
+`Badge variant="default | secondary | destructive | outline | success | warning"` (`rounded-full`) with a `BadgeText` child (`text-xs uppercase`); `success` (`bg-primary/15`, `text-primary-strong`) and `warning` (`bg-warning/15`, `text-warning`) reuse the same semantic tint pairs as `Banner`. Put them on a `Card` only: on `background` the light theme falls below 4.5:1 (verified: `src/skin/badge.ts`).
 
 ### Progress
 
