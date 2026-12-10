@@ -1,0 +1,76 @@
+import { useEffect, useRef, useState } from 'react';
+
+export type PullRefreshTask = () => Promise<unknown>;
+
+export type UsePullRefreshOptions = {
+  /** Called once per pull if any refetch rejects or resolves with `{ isError: true }`. */
+  onError?: (error: unknown) => void;
+};
+
+export type UsePullRefreshResult = {
+  refreshing: boolean;
+  onRefresh: () => void;
+};
+
+function isErrorResult(value: unknown): value is { isError: true; error?: unknown } {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'isError' in value &&
+    (value as { isError: unknown }).isError === true
+  );
+}
+
+function firstFailure(
+  results: PromiseSettledResult<unknown>[],
+): { failed: true; error: unknown } | { failed: false } {
+  for (const result of results) {
+    if (result.status === 'rejected') {
+      return { failed: true, error: result.reason };
+    }
+    if (isErrorResult(result.value)) {
+      return { failed: true, error: result.value.error ?? new Error('Refresh failed') };
+    }
+  }
+  return { failed: false };
+}
+
+/**
+ * RefreshControl state around one or more query refetches.
+ * Keeps `refreshing` tied strictly to user-initiated pulls, never background refetches.
+ */
+export function usePullRefresh(
+  refetches: PullRefreshTask | readonly PullRefreshTask[],
+  options?: UsePullRefreshOptions,
+): UsePullRefreshResult {
+  const [refreshing, setRefreshing] = useState(false);
+  const inFlightRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const onRefresh = () => {
+    const tasks = typeof refetches === 'function' ? [refetches] : refetches;
+    if (inFlightRef.current || tasks.length === 0) return;
+
+    inFlightRef.current = true;
+    setRefreshing(true);
+
+    void Promise.allSettled(tasks.map((task) => Promise.resolve().then(task))).then((results) => {
+      inFlightRef.current = false;
+      if (!mountedRef.current) return;
+      setRefreshing(false);
+      const failure = firstFailure(results);
+      if (failure.failed) {
+        options?.onError?.(failure.error);
+      }
+    });
+  };
+
+  return { refreshing, onRefresh };
+}

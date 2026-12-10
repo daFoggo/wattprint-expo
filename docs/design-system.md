@@ -95,6 +95,8 @@ WCAG 2.x relative luminance, ratio `(L1 + 0.05) / (L2 + 0.05)`). Thresholds: 4.5
 | `primary-foreground` on `primary-strong` (Button, Badge) | text | 5.41 pass | 8.80 pass |
 | `primary-strong` on `background`      | text | 4.92 pass   | 9.58 pass   |
 | `primary-strong` on `card`            | text | 5.41 pass   | 8.64 pass   |
+| `primary-strong` on `primary/15` over `card` (success Badge, Banner) | text | 4.53 pass | 7.08 pass |
+| `warning` on `warning/15` over `card` (warning Badge, Banner) | text | 4.60 pass | 7.37 pass |
 | `secondary-foreground` on `secondary` | text | 14.54 pass  | 13.26 pass  |
 | `accent-foreground` on `accent`       | text | 14.11 pass  | 13.26 pass  |
 | `destructive-foreground` on solid `destructive` | text | 5.56 pass | not used; n/a in script |
@@ -333,8 +335,7 @@ The whole row is the control: a `Pressable` with `accessibilityRole="switch"`, `
 
 ### Badge
 
-`Badge variant="default | secondary | destructive | outline"` (`rounded-full`) with a `BadgeText` child (`text-xs uppercase`)
-(verified: `src/skin/badge.ts`).
+`Badge variant="default | secondary | destructive | outline | success | warning"` (`rounded-full`) with a `BadgeText` child (`text-xs uppercase`); `success` (`bg-primary/15`, `text-primary-strong`) and `warning` (`bg-warning/15`, `text-warning`) reuse the same semantic tint pairs as `Banner` (verified: `src/skin/badge.ts`).
 
 ### Progress
 
@@ -350,8 +351,8 @@ the call site. Do not rely on content height for the target.
 ### Energy chart (victory-native)
 
 Provide an `accessibilityLabel` summary on the chart container and render axis labels as React Native `Text` outside
-the Skia canvas so they follow the font scale (opinion). The bar colour comes from `useCSSVariable('--primary')`
-converted by `toCssColor` (verified: `src/features/energy/hooks/use-chart-bar-color.ts`).
+the Skia canvas so they follow the font scale (opinion). Token colours are read via `useCSSVariable` and converted by
+`toCssColor` (verified: `src/components/line-chart.tsx`, `src/features/energy/hooks/use-chart-bar-color.ts`).
 
 ### Shared design components
 
@@ -378,13 +379,14 @@ A control that has a design-system part (segmented, switch, choice, list row, sh
 | `EyebrowCard` | A labeled card. Pass `href` to add the 48 dp chevron action. |
 | `SegmentedControl` | A controlled tab list: a 48 dp `bg-muted` pill track holding 40 dp options (selected = `bg-card`). Give it the current value and handle `onChange`. The sign-in language toggle is a deliberate exception: a short ghost `Button` that switches to the other language (user decision 2026-12-08). |
 | `StackBar` and `Legend` | A proportional bar and matching legend. Use the same tone for a segment and its legend entry. |
-| `BarChart` | Relative heights with an optional dashed projection; `used` fills the part already spent. Pass translated labels and a chart summary. |
+| `BarChart` | Relative heights with an optional dashed projection (`projected`), `used` fill, and optional `target` dashed reference line (bars exceeding `target` turn `warning`). Pass translated labels and a chart summary. |
+| `LineChart` | `victory-native` line chart with subtle area fill, optional dashed `projected` continuation, `comparison` series, `band` (`neutral` or `primary`), dashed `reference` line, `highlightIndex` marker, outside `Text` axis labels, and an `accessibilityLabel` summary. |
 | `TierLadder` | Tariff tiers with used and forecast markers. Pass translated marker labels and a chart summary. |
 | `DeviceIcon` | A decorative Material symbol. Use `lg` on a detail screen and show the device name nearby. |
 
 (verified: `src/components/headline.tsx`, `src/components/eyebrow-card.tsx`, `src/components/segmented-control.tsx`,
-`src/components/stack-bar.tsx`, `src/components/bar-chart.tsx`, `src/features/billing/components/tier-ladder.tsx`,
-`src/components/device-icon.tsx`.)
+`src/components/stack-bar.tsx`, `src/components/bar-chart.tsx`, `src/components/line-chart.tsx`,
+`src/features/billing/components/tier-ladder.tsx`, `src/components/device-icon.tsx`.)
 
 ## 7. Motion
 

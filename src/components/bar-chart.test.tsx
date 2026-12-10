@@ -33,3 +33,55 @@ test('fills the already spent part of a projected bar', async () => {
   );
   expect(screen.getByTestId('used-dec')).toHaveStyle({ height: '75%' });
 });
+
+test('omits the reference line when target is not passed', async () => {
+  await render(
+    <BarChart
+      accessibilityLabel="Daily usage"
+      bars={[
+        { key: 'mon', value: 8 },
+        { key: 'tue', value: 12 },
+      ]}
+    />,
+  );
+  expect(screen.queryByTestId('bar-chart-target')).toBeNull();
+});
+
+test('draws a dashed reference line and highlights bars over target with warning', async () => {
+  await render(
+    <BarChart
+      accessibilityLabel="Daily usage"
+      target={10}
+      bars={[
+        { key: 'under', value: 8 },
+        { key: 'equal', value: 10 },
+        { key: 'over', value: 12 },
+        { key: 'current-over', value: 16, current: true },
+      ]}
+    />,
+  );
+  expect(screen.getByTestId('bar-chart-target')).toHaveStyle({ bottom: '62.5%' });
+  expect(screen.getByTestId('bar-under').props.className).toContain('bg-muted');
+  expect(screen.getByTestId('bar-equal').props.className).toContain('bg-muted');
+  expect(screen.getByTestId('bar-over').props.className).toContain('bg-warning');
+  expect(screen.getByTestId('bar-current-over').props.className).toContain('bg-primary-strong');
+});
+
+test('scales bars against target when target is above the tallest bar', async () => {
+  await render(
+    <BarChart
+      accessibilityLabel="Plan progress"
+      target={20}
+      bars={[{ key: 'day-1', value: 10 }]}
+    />,
+  );
+  expect(screen.getByTestId('bar-day-1')).toHaveStyle({ height: '50%' });
+  expect(screen.getByTestId('bar-chart-target')).toHaveStyle({ bottom: '100%' });
+});
+
+test('ignores non-positive or non-finite target values', async () => {
+  await render(
+    <BarChart accessibilityLabel="Daily usage" target={0} bars={[{ key: 'mon', value: 10 }]} />,
+  );
+  expect(screen.queryByTestId('bar-chart-target')).toBeNull();
+});

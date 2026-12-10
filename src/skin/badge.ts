@@ -8,6 +8,8 @@ export const badgeStyle = tva({
       secondary: 'bg-secondary',
       destructive: 'bg-destructive',
       outline: 'border border-border bg-transparent',
+      success: 'bg-primary/15',
+      warning: 'bg-warning/15',
     },
   },
 });
@@ -20,6 +22,8 @@ export const badgeTextStyle = tva({
       secondary: 'text-secondary-foreground',
       destructive: 'text-destructive-foreground',
       outline: 'text-foreground',
+      success: 'text-primary-strong',
+      warning: 'text-warning',
     },
   },
 });
@@ -32,6 +36,8 @@ export const badgeIconStyle = tva({
       secondary: 'text-secondary-foreground',
       destructive: 'text-destructive-foreground',
       outline: 'text-foreground',
+      success: 'text-primary-strong',
+      warning: 'text-warning',
     },
   },
 });

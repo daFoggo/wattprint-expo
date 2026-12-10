@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
 
-type Bar = {
+export type Bar = {
   key: string;
   value: number;
   label?: string;
@@ -11,45 +11,66 @@ type Bar = {
   used?: number;
 };
 
-export function BarChart({
-  bars,
-  accessibilityLabel,
-}: {
+export type BarChartProps = {
   bars: readonly Bar[];
   accessibilityLabel: string;
-}) {
+  /** Optional horizontal dashed reference line; non-selected bars exceeding it turn `warning`. */
+  target?: number;
+};
+
+export function BarChart({ bars, accessibilityLabel, target }: BarChartProps) {
   const chartBars = bars.filter(({ value }) => Number.isFinite(value));
-  const max = Math.max(0, ...chartBars.map(({ value }) => value));
-  if (max === 0) return null;
+  const barMax = Math.max(0, ...chartBars.map(({ value }) => value));
+  if (barMax === 0) return null;
+
+  const finiteTarget =
+    target !== undefined && Number.isFinite(target) && target > 0 ? target : undefined;
+  const max = finiteTarget !== undefined ? Math.max(barMax, finiteTarget) : barMax;
 
   const showLabels = chartBars.some(({ label }) => label !== undefined);
   // A month of bars cannot afford the wide gap: it would leave hairlines.
   const gap = chartBars.length > 12 ? 'gap-0.5' : 'gap-2';
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
-      <View className={`h-32 flex-row items-end ${gap}`}>
-        {chartBars.map(({ key, value, projected, current, used }) => (
+      <View className={`relative h-32 flex-row items-end ${gap}`}>
+        {chartBars.map(({ key, value, projected, current, used }) => {
+          const overTarget = finiteTarget !== undefined && value > finiteTarget;
+          return (
+            <View
+              key={key}
+              testID={`bar-${key}`}
+              className={`flex-1 ${chartBars.length > 12 ? 'rounded-sm' : 'rounded-lg'} ${
+                projected
+                  ? 'border-primary-strong border-2 border-dashed'
+                  : current
+                    ? 'bg-primary-strong'
+                    : overTarget
+                      ? 'bg-warning'
+                      : 'bg-muted'
+              }`}
+              style={{ height: `${(Math.max(0, value) / max) * 100}%` }}
+            >
+              {used !== undefined && value > 0 ? (
+                <View
+                  testID={`used-${key}`}
+                  className="bg-primary-strong absolute inset-x-0 bottom-0 rounded-md"
+                  style={{ height: `${Math.min(1, Math.max(0, used) / value) * 100}%` }}
+                />
+              ) : null}
+            </View>
+          );
+        })}
+        {finiteTarget !== undefined ? (
           <View
-            key={key}
-            testID={`bar-${key}`}
-            className={`flex-1 ${chartBars.length > 12 ? 'rounded-sm' : 'rounded-lg'} ${
-              projected
-                ? 'border-primary-strong border-2 border-dashed'
-                : current
-                  ? 'bg-primary-strong'
-                  : 'bg-muted'
-            }`}
-            style={{ height: `${(Math.max(0, value) / max) * 100}%` }}
+            testID="bar-chart-target"
+            pointerEvents="none"
+            className="absolute inset-x-0 h-0.5 overflow-hidden"
+            style={{ bottom: `${(finiteTarget / max) * 100}%` }}
           >
-            {used !== undefined && value > 0 ? (
-              <View
-                testID={`used-${key}`}
-                className="bg-primary-strong absolute inset-x-0 bottom-0 rounded-md"
-                style={{ height: `${Math.min(1, Math.max(0, used) / value) * 100}%` }}
-              />
-            ) : null}
+            {/* Android draws borderStyle: 'dashed' only when all four borders carry width; clipping to h-0.5 keeps just the top rule. */}
+            <View className="border-foreground/45 h-2 border-2 border-dashed" />
           </View>
-        ))}
+        ) : null}
       </View>
       {showLabels ? (
         <View className={`mt-2 flex-row ${gap}`}>

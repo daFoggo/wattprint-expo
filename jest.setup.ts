@@ -49,13 +49,110 @@ const jestWindow = (globalThis as unknown as { window?: Record<string, unknown> 
 if (jestWindow && jestWindow.screen == null) jestWindow.screen = {};
 
 // victory-native draws on a Skia canvas, which needs native code. Under Jest the chart is a host View
-// that keeps its `data` prop visible to tests, and `Bar` draws nothing.
+// that keeps its `data`, `yKeys` and `domain` props visible to tests and invokes its render child with
+// synthetic points/scales so child series components can be asserted too.
 jest.mock('victory-native', () => {
   const { View } = jest.requireActual('react-native');
   const { createElement } = jest.requireActual('react');
+  type MockPoint = { x: number; xValue: unknown; y: number | null; yValue: unknown };
   return {
-    CartesianChart: (props: Record<string, unknown>) =>
-      createElement(View, { testID: 'cartesian-chart', data: props.data }),
+    CartesianChart: (props: Record<string, unknown>) => {
+      const data = Array.isArray(props.data) ? (props.data as Record<string, unknown>[]) : [];
+      const xKey = typeof props.xKey === 'string' ? props.xKey : 'x';
+      const yKeys = Array.isArray(props.yKeys) ? (props.yKeys as string[]) : [];
+      const points: Record<string, MockPoint[]> = {};
+      for (const key of yKeys) {
+        points[key] = data.map((row, index) => {
+          const raw = row[key];
+          return {
+            x: index,
+            xValue: row[xKey],
+            y: typeof raw === 'number' && Number.isFinite(raw) ? raw : null,
+            yValue: raw,
+          };
+        });
+      }
+      const chartBounds = { left: 0, right: 300, top: 0, bottom: 160 };
+      const scale = (value: number) => value;
+      const children =
+        typeof props.children === 'function'
+          ? props.children({
+              points,
+              chartBounds,
+              xScale: scale,
+              yScale: scale,
+              xTicks: [],
+              yTicks: [],
+              canvasSize: { width: 300, height: 160 },
+            })
+          : null;
+      return createElement(
+        View,
+        {
+          testID: 'cartesian-chart',
+          data: props.data,
+          yKeys: props.yKeys,
+          domain: props.domain,
+        },
+        children,
+      );
+    },
     Bar: () => null,
+    Line: (props: Record<string, unknown>) =>
+      createElement(
+        View,
+        {
+          testID: 'victory-line',
+          points: props.points,
+          color: props.color,
+          strokeWidth: props.strokeWidth,
+        },
+        props.children,
+      ),
+    Area: (props: Record<string, unknown>) =>
+      createElement(
+        View,
+        {
+          testID: 'victory-area',
+          points: props.points,
+          y0: props.y0,
+          color: props.color,
+          opacity: props.opacity,
+        },
+        props.children,
+      ),
+    AreaRange: (props: Record<string, unknown>) =>
+      createElement(
+        View,
+        {
+          testID: 'victory-area-range',
+          upperPoints: props.upperPoints,
+          lowerPoints: props.lowerPoints,
+          color: props.color,
+          opacity: props.opacity,
+        },
+        props.children,
+      ),
+    Scatter: (props: Record<string, unknown>) =>
+      createElement(
+        View,
+        {
+          testID: 'victory-scatter',
+          points: props.points,
+          radius: props.radius,
+          color: props.color,
+          opacity: props.opacity,
+        },
+        props.children,
+      ),
+  };
+});
+
+jest.mock('@shopify/react-native-skia', () => {
+  const { View } = jest.requireActual('react-native');
+  const { createElement } = jest.requireActual('react');
+  return {
+    DashPathEffect: (props: Record<string, unknown>) =>
+      createElement(View, { testID: 'skia-dash', intervals: props.intervals }),
   };
 });

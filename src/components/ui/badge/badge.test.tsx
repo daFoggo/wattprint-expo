@@ -25,3 +25,35 @@ test('destructive BadgeIcon uses the destructive foreground token', async () => 
   expect(tokens).toContain('text-destructive-foreground');
   expect(tokens).not.toContain('text-white');
 });
+
+test('success Badge uses tinted primary surface and primary-strong text and icon', async () => {
+  await render(
+    <Badge testID="badge" variant="success">
+      <BadgeIcon as={CloseIcon} {...{ testID: 'icon' }} />
+      <BadgeText testID="text">On track</BadgeText>
+    </Badge>,
+  );
+  expect((screen.getByTestId('badge').props.className as string).split(' ')).toContain(
+    'bg-primary/15',
+  );
+  expect(classTokens()).toContain('text-primary-strong');
+  expect((screen.getByTestId('icon').props.className as string).split(' ')).toContain(
+    'text-primary-strong',
+  );
+});
+
+test('warning Badge uses tinted warning surface and warning text and icon', async () => {
+  await render(
+    <Badge testID="badge" variant="warning">
+      <BadgeIcon as={CloseIcon} {...{ testID: 'icon' }} />
+      <BadgeText testID="text">Broken</BadgeText>
+    </Badge>,
+  );
+  expect((screen.getByTestId('badge').props.className as string).split(' ')).toContain(
+    'bg-warning/15',
+  );
+  expect(classTokens()).toContain('text-warning');
+  expect((screen.getByTestId('icon').props.className as string).split(' ')).toContain(
+    'text-warning',
+  );
+});

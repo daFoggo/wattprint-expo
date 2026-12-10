@@ -231,6 +231,18 @@ Naming: kebab-case files, feature-prefixed component files (`<feature>-row.tsx`)
 a second feature using it is the signal to move it to `src/components` (opinion). The example feature that held `StyledImage`
 was removed 2026-10-26.
 
+### Shared chart, badge and refresh building blocks
+
+Shared pieces reused across multiple feature stages (verified: `src/components/line-chart.tsx`,
+`src/components/bar-chart.tsx`, `src/skin/badge.ts`, `src/hooks/use-pull-refresh.ts`):
+
+| Part | File | Role and key props |
+| --- | --- | --- |
+| `LineChart` | `src/components/line-chart.tsx` | `victory-native` line chart (`series`, optional `projected`, `comparison`, `band`, `reference`, `highlightIndex`); `accessibilityLabel` summary and RN `Text` `xLabels`/`yLabels` outside the canvas. |
+| `BarChart` | `src/components/bar-chart.tsx` | Relative bars (`bars`, `accessibilityLabel`) with optional dashed `projected` outline, `used` fill, and optional `target` dashed reference line (bars over `target` turn `warning`). |
+| `Badge` (`success`, `warning`) | `src/skin/badge.ts` | Status pill variants using `bg-primary/15` + `text-primary-strong` (`success`) and `bg-warning/15` + `text-warning` (`warning`), matching `Banner`. |
+| `usePullRefresh` | `src/hooks/use-pull-refresh.ts` | `RefreshControl` `{ refreshing, onRefresh }` around one or more query `refetch` tasks; spinner runs only for user pulls, optional `onError` callback fires once on rejection or `{ isError: true }`. |
+
 ## Checklist
 
 - [ ] Parts are children of a parent; no `icon`, `loading`, `subtitle` props where a child works.
@@ -259,4 +271,5 @@ was removed 2026-10-26.
 - React `forwardRef`: <https://react.dev/reference/react/forwardRef>; React `use`: <https://react.dev/reference/react/use>.
 - gluestack-ui v5 / Uniwind (project decisions): `README.md` "Decisions and recorded deviations".
 - Our code: `src/components/ui/**`, `src/skin/**`, `src/components/states/**`,
-  `src/components/segmented-control.tsx`, `src/features/billing/components/tier-ladder.tsx`.
+  `src/components/segmented-control.tsx`, `src/components/bar-chart.tsx`, `src/components/line-chart.tsx`,
+  `src/hooks/use-pull-refresh.ts`, `src/features/billing/components/tier-ladder.tsx`.

@@ -130,6 +130,24 @@ describe('skin layer', () => {
     expect(tokens(badgeIconStyle({ parentVariants: { variant: 'outline' } }))).toContain(
       'text-foreground',
     );
+    const success = tokens(badgeStyle({ variant: 'success' }));
+    expect(success).toContain('bg-primary/15');
+    expect(success.some((t) => t.startsWith('dark:'))).toBe(false);
+    expect(tokens(badgeTextStyle({ parentVariants: { variant: 'success' } }))).toContain(
+      'text-primary-strong',
+    );
+    expect(tokens(badgeIconStyle({ parentVariants: { variant: 'success' } }))).toContain(
+      'text-primary-strong',
+    );
+    const warning = tokens(badgeStyle({ variant: 'warning' }));
+    expect(warning).toContain('bg-warning/15');
+    expect(warning.some((t) => t.startsWith('dark:'))).toBe(false);
+    expect(tokens(badgeTextStyle({ parentVariants: { variant: 'warning' } }))).toContain(
+      'text-warning',
+    );
+    expect(tokens(badgeIconStyle({ parentVariants: { variant: 'warning' } }))).toContain(
+      'text-warning',
+    );
   });
 
   test('progress uses muted track, primary fill, pill radius and 8/12 dp thicknesses', () => {

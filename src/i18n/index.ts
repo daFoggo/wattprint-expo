@@ -8,8 +8,12 @@ import accountEn from './locales/areas/account.en.json';
 import accountVi from './locales/areas/account.vi.json';
 import authEn from './locales/areas/auth.en.json';
 import authVi from './locales/areas/auth.vi.json';
+import devicesEn from './locales/areas/devices.en.json';
+import devicesVi from './locales/areas/devices.vi.json';
 import homeEn from './locales/areas/home.en.json';
 import homeVi from './locales/areas/home.vi.json';
+import moneyEn from './locales/areas/money.en.json';
+import moneyVi from './locales/areas/money.vi.json';
 import noHomeEn from './locales/areas/noHome.en.json';
 import noHomeVi from './locales/areas/noHome.vi.json';
 import notificationsEn from './locales/areas/notifications.en.json';
@@ -20,6 +24,8 @@ import privacyEn from './locales/areas/privacy.en.json';
 import privacyVi from './locales/areas/privacy.vi.json';
 import settingsEn from './locales/areas/settings.en.json';
 import settingsVi from './locales/areas/settings.vi.json';
+import statsEn from './locales/areas/stats.en.json';
+import statsVi from './locales/areas/stats.vi.json';
 import wappiEn from './locales/areas/wappi.en.json';
 import wappiVi from './locales/areas/wappi.vi.json';
 import en from './locales/en.json';
@@ -49,12 +55,15 @@ void i18n.use(initReactI18next).init({
         ...en,
         account: accountEn,
         auth: authEn,
+        devices: devicesEn,
         home: homeEn,
+        money: moneyEn,
         noHome: noHomeEn,
         notifications: notificationsEn,
         now: nowEn,
         privacy: privacyEn,
         settings: settingsEn,
+        stats: statsEn,
         wappi: wappiEn,
       },
     },
@@ -63,12 +72,15 @@ void i18n.use(initReactI18next).init({
         ...vi,
         account: accountVi,
         auth: authVi,
+        devices: devicesVi,
         home: homeVi,
+        money: moneyVi,
         noHome: noHomeVi,
         notifications: notificationsVi,
         now: nowVi,
         privacy: privacyVi,
         settings: settingsVi,
+        stats: statsVi,
         wappi: wappiVi,
       },
     },
