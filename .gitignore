@@ -53,3 +53,6 @@ claude-config-summary.md
 
 # machine-only sdlc settings
 .claude/sdlc.local.json
+
+# Firebase client config, local only
+google-services.json

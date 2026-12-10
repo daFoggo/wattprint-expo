@@ -68,6 +68,18 @@ Trạng thái: **xong** (API thật, có màn), **một phần**, **chưa**. C�
 | Wappi | Widget theo dõi trong hội thoại cũ báo đã kết thúc (`GET /insights/watches`) | chưa | 6 |
 | Wappi | Đọc câu trả lời, ghi âm thành chữ, đọc trực tiếp, rảnh tay | chưa | 7 |
 
+## 4b. Khác web: thông báo trên điện thoại
+
+| Yêu cầu | Nội dung |
+| --- | --- |
+| N1 | Mọi thông báo backend đang gửi email (cảnh báo bất thường, sắp sang bậc, theo dõi chạm ngưỡng, tóm tắt tuần) đến app dưới dạng thông báo của điện thoại |
+| N2 | Màn danh sách thông báo: mới nhất trước, đã đọc hay chưa, bấm vào mở đúng màn |
+| N3 | Công tắc thông báo trên app điều khiển thông báo điện thoại; email của web giữ nguyên |
+| N4 | Đăng xuất và xoá tài khoản gỡ đăng ký thiết bị, máy không còn nhận thông báo của người cũ |
+
+Cần thêm ở backend: đăng ký thiết bị, kênh gửi cho điện thoại trong service `notification` (bảng `tb_notification` hiện chỉ có
+`email`, `telegram`). Cách gửi và quyết định: `decisions.md`.
+
 ## 5. Không đưa lên app
 
 | Web | Lý do |
@@ -77,8 +89,7 @@ Trạng thái: **xong** (API thật, có màn), **một phần**, **chưa**. C�
 | Sidebar, panel Wappi bên cạnh và nhãn "đang xem" | Bố cục desktop |
 | Nút thiết bị trước, sau | Danh sách thay thế |
 | Quản trị text2sql | Web cũng không có màn |
-| `GET /notifications`, `POST /notifications/test` | Web không dùng |
-| Thông báo đẩy | Web và backend không có, nên không thuộc parity |
+| `POST /notifications/test` | Chỉ dùng để kiểm thử |
 | `GET /energy/stream` | Web không dùng |
 
 ## 6. Quyết định
