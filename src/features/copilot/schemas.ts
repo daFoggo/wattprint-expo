@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+export const transcriptSchema = z.object({
+  text: z.string(),
+  language: z.string().nullable(),
+  duration: z.number().nullable(),
+});
+
 // Reply and SSE shapes from the FastAPI copilot service.
 
 /** Data tiering (hồ sơ §4.2): every answer says how its figures were obtained. */

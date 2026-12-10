@@ -14,32 +14,38 @@ import { Heading } from '@/components/ui/heading';
 import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
-import { Button, ButtonIcon, ButtonSpinner, ButtonText } from '@/components/ui/button';
+import { Button, ButtonIcon, ButtonText } from '@/components/ui/button';
 import { AddIcon, ArrowUpIcon, ClockIcon, CloseIcon, Icon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { watchesQuery } from '@/features/alerts/queries';
 import { isWatched } from '@/features/alerts/schemas';
+import { readAnswer, transcribe } from '@/features/copilot/api';
+import { playMp3, recordAudio } from '@/features/copilot/audio';
+import { RecordingBar } from '@/features/copilot/components/recording-bar';
+import { VoiceIcon } from '@/features/copilot/components/voice-icon';
 import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
 import { useChat } from '@/features/copilot/hooks/use-chat';
 import { useConversationActions } from '@/features/copilot/hooks/use-conversation-actions';
-import { redact, type PersonalKind } from '@/features/copilot/privacy';
+import { useVoiceTask } from '@/features/copilot/hooks/use-voice-task';
+import { hasPersonalData } from '@/features/copilot/privacy';
 import { conversationsQuery } from '@/features/copilot/queries';
 import { suggestions } from '@/features/copilot/replies';
 import type { AssistantMessage, Conversation, Message, Rating } from '@/features/copilot/schemas';
+import { VoiceError, type VoiceIssue } from '@/features/copilot/voice-errors';
 import { widgetHref } from '@/features/copilot/widget-links';
 import type { Home } from '@/features/household/schemas';
-import { useSetConsent } from '@/features/privacy/hooks/use-privacy-actions';
 import { consentsQuery } from '@/features/privacy/queries';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 
 import { AnswerCard, ChatBubble, type AnswerSheet } from './chat-thread';
+import { ConsentSheet } from './consent-sheet';
 import { ConversationSheet, WappiSheet } from './conversation-sheet';
 import { FeedbackSheet } from './feedback-sheet';
 
 type Sheet =
   | { kind: 'history' }
-  | { kind: 'consent'; question: string; retry: boolean }
+  | { kind: 'consent'; accept: () => void }
   | { kind: AnswerSheet; answer: AssistantMessage };
 
 const messageKey = (message: Message) => message.id;
@@ -47,7 +53,6 @@ const messageType = (message: Message) => message.role;
 const maintainPosition = { autoscrollToBottomThreshold: 0.15, startRenderingFromBottom: true };
 const subscribeOnline = (notify: () => void) => onlineManager.subscribe(notify);
 const isOnline = () => onlineManager.isOnline();
-const personalKinds = ['email', 'card', 'id', 'phone', 'account'] as const;
 
 export function WappiWorkspace({ home }: { home: Home }) {
   const { t, i18n } = useTranslation();
@@ -73,7 +78,12 @@ export function WappiWorkspace({ home }: { home: Home }) {
     [watches.data],
   );
   const consents = useQuery(consentsQuery());
-  const grant = useSetConsent();
+  const { run: runVoice, stop: stopVoice } = useVoiceTask();
+  const [voiceError, setVoiceError] = useState<VoiceIssue>();
+  const [recording, setRecording] = useState<'starting' | 'recording' | 'transcribing'>();
+  const [seconds, setSeconds] = useState(0);
+  const [reading, setReading] = useState<string>();
+  const recordingSubmitted = useRef(false);
   const wappiGranted = consents.data?.some(
     (consent) => consent.purpose === 'wappi' && consent.granted,
   );
@@ -82,24 +92,24 @@ export function WappiWorkspace({ home }: { home: Home }) {
   const { top } = useSafeAreaInsets();
   const online = useSyncExternalStore(subscribeOnline, isOnline);
   const lang = i18n.resolvedLanguage === 'vi' ? 'vi' : 'en';
-  const labels = Object.fromEntries(
-    personalKinds.map((kind) => [kind, t(`wappi.privacy.labels.${kind}`)]),
-  ) as Record<PersonalKind, string>;
-  const privateDraft = redact(draft, labels).found.length > 0;
+  const privateDraft = hasPersonalData(draft);
   const cannotSend =
     !online ||
     consents.isPending ||
     chat.isReplying ||
+    Boolean(recording) ||
     (id !== null && chat.messages.length === 0 && !chat.detail.data);
   const close = () => setSheet(undefined);
 
-  function show(next: Sheet) {
+  const show = useCallback((next: Sheet) => {
     Keyboard.dismiss();
     setSheet(next);
-  }
+  }, []);
 
   function openThread(next: string | null) {
     if (next !== id || next === null) {
+      stopVoice();
+      setVoiceError(undefined);
       chat.clear();
       setId(next);
       setListKey((key) => key + 1);
@@ -117,7 +127,7 @@ export function WappiWorkspace({ home }: { home: Home }) {
   async function sendQuestion(value: string, retry = false, renewConsent = false) {
     const question = value.trim();
     if (!question || question.length > 2000 || cannotSend) return;
-    if (redact(question, labels).found.length) {
+    if (hasPersonalData(question)) {
       setDraft(question);
       return;
     }
@@ -132,9 +142,74 @@ export function WappiWorkspace({ home }: { home: Home }) {
       send(question, retry);
       return;
     }
-    grant.reset();
-    show({ kind: 'consent', question, retry });
+    show({ kind: 'consent', accept: () => send(question, retry) });
   }
+
+  const startVoice = useCallback(
+    (action: () => void) => {
+      if (wappiGranted) action();
+      else show({ kind: 'consent', accept: action });
+    },
+    [wappiGranted, show],
+  );
+
+  function startRecording() {
+    Keyboard.dismiss();
+    setVoiceError(undefined);
+    setReading(undefined);
+    setRecording('starting');
+    setSeconds(0);
+    recordingSubmitted.current = false;
+    void runVoice(
+      async (signal) => {
+        const audio = await recordAudio(
+          signal,
+          (_status, elapsed) => {
+            setSeconds(Math.floor(elapsed / 1000));
+            if (recordingSubmitted.current) return 'submit';
+          },
+          () => setRecording('recording'),
+        );
+        if (!audio || signal.aborted) return;
+        setRecording('transcribing');
+        const text = await transcribe(audio, lang, signal);
+        if (signal.aborted) return;
+        if (!text) throw new VoiceError('empty');
+        if (text.length > 2000) throw new VoiceError('questionTooLong');
+        setDraft(text);
+      },
+      (issue) => {
+        if (issue === 'consent') show({ kind: 'consent', accept: startRecording });
+        else setVoiceError(issue);
+      },
+      () => setRecording(undefined),
+    );
+  }
+
+  const startReading = useCallback(
+    function readMessage(messageId: string) {
+      setVoiceError(undefined);
+      setReading(messageId);
+      void runVoice(
+        async (signal) => playMp3(await readAnswer(messageId, lang, signal), signal),
+        (issue) => {
+          if (issue === 'consent') {
+            show({ kind: 'consent', accept: () => readMessage(messageId) });
+          } else setVoiceError(issue);
+        },
+        () => setReading(undefined),
+      );
+    },
+    [lang, runVoice, show],
+  );
+
+  const toggleReading = useCallback(
+    (messageId: string) => {
+      if (reading === messageId) stopVoice();
+      else startVoice(() => startReading(messageId));
+    },
+    [reading, startReading, startVoice, stopVoice],
+  );
 
   const { mutate: submitRating, reset: resetRating } = actions.rate;
   const { updateRating } = chat;
@@ -188,6 +263,12 @@ export function WappiWorkspace({ home }: { home: Home }) {
           ended={ended}
           daily={home.detail === 'daily'}
           ratingPending={actions.rate.isPending || !online}
+          reading={reading === item.id}
+          read={
+            item.phase === 'done' && item.text && online && !recording && !consents.isPending
+              ? toggleReading
+              : undefined
+          }
         />
       )}
     </View>
@@ -214,15 +295,31 @@ export function WappiWorkspace({ home }: { home: Home }) {
           <Heading size="lg" accessibilityRole="header">
             {t('tabs.wappi')}
           </Heading>
-          <RoundIconButton
-            accessibilityLabel={t('wappi.new')}
-            onPress={() => {
-              if (chat.isReplying) chat.stop();
-              openThread(null);
-            }}
-          >
-            <Icon as={AddIcon} size="lg" />
-          </RoundIconButton>
+          <View className="flex-row gap-2">
+            <RoundIconButton
+              accessibilityLabel={t('wappi.voice.title')}
+              onPress={() => {
+                Keyboard.dismiss();
+                stopVoice();
+                if (chat.isReplying) chat.stop();
+                router.push({
+                  pathname: '/wappi/voice',
+                  params: id ? { conversation: id, home: home.id } : {},
+                });
+              }}
+            >
+              <VoiceIcon action="mode" />
+            </RoundIconButton>
+            <RoundIconButton
+              accessibilityLabel={t('wappi.new')}
+              onPress={() => {
+                if (chat.isReplying) chat.stop();
+                openThread(null);
+              }}
+            >
+              <Icon as={AddIcon} size="lg" />
+            </RoundIconButton>
+          </View>
         </View>
         {!online ? <Banner tone="info">{t('wappi.offline')}</Banner> : null}
         {chat.detail.isError && chat.messages.length > 0 ? (
@@ -267,6 +364,11 @@ export function WappiWorkspace({ home }: { home: Home }) {
       </View>
 
       <View className="gap-1 pb-2" style={{ marginBottom: tabBarInset }}>
+        {voiceError ? (
+          <View className="px-4">
+            <Banner tone="error">{t(`wappi.voice.errors.${voiceError}`)}</Banner>
+          </View>
+        ) : null}
         {privateDraft ? (
           <View className="px-4">
             <Banner tone="warning">{t('wappi.privacy.blocked')}</Banner>
@@ -297,35 +399,55 @@ export function WappiWorkspace({ home }: { home: Home }) {
             </View>
           </ScrollView>
         ) : null}
-        <View className="flex-row items-center gap-2 px-4">
-          <View className="flex-1">
-            <Input isDisabled={!online}>
-              <InputField
-                aria-label={t('wappi.composer')}
-                placeholder={t('wappi.composer')}
-                value={draft}
-                onChangeText={setDraft}
-                maxLength={2000}
-                returnKeyType="send"
-                onSubmitEditing={() => void sendQuestion(draft)}
-              />
-            </Input>
+        {recording ? (
+          <RecordingBar
+            stage={recording}
+            seconds={seconds}
+            cancel={stopVoice}
+            submit={() => {
+              recordingSubmitted.current = true;
+            }}
+          />
+        ) : (
+          <View className="flex-row items-center gap-2 px-4">
+            <View className="flex-1">
+              <Input isDisabled={!online}>
+                <InputField
+                  aria-label={t('wappi.composer')}
+                  placeholder={t('wappi.composer')}
+                  value={draft}
+                  onChangeText={setDraft}
+                  maxLength={2000}
+                  returnKeyType="send"
+                  onSubmitEditing={() => void sendQuestion(draft)}
+                />
+              </Input>
+            </View>
+            {chat.isReplying ? (
+              <Button size="icon" accessibilityLabel={t('wappi.stop')} onPress={chat.stop}>
+                <ButtonIcon as={CloseIcon} />
+              </Button>
+            ) : !draft.trim() ? (
+              <Button
+                size="icon"
+                accessibilityLabel={t('wappi.voice.record')}
+                isDisabled={cannotSend}
+                onPress={() => startVoice(startRecording)}
+              >
+                <VoiceIcon action="record" variant="primary" />
+              </Button>
+            ) : (
+              <Button
+                size="icon"
+                accessibilityLabel={t('wappi.send')}
+                isDisabled={!draft.trim() || privateDraft || cannotSend}
+                onPress={() => void sendQuestion(draft)}
+              >
+                <ButtonIcon as={ArrowUpIcon} />
+              </Button>
+            )}
           </View>
-          {chat.isReplying ? (
-            <Button size="icon" accessibilityLabel={t('wappi.stop')} onPress={chat.stop}>
-              <ButtonIcon as={CloseIcon} />
-            </Button>
-          ) : (
-            <Button
-              size="icon"
-              accessibilityLabel={t('wappi.send')}
-              isDisabled={!draft.trim() || privateDraft || cannotSend}
-              onPress={() => void sendQuestion(draft)}
-            >
-              <ButtonIcon as={ArrowUpIcon} />
-            </Button>
-          )}
-        </View>
+        )}
       </View>
 
       {sheet?.kind === 'history' ? (
@@ -381,32 +503,7 @@ export function WappiWorkspace({ home }: { home: Home }) {
         }}
       />
       {sheet?.kind === 'consent' ? (
-        <WappiSheet title={t('wappi.consent.title')} close={close}>
-          <Text>{t('wappi.consent.data')}</Text>
-          {grant.isError ? <Banner tone="error">{t('wappi.errors.write')}</Banner> : null}
-          <View className="flex-row justify-end gap-2">
-            <Button variant="ghost" onPress={close} isDisabled={grant.isPending}>
-              <ButtonText>{t('wappi.consent.decline')}</ButtonText>
-            </Button>
-            <Button
-              isDisabled={grant.isPending || !online}
-              onPress={() => {
-                grant.mutate(
-                  { purpose: 'wappi', granted: true },
-                  {
-                    onSuccess: () => {
-                      send(sheet.question, sheet.retry);
-                      close();
-                    },
-                  },
-                );
-              }}
-            >
-              {grant.isPending ? <ButtonSpinner /> : null}
-              <ButtonText>{t('wappi.consent.accept')}</ButtonText>
-            </Button>
-          </View>
-        </WappiSheet>
+        <ConsentSheet online={online} close={close} accept={sheet.accept} />
       ) : null}
       {sheet?.kind === 'feedback' ? (
         <FeedbackSheet

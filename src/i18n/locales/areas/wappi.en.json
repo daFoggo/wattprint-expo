@@ -31,7 +31,7 @@
   },
   "consent": {
     "title": "Let Wappi use your home data?",
-    "data": "To answer, Wappi sends your question, conversation and relevant home energy figures to an external AI service.",
+    "data": "Wappi sends your question, conversation and relevant home energy figures to an external AI service. Voice also sends your recordings for transcription and Wappi’s answers to be read aloud.",
     "accept": "Allow",
     "decline": "Later"
   },
@@ -96,13 +96,6 @@
     "standby": "Standby"
   },
   "privacy": {
-    "labels": {
-      "email": "[email]",
-      "card": "[card number]",
-      "id": "[ID number]",
-      "phone": "[phone number]",
-      "account": "[account number]"
-    },
     "blocked": "Your question contains personal information. Remove it before sending."
   },
   "sent": {
@@ -175,5 +168,33 @@
     "heater_earlier_off": "Turn the heater off earlier",
     "kettle_fill": "Heat less water in the kettle",
     "fridge_check": "Check the fridge seal"
+  },
+  "voice": {
+    "title": "Hands-free",
+    "back": "Back to Wappi",
+    "record": "Record a question",
+    "recording": "Recording a question",
+    "starting": "Opening the microphone…",
+    "transcribing": "Transcribing…",
+    "stopRecording": "Finish recording",
+    "read": "Read answer",
+    "stopReading": "Stop reading",
+    "talk": "Tap to talk",
+    "resume": "Tap to talk again",
+    "listening": "Listening",
+    "thinking": "Thinking",
+    "speaking": "Speaking",
+    "end": "End",
+    "errors": {
+      "permission": "Microphone access is off. Allow it in your device settings.",
+      "tooLarge": "That recording is too large. Try a shorter question.",
+      "rateLimited": "Too many voice requests. Try again in a minute.",
+      "unavailable": "Wappi voice is temporarily unavailable.",
+      "failed": "Voice didn’t work. Try again.",
+      "consent": "Allow Wappi to use your home data to use voice.",
+      "network": "Connection lost. Try again when you’re online.",
+      "empty": "Wappi didn’t hear a question. Try again.",
+      "questionTooLong": "That question is too long. Try a shorter one."
+    }
   }
 }

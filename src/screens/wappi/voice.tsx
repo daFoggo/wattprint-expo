@@ -1,0 +1,216 @@
+import { onlineManager, useQuery, useQueryClient } from '@tanstack/react-query';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useRef, useState, useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Banner } from '@/components/banner';
+import { DetailHeader } from '@/components/detail-header';
+import { EmptyState } from '@/components/states/empty-state';
+import { ErrorState } from '@/components/states/error-state';
+import { LoadingState } from '@/components/states/loading-state';
+import { OfflineState } from '@/components/states/offline-state';
+import { readAnswer, speakPart, streamChat, transcribe } from '@/features/copilot/api';
+import { playMp3, recordAudio } from '@/features/copilot/audio';
+import { VoiceMode, type VoicePhase } from '@/features/copilot/components/voice-mode';
+import { useVoiceTask } from '@/features/copilot/hooks/use-voice-task';
+import { createSpeechQueue, speechEnd } from '@/features/copilot/live-speech';
+import { hasPersonalData } from '@/features/copilot/privacy';
+import { copilotKeys } from '@/features/copilot/queries';
+import { VoiceError, type VoiceIssue } from '@/features/copilot/voice-errors';
+import { homeQuery } from '@/features/household/queries';
+import { consentsQuery } from '@/features/privacy/queries';
+import { useAuthStore } from '@/stores/auth-store';
+
+import { ConsentSheet } from './consent-sheet';
+
+const subscribeOnline = (notify: () => void) => onlineManager.subscribe(notify);
+const isOnline = () => onlineManager.isOnline();
+
+export function WappiVoice() {
+  const { t } = useTranslation();
+  const home = useQuery(homeQuery());
+  const user = useAuthStore((state) => state.user?.id);
+  const params = useLocalSearchParams<{ home?: string; conversation?: string }>();
+  const { bottom } = useSafeAreaInsets();
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/wappi'));
+
+  return (
+    <View className="bg-background flex-1 px-4" style={{ paddingBottom: bottom }}>
+      <DetailHeader
+        backLabel={t('wappi.voice.back')}
+        title={t('wappi.voice.title')}
+        onBack={back}
+      />
+      {home.data ? (
+        <VoiceConversation
+          key={`${user ?? ''}:${home.data.id}:${home.data.detail}`}
+          homeId={home.data.id}
+          initialId={home.data.id === params.home ? params.conversation : undefined}
+          back={back}
+        />
+      ) : home.data === null ? (
+        <EmptyState title={t('wappi.noHome')} />
+      ) : home.isError ? (
+        <ErrorState error={home.error} onRetry={() => void home.refetch()} />
+      ) : home.fetchStatus === 'paused' ? (
+        <OfflineState />
+      ) : (
+        <LoadingState />
+      )}
+    </View>
+  );
+}
+
+function VoiceConversation({
+  homeId,
+  initialId,
+  back,
+}: {
+  homeId: string;
+  initialId?: string;
+  back: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const client = useQueryClient();
+  const lang = i18n.resolvedLanguage === 'vi' ? 'vi' : 'en';
+  const online = useSyncExternalStore(subscribeOnline, isOnline);
+  const consents = useQuery(consentsQuery());
+  const voice = useVoiceTask();
+  const [phase, setPhase] = useState<VoicePhase>('idle');
+  const [line, setLine] = useState('');
+  const [waiting, setWaiting] = useState(false);
+  const [issue, setIssue] = useState<VoiceIssue | 'personal'>();
+  const [showConsent, setShowConsent] = useState(false);
+  const conversation = useRef(initialId ?? null);
+
+  async function speakTurn(question: string, signal: AbortSignal) {
+    const speech = new AbortController();
+    const stopSpeech = () => speech.abort();
+    signal.addEventListener('abort', stopSpeech, { once: true });
+    let played = false;
+    const onPlaying = () => {
+      played = true;
+      setPhase('speaking');
+    };
+    const queue = createSpeechQueue(
+      (text, signal) => speakPart(text, lang, signal),
+      (bytes, signal) => playMp3(bytes, signal, onPlaying),
+      speech,
+    );
+    let text = '';
+    let messageId: string | undefined;
+    try {
+      const events = await streamChat(question, conversation.current, lang, signal);
+      for await (const event of events) {
+        if (signal.aborted) return;
+        switch (event.event) {
+          case 'meta':
+            conversation.current = event.data.conversation_id;
+            break;
+          case 'token':
+            text += event.data.text;
+            setLine(text);
+            queue.feed(text);
+            break;
+          case 'done':
+            messageId = event.data.message_id;
+            if (conversation.current) {
+              void client.invalidateQueries({ queryKey: copilotKeys.conversations(homeId) });
+              void client.invalidateQueries({
+                queryKey: copilotKeys.thread(homeId, conversation.current),
+              });
+            }
+            setLine(event.data.reply.text);
+            // The saved reply can differ from the tokens. Keep the offsets into the spoken stream.
+            if (!text) queue.feed(event.data.reply.text);
+            break;
+          case 'error':
+            throw new VoiceError(event.data.code === 'consent_required' ? 'consent' : 'failed');
+        }
+      }
+      await queue.end();
+      if (!played && messageId && !signal.aborted) {
+        await playMp3(await readAnswer(messageId, lang, signal), signal, onPlaying);
+      }
+    } finally {
+      stopSpeech();
+      signal.removeEventListener('abort', stopSpeech);
+    }
+  }
+
+  function listen() {
+    setIssue(undefined);
+    setLine('');
+    setWaiting(false);
+    void voice.run(
+      async (signal) => {
+        while (!signal.aborted) {
+          setPhase('starting');
+          let lastSpeechAt: number | undefined;
+          const audio = await recordAudio(
+            signal,
+            (status, elapsed) => {
+              // Expo meters peak dBFS on Android. Calibrate on the device if ambient noise keeps a turn open.
+              if ((status.metering ?? -Infinity) >= -42) lastSpeechAt = elapsed;
+              return speechEnd(elapsed, lastSpeechAt);
+            },
+            () => setPhase('listening'),
+          );
+          if (signal.aborted) return;
+          if (!audio) {
+            setWaiting(true);
+            return;
+          }
+          setPhase('thinking');
+          const question = await transcribe(audio, lang, signal);
+          if (signal.aborted) return;
+          if (!question) throw new VoiceError('empty');
+          if (question.length > 2000) throw new VoiceError('questionTooLong');
+          if (hasPersonalData(question)) {
+            setIssue('personal');
+            return;
+          }
+          setLine(question);
+          await speakTurn(question, signal);
+        }
+      },
+      (issue) => {
+        if (issue === 'consent') setShowConsent(true);
+        else setIssue(issue);
+      },
+      () => setPhase('idle'),
+    );
+  }
+
+  function start() {
+    if (consents.data?.some((consent) => consent.purpose === 'wappi' && consent.granted)) listen();
+    else setShowConsent(true);
+  }
+
+  return (
+    <>
+      {!online ? <Banner tone="info">{t('wappi.offline')}</Banner> : null}
+      {consents.isError && !consents.data ? (
+        <ErrorState error={consents.error} onRetry={() => void consents.refetch()} />
+      ) : (
+        <VoiceMode
+          phase={phase}
+          line={line}
+          issue={issue}
+          waiting={waiting}
+          ready={online && !consents.isPending}
+          start={start}
+          end={() => {
+            voice.stop();
+            back();
+          }}
+        />
+      )}
+      {showConsent ? (
+        <ConsentSheet online={online} close={() => setShowConsent(false)} accept={listen} />
+      ) : null}
+    </>
+  );
+}

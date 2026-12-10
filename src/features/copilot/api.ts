@@ -8,9 +8,11 @@ import {
   conversationSummaryReadSchema,
   toConversation,
   toMessages,
+  transcriptSchema,
   type Rating,
 } from './schemas';
 import { readChatEvents } from './stream';
+import { maxAudio, VoiceError } from './voice-errors';
 
 const conversationsPath = '/copilot/conversations';
 const conversationPath = (id: string) => `${conversationsPath}/${encodeURIComponent(id)}`;
@@ -71,4 +73,56 @@ export async function streamChat(
     throw new ContractError('Expected a chat event stream', []);
   }
   return readChatEvents(response.body);
+}
+
+type Language = 'en' | 'vi';
+
+export async function transcribe(
+  bytes: Uint8Array<ArrayBuffer>,
+  lang: Language,
+  signal: AbortSignal,
+) {
+  if (bytes.byteLength > maxAudio) throw new VoiceError('tooLarge');
+  const result = await apiClient.request(`/copilot/voice/transcribe?lang=${lang}`, {
+    method: 'POST',
+    rawBody: bytes,
+    headers: { 'Content-Type': 'audio/mp4' },
+    schema: transcriptSchema,
+    signal,
+    timeoutMs: 60_000,
+  });
+  return result.text.trim();
+}
+
+const mp3Headers = { Accept: 'audio/mpeg' };
+
+async function readMp3(response: Awaited<ReturnType<typeof apiClient.stream>>) {
+  const type = response.headers.get('Content-Type')?.split(';', 1)[0].trim().toLowerCase();
+  if (type !== 'audio/mpeg') {
+    await response.body?.cancel().catch(() => undefined);
+    throw new ContractError('Expected MP3 audio', []);
+  }
+  const bytes = await response.bytes();
+  if (!bytes.byteLength) throw new ContractError('Empty MP3 audio', []);
+  return bytes;
+}
+
+export async function speakPart(text: string, lang: Language, signal: AbortSignal) {
+  return readMp3(
+    await apiClient.stream('/copilot/voice/speak', {
+      method: 'POST',
+      body: { text, lang },
+      headers: mp3Headers,
+      signal,
+    }),
+  );
+}
+
+export async function readAnswer(id: string, lang: Language, signal: AbortSignal) {
+  return readMp3(
+    await apiClient.stream(`/copilot/messages/${encodeURIComponent(id)}/speech?lang=${lang}`, {
+      headers: mp3Headers,
+      signal,
+    }),
+  );
 }

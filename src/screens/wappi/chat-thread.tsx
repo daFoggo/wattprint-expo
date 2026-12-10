@@ -9,6 +9,7 @@ import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { VoiceIcon } from '@/features/copilot/components/voice-icon';
 import { WidgetView } from '@/features/copilot/components/widget-view';
 import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
 import type { AssistantMessage, UserMessage } from '@/features/copilot/schemas';
@@ -35,6 +36,8 @@ export const AnswerCard = memo(function AnswerCard({
   ended,
   daily,
   ratingPending,
+  reading,
+  read,
 }: {
   message: AssistantMessage;
   open: (kind: AnswerSheet, message: AssistantMessage) => void;
@@ -44,6 +47,8 @@ export const AnswerCard = memo(function AnswerCard({
   ended: ReadonlySet<string>;
   daily: boolean;
   ratingPending: boolean;
+  reading: boolean;
+  read?: (id: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const { getMappingKey } = useMappingHelper();
@@ -129,33 +134,49 @@ export const AnswerCard = memo(function AnswerCard({
           ) : null}
         </>
       ) : null}
-      {phase === 'done' && reply ? (
+      {phase === 'done' && (reply || read) ? (
         <View className="flex-row flex-wrap gap-1">
           {message.text ? (
             <Button size="sm" variant="ghost" onPress={() => void copyAnswer()}>
               <ButtonText>{t('wappi.clipboard.copy')}</ButtonText>
             </Button>
           ) : null}
-          <Button
-            size="sm"
-            variant={message.feedback === 'up' ? 'secondary' : 'ghost'}
-            isDisabled={ratingPending}
-            accessibilityState={{ selected: message.feedback === 'up' }}
-            onPress={() => feedback(message.id, message.feedback === 'up' ? null : 'up')}
-          >
-            <ButtonText>{t('wappi.feedback.good')}</ButtonText>
-          </Button>
-          <Button
-            size="sm"
-            variant={message.feedback === 'down' ? 'secondary' : 'ghost'}
-            isDisabled={ratingPending}
-            accessibilityState={{ selected: message.feedback === 'down' }}
-            onPress={() =>
-              message.feedback === 'down' ? feedback(message.id, null) : open('feedback', message)
-            }
-          >
-            <ButtonText>{t('wappi.feedback.bad')}</ButtonText>
-          </Button>
+          {read ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              accessibilityLabel={t(reading ? 'wappi.voice.stopReading' : 'wappi.voice.read')}
+              onPress={() => read(message.id)}
+            >
+              <VoiceIcon action={reading ? 'stop' : 'read'} />
+            </Button>
+          ) : null}
+          {reply ? (
+            <>
+              <Button
+                size="sm"
+                variant={message.feedback === 'up' ? 'secondary' : 'ghost'}
+                isDisabled={ratingPending}
+                accessibilityState={{ selected: message.feedback === 'up' }}
+                onPress={() => feedback(message.id, message.feedback === 'up' ? null : 'up')}
+              >
+                <ButtonText>{t('wappi.feedback.good')}</ButtonText>
+              </Button>
+              <Button
+                size="sm"
+                variant={message.feedback === 'down' ? 'secondary' : 'ghost'}
+                isDisabled={ratingPending}
+                accessibilityState={{ selected: message.feedback === 'down' }}
+                onPress={() =>
+                  message.feedback === 'down'
+                    ? feedback(message.id, null)
+                    : open('feedback', message)
+                }
+              >
+                <ButtonText>{t('wappi.feedback.bad')}</ButtonText>
+              </Button>
+            </>
+          ) : null}
         </View>
       ) : null}
       {reply?.sent?.parties.length || reply?.sent?.data.length ? (

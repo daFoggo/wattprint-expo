@@ -36,6 +36,14 @@
       "expo-secure-store",
       "expo-web-browser",
       [
+        "expo-audio",
+        {
+          "microphonePermission": "Wattprint uses your microphone to record questions you ask Wappi.",
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
         "expo-localization",
         {
           "supportedLocales": ["en", "vi"]

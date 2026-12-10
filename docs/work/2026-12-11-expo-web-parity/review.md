@@ -79,3 +79,25 @@ Ruling: nút lập kế hoạch rời màn Đang dùng theo ux.md §2; lối và
 
 GĐ 6 R1 (Opus): must=2 should=2 minor=5. R2 (scoped, Opus): ship, 9/9 đã sửa, minor=1 (lát "Khác" bằng 0 còn trong chú giải), đã sửa kèm test. Base `2cec8eb`, snapshot R1 `399a793`.
 Emulator: sheet thiếu lề, donut lặp màu, bàn phím che ô nhập đã sửa và kiểm lại.
+
+## Stage 7 voice fixes
+
+Base commit `58579ba`, pre-fix worktree snapshot `6a84e72da78978ce150408576ad63960c42b6a59`.
+The coordinator owns the remaining review and device verification. The fixes are uncommitted.
+
+| Item | Fix |
+| --- | --- |
+| 1 | Associate the permission prompt with its task signal so other voice tasks still cancel on background. When Android returns permission before the activity resumes, wait for the foreground before recording. |
+| 2 | Use the shared voice stop symbol for Finish recording and keep the primary button tint. |
+| 3 | Move voice HTTP calls and the transcript schema into the Copilot API and schemas files. Reject empty MP3 data and require the exact audio media type before reading bytes. |
+| 4 | Exercise the two screens with Expo Router, real privacy and speech logic, and doubles at the audio and HTTP boundaries. A native playing event determines whether to read the stored answer because player completion can occur without playback. |
+| 5 | Finish immediately when the screen is unfocused so the composer can clear its opening state. |
+| 6 | Keep the existing privacy patterns and Luhn check. Both callers only need a detection result, so remove redaction and its unused translations. |
+| 7 | Clear the silent-retry prompt on each new attempt and show it after a 15-second silent discard. |
+
+`pnpm format:check && pnpm check` passed with 142 Jest suites and 1,195 tests. Expo Doctor passed 19 of
+20 checks and reported seven SDK package version mismatches. The coordinator has the Android build,
+Metro, and device checks.
+
+GĐ 7 R1 (Opus): must=1 should=3 minor=3. R2 (scoped, Opus): ship, 7/7 đã sửa, 0 mới. Base `58579ba`, snapshot R1 `bd57aee`.
+Ruling: các câu đọc trực tiếp gửi song song tới `/voice/speak` như web; 429 rơi về đọc câu trả lời đã lưu.

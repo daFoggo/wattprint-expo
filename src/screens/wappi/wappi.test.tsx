@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { requestRecordingPermissionsAsync } from 'expo-audio';
 import * as Clipboard from 'expo-clipboard';
 import { Platform } from 'react-native';
 
@@ -17,8 +18,15 @@ import { useSnackbarStore } from '@/stores/snackbar-store';
 import { Wappi } from './index';
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn(), stream: jest.fn() } }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn() },
+  useFocusEffect: jest.requireActual('react').useEffect,
+}));
 jest.mock('@/hooks/use-tab-bar-inset', () => ({ useTabBarInset: () => 84 }));
+jest.mock('expo-audio', () => ({
+  requestRecordingPermissionsAsync: jest.fn(),
+  RecordingPresets: { HIGH_QUALITY: {} },
+}));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }));
 
 const question = 'How much will I pay this cycle?';
@@ -358,4 +366,23 @@ test('aborts the open stream when the home changes', async () => {
   } finally {
     jest.useRealTimers();
   }
+});
+
+test('asks for Wappi consent before requesting microphone permission', async () => {
+  await openWappi({ viewer: true });
+  await press('Record a question');
+  expect(screen.getByText(labels.consent.title)).toBeTruthy();
+  expect(requestRecordingPermissionsAsync).not.toHaveBeenCalled();
+});
+
+test('shows the microphone permission error when a demo guest refuses access', async () => {
+  jest.mocked(requestRecordingPermissionsAsync).mockResolvedValue({
+    granted: false,
+  } as Awaited<ReturnType<typeof requestRecordingPermissionsAsync>>);
+  await openWappi({ viewer: true, granted: true });
+  await press('Record a question');
+  expect(
+    await screen.findByText('Microphone access is off. Allow it in your device settings.'),
+  ).toBeTruthy();
+  expect(apiClient.request).not.toHaveBeenCalled();
 });

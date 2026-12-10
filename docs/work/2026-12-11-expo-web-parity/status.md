@@ -32,3 +32,4 @@ application-default login` (ghi trong D4).
 - GĐ 5 R1: should 2, minor 5; đang sửa (brief-gd5-fix.md). Snapshot R1 `fb044a924e37475251ad5d5302d1670de6468c84`.
 - GĐ 5 commit `2cec8eb` (R2 ship, 1156 test; emulator: tạo, xem, dừng kế hoạch chạy). GĐ 6 đang chạy (brief-gd6.md), base review `2cec8eb`. Còn: 7, 3b, 8.
 - GĐ 6 (Wappi chữ) xong, review đạt; emulator: SSE thật, đồng ý, widget, nguồn, lịch sử, chặn số điện thoại, chép, sáng và tối. App native đã build lại cho expo-clipboard. Tiếp: GĐ 7 (brief-gd7.md), rồi 3b, 8.
+- GĐ 7 (Wappi giọng) xong, review đạt. Emulator: cấp quyền micro, ghi âm, backend nhận m4a 200, báo "chưa nghe được" khi im, rảnh tay nghe rồi hết giờ 15 s, đọc câu trả lời (GET speech 200, có trình phát). Chưa kiểm: nói thật vào micro (emulator chạy -no-audio), nghe tiếng ra loa. Tiếp: 3b (brief-gd3b.md), rồi 8.

@@ -31,7 +31,7 @@
   },
   "consent": {
     "title": "Cho Wappi xem số liệu nhà?",
-    "data": "Để trả lời, Wappi gửi câu hỏi, hội thoại và số liệu điện liên quan của nhà bạn đến dịch vụ AI bên ngoài.",
+    "data": "Wappi gửi câu hỏi, hội thoại và số liệu điện liên quan của nhà bạn đến dịch vụ AI bên ngoài. Khi dùng giọng nói, Wappi cũng gửi bản ghi để chuyển thành chữ và câu trả lời để đọc thành tiếng.",
     "accept": "Đồng ý",
     "decline": "Để sau"
   },
@@ -96,13 +96,6 @@
     "standby": "Điện chờ"
   },
   "privacy": {
-    "labels": {
-      "email": "[email]",
-      "card": "[số thẻ]",
-      "id": "[số giấy tờ]",
-      "phone": "[số điện thoại]",
-      "account": "[số tài khoản]"
-    },
     "blocked": "Câu hỏi có thông tin cá nhân. Xoá rồi gửi."
   },
   "sent": {
@@ -175,5 +168,33 @@
     "heater_earlier_off": "Tắt bình nóng lạnh sớm hơn",
     "kettle_fill": "Đun ít nước hơn trong ấm",
     "fridge_check": "Kiểm tra gioăng tủ lạnh"
+  },
+  "voice": {
+    "title": "Rảnh tay",
+    "back": "Về Wappi",
+    "record": "Ghi âm câu hỏi",
+    "recording": "Đang ghi âm câu hỏi",
+    "starting": "Đang mở micro…",
+    "transcribing": "Đang chuyển thành chữ…",
+    "stopRecording": "Dừng ghi âm",
+    "read": "Đọc câu trả lời",
+    "stopReading": "Dừng đọc",
+    "talk": "Chạm để nói",
+    "resume": "Chạm để nói tiếp",
+    "listening": "Đang nghe",
+    "thinking": "Đang nghĩ",
+    "speaking": "Đang nói",
+    "end": "Kết thúc",
+    "errors": {
+      "permission": "Micro đang tắt. Hãy cho phép truy cập trong cài đặt thiết bị.",
+      "tooLarge": "Bản ghi quá lớn. Hãy thử nói câu ngắn hơn.",
+      "rateLimited": "Bạn đã dùng giọng nói quá nhiều lần. Hãy thử lại sau một phút.",
+      "unavailable": "Giọng nói Wappi tạm thời không dùng được.",
+      "failed": "Chưa dùng được giọng nói. Hãy thử lại.",
+      "consent": "Hãy cho phép Wappi dùng số liệu nhà để dùng giọng nói.",
+      "network": "Mất kết nối. Hãy thử lại khi có mạng.",
+      "empty": "Wappi chưa nghe được câu hỏi. Hãy thử lại.",
+      "questionTooLong": "Câu hỏi quá dài. Hãy thử nói câu ngắn hơn."
+    }
   }
 }
