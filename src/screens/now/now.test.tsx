@@ -3,43 +3,34 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { alertsKeys } from '@/features/alerts/queries';
+import type { Alert } from '@/features/alerts/schemas';
 import { billingKeys } from '@/features/billing/queries';
-import type { BillForecast, RunningBill } from '@/features/billing/schemas';
+import type { RunningBill } from '@/features/billing/schemas';
 import { dailyDevices, devices } from '@/features/devices/mock-data';
 import { devicesKeys } from '@/features/devices/queries';
+import {
+  activityQuery,
+  overviewQuery,
+  usualDeltaQuery,
+  yesterdayQuery,
+} from '@/features/energy/queries';
 import { dailyHome, home, viewerHome } from '@/features/household/mock-data';
 import { householdKeys } from '@/features/household/queries';
-import { plan } from '@/features/plan/mock-data';
-import { planQuery } from '@/features/plan/queries';
+import { profileKeys } from '@/features/profile/queries';
+import { weatherQuery } from '@/features/weather/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 import { apiClient } from '@/lib/session';
-import { useMockScenarioStore, type MockScenario } from '@/stores/mock-scenario-store';
 
 import { Now } from './index';
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
-const tiers = [
-  [0, 50, 1984],
-  [50, 100, 2050],
-  [100, 200, 2380],
-  [200, 300, 2998],
-  [300, 400, 3350],
-  [400, null, 3460],
-].map(([fromKwh, toKwh, price], i) => ({
-  index: i + 1,
-  fromKwh: fromKwh!,
-  toKwh,
-  price: price!,
-  kwh: 0,
-  amount: 0,
-}));
-
 const bill: RunningBill = {
-  periodStart: '2026-11-15',
-  periodEnd: '2026-12-14',
+  periodStart: '2020-11-15',
+  periodEnd: '2030-12-14',
   status: 'open',
   coverage: 1,
   tariffStraddle: false,
@@ -49,74 +40,95 @@ const bill: RunningBill = {
   amountBeforeVat: 750_000,
   vatAmount: 60_000,
   amountTotal: 810_000,
+  tier: 5,
   todayKwh: 12,
   todayAmount: 35_000,
-  tier: 5,
-  tiers,
+  tiers: [
+    { index: 1, fromKwh: 0, toKwh: 295, price: 2000, kwh: 295, amount: 590_000 },
+    { index: 2, fromKwh: 295, toKwh: null, price: 3000, kwh: 17, amount: 51_000 },
+  ],
 };
 
-const forecast: BillForecast = {
-  periodStart: bill.periodStart,
-  periodEnd: bill.periodEnd,
-  kwh: 445.7,
-  amount: 1_330_000,
-  tier: 6,
-  next: { tier: 6, fromKwh: 400, pricePerKwh: 3460, on: '2026-12-11', probability: null },
-  basisDays: 28,
-  asOf: '2026-12-02',
-  method: 'weekday',
-  modelVersion: 'weekday',
-  kwhP10: 445.7,
-  kwhP50: 445.7,
-  kwhP90: 445.7,
-  amountP10: 1_330_000,
-  amountP90: 1_330_000,
-  change: null,
-  accuracy: null,
-  simulated: [],
+const latest: Alert = {
+  id: 'alert-1',
+  kind: 'usage_anomaly',
+  status: 'open',
+  severity: 'warning',
+  payload: { excess_kwh: 3, excess_vnd: 5000 },
+  ts: 1796936400000,
+  feedback: null,
+  device: null,
 };
 
-function renderNow(
-  scenario: MockScenario = 'normal',
-  cachedPlan?: typeof plan,
-  cachedBill?: RunningBill | null,
-  cachedForecast: BillForecast | null = scenario === 'empty' ? null : forecast,
-) {
-  useMockScenarioStore.getState().setScenario(scenario);
+function mount({
+  selected = home,
+  empty = false,
+  missing = false,
+  noHome = false,
+  live = false,
+  currentBill = bill,
+  share,
+  recent = [latest],
+}: {
+  selected?: typeof home;
+  empty?: boolean;
+  missing?: boolean;
+  noHome?: boolean;
+  live?: boolean;
+  currentBill?: RunningBill | null;
+  share?: typeof devices;
+  recent?: Alert[];
+} = {}) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
   });
-  // The home comes from the API; these tests pick it with the dev scenario.
-  client.setQueryData(
-    householdKeys.home,
-    scenario === 'noHome'
-      ? null
-      : scenario === 'viewer'
-        ? viewerHome
-        : scenario === 'daily'
-          ? dailyHome
-          : home,
-  );
-  // The bill comes from the API; `empty` is a home with no readings at all.
-  // `null` leaves the bill unseeded, so the (mocked) API request runs.
-  if (cachedBill !== null) {
+  client.setQueryData(profileKeys.me, {
+    id: 'u1',
+    email: 'user@example.com',
+    full_name: 'Test User',
+  });
+  const daily = selected.detail === 'daily';
+  client.setQueryData(householdKeys.home, noHome ? null : selected);
+  if (!missing)
     client.setQueryData(
       billingKeys.current,
-      cachedBill ?? (scenario === 'empty' ? { ...bill, kwh: 0 } : bill),
+      empty ? { ...bill, todayKwh: 0, kwh: 0 } : currentBill,
     );
+  if (!missing && !live) {
+    client.setQueryData(overviewQuery(selected.id).queryKey, {
+      watts: empty ? null : 1240,
+      todayKwh: empty ? null : 12,
+    });
+    client.setQueryData(usualDeltaQuery(selected.id).queryKey, empty ? null : 0.12);
   }
-  client.setQueryData(billingKeys.forecast, cachedForecast);
-  // The device list comes from the API too (`daily` homes get no on/watts from the backend).
+  client.setQueryData(yesterdayQuery(selected.id).queryKey, 8.2, {
+    updatedAt: Date.parse('2026-12-11T00:00:00Z'),
+  });
   client.setQueryData(
     devicesKeys.list,
-    scenario === 'daily'
-      ? dailyDevices
-      : devices.map((device) => ({
-          ...device,
-          watts: device.watts === null ? null : device.watts + 0.125,
-        })),
+    share ?? (empty || missing ? [] : daily ? dailyDevices : devices),
   );
-  if (cachedPlan) client.setQueryData(planQuery().queryKey, cachedPlan);
+  client.setQueryData(alertsKeys.recent(selected.id, daily), {
+    count: recent.length,
+    recent,
+  });
+  client.setQueryData(
+    activityQuery(selected.id).queryKey,
+    Array.from({ length: 6 }, (_, i) => ({
+      start: 1796936400000 + i * 60_000,
+      end: null,
+      at: 1796936400000 + i * 60_000,
+      device: devices[0].id,
+      name: `Run ${i + 1}`,
+      kwh: 0.1,
+    })),
+  );
+  client.setQueryData(weatherQuery(selected.id, 'en').queryKey, () => ({
+    observedAt: 1796936400000,
+    temperature: 28,
+    description: 'Sunny',
+    next: [{ at: 1796947200000, temperature: 27, rainChance: 0.2 }],
+  }));
   return render(
     <QueryClientProvider client={client}>
       <GluestackUIProvider>
@@ -128,99 +140,140 @@ function renderNow(
 
 beforeEach(async () => {
   jest.clearAllMocks();
-  await i18n.changeLanguage('vi');
+  await i18n.changeLanguage('en');
 });
 
-afterEach(() => {
-  onlineManager.setOnline(true);
-  useMockScenarioStore.getState().setScenario('normal');
-});
+afterEach(() => onlineManager.setOnline(true));
 
-test('shows the compact bill forecast and live power breakdown', async () => {
-  await renderNow();
-  expect(await screen.findByRole('header', { name: 'Cuối kỳ ≈ 1,33tr đ.' })).toBeTruthy();
-  expect(screen.getByText('Sang bậc 6 từ 11/12.')).toBeTruthy();
-  expect(screen.getByTestId('tier-today-5')).toBeTruthy();
-  expect(screen.getByTestId('tier-forecast-6')).toBeTruthy();
-  expect(screen.getByText('1.300 W')).toBeTruthy();
-  expect(screen.getByText('1.120 W')).toBeTruthy();
-  expect(screen.getByText('2 thiết bị khác')).toBeTruthy();
-  expect(screen.getByText('180 W')).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: 'Đang bật' }));
-  expect(router.push).toHaveBeenCalledWith('/devices');
-});
-
-test('offers the highest saving suggestion and opens the plan with its id', async () => {
-  await renderNow('viewer', { ...plan, suggestions: [...plan.suggestions].reverse() });
-  const button = await screen.findByRole('button', { name: 'Lập kế hoạch' });
-  expect(screen.getByText('Hạ bình nóng lạnh 5°C −25k đ')).toBeTruthy();
-  await fireEvent.press(button);
+test('shows today’s cost, usual level, real meter power and linked device shares', async () => {
+  await mount();
+  expect(screen.getByRole('header', { name: /Today’s use/ })).toHaveTextContent(/35,000/);
+  expect(screen.getByText('+12% vs usual')).toBeTruthy();
+  expect(screen.getByText('1,240 W')).toBeTruthy();
+  expect(screen.getByText('Device share')).toBeTruthy();
+  expect(screen.getByText('1 to review')).toBeTruthy();
+  await fireEvent.press(screen.getAllByRole('button', { name: devices[0].name })[0]);
   expect(router.push).toHaveBeenCalledWith({
-    pathname: '/money',
-    params: { pick: 'reduce-water-heater' },
+    pathname: '/devices/[id]',
+    params: { id: devices[0].id },
   });
 });
 
-test('shows the daily data label and hides live power for daily homes', async () => {
-  await renderNow('daily');
-  expect(await screen.findByText(/Theo ngày/)).toBeTruthy();
-  expect(screen.queryByText('Đang bật')).toBeNull();
+test('opens weather and expands the initially five-row activity list', async () => {
+  await mount();
+  expect(screen.queryByText('Run 6')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Show all day' }));
+  expect(screen.getByText('Run 6')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: '28° · Sunny' }));
+  expect(await screen.findByText('20% rain')).toBeTruthy();
 });
 
-test('shows the placeholder state for a household without a home', async () => {
-  await renderNow('noHome');
-  expect(await screen.findByText(i18n.t('comingSoon.title'))).toBeTruthy();
-  expect(screen.queryByText(/Cuối kỳ ≈/)).toBeNull();
+test('daily hides live data while keeping the yesterday total and share', async () => {
+  await mount({ selected: dailyHome });
+  expect(screen.getByRole('header', { name: 'Yesterday’s use ~₫23,112' })).toBeOnTheScreen();
+  expect(screen.getByText('Device share')).toBeTruthy();
+  expect(screen.queryByText('1,240 W')).toBeNull();
+  expect(screen.queryByText('Run 1')).toBeNull();
+  expect(screen.queryByText('Running')).toBeNull();
+  expect(apiClient.request).not.toHaveBeenCalledWith('/energy/activity', expect.anything());
 });
 
-test('hides the suggestion card when there is no plan or suggestion', async () => {
-  await renderNow('normal', { status: 'none', running: null, suggestions: [] });
-  expect(await screen.findByText('Sang bậc 6 từ 11/12.')).toBeTruthy();
-  expect(screen.queryByText('Nên làm')).toBeNull();
+test('daily shows yesterday’s kWh at the start of a new billing cycle', async () => {
+  await mount({ selected: dailyHome, currentBill: { ...bill, periodStart: '2026-12-11' } });
+  expect(screen.getByRole('header', { name: 'Yesterday’s use 8.2 kWh' })).toBeOnTheScreen();
 });
 
-test('shows the no-readings state when the bill has no measurements', async () => {
-  await renderNow('empty');
-  expect(await screen.findByRole('header', { name: 'Chưa có số đo' })).toBeTruthy();
+test('shows only the latest alert banner and keeps the count linked to the inbox', async () => {
+  await mount({
+    selected: viewerHome,
+    recent: [
+      latest,
+      {
+        ...latest,
+        id: 'alert-2',
+        ts: latest.ts - 1000,
+        kind: 'standby_high',
+        payload: { recent_w: 120 },
+      },
+    ],
+  });
+  expect(screen.getByText(/Today your home used 3 kWh more than usual/)).toBeOnTheScreen();
+  expect(screen.queryByText('Night-time standby up to 120 W')).toBeNull();
+  expect(screen.queryByText(i18n.t('alerts.feedback.useful'))).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Alerts, 2 to review' }));
+  expect(router.push).toHaveBeenCalledWith('/alerts');
 });
 
-test('without a forecast yet, shows the usage so far and the ladder, never a zero bill', async () => {
-  // Under 7 full days the backend has no forecast (404 forecast_unavailable).
-  await renderNow('normal', undefined, { ...bill, kwh: 40, tier: 1 }, null);
-  expect(await screen.findByRole('header', { name: 'Đã dùng 40 kWh kỳ này.' })).toBeTruthy();
-  expect(screen.getByTestId('tier-today-1')).toBeTruthy();
-  expect(screen.queryByText(/≈/)).toBeNull();
-  expect(screen.getByText('1.300 W')).toBeTruthy();
+test('keeps plan navigation off Now', async () => {
+  const previous = jest.mocked(apiClient.request).mockResolvedValue(null);
+  try {
+    await mount();
+    expect(previous.mock.calls.map(([path]) => path)).not.toContain('/insights/plans/current');
+    expect(screen.queryByRole('button', { name: 'Make a plan' })).toBeNull();
+  } finally {
+    previous.mockReset();
+  }
 });
 
-test('a failing bill request shows the error state with a retry', async () => {
-  (apiClient.request as jest.Mock).mockRejectedValueOnce(new ApiError(500, 'boom', null));
-  await renderNow('normal', undefined, null);
-  expect(await screen.findByRole('button', { name: 'Thử lại' })).toBeTruthy();
-  expect(screen.queryByText(/Cuối kỳ ≈/)).toBeNull();
+test('shows watts and today’s kWh when the usual-usage endpoint returns 503', async () => {
+  const request = jest.mocked(apiClient.request).mockImplementation(async (path, options) => {
+    if (path.startsWith('/expected')) throw new ApiError(503, 'Model unavailable', null);
+    if (path === '/energy/overview')
+      return options.schema.parse({
+        live: { ts: '2026-12-11T00:00:00Z', watts: 1240 },
+        today: { kwh: 12 },
+      });
+    throw new Error('Unexpected request: ' + path);
+  });
+  try {
+    await mount({ live: true, currentBill: null });
+    expect(await screen.findByRole('header', { name: 'Today’s use 12 kWh' })).toBeOnTheScreen();
+    expect(screen.getByText('1,240 W')).toBeOnTheScreen();
+    expect(screen.queryByText(/vs usual/)).toBeNull();
+    expect(screen.queryByText('Model unavailable')).toBeNull();
+  } finally {
+    request.mockReset();
+  }
 });
 
-test('shows loading while data is pending', async () => {
-  await renderNow('loading');
-  expect(screen.getByRole('progressbar')).toBeTruthy();
-});
+test.each([
+  [0.1, true],
+  [0.01, false],
+])(
+  'keeps the unmatched device distinct from an overflow of %s kWh per device',
+  async (todayKwh, visible) => {
+    const [first, second, third, ...remaining] = devices;
+    await mount({
+      share: [
+        { ...first, name: 'Other' },
+        second,
+        third,
+        ...remaining.slice(0, 2).map((device) => ({ ...device, todayKwh })),
+      ],
+    });
+    expect(screen.getAllByRole('button', { name: 'Other' })).toHaveLength(2);
+    const overflow = screen.queryAllByRole('button', { name: '2 other devices' });
+    expect(overflow).toHaveLength(visible ? 2 : 0);
+    expect(screen.queryByText('0 kWh')).toBeNull();
+  },
+);
 
-test('offers a retry after failure and loads data when it succeeds', async () => {
-  await renderNow('error');
-  const retry = await screen.findByRole('button', { name: 'Thử lại' });
-  useMockScenarioStore.getState().setScenario('normal');
-  await fireEvent.press(retry);
-  expect(await screen.findByText('Sang bậc 6 từ 11/12.')).toBeTruthy();
+test('keeps alerts accessible when there are no readings', async () => {
+  await mount({ empty: true });
+  expect(screen.getByRole('header', { name: 'No readings today' })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: /Alerts, 1 to review/ }));
+  expect(router.push).toHaveBeenCalledWith('/alerts');
 });
 
 test('shows the offline state for a paused first fetch', async () => {
   onlineManager.setOnline(false);
-  await renderNow();
+  await mount({ missing: true });
   expect(screen.getByText(i18n.t('states.pausedTitle'))).toBeTruthy();
 });
 
-test('opens alerts from the no-readings state', async () => {
-  await renderNow('empty');
-  await fireEvent.press(await screen.findByRole('button', { name: i18n.t('alerts.title') }));
-  expect(router.push).toHaveBeenCalledWith('/alerts');
+test('shows a retry on failure without cached measurements', async () => {
+  jest.mocked(apiClient.request).mockRejectedValue(new ApiError(500, 'boom', null));
+  await mount({ missing: true });
+  expect(await screen.findByRole('button', { name: i18n.t('errors.retry') })).toBeTruthy();
+  jest.mocked(apiClient.request).mockReset();
 });

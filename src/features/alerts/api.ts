@@ -16,10 +16,10 @@ import {
 const ALERT_PAGE_SIZE = 20;
 const watchCreatedSchema = watchReadSchema.extend({ value_now: z.string().nullable() });
 
-export async function fetchAlerts(offset: number, signal?: AbortSignal) {
+export async function fetchAlerts(offset: number, signal?: AbortSignal, status?: 'open') {
   let header: string | null = null;
   const rows = await apiClient.request(
-    `/insights/alerts?limit=${ALERT_PAGE_SIZE}&offset=${offset}`,
+    `/insights/alerts?limit=${ALERT_PAGE_SIZE}&offset=${offset}${status ? `&status=${status}` : ''}`,
     {
       schema: z.array(alertReadSchema),
       signal,

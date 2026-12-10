@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -11,10 +12,11 @@ import { formatMoneyShort, formatNumber } from '@/lib/format';
 export type DeviceTipCardProps = {
   catalogType: string;
   fallbackTip: string | null;
+  children?: ReactNode;
   advice?: readonly DeviceForecastAdvice[];
 };
 
-function adviceLabel(
+export function adviceLabel(
   item: DeviceForecastAdvice,
   locale: string,
   t: ReturnType<typeof useTranslation>['t'],
@@ -41,7 +43,12 @@ function adviceLabel(
   }
 }
 
-export function DeviceTipCard({ catalogType, fallbackTip, advice = [] }: DeviceTipCardProps) {
+export function DeviceTipCard({
+  catalogType,
+  fallbackTip,
+  advice = [],
+  children,
+}: DeviceTipCardProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const tipKey = deviceTipKey(catalogType);
@@ -85,6 +92,7 @@ export function DeviceTipCard({ catalogType, fallbackTip, advice = [] }: DeviceT
           })}
         </View>
       ) : null}
+      {children}
     </Card>
   );
 }

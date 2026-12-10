@@ -335,6 +335,22 @@ describe('StatsRoomsScreen', () => {
     expect(await screen.findByText('2 thiết bị khác')).toBeOnTheScreen();
   });
 
+  test('hides the overflow slice when its estimated cost rounds to zero đồng', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.roomDevices, [
+      ...roomDevices.map((device) => ({ ...device, room: null })),
+      { id: 'kettle', name: 'Ấm đun nước', type: 'kettle', room: null, monthKwh: 0.000001 },
+      { id: 'other', name: 'Khác', type: 'other', room: null, monthKwh: 0.000001 },
+    ]);
+    client.setQueryData(billingKeys.current, sampleBill);
+    client.setQueryData(billingKeys.deviceForecasts, roomForecasts);
+
+    await renderWithClient(<StatsRoomsScreen />, client);
+    expect(await screen.findByText('~750k đ')).toBeOnTheScreen();
+    expect(screen.queryByText('2 thiết bị khác')).toBeNull();
+  });
+
   test('recalculates room spending when billing caches refresh', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);

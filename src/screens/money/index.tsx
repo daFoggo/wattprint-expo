@@ -16,6 +16,7 @@ import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CalendarDaysIcon } from '@/components/ui/icon';
+import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
 import { TierLadder } from '@/features/billing/components/tier-ladder';
 import {
@@ -26,6 +27,8 @@ import {
 } from '@/features/billing/forecast';
 import { billForecastQuery, pastBillsQuery, runningBillQuery } from '@/features/billing/queries';
 import { homeQuery } from '@/features/household/queries';
+import { planProgress } from '@/features/plan/presentation';
+import { planQuery } from '@/features/plan/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { errorMessage } from '@/lib/errors';
@@ -48,9 +51,22 @@ function MoneyContent() {
   const bill = useQuery({ ...runningBillQuery(), enabled: hasHome });
   const forecast = useQuery({ ...billForecastQuery(), enabled: hasHome });
   const past = useQuery({ ...pastBillsQuery(), enabled: hasHome });
+  const plan = useQuery({ ...planQuery(home.data?.id ?? ''), enabled: hasHome });
+  const progress = plan.data ? planProgress(plan.data.days, plan.data.actions) : null;
+  const activePlan = progress ? (
+    <ListRow
+      title={t('plan.running')}
+      onPress={() => router.push('/plan')}
+      value={
+        <Progress className="w-20" value={progress.percent} accessibilityLabel={t('plan.progress')}>
+          <ProgressFilledTrack />
+        </Progress>
+      }
+    />
+  ) : null;
 
   const { refreshing, onRefresh } = usePullRefresh(
-    [() => bill.refetch(), () => forecast.refetch(), () => past.refetch()],
+    [() => bill.refetch(), () => forecast.refetch(), () => past.refetch(), () => plan.refetch()],
     { onError: () => showSnackbar(t('money.refreshFailed')) },
   );
 
@@ -84,6 +100,7 @@ function MoneyContent() {
             <ButtonText>{t('money.electricityInfo')}</ButtonText>
           </Button>
         </EmptyState>
+        {activePlan ? <ListGroup className="mx-4">{activePlan}</ListGroup> : null}
         <View style={{ height: tabBarInset }} />
       </ScrollView>
     );
@@ -263,6 +280,22 @@ function MoneyContent() {
             </View>
           </View>
         )}
+        {activePlan ??
+          (forecastData && plan.data === null ? (
+            <Button onPress={() => router.push('/plan/new')}>
+              <ButtonText>
+                {forecastData.next
+                  ? t('plan.createAvoidTier', { tier: forecastData.next.tier })
+                  : t('plan.createSavings')}
+              </ButtonText>
+            </Button>
+          ) : plan.isError ? (
+            <ErrorState
+              className="flex-none p-2"
+              error={plan.error}
+              onRetry={() => void plan.refetch()}
+            />
+          ) : null)}
       </EyebrowCard>
 
       {past.data === undefined && past.isError ? (

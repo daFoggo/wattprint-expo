@@ -1,9 +1,12 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 
+import { isVisibleAlert } from './presentation';
 import { fetchAlerts, fetchWatches, type AlertPage } from './api';
 
 export const alertsKeys = {
   inbox: (homeId: string) => ['alerts', 'inbox', homeId] as const,
+  recent: (homeId: string, daily: boolean) =>
+    [...alertsKeys.inbox(homeId), 'recent', daily] as const,
   device: (homeId: string, deviceId: string) =>
     ['alerts', 'inbox', homeId, 'device', deviceId] as const,
   watches: (homeId: string) => ['alerts', 'watches', homeId] as const,
@@ -48,4 +51,20 @@ export const watchesQuery = (homeId: string) =>
   queryOptions({
     queryKey: alertsKeys.watches(homeId),
     queryFn: ({ signal }) => fetchWatches(signal),
+  });
+
+export const recentAlertsQuery = (homeId: string, daily: boolean) =>
+  queryOptions({
+    queryKey: alertsKeys.recent(homeId, daily),
+    queryFn: async ({ signal }) => {
+      let page = await fetchAlerts(0, signal, 'open');
+      const visible = page.alerts.filter((alert) => isVisibleAlert(alert, daily));
+      let offset = nextAlertOffset(page, 0);
+      while (offset !== undefined) {
+        page = await fetchAlerts(offset, signal, 'open');
+        visible.push(...page.alerts.filter((alert) => isVisibleAlert(alert, daily)));
+        offset = nextAlertOffset(page, offset);
+      }
+      return { count: visible.length, recent: visible.slice(0, 5) };
+    },
   });

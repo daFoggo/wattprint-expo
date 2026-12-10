@@ -73,3 +73,6 @@ behind the SDK's suggested versions. The dispatch excludes dependency changes an
 and emulator. Native layout verification and scoped R2 stay with the coordinator.
 
 GĐ 3 R2 (scoped, Opus): ship, 16/16 đã sửa, minor=1 (lỗi hợp đồng bị báo là mất mạng), đã sửa kèm test. Base `eb58264`, snapshot R1 `829253b`.
+
+GĐ 5 R1 (Opus): should=2 minor=5. R2 (scoped): ship, 9/9 đã sửa, minor=1 (kéo tải lại báo lỗi khi mô hình dự báo hỏng), đã sửa. Base `ad7fb66`, snapshot R1 `fb044a9`.
+Ruling: nút lập kế hoạch rời màn Đang dùng theo ux.md §2; lối vào nằm ở thẻ dự kiến tab Tiền điện.

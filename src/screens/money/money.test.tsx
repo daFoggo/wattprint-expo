@@ -7,6 +7,8 @@ import { billingKeys } from '@/features/billing/queries';
 import type { BillForecast, PastBill, RunningBill } from '@/features/billing/schemas';
 import { home } from '@/features/household/mock-data';
 import { householdKeys } from '@/features/household/queries';
+import { planKeys } from '@/features/plan/queries';
+import type { Plan } from '@/features/plan/schemas';
 import { profileKeys } from '@/features/profile/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
@@ -97,6 +99,7 @@ type Seed = {
   forecast?: BillForecast | null;
   past?: PastBill[] | undefined;
   seedBill?: boolean;
+  plan?: Plan;
 };
 
 function renderMoney(seed: Seed = {}) {
@@ -109,6 +112,7 @@ function renderMoney(seed: Seed = {}) {
     full_name: 'Test User',
   });
   client.setQueryData(householdKeys.home, home);
+  client.setQueryData(planKeys.current(home.id), seed.plan ?? null);
   if (seed.seedBill !== false) {
     client.setQueryData(billingKeys.current, 'bill' in seed ? seed.bill : runningBill);
   }
@@ -145,9 +149,43 @@ test('shows current bill, tier ladder, forecast card, and latest past bill with 
   await fireEvent.press(screen.getByRole('button', { name: 'Dự kiến cuối kỳ' }));
   expect(router.push).toHaveBeenCalledWith('/money/forecast');
 
+  await fireEvent.press(
+    screen.getByRole('button', { name: i18n.t('plan.createAvoidTier', { tier: 6 }) }),
+  );
+  expect(router.push).toHaveBeenCalledWith('/plan/new');
+
   await fireEvent.press(screen.getByTestId('money-past-bills-row'));
   expect(router.push).toHaveBeenCalledWith('/money/bills');
 });
+
+test('offers a savings plan from the forecast without a next tier', async () => {
+  await renderMoney({ forecast: { ...forecast, next: null } });
+  await fireEvent.press(screen.getByRole('button', { name: 'Lập kế hoạch tiết kiệm' }));
+  expect(router.push).toHaveBeenCalledWith('/plan/new');
+});
+
+test.each([true, false])(
+  'opens the running plan without a forecast (has tariff: %s)',
+  async (hasTariff) => {
+    await renderMoney({
+      bill: hasTariff ? runningBill : null,
+      forecast: null,
+      plan: {
+        id: 'plan-1',
+        startOn: '2026-11-15',
+        endOn: '2026-12-14',
+        modelVersion: 'ctx-v3',
+        sigma: 2,
+        forecastKwh: 420,
+        actions: [],
+        days: [],
+        status: 'active',
+      },
+    });
+    await fireEvent.press(screen.getByRole('button', { name: new RegExp(i18n.t('plan.running')) }));
+    expect(router.push).toHaveBeenCalledWith('/plan');
+  },
+);
 
 test('shows the full-days requirement without counting from the cycle start', async () => {
   const day4Now = Date.parse('2026-11-18T05:00:00Z');

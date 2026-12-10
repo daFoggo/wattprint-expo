@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
 
@@ -11,8 +11,8 @@ const backgrounds = {
   neutral: 'bg-neutral',
 } satisfies Record<Tone, string>;
 
-type Segment = { key: string; value: number; tone: Tone };
-type LegendItem = { key: string; label: string; value: string; tone: Tone };
+type Segment = { key: string; value: number; tone: Tone; label?: string; onPress?: () => void };
+type LegendItem = { key: string; label: string; value: string; tone: Tone; onPress?: () => void };
 
 export function StackBar({
   segments,
@@ -21,23 +21,47 @@ export function StackBar({
   segments: readonly Segment[];
   accessibilityLabel: string;
 }) {
+  const interactive = segments.some(({ onPress }) => onPress !== undefined);
   return (
     <View
-      accessible
-      accessibilityRole="image"
+      accessible={!interactive}
+      accessibilityRole={interactive ? undefined : 'image'}
       accessibilityLabel={accessibilityLabel}
-      className="h-2.5 flex-row gap-0.5 overflow-hidden rounded-full"
+      className={
+        interactive
+          ? 'flex-row items-center gap-0.5'
+          : 'h-2.5 flex-row gap-0.5 overflow-hidden rounded-full'
+      }
     >
       {segments
         .filter(({ value }) => Number.isFinite(value) && value > 0)
-        .map(({ key, value, tone }) => (
-          <View
-            key={key}
-            testID={`stack-segment-${key}`}
-            className={backgrounds[tone]}
-            style={{ flexBasis: 0, flexGrow: value }}
-          />
-        ))}
+        .map(({ key, value, tone, label, onPress }, index, visible) => {
+          const weight = { flexBasis: 0, flexGrow: value } as const;
+          if (onPress) {
+            const corners = `${index === 0 ? 'rounded-l-full' : ''} ${index === visible.length - 1 ? 'rounded-r-full' : ''}`;
+            return (
+              <Pressable
+                key={key}
+                testID={`stack-segment-${key}`}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                onPress={onPress}
+                style={weight}
+                className="min-h-12 justify-center"
+              >
+                <View className={`h-2.5 ${corners} ${backgrounds[tone]}`} />
+              </Pressable>
+            );
+          }
+          return (
+            <View
+              key={key}
+              testID={`stack-segment-${key}`}
+              className={backgrounds[tone]}
+              style={weight}
+            />
+          );
+        })}
     </View>
   );
 }
@@ -45,17 +69,34 @@ export function StackBar({
 export function Legend({ items }: { items: readonly LegendItem[] }) {
   return (
     <View className="gap-2">
-      {items.map(({ key, label, value, tone }) => (
-        <View key={key} className="flex-row items-center gap-2">
-          <View className={`size-2.5 rounded-sm ${backgrounds[tone]}`} />
-          <Text size="sm" className="flex-1">
-            {label}
-          </Text>
-          <Text size="sm" bold className="tabular-nums">
-            {value}
-          </Text>
-        </View>
-      ))}
+      {items.map(({ key, label, value, tone, onPress }) => {
+        const content = (
+          <>
+            <View className={`size-2.5 rounded-sm ${backgrounds[tone]}`} />
+            <Text size="sm" className="flex-1">
+              {label}
+            </Text>
+            <Text size="sm" bold className="tabular-nums">
+              {value}
+            </Text>
+          </>
+        );
+        return onPress ? (
+          <Pressable
+            key={key}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            onPress={onPress}
+            className="min-h-12 flex-row items-center gap-2"
+          >
+            {content}
+          </Pressable>
+        ) : (
+          <View key={key} className="flex-row items-center gap-2">
+            {content}
+          </View>
+        );
+      })}
     </View>
   );
 }

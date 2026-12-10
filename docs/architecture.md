@@ -49,23 +49,26 @@ The signed-in Stack hides native headers (verified: `src/app/(app)/_layout.tsx`)
 a flat route (verified: `src/app/(app)/(tabs)/_layout.tsx`); `money`, `stats` and `devices` render `ComingSoonTab`
 (`@/screens/coming-soon`) while the v2 screens are being rebuilt.
 
-Mock queries can use `mockResponse` for a delayed result, a pending request or a network error, controlled by a
-non-persisted Zustand store (verified: `src/lib/mock.ts`, `src/stores/mock-scenario-store.ts`).
+The remaining mocked Copilot queries use `mockResponse` for dev scenarios (verified: `src/lib/mock.ts`,
+`src/stores/mock-scenario-store.ts`).
 
 `profile` is the first backend-backed slice: `api.ts` (GET `/users/me`), `schemas.ts`, `queries.ts`, `hooks/`.
 `auth` holds `auth-error.ts`, `guest.ts` and `hooks/`; the Keycloak flow itself is in `src/lib/auth-service.ts`.
 
-`billing` (`api.ts`: running bill with forecast, history) and `devices` (list only, `api.ts`) are backed by FastAPI
-too; `deviceQuery` (detail), `alerts`, `energy`, `plan` and `copilot` are mock data only. Mock writes live in the query cache
-(`staleTime: Infinity`) or in a store, and are lost on app restart.
+Billing, devices, alerts, stats, energy, weather and plan use FastAPI. The Now screen composes those reads
+without feature-to-feature imports. Plan queries are scoped by the active home and writes invalidate that
+home's plan cache. The active plan remains readable from its frozen days when the tariff is unavailable
+(verified: `src/features/plan`, `src/screens/now`, `src/screens/plan`).
 
 | Feature | Current screens (`src/screens`) | Holds |
 | --- | --- | --- |
 | `devices` | `now` | Devices, power, runs |
 | `billing` | `now` | Current and past bills, tariff tiers |
-| `energy` | — | Usage by range, peers, standby, rooms |
+| `energy` | `now` | Live meter, usual usage, yesterday's usage and activity |
+| `stats` | `stats` | Usage by range, peers, standby, rooms |
+| `weather` | `now` | Current conditions and forecast |
 | `alerts` | — | Alerts and watches |
-| `plan` | — | Savings plan, history, records |
+| `plan` | `plan`, `money` | Savings plan, history, records |
 | `household` | `settings` | Home profile, members, role, demo homes |
 | `privacy` | `settings` | Sent-outside log, retention, export, deletion |
 | `notifications` | `settings` | Email and automatic alert preferences |

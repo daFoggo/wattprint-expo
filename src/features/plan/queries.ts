@@ -1,40 +1,35 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import { ApiError } from '@/lib/errors';
-import { mockResponse } from '@/lib/mock';
-
-import { emptyPlan, plan, planHistory, planRecords } from './mock-data';
+import { fetchPlan, fetchPlanBasis, fetchPlanHistory, fetchPlanRecord } from './api';
 
 export const planKeys = {
-  current: () => ['plan', 'current'] as const,
-  history: ['plan', 'history'] as const,
-  record: (id: string) => ['plan', 'record', id] as const,
+  home: (homeId: string) => ['plan', homeId] as const,
+  current: (homeId: string) => [...planKeys.home(homeId), 'current'] as const,
+  basis: (homeId: string) => [...planKeys.home(homeId), 'basis'] as const,
+  history: (homeId: string) => [...planKeys.home(homeId), 'history'] as const,
+  record: (homeId: string, id: string) => [...planKeys.home(homeId), 'record', id] as const,
 };
 
-// Mock writes live only in the query cache; a refetch would undo them.
-export const planQuery = () =>
+export const planQuery = (homeId: string) =>
   queryOptions({
-    queryKey: planKeys.current(),
-    staleTime: Infinity,
-    gcTime: Infinity,
-    queryFn: () => mockResponse((scenario) => (scenario === 'empty' ? emptyPlan : plan)),
+    queryKey: planKeys.current(homeId),
+    queryFn: ({ signal }) => fetchPlan(signal),
   });
 
-export const planHistoryQuery = () =>
+export const planBasisQuery = (homeId: string) =>
   queryOptions({
-    queryKey: planKeys.history,
-    staleTime: Infinity,
-    gcTime: Infinity,
-    queryFn: () => mockResponse((scenario) => (scenario === 'empty' ? [] : planHistory)),
+    queryKey: planKeys.basis(homeId),
+    queryFn: ({ signal }) => fetchPlanBasis(signal),
   });
 
-export const planRecordQuery = (id: string) =>
+export const planHistoryQuery = (homeId: string) =>
   queryOptions({
-    queryKey: planKeys.record(id),
-    queryFn: () =>
-      mockResponse((scenario) => {
-        const record = planRecords.find((item) => item.id === id);
-        if (scenario === 'empty' || !record) throw new ApiError(404, 'not_found', null);
-        return record;
-      }),
+    queryKey: planKeys.history(homeId),
+    queryFn: ({ signal }) => fetchPlanHistory(signal),
+  });
+
+export const planRecordQuery = (homeId: string, id: string) =>
+  queryOptions({
+    queryKey: planKeys.record(homeId, id),
+    queryFn: ({ signal }) => fetchPlanRecord(id, signal),
   });

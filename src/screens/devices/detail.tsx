@@ -15,6 +15,7 @@ import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
+import { Button, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Heading } from '@/components/ui/heading';
 import { Icon, ThreeDotsIcon } from '@/components/ui/icon';
@@ -156,6 +157,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
   const forecastUnavailableReason =
     forecasts.data?.status === 'unavailable' ? forecasts.data.reason : null;
   const myForecast = forecastData?.devices.find((item) => item.deviceId === device.id) ?? null;
+  const firstAdvice = myForecast?.advice[0];
 
   const hasPrice = bill.isSuccess && devices.isSuccess;
   const rate = hasPrice
@@ -396,7 +398,23 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
           catalogType={device.catalogType}
           fallbackTip={device.tip}
           advice={myForecast?.advice}
-        />
+        >
+          <Button
+            variant="secondary"
+            onPress={() =>
+              router.push(
+                firstAdvice
+                  ? {
+                      pathname: '/plan/new',
+                      params: { add: `${device.id}.${firstAdvice.key}` },
+                    }
+                  : '/plan/new',
+              )
+            }
+          >
+            <ButtonText>{t('plan.addDevice')}</ButtonText>
+          </Button>
+        </DeviceTipCard>
       </ScrollView>
       {canWatchDevice && alertSheet === 'add' ? (
         <AddWatchSheet

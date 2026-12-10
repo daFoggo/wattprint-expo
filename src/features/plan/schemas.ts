@@ -1,47 +1,91 @@
 import { z } from 'zod';
 
-export const suggestionSchema = z.object({
-  id: z.string(),
-  deviceId: z.string().nullable(),
-  kind: z.enum(['device', 'standby']),
-  label: z.string(),
-  savingLow: z.number().nonnegative(),
-  savingHigh: z.number().nonnegative(),
+const amount = z.number().nonnegative();
+const actionSchema = z.object({
+  device_id: z.uuid().nullable(),
+  key: z.enum([
+    'fewer_runs',
+    'kettle_fill',
+    'fridge_check',
+    'heater_setpoint',
+    'heater_earlier_off',
+    'always_on',
+  ]),
+  label: z.string().trim().min(1).max(200),
+  kwh: amount,
+  amount,
+  baseline: amount.nullable(),
+  watts: amount.nullable(),
 });
-export type PlanSuggestion = z.infer<typeof suggestionSchema>;
 
-const period = {
-  id: z.string(),
-  startDate: z.iso.date(),
-  endDate: z.iso.date(),
-  saved: z.number().nonnegative(),
-  target: z.number().nonnegative(),
-};
-
-const weeks = z.array(
-  z.object({ days: z.array(z.object({ date: z.iso.date(), saved: z.number().nonnegative() })) }),
-);
-
-export const runningPlanSchema = z.object({
-  ...period,
-  weeks,
-  devices: z.array(z.object({ deviceId: z.string(), saved: z.number().nonnegative() })),
+export const planCreateSchema = z.object({
+  start_on: z.iso.date(),
+  actions: z.array(actionSchema).min(1).max(3),
 });
-export type RunningPlan = z.infer<typeof runningPlanSchema>;
 
-export const planSchema = z.object({
-  status: z.enum(['none', 'running', 'ended']),
-  suggestions: z.array(suggestionSchema),
-  running: runningPlanSchema.nullable(),
+const dateTime = z.iso.datetime({ offset: true });
+const daySchema = z.object({
+  date: z.iso.date(),
+  expected: z.number(),
+  actual: z.number(),
+  devices: z.record(z.uuid(), z.object({ expected: z.number(), actual: z.number() })).default({}),
 });
-export type Plan = z.infer<typeof planSchema>;
 
-export const planHistoryItemSchema = z.object({ ...period, mine: z.boolean() });
-export type PlanHistoryItem = z.infer<typeof planHistoryItemSchema>;
-
-export const planRecordSchema = planHistoryItemSchema.extend({
-  weeks,
-  actions: z.array(suggestionSchema).optional(),
-  devices: runningPlanSchema.shape.devices.optional(),
+export const planReadSchema = z.object({
+  id: z.uuid(),
+  start_on: z.iso.date(),
+  end_on: z.iso.date(),
+  model_version: z.string(),
+  sigma: z.number().nullable(),
+  bias: z.number(),
+  forecast_kwh: z.number(),
+  actions: z.array(actionSchema),
+  days: z.array(daySchema),
+  status: z.enum(['active', 'stopped']),
+  created_at: dateTime,
 });
-export type PlanRecord = z.infer<typeof planRecordSchema>;
+
+export const planRecordReadSchema = planReadSchema.extend({
+  stopped_at: dateTime.nullable(),
+  mine: z.boolean(),
+});
+
+export const planBasisReadSchema = z.object({
+  model_version: z.string(),
+  sigma: z.number().nullable(),
+  bias: z.number(),
+  earliest_start: z.iso.date(),
+  period_end: z.iso.date(),
+});
+
+export const toPlan = (read: z.infer<typeof planReadSchema>) => ({
+  id: read.id,
+  startOn: read.start_on,
+  endOn: read.end_on,
+  modelVersion: read.model_version,
+  sigma: read.sigma,
+  forecastKwh: read.forecast_kwh,
+  actions: read.actions.map(({ device_id, ...action }) => ({ ...action, deviceId: device_id })),
+  days: read.days,
+  status: read.status,
+});
+
+export const toPlanRecord = (read: z.infer<typeof planRecordReadSchema>) => ({
+  ...toPlan(read),
+  stoppedAt: read.stopped_at,
+  mine: read.mine,
+});
+
+export const toPlanBasis = (read: z.infer<typeof planBasisReadSchema>) => ({
+  earliestStart: read.earliest_start,
+  periodEnd: read.period_end,
+  sigma: read.sigma,
+  modelVersion: read.model_version,
+});
+
+export type Plan = ReturnType<typeof toPlan>;
+export type PlanRecord = ReturnType<typeof toPlanRecord>;
+export type PlanBasis = ReturnType<typeof toPlanBasis>;
+export type PlanDay = z.infer<typeof daySchema>;
+export type PlanCreate = z.infer<typeof planCreateSchema>;
+export type PlanActionInput = z.infer<typeof actionSchema>;

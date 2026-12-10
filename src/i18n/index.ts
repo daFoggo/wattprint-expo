@@ -22,6 +22,8 @@ import notificationsEn from './locales/areas/notifications.en.json';
 import notificationsVi from './locales/areas/notifications.vi.json';
 import nowEn from './locales/areas/now.en.json';
 import nowVi from './locales/areas/now.vi.json';
+import planEn from './locales/areas/plan.en.json';
+import planVi from './locales/areas/plan.vi.json';
 import privacyEn from './locales/areas/privacy.en.json';
 import privacyVi from './locales/areas/privacy.vi.json';
 import settingsEn from './locales/areas/settings.en.json';
@@ -64,6 +66,7 @@ void i18n.use(initReactI18next).init({
         noHome: noHomeEn,
         notifications: notificationsEn,
         now: nowEn,
+        plan: planEn,
         privacy: privacyEn,
         settings: settingsEn,
         stats: statsEn,
@@ -82,6 +85,7 @@ void i18n.use(initReactI18next).init({
         noHome: noHomeVi,
         notifications: notificationsVi,
         now: nowVi,
+        plan: planVi,
         privacy: privacyVi,
         settings: settingsVi,
         stats: statsVi,

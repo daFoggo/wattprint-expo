@@ -28,3 +28,5 @@ application-default login` (ghi trong D4).
 - GĐ 1, 2, 4 đã commit (`eb58264`, R3 ship, 1011 test). GĐ 3 đang chạy: codex `ctx_f9d7dad7d4f7` (brief-gd3.md). Base review GĐ 3: `eb58264`.
 - GĐ 3 R1: must 2, should 3, minor 5, đang sửa (brief-gd3-fix.md) cùng 6 lỗi thấy trên emulator. Snapshot R1 `829253b6ea377c3817026363b5b9b8544bf7f8a6`.
 - Emulator (khách demo, stack local, Metro 11094 với env localhost) đã mở được Đang dùng, Tiền, Dự kiến, Thống kê và 4 màn con, Thiết bị, chi tiết, Cảnh báo; sáng và tối. Còn: luồng ghi bằng chủ nhà (mật khẩu demo ở docs/course/README.md).
+- GĐ 3 commit `ad7fb66` (R1 + R2 ship, 1100 test; trên emulator đã kiểm đã xem, phản hồi, thêm và huỷ theo dõi bằng tài khoản test `wp.emulator.test@example.test`, thành viên `daily` của nhà mẫu). GĐ 5 đang chạy (brief-gd5.md), base review `ad7fb66`.
+- GĐ 5 R1: should 2, minor 5; đang sửa (brief-gd5-fix.md). Snapshot R1 `fb044a924e37475251ad5d5302d1670de6468c84`.

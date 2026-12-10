@@ -1,0 +1,115 @@
+import { useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { Banner } from '@/components/banner';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { ListGroup, ListRow } from '@/components/list-group';
+import { RoundIconButton } from '@/components/round-icon-button';
+import { SheetHeader } from '@/components/sheet-header';
+import { EmptyState } from '@/components/states/empty-state';
+import { ErrorState } from '@/components/states/error-state';
+import { LoadingState } from '@/components/states/loading-state';
+import { OfflineState } from '@/components/states/offline-state';
+import { Actionsheet, ActionsheetBackdrop, ActionsheetContent } from '@/components/ui/actionsheet';
+import { Button, ButtonText } from '@/components/ui/button';
+import { ClockIcon, Icon, ThreeDotsIcon } from '@/components/ui/icon';
+import { runningBillQuery } from '@/features/billing/queries';
+import { useStopPlan } from '@/features/plan/hooks/use-plan-mutations';
+import { planQuery } from '@/features/plan/queries';
+import { errorMessage } from '@/lib/errors';
+
+import { PlanPage, usePlanHome } from './plan-page';
+import { PlanProgress } from './plan-progress';
+
+export function CurrentPlan() {
+  const { t } = useTranslation();
+  const { homeId, problem } = usePlanHome();
+  const current = useQuery({ ...planQuery(homeId), enabled: Boolean(homeId) });
+  const bill = useQuery({ ...runningBillQuery(), enabled: Boolean(current.data) });
+  const stop = useStopPlan(homeId);
+  const [menu, setMenu] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const onHistory = () => router.push('/plan/history');
+  return (
+    <PlanPage
+      title={t('plan.title')}
+      tasks={homeId ? [current.refetch, ...(current.data ? [bill.refetch] : [])] : []}
+      trailing={
+        current.data ? (
+          <RoundIconButton accessibilityLabel={t('plan.options')} onPress={() => setMenu(true)}>
+            <Icon as={ThreeDotsIcon} size="xl" />
+          </RoundIconButton>
+        ) : (
+          <RoundIconButton accessibilityLabel={t('plan.history')} onPress={onHistory}>
+            <Icon as={ClockIcon} size="xl" />
+          </RoundIconButton>
+        )
+      }
+    >
+      {!homeId ? (
+        problem
+      ) : current.data === undefined ? (
+        current.isError ? (
+          <ErrorState error={current.error} onRetry={() => void current.refetch()} />
+        ) : current.fetchStatus === 'paused' ? (
+          <OfflineState />
+        ) : (
+          <LoadingState />
+        )
+      ) : current.data ? (
+        <>
+          {current.isError ? <Banner tone="error">{errorMessage(current.error, t)}</Banner> : null}
+          {bill.data === null ? <Banner tone="info">{t('plan.noTariff')}</Banner> : null}
+          {stop.isError ? <Banner tone="error">{errorMessage(stop.error, t)}</Banner> : null}
+          <PlanProgress key={current.data.id} plan={current.data} />
+          <Actionsheet isOpen={menu} onClose={() => setMenu(false)}>
+            <ActionsheetBackdrop />
+            <ActionsheetContent>
+              <SheetHeader
+                title={t('plan.options')}
+                closeLabel={t('plan.close')}
+                onClose={() => setMenu(false)}
+              />
+              <ListGroup className="w-full">
+                <ListRow
+                  title={t('plan.history')}
+                  onPress={() => {
+                    setMenu(false);
+                    onHistory();
+                  }}
+                />
+                <ListRow
+                  title={t('plan.stop')}
+                  tone="danger"
+                  onPress={() => {
+                    setMenu(false);
+                    setConfirm(true);
+                  }}
+                />
+              </ListGroup>
+            </ActionsheetContent>
+          </Actionsheet>
+          <ConfirmDialog
+            open={confirm}
+            title={t('plan.stop')}
+            body={t('plan.stopBody')}
+            tone="danger"
+            confirmLabel={t('plan.stop')}
+            cancelLabel={t('plan.cancel')}
+            busy={stop.isPending}
+            onCancel={() => setConfirm(false)}
+            onConfirm={() => stop.mutate(undefined, { onSettled: () => setConfirm(false) })}
+          />
+        </>
+      ) : (
+        <EmptyState title={t('plan.empty')}>
+          <Button onPress={() => router.push('/plan/new')}>
+            <ButtonText>{t('plan.create')}</ButtonText>
+          </Button>
+        </EmptyState>
+      )}
+    </PlanPage>
+  );
+}

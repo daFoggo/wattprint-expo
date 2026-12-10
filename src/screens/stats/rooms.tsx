@@ -59,7 +59,7 @@ function buildBarBreakdown(
   const restCount = rest.reduce((sum, c) => sum + (c.children?.length ?? 1), 0);
   return [
     ...top,
-    { key: 'other', label: otherLabel(restCount), value: restValue, tone: 'neutral' },
+    { key: 'other-devices', label: otherLabel(restCount), value: restValue, tone: 'neutral' },
   ];
 }
 
@@ -124,7 +124,9 @@ export function StatsRoomsScreen() {
       );
     }
 
-    const breakdown = buildBarBreakdown(categories, (count) => t('now.otherDevices', { count }));
+    const breakdown = buildBarBreakdown(categories, (count) =>
+      t('now.otherDevices', { count }),
+    ).filter(({ value }) => Math.round(value) > 0);
     const formatShare = (value: number) =>
       formatNumber(totalAmount > 0 ? value / totalAmount : 0, locale, {
         style: 'percent',
