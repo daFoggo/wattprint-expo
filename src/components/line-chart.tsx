@@ -196,7 +196,7 @@ export function LineChart({
       ) : null}
       <View className="flex-row items-stretch">
         {formatY ? (
-          // pt-1 and pb-0 line the two labels up with domainPadding (12 top, 4 bottom).
+          // Placement is approximate: the labels name the scale's ends, not exact pixel rows.
           <View className="mr-2 justify-between pt-1" style={{ height }}>
             {[maxY, minY].map((value) => (
               <Text key={value} size="xs" className="text-muted-foreground text-right">

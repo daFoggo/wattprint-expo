@@ -153,3 +153,23 @@ test('offline: reports once, runs no refetch and shows no spinner', async () => 
   expect(onError).toHaveBeenCalledTimes(1);
   onlineManager.setOnline(true);
 });
+
+test('going offline mid-pull stops the spinner and reports once', async () => {
+  const gate = deferred();
+  const onError = jest.fn();
+  const { result } = await renderHook(() => usePullRefresh(() => gate.promise, { onError }));
+
+  await act(async () => {
+    result.current.onRefresh();
+  });
+  await act(async () => {
+    onlineManager.setOnline(false);
+  });
+  expect(result.current.refreshing).toBe(false);
+
+  await act(async () => {
+    gate.reject(new Error('later'));
+  });
+  expect(onError).toHaveBeenCalledTimes(1);
+  onlineManager.setOnline(true);
+});

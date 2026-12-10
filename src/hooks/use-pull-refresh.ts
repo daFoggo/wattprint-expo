@@ -6,7 +6,7 @@ import { NetworkError } from '@/lib/errors';
 export type PullRefreshTask = () => Promise<unknown>;
 
 export type UsePullRefreshOptions = {
-  /** Called once per pull if any refetch rejects or resolves with `{ isError: true }`. */
+  /** Called once per pull if a refetch rejects or resolves `{ isError: true }`, or the app is offline. */
   onError?: (error: unknown) => void;
 };
 
@@ -69,15 +69,24 @@ export function usePullRefresh(
     inFlightRef.current = true;
     setRefreshing(true);
 
-    void Promise.allSettled(tasks.map((task) => Promise.resolve().then(task))).then((results) => {
+    let done = false;
+    const finish = (failure: ReturnType<typeof firstFailure>) => {
+      if (done) return;
+      done = true;
+      unsubscribe();
       inFlightRef.current = false;
       if (!mountedRef.current) return;
       setRefreshing(false);
-      const failure = firstFailure(results);
-      if (failure.failed) {
-        options?.onError?.(failure.error);
-      }
+      if (failure.failed) options?.onError?.(failure.error);
+    };
+    // A network drop mid-pull pauses the retry, and the refetch would not settle.
+    const unsubscribe = onlineManager.subscribe((online) => {
+      if (!online) finish({ failed: true, error: new NetworkError('Offline') });
     });
+
+    void Promise.allSettled(tasks.map((task) => Promise.resolve().then(task))).then((results) =>
+      finish(firstFailure(results)),
+    );
   };
 
   return { refreshing, onRefresh };
