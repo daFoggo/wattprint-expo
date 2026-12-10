@@ -14,11 +14,12 @@ export type Bar = {
 export type BarChartProps = {
   bars: readonly Bar[];
   accessibilityLabel: string;
+  variant?: 'default' | 'actual';
   /** Optional horizontal dashed reference line; non-selected bars exceeding it turn `warning`. */
   target?: number;
 };
 
-export function BarChart({ bars, accessibilityLabel, target }: BarChartProps) {
+export function BarChart({ bars, accessibilityLabel, variant = 'default', target }: BarChartProps) {
   const chartBars = bars.filter(({ value }) => Number.isFinite(value));
   const barMax = Math.max(0, ...chartBars.map(({ value }) => value));
   if (barMax === 0) return null;
@@ -27,9 +28,12 @@ export function BarChart({ bars, accessibilityLabel, target }: BarChartProps) {
     target !== undefined && Number.isFinite(target) && target > 0 ? target : undefined;
   const max = finiteTarget !== undefined ? Math.max(barMax, finiteTarget) : barMax;
 
-  const showLabels = chartBars.some(({ label }) => label !== undefined);
+  const showLabels = chartBars.some(({ label }) => Boolean(label));
+  const endpointsOnly = chartBars.length > 2 && chartBars.slice(1, -1).every(({ label }) => !label);
+  const labelBars = endpointsOnly ? [chartBars[0], chartBars[chartBars.length - 1]] : chartBars;
   // A month of bars cannot afford the wide gap: it would leave hairlines.
   const gap = chartBars.length > 12 ? 'gap-0.5' : 'gap-2';
+  const actualFill = variant === 'actual' ? 'bg-primary' : 'bg-muted';
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
       <View className={`relative h-32 flex-row items-end ${gap}`}>
@@ -46,7 +50,7 @@ export function BarChart({ bars, accessibilityLabel, target }: BarChartProps) {
                     ? 'bg-primary-strong'
                     : overTarget
                       ? 'bg-warning'
-                      : 'bg-muted'
+                      : actualFill
               }`}
               style={{ height: `${(Math.max(0, value) / max) * 100}%` }}
             >
@@ -78,12 +82,15 @@ export function BarChart({ bars, accessibilityLabel, target }: BarChartProps) {
       </View>
       {showLabels ? (
         <View className={`mt-2 flex-row ${gap}`}>
-          {chartBars.map(({ key, label, current }) => (
+          {labelBars.map(({ key, label, current }, index) => (
             <Text
               key={key}
               size="xs"
               bold={current}
-              className={`flex-1 text-center ${current ? 'text-foreground' : 'text-muted-foreground'}`}
+              numberOfLines={1}
+              className={`flex-1 ${
+                endpointsOnly ? (index === 0 ? 'text-left' : 'text-right') : 'text-center'
+              } ${current ? 'text-foreground' : 'text-muted-foreground'}`}
             >
               {label}
             </Text>

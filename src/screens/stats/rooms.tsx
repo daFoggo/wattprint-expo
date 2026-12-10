@@ -38,7 +38,7 @@ const TONES: readonly Tone[] = ['primary-strong', 'primary', 'grid', 'neutral'];
 
 function buildBarBreakdown(
   categories: readonly RoomCategory[],
-  otherLabel: string,
+  otherLabel: (count: number) => string,
 ): { key: string; label: string; value: number; tone: Tone }[] {
   if (categories.length <= 4) {
     return categories.map((c, index) => ({
@@ -54,8 +54,13 @@ function buildBarBreakdown(
     value: c.value,
     tone: TONES[index],
   }));
-  const restValue = categories.slice(3).reduce((sum, c) => sum + c.value, 0);
-  return [...top, { key: 'other', label: otherLabel, value: restValue, tone: 'neutral' }];
+  const rest = categories.slice(3);
+  const restValue = rest.reduce((sum, c) => sum + c.value, 0);
+  const restCount = rest.reduce((sum, c) => sum + (c.children?.length ?? 1), 0);
+  return [
+    ...top,
+    { key: 'other', label: otherLabel(restCount), value: restValue, tone: 'neutral' },
+  ];
 }
 
 export function StatsRoomsScreen() {
@@ -119,7 +124,7 @@ export function StatsRoomsScreen() {
       );
     }
 
-    const breakdown = buildBarBreakdown(categories, t('stats.rooms.other'));
+    const breakdown = buildBarBreakdown(categories, (count) => t('now.otherDevices', { count }));
     const formatShare = (value: number) =>
       formatNumber(totalAmount > 0 ? value / totalAmount : 0, locale, {
         style: 'percent',

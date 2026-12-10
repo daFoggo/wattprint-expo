@@ -154,7 +154,7 @@ export function DevicesScreen() {
                       key={device.id}
                       testID={`device-row-${device.id}`}
                       size="tall"
-                      leading={<DeviceIcon type={device.type} />}
+                      leading={<DeviceIcon type={device.catalogType ?? device.type} />}
                       title={device.name}
                       subtitle={subtitle}
                       subtitleTone={active ? 'primary' : 'default'}

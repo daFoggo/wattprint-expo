@@ -320,6 +320,21 @@ describe('StatsUsageScreen', () => {
 });
 
 describe('StatsRoomsScreen', () => {
+  test('labels the legend overflow with a count of other devices', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.roomDevices, [
+      { id: 'other', name: 'Khác', type: 'other', room: null, monthKwh: 60 },
+      ...roomDevices.map((device) => ({ ...device, room: null })),
+      { id: 'kettle', name: 'Ấm đun nước', type: 'kettle', room: null, monthKwh: 1 },
+    ]);
+    client.setQueryData(billingKeys.current, sampleBill);
+    client.setQueryData(billingKeys.deviceForecasts, roomForecasts);
+
+    await renderWithClient(<StatsRoomsScreen />, client);
+    expect(await screen.findByText('2 thiết bị khác')).toBeOnTheScreen();
+  });
+
   test('recalculates room spending when billing caches refresh', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);

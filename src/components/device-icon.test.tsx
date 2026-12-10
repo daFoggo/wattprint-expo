@@ -20,3 +20,32 @@ test('uses a Material symbol with the grid tint for a known device', async () =>
   expect(symbol.props.name.android).toBe('local_laundry_service');
   expect(symbol.props.tintColorClassName).toBe('accent-grid');
 });
+
+test.each([
+  ['always_on', 'outlet'],
+  ['fridge_freezer', 'kitchen'],
+  ['freezer', 'kitchen'],
+  ['washing_machine', 'local_laundry_service'],
+  ['washer_dryer', 'local_laundry_service'],
+  ['tumble_dryer', 'dry_cleaning'],
+  ['television', 'tv'],
+  ['dishwasher', 'dishwasher'],
+  ['kettle', 'kettle'],
+  ['microwave', 'microwave'],
+  ['toaster', 'toast'],
+  ['hifi', 'speaker'],
+  ['electric_heater', 'mode_heat'],
+  ['computer', 'computer'],
+  ['router', 'router'],
+  ['electric_car', 'electric_car'],
+  ['lights', 'lightbulb'],
+  ['oven', 'oven'],
+  ['other', 'device_unknown'],
+  ['tier_near', 'payments'],
+  ['usage_anomaly', 'monitoring'],
+])('maps %s to its Material symbol', async (type, name) => {
+  await render(<DeviceIcon type={type} />);
+  expect(
+    screen.getByTestId('device-symbol', { includeHiddenElements: true }).props.name.android,
+  ).toBe(name);
+});

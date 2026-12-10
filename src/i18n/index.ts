@@ -6,6 +6,8 @@ import { usePreferencesStore } from '@/stores/preferences-store';
 
 import accountEn from './locales/areas/account.en.json';
 import accountVi from './locales/areas/account.vi.json';
+import alertsEn from './locales/areas/alerts.en.json';
+import alertsVi from './locales/areas/alerts.vi.json';
 import authEn from './locales/areas/auth.en.json';
 import authVi from './locales/areas/auth.vi.json';
 import devicesEn from './locales/areas/devices.en.json';
@@ -54,6 +56,7 @@ void i18n.use(initReactI18next).init({
       translation: {
         ...en,
         account: accountEn,
+        alerts: alertsEn,
         auth: authEn,
         devices: devicesEn,
         home: homeEn,
@@ -71,6 +74,7 @@ void i18n.use(initReactI18next).init({
       translation: {
         ...vi,
         account: accountVi,
+        alerts: alertsVi,
         auth: authVi,
         devices: devicesVi,
         home: homeVi,

@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { Trans, useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { Headline, HeadlineEm } from '@/components/headline';
+import { ListGroup, ListRow } from '@/components/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
@@ -39,6 +41,12 @@ function NowContent() {
     for (const query of failed) void query.refetch();
   };
 
+  const alertsRow = (
+    <ListGroup className="w-full">
+      <ListRow title={t('alerts.title')} onPress={() => router.push('/alerts')} />
+    </ListGroup>
+  );
+
   if (home.data === null) {
     return (
       <ScrollView contentContainerClassName="grow">
@@ -49,7 +57,11 @@ function NowContent() {
   }
 
   if (bill.data === null) {
-    return <EmptyState title={t('money.emptyTitle')} description={t('money.emptyDescription')} />;
+    return (
+      <EmptyState title={t('money.emptyTitle')} description={t('money.emptyDescription')}>
+        {alertsRow}
+      </EmptyState>
+    );
   }
 
   if (
@@ -69,7 +81,8 @@ function NowContent() {
 
   const { kwh, tier, tiers } = bill.data;
   const prediction = forecast.data;
-  if (!prediction && kwh === 0) return <EmptyState title={t('now.noReadings')} />;
+  if (!prediction && kwh === 0)
+    return <EmptyState title={t('now.noReadings')}>{alertsRow}</EmptyState>;
   const used = formatNumber(kwh, locale, { maximumFractionDigits: 1 });
   const nextTier = prediction?.next;
 
@@ -139,6 +152,7 @@ function NowContent() {
         {failed.length > 0 ? (
           <ErrorState className="flex-none" error={failed[0].error} onRetry={retry} />
         ) : null}
+        {alertsRow}
         {suggestion ? <ActionCard suggestion={suggestion} /> : null}
         {daily ? null : <LivePowerCard devices={liveDevices} />}
       </View>

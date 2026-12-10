@@ -9,7 +9,11 @@ import { formatNumber } from '@/lib/format';
 export function LivePowerCard({ devices }: { devices: Device[] }) {
   const { t, i18n } = useTranslation();
   const formatWatts = (value: number) =>
-    t('now.watts', { value: formatNumber(value, i18n.resolvedLanguage ?? i18n.language) });
+    t('now.watts', {
+      value: formatNumber(value, i18n.resolvedLanguage ?? i18n.language, {
+        maximumFractionDigits: 0,
+      }),
+    });
   const running = devices
     .flatMap(({ id, name, on, watts }) =>
       on === true && watts !== null ? [{ id, name, watts }] : [],

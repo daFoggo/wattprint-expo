@@ -239,7 +239,7 @@ Shared pieces reused across multiple feature stages (verified: `src/components/l
 | Part | File | Role and key props |
 | --- | --- | --- |
 | `LineChart` | `src/components/line-chart.tsx` | `victory-native` line chart (`series`, optional `projected`, `comparison`, `band`, `reference`, `highlightIndex`); `accessibilityLabel` summary and RN `Text` `xLabels` and `formatY` (top and bottom of the scale) outside the canvas. |
-| `BarChart` | `src/components/bar-chart.tsx` | Relative bars (`bars`, `accessibilityLabel`) with optional dashed `projected` outline, `used` fill, and optional `target` dashed reference line (bars over `target` turn `warning`). |
+| `BarChart` | `src/components/bar-chart.tsx` | Relative bars (`bars`, `accessibilityLabel`) with optional dashed `projected` outline, `used` fill, and optional `target` dashed reference line (bars over `target` turn `warning`). `variant="actual"` uses the primary fill for measured bars. |
 | `Badge` (`success`, `warning`) | `src/skin/badge.ts` | Status pill variants using `bg-primary/15` + `text-primary-strong` (`success`) and `bg-warning/15` + `text-warning` (`warning`), matching `Banner`. |
 | `usePullRefresh` | `src/hooks/use-pull-refresh.ts` | `RefreshControl` `{ refreshing, onRefresh }` around one or more query `refetch` tasks; spinner runs only for user pulls, optional `onError` callback fires once on rejection or `{ isError: true }`. |
 

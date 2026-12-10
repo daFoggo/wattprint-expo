@@ -25,3 +25,6 @@ application-default login` (ghi trong D4).
 - agy hết quota (hồi lại khoảng 3h45 sau thời điểm này): worker mới dùng codex gpt-6.2-sol. Sửa lỗi Tiền đã chuyển sang codex.
 - 03:35 R2 của GĐ 1, 2, 4 xong, đang R3. Brief GĐ 3 sẵn (`brief-gd3.md`), giao worker sau khi commit.
 - Phải sửa trước khi xong (GĐ 8): tiền theo thiết bị và phòng chia `amount_total` của kỳ hoá đơn cho tổng `month_kwh` tính từ ngày 1 (`lib/pricing.ts`, web features/energy/queries.ts dòng 209). Sai khi ngày chốt kỳ khác 1. Sửa cả web và app: đơn giá = `amount_total / bill.kwh`.
+- GĐ 1, 2, 4 đã commit (`eb58264`, R3 ship, 1011 test). GĐ 3 đang chạy: codex `ctx_f9d7dad7d4f7` (brief-gd3.md). Base review GĐ 3: `eb58264`.
+- GĐ 3 R1: must 2, should 3, minor 5, đang sửa (brief-gd3-fix.md) cùng 6 lỗi thấy trên emulator. Snapshot R1 `829253b6ea377c3817026363b5b9b8544bf7f8a6`.
+- Emulator (khách demo, stack local, Metro 11094 với env localhost) đã mở được Đang dùng, Tiền, Dự kiến, Thống kê và 4 màn con, Thiết bị, chi tiết, Cảnh báo; sáng và tối. Còn: luồng ghi bằng chủ nhà (mật khẩu demo ở docs/course/README.md).

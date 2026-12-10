@@ -85,3 +85,19 @@ test('ignores non-positive or non-finite target values', async () => {
   );
   expect(screen.queryByTestId('bar-chart-target')).toBeNull();
 });
+
+test('gives date labels the full axis width on a dense chart', async () => {
+  await render(
+    <BarChart
+      accessibilityLabel="Daily usage"
+      bars={Array.from({ length: 30 }, (_, index) => ({
+        key: String(index),
+        value: 10,
+        label: index === 0 ? '1/11' : index === 29 ? '30/11' : '',
+      }))}
+    />,
+  );
+  expect(screen.getByText('1/11')).toHaveProp('numberOfLines', 1);
+  expect(screen.getByText('1/11').props.className).toContain('text-left');
+  expect(screen.getByText('30/11').props.className).toContain('text-right');
+});

@@ -66,7 +66,6 @@
     "byRoomHeading": "Tiền điện kỳ này theo phòng",
     "byDeviceHeading": "Tiền điện kỳ này theo thiết bị",
     "estimatedNote": "Ước tính từ công tơ tổng của nhà.",
-    "other": "Khác",
     "devicesCount": "{{count}} thiết bị",
     "forecastEnd": "Cuối kỳ ~{{money}}",
     "emptyTitle": "Chưa có số liệu theo phòng",

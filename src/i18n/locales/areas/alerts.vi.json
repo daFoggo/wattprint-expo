@@ -1,0 +1,209 @@
+{
+  "title": "Cảnh báo",
+  "back": "Quay lại",
+  "close": "Đóng",
+  "inbox": "Đã báo",
+  "watching": "Đang theo dõi",
+  "unread": "Chưa xem",
+  "emptyInbox": "Không có gì cần xem",
+  "emptyWatches": "Chưa có cảnh báo nào",
+  "askWappi": "Nhờ Wappi",
+  "setAlert": "Đặt cảnh báo",
+  "reload": "Chưa tải lại được",
+  "loadFailed": "Không tải được cảnh báo",
+  "offline": "Ngoại tuyến · số lúc {{time}}",
+  "more": "Tải thêm",
+  "writeFailed": "Không cập nhật được cảnh báo",
+  "deviceFallback": "Thiết bị",
+  "copy": {
+    "longer_than_usual": {
+      "title": "{{device}} chạy lâu hơn thường lệ",
+      "body": "{{days}} ngày qua mỗi lần chạy khoảng {{recent_min}} phút, thường lệ {{usual_min}} phút."
+    },
+    "standby_high": {
+      "title": "Điện nền ban đêm tăng lên {{recent_w}} W",
+      "body": "{{nights}} đêm qua, từ 0 đến 5 giờ nhà dùng khoảng {{recent_w}} W, thường lệ {{usual_w}} W. Có thể một thiết bị mới cắm thường trực, hoặc một thiết bị không tắt hẳn."
+    },
+    "unexplained_load": {
+      "title": "Có tải lạ khoảng {{watts}} W đang chạy",
+      "body": "{{minutes}} phút qua, phần điện chưa nhận ra thiết bị cao hơn hẳn mức thường gặp ({{usual_w}} W). Kiểm tra xem có thiết bị nào bị quên bật."
+    },
+    "watch_broken": {
+      "title": "Không theo dõi được: {{label}}",
+      "body": "Wappi kiểm tra không được nhiều lần liên tiếp nên đã dừng theo dõi. Hãy nhờ Wappi đặt lại cảnh báo này."
+    },
+    "device_long_run": {
+      "title": "{{device}} chạy quá {{threshold}} phút",
+      "body": "Lần chạy này đã {{value}} phút."
+    },
+    "device_high_power": {
+      "title": "{{device}} dùng quá {{threshold}} W",
+      "body": "Lần chạy này lên tới {{value}} W."
+    },
+    "device_on": {
+      "title": "{{device}} vừa bật",
+      "titleTimed": "{{device}} vừa bật lúc {{at}}",
+      "body": "Bạn nhờ Wappi báo mỗi lần thiết bị này bật."
+    },
+    "device_off": {
+      "title": "{{device}} vừa tắt",
+      "titleTimed": "{{device}} vừa tắt (lần chạy từ {{at}})",
+      "body": "Bạn nhờ Wappi báo mỗi lần thiết bị này tắt."
+    },
+    "tier_near": {
+      "titleZero": "Kỳ này đã sang bậc {{tier_no}}",
+      "titleOne": "Khoảng {{days}} ngày nữa sang bậc {{tier_no}}",
+      "title": "Khoảng {{days}} ngày nữa sang bậc {{tier_no}}",
+      "body": "Từ {{from_kwh}} kWh, mỗi kWh giá {{price_per_kwh}} đ chưa VAT."
+    },
+    "watch_hit": {
+      "title": "{{label}} đã {{direction}} {{threshold}}{{unit}}",
+      "body": "Lúc kiểm tra: {{value}}{{unit}}. {{repeatText}}",
+      "above": "vượt",
+      "below": "xuống dưới",
+      "repeatAbove": "Nếu vẫn vượt mức này, Wappi sẽ báo lại vào lần kiểm tra sau.",
+      "repeatBelow": "Nếu vẫn dưới mức này, Wappi sẽ báo lại vào lần kiểm tra sau.",
+      "once": "Cảnh báo này đã tắt sau khi báo.",
+      "vnd": " đ",
+      "kwh": " kWh",
+      "w": " W"
+    },
+    "usage_anomaly": {
+      "title": "Hôm nay nhà dùng hơn mức thường {{excess_kwh}} kWh (≈ {{excess_vnd}} đ)",
+      "body": "So với một ngày như hôm nay (thời tiết, ngày nghỉ, nếp sinh hoạt), nhà dùng nhiều hơn dự kiến.",
+      "bodyTimed": "So với một ngày như hôm nay (thời tiết, ngày nghỉ, nếp sinh hoạt), từ {{start}} nhà dùng nhiều hơn dự kiến.",
+      "weather": "Thời tiết đã làm mức thường cao hơn {{weather_kwh}} kWh, phần vượt nằm ngoài phần đó."
+    },
+    "device_anomaly": {
+      "daily": {
+        "title": "{{device}} hôm nay dùng nhiều hơn thường lệ",
+        "body": "Hôm nay {{value}} kWh, thường khoảng {{usual}} kWh trong ngữ cảnh như hôm nay (≈ {{excess_vnd}} đ hơn)."
+      },
+      "long_run": {
+        "title": "{{device}} chạy lâu bất thường",
+        "body": "Một lần chạy kéo dài {{value}} phút, thường khoảng {{usual}} phút (≈ {{excess_vnd}} đ hơn). Kiểm tra xem máy có chạy lặp không.",
+        "bodyTimed": "Lần chạy lúc {{at}} kéo dài {{value}} phút, thường khoảng {{usual}} phút ở cùng khung giờ và nhiệt độ (≈ {{excess_vnd}} đ hơn). Kiểm tra xem máy có chạy lặp không."
+      },
+      "odd_hour": {
+        "title": "{{device}} chạy vào giờ hiếm thấy",
+        "body": "Thiết bị chạy vào giờ ít khi chạy trong 60 ngày qua. Có ai bật không?",
+        "bodyTimed": "Bắt đầu lúc {{at}}; 60 ngày qua thiết bị chạy giờ này chỉ {{usual}}% số ngày. Có ai bật không?"
+      },
+      "denser": {
+        "title": "{{device}} chạy dày hơn thường lệ",
+        "body": "Mấy ngày qua chạy {{value}} thời gian, cùng nhiệt độ tháng trước là {{usual}} (≈ {{excess_vnd}} đ mỗi ngày)."
+      }
+    }
+  },
+  "feedback": {
+    "useful": "Hữu ích",
+    "not_anomaly": "Không bất thường",
+    "recorded": "Đã ghi nhận"
+  },
+  "watch": {
+    "condition": {
+      "gt": "Báo khi vượt {{value}}",
+      "lt": "Báo khi xuống dưới {{value}}"
+    },
+    "status": {
+      "active": "Đang theo dõi",
+      "broken": "Không theo dõi được"
+    },
+    "repeat": {
+      "day": "Mỗi ngày",
+      "cycle": "Mỗi kỳ",
+      "hour": "Mỗi giờ",
+      "run": "Mỗi lần chạy"
+    },
+    "stop": "Huỷ cảnh báo",
+    "keep": "Giữ cảnh báo",
+    "cancel": "Huỷ",
+    "cancelled": "Đã huỷ",
+    "readOnly": "Nhà này chỉ để xem. Bạn không thể huỷ cảnh báo.",
+    "lastValue": "Giá trị gần nhất · {{value}}",
+    "checked": "Kiểm tra gần nhất · {{at}}",
+    "lastFired": "Lần báo gần nhất: {{at}}.",
+    "ends": "Hết hạn · {{at}}",
+    "noValue": "Chưa có số đo.",
+    "errors": {
+      "invalid": "Không đặt được cảnh báo này. Kiểm tra lại các ô.",
+      "already_crossed": "Giá trị hiện đã là {{value}}, đã qua ngưỡng này. Chọn ngưỡng khác.",
+      "too_many": "Bạn đã có 10 cảnh báo đang theo dõi. Huỷ bớt một cái trước.",
+      "no_tariff": "Nhà chưa có biểu giá điện nên chưa tính được tiền điện.",
+      "no_device": "Không tìm thấy thiết bị này trong nhà.",
+      "ends_in_past": "Ngày kết thúc đã qua.",
+      "bad_device": "Phần điện chưa nhận ra thiết bị luôn bật, không có lần chạy nào để báo.",
+      "home_read_only": "Nhà demo chỉ để xem: không lưu cảnh báo được.",
+      "needs_hourly": "Bạn đang xem nhà này theo ngày nên không đặt được cảnh báo theo thời điểm."
+    }
+  },
+  "add": {
+    "title": "Thêm cảnh báo",
+    "groups": {
+      "money": "Tiền điện",
+      "device": "Thiết bị",
+      "home": "Cả nhà"
+    },
+    "templates": {
+      "daily": {
+        "title": "Tiền điện một ngày vượt mức",
+        "hint": "Biết ngay ngày nào dùng nhiều hơn mọi khi",
+        "label": "Tiền điện một ngày"
+      },
+      "cycle": {
+        "title": "Tiền điện cả kỳ vượt mức",
+        "hint": "Giữ hóa đơn tháng trong ngân sách",
+        "label": "Tiền điện cả kỳ"
+      },
+      "device_run_min": {
+        "title": "Thiết bị chạy quá lâu",
+        "hint": "Quên tắt bếp, bàn là, bình nóng lạnh",
+        "label": "{{device}} chạy quá lâu"
+      },
+      "device_on": {
+        "title": "Thiết bị bật lên",
+        "hint": "Biết khi máy giặt, điều hòa bắt đầu chạy",
+        "label": "{{device}} bật"
+      },
+      "device_off": {
+        "title": "Thiết bị tắt đi",
+        "hint": "Biết khi máy giặt đã giặt xong",
+        "label": "{{device}} tắt"
+      },
+      "power": {
+        "title": "Công suất cả nhà vượt mức",
+        "hint": "Nhiều thiết bị lớn chạy cùng lúc",
+        "label": "Công suất cả nhà"
+      }
+    },
+    "device": "Thiết bị",
+    "save": "Lưu cảnh báo",
+    "saved": "Đã đặt cảnh báo",
+    "below": "Dưới",
+    "above": "Vượt",
+    "increase": "Tăng ngưỡng",
+    "decrease": "Giảm ngưỡng",
+    "repeat": "Lặp lại",
+    "ends": "Đến ngày",
+    "cycle": "Cuối kỳ",
+    "week": "7 ngày",
+    "month": "30 ngày",
+    "preview": "{{period}} sẽ báo {{hits}} lần.",
+    "noPreview": "Chưa đủ lịch sử để ước lượng sẽ báo bao nhiêu lần.",
+    "period": {
+      "daily": "30 ngày qua",
+      "cycle": "Các kỳ trước",
+      "power": "7 ngày qua",
+      "device_run_min": "Tháng này"
+    },
+    "chart": "Lịch sử và ngưỡng {{value}}"
+  },
+  "automatic": "Tự báo khi bất thường",
+  "device": {
+    "title": "Cảnh báo cho thiết bị này",
+    "options": "Tuỳ chọn cảnh báo",
+    "on": "Báo khi bật",
+    "off": "Báo khi tắt",
+    "active": "Đang theo dõi · {{count}}"
+  }
+}

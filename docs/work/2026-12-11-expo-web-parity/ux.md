@@ -174,7 +174,7 @@ Theo mock `#s-alerts`.
 | Màn đầu | `DetailHeader` "Cảnh báo", nút `add` bên phải. `SegmentedControl` "Đã báo" và "Đang theo dõi" |
 | Đã báo | Hàng: tile thiết bị (tone `warning` khi `severity` là `warning` hoặc `critical`), câu dựng từ `kind` và `payload` theo chữ web, giờ. Chưa xem: chấm. Cảnh báo mô hình (`usage_anomaly`, `device_anomaly`) thành thẻ có hai nút outline nhỏ "Hữu ích", "Không bất thường"; đã phản hồi thì thay bằng chữ "Đã ghi nhận". `kind` lạ thì bỏ hàng đó |
 | Đang theo dõi | Hàng: `label`, câu "Vượt 1.200 W · hằng ngày", trạng thái (`broken` hiện "Không theo dõi được" tone `warning`). Hàng cuối "Tự báo khi bất thường" tới Cài đặt thông báo |
-| Sheet | Chạm một watch: sheet chi tiết (giá trị gần nhất, lần chạm gần nhất, hết hạn) và nút destructive "Huỷ cảnh báo" có `ConfirmDialog`. Backend trả 403 thì snackbar "Chỉ người đặt mới huỷ được" |
+| Sheet | Chạm một watch: sheet chi tiết (giá trị gần nhất, lần chạm gần nhất, hết hạn) và nút destructive "Huỷ cảnh báo" có `ConfirmDialog`. Khi backend trả `403 home_read_only`, snackbar hiện "Nhà này chỉ để xem. Bạn không thể huỷ cảnh báo." |
 | Thao tác | Chạm cảnh báo: đánh dấu đã xem, rồi tới thiết bị nếu có, không thì mở rộng hàng. Cuộn tới cuối tải trang sau (tổng từ `X-Total-Count`). Kéo tải lại |
 | Trống | Đã báo: "Không có gì cần xem", nút "Đặt cảnh báo". Đang theo dõi: "Chưa có cảnh báo nào", nút "Đặt cảnh báo" và link "Nhờ Wappi" |
 | Daily | Như web: bỏ mẫu công suất và mẫu theo thiết bị khỏi sheet thêm |
@@ -191,7 +191,7 @@ Theo mock `#s-alert-add`, đổi theo §2.
 | Câu hỏi | Báo tôi khi nào? |
 | Bước 1 | `SheetHeader` "Thêm cảnh báo". Ba nhóm hàng: Tiền điện (một ngày vượt mức, cả kỳ vượt mức), Thiết bị (chạy quá lâu, bật lên, tắt đi), Cả nhà (công suất vượt mức) |
 | Bước 2 | `SheetHeader` tên mẫu, nút check bên phải. `SegmentedControl` "Vượt", "Dưới" nếu mẫu có hai chiều. Số lớn ở giữa với hai `RoundIconButton` trừ, cộng. `BarChart` lịch sử với vạch ngưỡng nét đứt; cột vượt vạch tô `warning`. Một câu "30 ngày qua sẽ báo 4 lần" |
-| Hàng phụ | "Thiết bị" mở sheet `RadioRow`. "Lặp lại" là `SwitchRow`. "Đến ngày" mở sheet: cuối kỳ (mặc định), 7 ngày, 30 ngày |
+| Hàng phụ | "Thiết bị" mở sheet `RadioRow`. "Lặp lại" là `SwitchRow`. "Đến ngày" mở sheet: cuối kỳ (mặc định), 7 ngày, 30 ngày. Mẫu bật và tắt dùng cùng hạn mặc định của máy chủ như công tắc chi tiết thiết bị |
 | Từ chi tiết thiết bị | Mở thẳng bước 1 nhóm Thiết bị, thiết bị đã chọn sẵn |
 | Lưu | Thành công: đóng sheet, snackbar "Đã đặt cảnh báo", rồi luồng xin quyền ở §4. Lỗi: `Banner tone="error"` trong sheet, mỗi mã lỗi một câu lấy từ chữ web |
 | Mới | `NumberStepper` trong `features/alerts/components`. `BarChart` thêm prop `target` (vạch nét đứt, cột vượt tô `warning`), đúng phần `chart-over-target` của gallery |

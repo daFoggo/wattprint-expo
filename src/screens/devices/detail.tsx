@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
@@ -8,6 +9,7 @@ import { BarChart } from '@/components/bar-chart';
 import { DetailHeader } from '@/components/detail-header';
 import { DeviceIcon } from '@/components/device-icon';
 import { ListGroup, ListRow } from '@/components/list-group';
+import { RoundIconButton } from '@/components/round-icon-button';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
@@ -15,7 +17,12 @@ import { OfflineState } from '@/components/states/offline-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Heading } from '@/components/ui/heading';
+import { Icon, ThreeDotsIcon } from '@/components/ui/icon';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
+import { AlertFeedback } from '@/features/alerts/components/alert-feedback';
+import { alertCopy } from '@/features/alerts/presentation';
+import { deviceAlertQuery, watchesQuery } from '@/features/alerts/queries';
 import { currentBillQuery, deviceForecastsQuery } from '@/features/billing/queries';
 import { DeviceForecastCard } from '@/features/devices/components/device-forecast-card';
 import { DeviceNotFound } from '@/features/devices/components/device-not-found';
@@ -29,6 +36,8 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatMoneyShort, formatNumber, formatVnDayLabel } from '@/lib/format';
 import { pricePerKwh } from '@/lib/pricing';
+import { AddWatchSheet } from '@/screens/alerts/add-watch-sheet';
+import { DeviceAlertOptions } from '@/screens/alerts/device-alert-options';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 export type DeviceDetailScreenProps = {
@@ -48,6 +57,20 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
   const devices = useQuery({ ...devicesQuery(), enabled });
   const bill = useQuery({ ...currentBillQuery(), enabled });
 
+  const [alertSheet, setAlertSheet] = useState<'options' | 'add' | null>(null);
+  const canWrite = Boolean(home.data && home.data.role !== 'viewer');
+  const canWatchDevice = Boolean(
+    canWrite &&
+    detail.data?.on != null &&
+    home.data?.detail !== 'daily' &&
+    !isUnmatchedDevice(detail.data),
+  );
+  const anomaly = useQuery({
+    ...deviceAlertQuery(home.data?.id ?? '', deviceId),
+    enabled: enabled && Boolean(detail.data),
+  });
+  const watches = useQuery({ ...watchesQuery(home.data?.id ?? ''), enabled: canWatchDevice });
+
   const queries = [home, detail];
   const failed = queries.filter((query) => query.isError);
   const retry = () => {
@@ -60,6 +83,8 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
       () => forecasts.refetch(),
       () => devices.refetch(),
       () => bill.refetch(),
+      ...(detail.data ? [() => anomaly.refetch()] : []),
+      ...(canWatchDevice ? [() => watches.refetch()] : []),
     ],
     { onError: () => showSnackbar(t('devices.refreshFailed')) },
   );
@@ -97,7 +122,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
           <View className="gap-3 px-4 pt-2">
             <Card>
               <View className="flex-row items-center gap-4">
-                <DeviceIcon type={cachedSummary.type} size="lg" />
+                <DeviceIcon type={cachedSummary.catalogType ?? cachedSummary.type} size="lg" />
                 <View className="min-w-0 flex-1 gap-1">
                   <Heading size="xl" accessibilityRole="header">
                     {cachedSummary.name}
@@ -122,6 +147,11 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
   const device = detail.data;
   const unmatched = isUnmatchedDevice(device);
   const daily = home.data?.detail === 'daily' || (!unmatched && device.on === null);
+  const activeWatches = watches.data?.filter(
+    (watch) => watch.deviceId === device.id && watch.status === 'active',
+  ).length;
+  const alert = anomaly.data;
+  const alertTitle = alert ? alertCopy(alert, t, locale, daily).title : undefined;
   const forecastData = forecasts.data?.status === 'available' ? forecasts.data.data : null;
   const forecastUnavailableReason =
     forecasts.data?.status === 'unavailable' ? forecasts.data.reason : null;
@@ -163,6 +193,18 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
           title={device.name}
           backLabel={t('devices.back')}
           onBack={() => router.back()}
+          trailing={
+            canWatchDevice ? (
+              <RoundIconButton
+                accessibilityLabel={t('alerts.device.options')}
+                onPress={() => setAlertSheet('options')}
+              >
+                <View className="rotate-90">
+                  <Icon as={ThreeDotsIcon} size="xl" />
+                </View>
+              </RoundIconButton>
+            ) : undefined
+          }
         />
       </View>
       <ScrollView
@@ -184,7 +226,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
 
         <Card>
           <View className="flex-row items-center gap-4">
-            <DeviceIcon type={device.type} size="lg" />
+            <DeviceIcon type={device.catalogType} size="lg" />
             <View className="min-w-0 flex-1 gap-1.5">
               <Heading size="xl" accessibilityRole="header">
                 {device.name}
@@ -213,6 +255,20 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
           </View>
         </Card>
 
+        {alert && alertTitle ? (
+          <View className="gap-2">
+            <Pressable
+              className="min-h-12"
+              accessibilityRole="button"
+              accessibilityLabel={alertTitle}
+              onPress={() => router.push('/alerts')}
+            >
+              <Banner tone="warning">{alertTitle}</Banner>
+            </Pressable>
+            <AlertFeedback key={alert.id} alert={alert} homeId={home.data.id} canWrite={canWrite} />
+          </View>
+        ) : null}
+        {anomaly.isError ? <Banner tone="error">{t('alerts.loadFailed')}</Banner> : null}
         {daily ? <Banner tone="info">{t('devices.dailyNote')}</Banner> : null}
 
         <View className="flex-row gap-3">
@@ -264,7 +320,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
           </View>
           {hasBarValues ? (
             <>
-              <BarChart bars={bars} accessibilityLabel={dailyChartAccessibility} />
+              <BarChart variant="actual" bars={bars} accessibilityLabel={dailyChartAccessibility} />
               <View className="flex-row justify-between gap-2">
                 {firstActualDate ? (
                   <Text size="xs" className="text-muted-foreground tabular-nums">
@@ -305,6 +361,19 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
           </ListGroup>
         ) : null}
 
+        {canWatchDevice ? (
+          <ListGroup>
+            <ListRow
+              title={t('alerts.device.title')}
+              subtitle={
+                activeWatches === undefined
+                  ? undefined
+                  : t('alerts.device.active', { count: activeWatches })
+              }
+              onPress={() => setAlertSheet('add')}
+            />
+          </ListGroup>
+        ) : null}
         {forecasts.isPending ? (
           <LoadingState className="flex-none p-2" />
         ) : forecasts.isError ? (
@@ -329,6 +398,23 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
           advice={myForecast?.advice}
         />
       </ScrollView>
+      {canWatchDevice && alertSheet === 'add' ? (
+        <AddWatchSheet
+          key={device.id}
+          initialDevice={device}
+          home={home.data}
+          onClose={() => setAlertSheet(null)}
+        />
+      ) : null}
+      {canWatchDevice && alertSheet === 'options' ? (
+        <DeviceAlertOptions
+          home={home.data}
+          device={device}
+          watches={watches.data}
+          onClose={() => setAlertSheet(null)}
+          onAdd={() => setAlertSheet('add')}
+        />
+      ) : null}
     </View>
   );
 }

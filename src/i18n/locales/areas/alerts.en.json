@@ -1,0 +1,209 @@
+{
+  "title": "Alerts",
+  "back": "Go back",
+  "close": "Close",
+  "inbox": "Reported",
+  "watching": "Watching",
+  "unread": "Unread",
+  "emptyInbox": "Nothing to look at",
+  "emptyWatches": "No alerts yet",
+  "askWappi": "Ask Wappi",
+  "setAlert": "Set an alert",
+  "reload": "Couldn’t refresh",
+  "loadFailed": "Couldn’t load alerts",
+  "offline": "Offline · updated at {{time}}",
+  "more": "Load more",
+  "writeFailed": "Couldn’t update the alert",
+  "deviceFallback": "Device",
+  "copy": {
+    "longer_than_usual": {
+      "title": "{{device}} runs longer than usual",
+      "body": "Over the last {{days}} days each run lasted about {{recent_min}} min, against {{usual_min}} min usually."
+    },
+    "standby_high": {
+      "title": "Night-time standby up to {{recent_w}} W",
+      "body": "The last {{nights}} nights, from midnight to 5 am, the home drew about {{recent_w}} W, against {{usual_w}} W usually. A new always-on device, or one that does not switch off fully."
+    },
+    "unexplained_load": {
+      "title": "An unknown load of about {{watts}} W is running",
+      "body": "For {{minutes}} min the part no device explains has been well above its usual ({{usual_w}} W). Check for something left on."
+    },
+    "watch_broken": {
+      "title": "Could not keep watching: {{label}}",
+      "body": "Wappi failed to check this several times in a row and stopped. Ask Wappi to set it again."
+    },
+    "device_long_run": {
+      "title": "{{device}} ran over {{threshold}} min",
+      "body": "This run has lasted {{value}} min."
+    },
+    "device_high_power": {
+      "title": "{{device}} drew over {{threshold}} W",
+      "body": "This run reached {{value}} W."
+    },
+    "device_on": {
+      "title": "{{device}} turned on",
+      "titleTimed": "{{device}} turned on at {{at}}",
+      "body": "You asked Wappi to tell you each time it turns on."
+    },
+    "device_off": {
+      "title": "{{device}} turned off",
+      "titleTimed": "{{device}} turned off (run from {{at}})",
+      "body": "You asked Wappi to tell you each time it turns off."
+    },
+    "tier_near": {
+      "titleZero": "This cycle is now in tier {{tier_no}}",
+      "titleOne": "Tier {{tier_no}} in about a day",
+      "title": "Tier {{tier_no}} in about {{days}} days",
+      "body": "From {{from_kwh}} kWh, each kWh costs {{price_per_kwh}} ₫ before VAT."
+    },
+    "watch_hit": {
+      "title": "{{label}} went {{direction}} {{threshold}}{{unit}}",
+      "body": "At the check: {{value}}{{unit}}. {{repeatText}}",
+      "above": "above",
+      "below": "below",
+      "repeatAbove": "If it is still over this level, Wappi will tell you again at the next check.",
+      "repeatBelow": "If it is still under this level, Wappi will tell you again at the next check.",
+      "once": "This alert turned off after telling you.",
+      "vnd": " ₫",
+      "kwh": " kWh",
+      "w": " W"
+    },
+    "usage_anomaly": {
+      "title": "Today your home used {{excess_kwh}} kWh more than usual (≈ {{excess_vnd}} ₫)",
+      "body": "Compared with a day like today (weather, day off, routine), the home used more than expected.",
+      "bodyTimed": "Against a day like today (weather, days off, routine), usage since {{start}} is above what was expected.",
+      "weather": "The weather already raised the usual by {{weather_kwh}} kWh; the excess is beyond that."
+    },
+    "device_anomaly": {
+      "daily": {
+        "title": "{{device}} used more than usual today",
+        "body": "{{value}} kWh today, usually about {{usual}} kWh on a day like this (≈ {{excess_vnd}} ₫ more)."
+      },
+      "long_run": {
+        "title": "{{device}} ran unusually long",
+        "body": "One run lasted {{value}} minutes, usually about {{usual}} (≈ {{excess_vnd}} ₫ more). Check that it is not cycling again and again.",
+        "bodyTimed": "The run at {{at}} lasted {{value}} min, usually about {{usual}} min at this time and temperature (≈ {{excess_vnd}} ₫ more). Check it is not repeating."
+      },
+      "odd_hour": {
+        "title": "{{device}} ran at an unusual hour",
+        "body": "The device ran at an hour it seldom runs in the last 60 days. Did someone switch it on?",
+        "bodyTimed": "It started at {{at}}; over 60 days it ran at this hour on only {{usual}}% of days. Did someone switch it on?"
+      },
+      "denser": {
+        "title": "{{device}} is cycling more than usual",
+        "body": "On {{value}} of the time these days, against {{usual}} at the same temperature last month (≈ {{excess_vnd}} ₫ a day)."
+      }
+    }
+  },
+  "feedback": {
+    "useful": "Useful",
+    "not_anomaly": "Not unusual",
+    "recorded": "Feedback recorded"
+  },
+  "watch": {
+    "condition": {
+      "gt": "Tells you above {{value}}",
+      "lt": "Tells you below {{value}}"
+    },
+    "status": {
+      "active": "Watching",
+      "broken": "Couldn’t keep watching"
+    },
+    "repeat": {
+      "day": "Daily",
+      "cycle": "Each cycle",
+      "hour": "Hourly",
+      "run": "Each run"
+    },
+    "stop": "Cancel alert",
+    "keep": "Keep alert",
+    "cancel": "Cancel",
+    "cancelled": "Cancelled",
+    "readOnly": "This home is read-only. You can’t cancel alerts.",
+    "lastValue": "Last reading · {{value}}",
+    "checked": "Last checked · {{at}}",
+    "lastFired": "Last told: {{at}}.",
+    "ends": "Ends · {{at}}",
+    "noValue": "No reading yet.",
+    "errors": {
+      "invalid": "This alert could not be set. Check the fields.",
+      "already_crossed": "It is already {{value}}, past this threshold. Pick another.",
+      "too_many": "You already have 10 active alerts. Cancel one first.",
+      "no_tariff": "The home has no tariff yet, so the bill cannot be priced.",
+      "no_device": "That device is not in this home.",
+      "ends_in_past": "The end date has passed.",
+      "bad_device": "The unknown remainder is always on, so it has no runs to tell about.",
+      "home_read_only": "Demo homes are read-only: alerts cannot be saved.",
+      "needs_hourly": "You see this home by the day, so an alert on a moment cannot be saved."
+    }
+  },
+  "add": {
+    "title": "Add alert",
+    "groups": {
+      "money": "Bill",
+      "device": "Devices",
+      "home": "Whole home"
+    },
+    "templates": {
+      "daily": {
+        "title": "A day's cost goes over",
+        "hint": "Spot the days you use more than usual",
+        "label": "A day's cost"
+      },
+      "cycle": {
+        "title": "The cycle's bill goes over",
+        "hint": "Keep the monthly bill on budget",
+        "label": "The cycle's bill"
+      },
+      "device_run_min": {
+        "title": "A device runs too long",
+        "hint": "A stove, iron or water heater left on",
+        "label": "{{device}} runs too long"
+      },
+      "device_on": {
+        "title": "A device turns on",
+        "hint": "Know when the washer or AC starts",
+        "label": "{{device}} turned on"
+      },
+      "device_off": {
+        "title": "A device turns off",
+        "hint": "Know when the washer is done",
+        "label": "{{device}} turned off"
+      },
+      "power": {
+        "title": "Whole-home power goes over",
+        "hint": "Several big devices running at once",
+        "label": "Whole-home power"
+      }
+    },
+    "device": "Device",
+    "save": "Save alert",
+    "saved": "Alert saved",
+    "below": "Below",
+    "above": "Above",
+    "increase": "Increase threshold",
+    "decrease": "Decrease threshold",
+    "repeat": "Repeat",
+    "ends": "Until",
+    "cycle": "End of cycle",
+    "week": "7 days",
+    "month": "30 days",
+    "preview": "{{period}}, this would have alerted {{hits}} times.",
+    "noPreview": "Not enough history yet to tell how often it would alert.",
+    "period": {
+      "daily": "Over the last 30 days",
+      "cycle": "Over past cycles",
+      "power": "Over the last 7 days",
+      "device_run_min": "This month"
+    },
+    "chart": "History and threshold {{value}}"
+  },
+  "automatic": "Automatic alerts",
+  "device": {
+    "title": "Alerts for this device",
+    "options": "Alert options",
+    "on": "Alert when it turns on",
+    "off": "Alert when it turns off",
+    "active": "Watching · {{count}}"
+  }
+}

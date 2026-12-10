@@ -40,3 +40,36 @@ tốn thêm hai request ở màn Dự kiến cuối kỳ. Ngày thiếu số đo
 Ruling: thiết bị chưa ghép (`on = null`) không làm cả nhà thành "daily" — nhà "daily" đã có `home.detail` báo.
 
 Verify: `pnpm format:check && pnpm check` trên cây cuối (số liệu ở commit). Chưa kiểm trên emulator và điện thoại.
+
+---
+
+# Alerts R1 fixes
+
+Base `eb58264`. R1 snapshot `829253b6`. The review budget is three rounds. This uncommitted fix pass is ready
+for the coordinator's scoped R2 after verification.
+
+| Finding | Uncommitted fix |
+| --- | --- |
+| R1.1 | Keep acknowledged anomalies on device detail. Use the backend's unresolved-first order to stop at the resolved boundary. |
+| R1.2 | Both add-sheet event templates use the same command as the switches. An active matching rule already satisfies an enable request, so preserve it and its current expiry. |
+| R1.3 | Sort Vietnam day sections and alerts within each section newest first. |
+| R1.4 | Omit `ends_on` for new device on/off rules so the backend uses its repeating-rule default. |
+| R1.5 | Test a page-two match, exhaustion at the total, and the first resolved row even when its kind is unknown. |
+| R1.6 | Show the network message on saves that fail without an API response. |
+| R1.7 | Explain `home_read_only` on cancellation in English and Vietnamese across both sheets. |
+| R1.8 | Remove the unused query key and run-minutes export. |
+| R1.9 | Keep next-page failures in the retry footer and preserve the cached list. |
+| R1.10 | Exercise all 12 kinds in English and Vietnamese with language fallback disabled. |
+| E1 | Round watts for display after summing, so the live chart keeps the full reading precision. |
+| E2 | Give sparse endpoint labels space across the chart rather than a single bar's width. |
+| E3 | Count the devices in the overflow segment, including the children of grouped room rows, and reuse Now's label. |
+| E4 | Keep the API catalog codes through the icon call sites. Use installed Material symbols for every catalog type and appropriate symbols for home alerts. |
+| E5 | Format decimals, percentages, and VND with the displayed app locale. Round W and VND to whole units. |
+| E6 | Use the design system's primary fill on measured bars in device detail and keep the projection dashed. |
+
+The new regressions were exercised against the original code before the fixes. `pnpm format:check && pnpm check`
+passed with 129 Jest suites and 1,100 tests. Expo Doctor passed 19 of 20 checks and flagged seven installed packages
+behind the SDK's suggested versions. The dispatch excludes dependency changes and use of the coordinator's Metro
+and emulator. Native layout verification and scoped R2 stay with the coordinator.
+
+GĐ 3 R2 (scoped, Opus): ship, 16/16 đã sửa, minor=1 (lỗi hợp đồng bị báo là mất mạng), đã sửa kèm test. Base `eb58264`, snapshot R1 `829253b`.

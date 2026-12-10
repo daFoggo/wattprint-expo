@@ -25,7 +25,7 @@ const CATALOG_TO_ICON: Readonly<Record<string, DeviceType>> = {
   television: 'tv',
 };
 
-export function toDeviceIconType(code: string): DeviceType {
+function toDeviceIconType(code: string): DeviceType {
   return CATALOG_TO_ICON[code] ?? 'unknown';
 }
 

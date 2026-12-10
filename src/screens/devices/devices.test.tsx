@@ -302,6 +302,7 @@ describe('DeviceDetailScreen (5.11)', () => {
     expect(screen.getByText('Thường ~1.100 W')).toBeTruthy();
     expect(screen.getByText('300k đ')).toBeTruthy();
     expect(screen.getByText(/41% cả nhà/)).toBeTruthy();
+    expect(screen.getByTestId('bar-2026-12-08').props.className).toContain('bg-primary');
     expect(screen.getByTestId('bar-2026-12-10')).toBeTruthy();
     expect(screen.getByTestId('bar-forecast-2026-12-11')).toBeTruthy();
     expect(screen.getByText('Dự báo 7 ngày tới')).toBeTruthy();

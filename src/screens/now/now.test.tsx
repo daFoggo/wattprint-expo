@@ -107,7 +107,15 @@ function renderNow(
   }
   client.setQueryData(billingKeys.forecast, cachedForecast);
   // The device list comes from the API too (`daily` homes get no on/watts from the backend).
-  client.setQueryData(devicesKeys.list, scenario === 'daily' ? dailyDevices : devices);
+  client.setQueryData(
+    devicesKeys.list,
+    scenario === 'daily'
+      ? dailyDevices
+      : devices.map((device) => ({
+          ...device,
+          watts: device.watts === null ? null : device.watts + 0.125,
+        })),
+  );
   if (cachedPlan) client.setQueryData(planQuery().queryKey, cachedPlan);
   return render(
     <QueryClientProvider client={client}>
@@ -209,4 +217,10 @@ test('shows the offline state for a paused first fetch', async () => {
   onlineManager.setOnline(false);
   await renderNow();
   expect(screen.getByText(i18n.t('states.pausedTitle'))).toBeTruthy();
+});
+
+test('opens alerts from the no-readings state', async () => {
+  await renderNow('empty');
+  await fireEvent.press(await screen.findByRole('button', { name: i18n.t('alerts.title') }));
+  expect(router.push).toHaveBeenCalledWith('/alerts');
 });

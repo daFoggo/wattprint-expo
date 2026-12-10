@@ -379,7 +379,7 @@ A control that has a design-system part (segmented, switch, choice, list row, sh
 | `EyebrowCard` | A labeled card. Pass `href` to add the 48 dp chevron action. |
 | `SegmentedControl` | A controlled tab list: a 48 dp `bg-muted` pill track holding 40 dp options (selected = `bg-card`). Give it the current value and handle `onChange`. The sign-in language toggle is a deliberate exception: a short ghost `Button` that switches to the other language (user decision 2026-12-08). |
 | `StackBar` and `Legend` | A proportional bar and matching legend. Use the same tone for a segment and its legend entry. |
-| `BarChart` | Relative heights with an optional dashed projection (`projected`), `used` fill, and optional `target` dashed reference line (bars exceeding `target` turn `warning`). Pass translated labels and a chart summary. |
+| `BarChart` | Relative heights with an optional dashed projection (`projected`), `used` fill, and optional `target` dashed reference line (bars exceeding `target` turn `warning`). Use `variant="actual"` to fill measured bars with `primary` alongside projected data. Pass translated labels and a chart summary. |
 | `LineChart` | `victory-native` line chart with subtle area fill, optional dashed `projected` continuation, `comparison` series, `band` (`neutral` or `primary`), dashed `reference` line, `highlightIndex` marker, outside `Text` axis labels, and an `accessibilityLabel` summary. |
 | `TierLadder` | Tariff tiers with used and forecast markers. Pass translated marker labels and a chart summary. |
 | `DeviceIcon` | A decorative Material symbol. Use `lg` on a detail screen and show the device name nearby. |
