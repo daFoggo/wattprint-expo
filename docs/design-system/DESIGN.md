@@ -33,7 +33,7 @@ Năm dải màu, bước 100 → 900. Mỗi bước giữ một việc ở cả 
 - **Xám ánh xanh** (`neutral`) làm mọi thứ còn lại: nền trang {colors.light.neutral-200}, card trắng {colors.light.neutral-100}, chữ {colors.light.neutral-900}.
 - **Xanh lưới** {colors.light.blue-500} chỉ điện lấy từ lưới và tile thiết bị.
 - **Hổ phách** {colors.light.amber-700} chỉ dùng cho cảnh báo sắp sang bậc giá cao.
-- **Đỏ** {colors.light.red-500} chỉ dùng cho lỗi và hành động xoá.
+- **Đỏ** {colors.light.red-500} chỉ dùng cho lỗi và hành động xoá. Trong danh sách mà dòng nào cũng xoá được thì icon xoá và nút "xoá tất cả" để màu trung tính; đỏ chỉ ở nút xác nhận trong hộp thoại hỏi lại, để màn không ngập đỏ.
 
 Component chỉ đọc role (`card`, `primary-strong`, `muted-foreground`), không bao giờ đọc thẳng một bước palette. Role của theme tối có cùng tên dưới `colors.dark`.
 
@@ -385,7 +385,7 @@ Mọi component được vẽ với đủ trạng thái (Default, Pressed, Focus
 - **Buttons** → `@gallery.html#buttons`: `button-primary`, `button-secondary`, `button-outline`, `button-ghost`, `button-link`, `button-destructive`, `button-icon`. Mỗi màn có một nút Primary. Nút xoá luôn đứng cuối và luôn hỏi lại.
 - **Control** → `@gallery.html#control`: `switch`, `segmented`, `chip`, `chip-selected`. Đổi khoảng thời gian bằng segmented, không bằng dropdown.
 - **Selection** → `@gallery.html#control`: `choice`, `radio`, `pick`, `slider`. Đang chọn = nền tint primary + dấu check, không bao giờ dùng viền.
-- **Navigation** → `@gallery.html#navigation`: `tab-bar`, `tab-active`, `header`. Tab bar theo tỉ lệ iOS 26: capsule nổi 296 × 52 ở giữa màn, cách đáy `max(safe area, 16)`, chỉ có icon 24 (tên tab nằm trong `aria-label`); mỗi tab chạm đủ cao 52. Icon chưa chọn là nét màu `foreground`; tab đang chọn tô đặc trên capsule `muted` 58 × 40, dẹt chứ không tròn. Năm tab, Wappi ở giữa: Đang dùng, Tiền điện, Wappi, Thống kê, Thiết bị; tab Wappi là avatar Wappi (PNG màu gốc), mặt cao khoảng 22 cho ngang các icon. Thanh giữ nguyên khi cuộn, không thu nhỏ; ẩn khi bàn phím mở. iOS dùng tab bar hệ thống, Android dùng thanh này (`src/components/floating-tab-bar.tsx`).
+- **Navigation** → `@gallery.html#navigation`: `tab-bar`, `tab-active`, `header`. Tab bar theo tỉ lệ iOS 26: capsule nổi 296 × 52 ở giữa màn, cách đáy `max(safe area, 16)`, chỉ có icon 24 (tên tab nằm trong `aria-label`); mỗi tab chạm đủ cao 52. Icon chưa chọn là nét màu `foreground`; tab đang chọn tô đặc trên capsule `muted` 58 × 40, dẹt chứ không tròn. Năm tab, Wappi ở giữa: Đang dùng, Thống kê, Wappi, Tiền điện, Thiết bị; tab Wappi là avatar Wappi (PNG màu gốc), mặt cao khoảng 22 cho ngang các icon. Thanh giữ nguyên khi cuộn, không thu nhỏ; ẩn khi bàn phím mở. iOS dùng tab bar hệ thống, Android dùng thanh này (`src/components/floating-tab-bar.tsx`).
 - **Forms** → `@gallery.html#forms`: `input`, `input-focus`, `input-error`, `composer`. Chọn một trong nhiều thì mở sheet.
 - **Cards** → `@gallery.html#cards`: `card`, `card-stat`. Mỗi card một ý, một hình.
 - **Lists** → `@gallery.html#lists`: `list-row`, `list-row-tall`, `device-tile`. Danh sách thay cho bảng trên mobile.

@@ -195,7 +195,7 @@ export function ConversationSheet({
                       accessibilityLabel={t('wappi.history.delete')}
                       onPress={() => edit.remove(item)}
                     >
-                      <Icon as={TrashIcon} className="text-destructive" />
+                      <Icon as={TrashIcon} className="text-muted-foreground" />
                     </RoundIconButton>
                   </View>
                 )
@@ -204,7 +204,7 @@ export function ConversationSheet({
           </View>
         )}
         {conversations?.length ? (
-          <Button variant="destructive" isDisabled={busy} onPress={() => edit.remove('all')}>
+          <Button variant="ghost" isDisabled={busy} onPress={() => edit.remove('all')}>
             <ButtonText>{t('wappi.history.deleteAll')}</ButtonText>
           </Button>
         ) : null}

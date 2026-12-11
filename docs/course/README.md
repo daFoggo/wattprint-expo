@@ -7,7 +7,7 @@
 Ứng dụng là một client độc lập gọi vào cổng Envoy của backend WattPrint qua biến `EXPO_PUBLIC_API_URL` (`src/env.ts:10`, `src/lib/session.ts:85-86`).
 
 - Xác thực: đăng nhập OIDC Authorization Code kèm PKCE với Keycloak (`src/lib/auth-service.ts:109-198`). Refresh token lưu trong `expo-secure-store`, access token giữ trong bộ nhớ và tự làm mới khi nhận 401 (`src/lib/http.ts:145-153`). Chế độ xem nhà demo không cần tài khoản gọi `POST /demo/homes/{key}/guest/mobile` (`src/lib/auth-service.ts:201-208`).
-- Điều hướng và màn hình: Expo Router trong `src/app` bảo vệ nhóm màn hình đã đăng nhập bằng `Stack.Protected` (`src/app/_layout.tsx:49-55`) và chặn người dùng chưa có nhà bằng màn `NoHome` (`src/app/(app)/_layout.tsx:12-21`). Thanh điều hướng có năm tab là Đang dùng, Tiền, Wappi, Thống kê và Thiết bị (`README.md:10`). Hiện tab Đang dùng (`src/screens/now/index.tsx`), tab Wappi (`src/screens/wappi/index.tsx`) và các màn cài đặt (`src/screens/settings`) đã hoạt động. Ba tab Tiền, Thống kê và Thiết bị hiển thị màn giữ chỗ.
+- Điều hướng và màn hình: Expo Router trong `src/app` bảo vệ nhóm màn hình đã đăng nhập bằng `Stack.Protected` (`src/app/_layout.tsx:49-55`) và chặn người dùng chưa có nhà bằng màn `NoHome` (`src/app/(app)/_layout.tsx:12-21`). Thanh điều hướng có năm tab là Đang dùng, Thống kê, Wappi, Tiền và Thiết bị (`README.md:10`). Hiện tab Đang dùng (`src/screens/now/index.tsx`), tab Wappi (`src/screens/wappi/index.tsx`) và các màn cài đặt (`src/screens/settings`) đã hoạt động. Ba tab Tiền, Thống kê và Thiết bị hiển thị màn giữ chỗ.
 
 ## Công nghệ sử dụng
 

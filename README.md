@@ -7,7 +7,7 @@ Stack: Expo Router with native tabs, Uniwind (Tailwind CSS v4) and gluestack-ui 
 Zustand with MMKV persistence, expo-secure-store, i18next, a validated env module, lint/format/typecheck/test, git hooks,
 EAS config (no builds yet) and GitHub Actions CI.
 
-The app has five tabs: **Now**, **Money**, **Wappi**, **Stats** and **Devices** (`Now` and `Wappi` are live; `Money`, `Stats` and `Devices` show placeholders during the v2 redesign).
+The app has five tabs: **Now**, **Stats**, **Wappi**, **Money** and **Devices**.
 Sign-in is real: Keycloak with Google or email (register, password reset and verification on Keycloak's pages; `src/lib/auth-service.ts`), then a profile read from `GET /users/me` (served by the backend's account service behind its Envoy gateway)
 (`src/features/profile`). Real backend calls: the profile, account actions (edit profile, password and 2FA through Keycloak `kc_action`,
 account deletion `DELETE /users/me`), the home and its members and invite codes (`src/features/household`), the demo

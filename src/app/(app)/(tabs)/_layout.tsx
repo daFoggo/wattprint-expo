@@ -10,9 +10,9 @@ export default function TabsLayout() {
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <FloatingTabBar {...props} />}>
       <Tabs.Screen name="index" options={{ title: t('tabs.now') }} />
-      <Tabs.Screen name="money" options={{ title: t('tabs.money') }} />
-      <Tabs.Screen name="wappi" options={{ title: t('tabs.wappi') }} />
       <Tabs.Screen name="stats" options={{ title: t('tabs.stats') }} />
+      <Tabs.Screen name="wappi" options={{ title: t('tabs.wappi') }} />
+      <Tabs.Screen name="money" options={{ title: t('tabs.money') }} />
       <Tabs.Screen name="devices" options={{ title: t('tabs.devices') }} />
     </Tabs>
   );

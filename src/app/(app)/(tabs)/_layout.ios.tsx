@@ -15,9 +15,9 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label hidden>{t('tabs.now')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon md="bolt" sf="bolt.fill" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="money">
-        <NativeTabs.Trigger.Label hidden>{t('tabs.money')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon md="receipt_long" sf="receipt" />
+      <NativeTabs.Trigger name="stats">
+        <NativeTabs.Trigger.Label hidden>{t('tabs.stats')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon md="bar_chart" sf="chart.bar.fill" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="wappi">
         <NativeTabs.Trigger.Label hidden>{t('tabs.wappi')}</NativeTabs.Trigger.Label>
@@ -26,9 +26,9 @@ export default function TabsLayout() {
           renderingMode="original"
         />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="stats">
-        <NativeTabs.Trigger.Label hidden>{t('tabs.stats')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon md="bar_chart" sf="chart.bar.fill" />
+      <NativeTabs.Trigger name="money">
+        <NativeTabs.Trigger.Label hidden>{t('tabs.money')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon md="receipt_long" sf="receipt" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="devices">
         <NativeTabs.Trigger.Label hidden>{t('tabs.devices')}</NativeTabs.Trigger.Label>

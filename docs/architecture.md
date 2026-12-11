@@ -14,7 +14,7 @@ src/
   app/                routes only: read params, render a screen, layouts, ErrorBoundary, +not-found
     (auth)/           sign-in
     (app)/            Stack for signed-in routes
-      (tabs)/         flat tab routes (NativeTabs on iOS, floating JS tab bar on Android): index, money, wappi, stats, devices
+      (tabs)/         flat tab routes (NativeTabs on iOS, floating JS tab bar on Android): index, stats, wappi, money, devices
   features/<name>/    api.ts          fetch + Zod parse; the only caller of the http client
                       schemas.ts      Zod DTOs + inferred types (only fields the UI uses)
                       queries.ts      key factory + queryOptions (mutations.ts if needed)
