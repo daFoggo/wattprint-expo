@@ -1,16 +1,123 @@
 {
   "title": "Account",
-  "editName": "Edit name",
+  "editName": "Name",
   "password": "Password",
   "twoFactor": "Two-factor authentication",
   "sessions": "Sign-in sessions",
   "language": "Language",
   "signOut": "Sign out",
+  "status": {
+    "on": "On",
+    "off": "Off"
+  },
+  "name": {
+    "title": "Edit name",
+    "label": "Full name",
+    "placeholder": "Enter your name",
+    "required": "Enter a name.",
+    "save": "Save",
+    "saved": "Name updated"
+  },
+  "email": {
+    "row": "Email",
+    "title": "Change email",
+    "label": "New email",
+    "placeholder": "name@example.com",
+    "invalid": "Enter a valid email address.",
+    "same": "Enter a different email address.",
+    "sendCode": "Send code",
+    "codeTitle": "Confirm new email",
+    "codeHint": "Enter the 6-digit code sent to {{email}}.",
+    "codeLabel": "Verification code",
+    "codePlaceholder": "000000",
+    "confirm": "Confirm",
+    "saved": "Email updated",
+    "savedSessionsLeft": "Email updated. Other devices may still be signed in; sign them out in Sign-in sessions."
+  },
+  "passwordSheet": {
+    "changeTitle": "Change password",
+    "setTitle": "Set password",
+    "setRow": "Set password",
+    "newLabel": "New password",
+    "newPlaceholder": "Enter new password",
+    "confirmLabel": "Confirm password",
+    "confirmPlaceholder": "Re-enter new password",
+    "required": "Enter a password.",
+    "mismatch": "Passwords do not match.",
+    "save": "Update password",
+    "setSave": "Set password",
+    "saved": "Password updated",
+    "savedSessionsLeft": "Password updated. Other devices may still be signed in; sign them out in Sign-in sessions."
+  },
+  "google": {
+    "row": "Google",
+    "linked": "Linked",
+    "notLinked": "Not linked",
+    "needPassword": "Set a password before unlinking Google",
+    "unlinked": "Google unlinked",
+    "unlinkDialog": {
+      "title": "Unlink Google",
+      "body": "You will no longer be able to sign in with Google until you link it again.",
+      "confirm": "Unlink",
+      "cancel": "Cancel"
+    }
+  },
+  "twoFactorOff": {
+    "dialogTitle": "Turn off two-factor authentication",
+    "dialogBody": "Your account will only be protected by your password.",
+    "confirm": "Turn off 2FA",
+    "cancel": "Cancel"
+  },
+  "twoFactorDisabled": "Two-factor authentication turned off",
+  "stepUp": {
+    "title": "Verify it's you",
+    "codeHint": "We'll send a 6-digit code to your email to confirm this change.",
+    "sendCode": "Send verification code",
+    "enterCodeHint": "Enter the 6-digit code sent to your email.",
+    "codeLabel": "Verification code",
+    "codePlaceholder": "000000",
+    "verify": "Verify",
+    "resend": "Send a new code",
+    "browserHint": "Because two-factor authentication is on, sign in again in your browser to continue.",
+    "browserAction": "Verify in browser",
+    "cancelled": "Verification cancelled"
+  },
+  "sessionsScreen": {
+    "title": "Sign-in sessions",
+    "current": "This device",
+    "empty": "No active sessions",
+    "unknownClient": "WattPrint",
+    "clients": {
+      "wattprint-web": "Web dashboard",
+      "wattprint-mobile": "Mobile app"
+    },
+    "endTitle": "End session",
+    "endBody": "Sign out {{client}} ({{ip}})?",
+    "endConfirm": "End session",
+    "endCancel": "Cancel",
+    "endedOne": "Session ended",
+    "signOutOthers": "Sign out everywhere else",
+    "signOutOthersTitle": "Sign out everywhere else",
+    "signOutOthersBody": "All other devices will be signed out. This device stays signed in.",
+    "signOutOthersConfirm": "Sign out others",
+    "endedOthers": "Signed out of other sessions"
+  },
+  "errors": {
+    "codeInvalid": "Invalid or expired code.",
+    "codeInvalidAttempts": "Invalid code. {{count}} tries left.",
+    "rateLimited": "Too many requests. Try again later.",
+    "stepUpBrowser": "Verify again in your browser to continue.",
+    "passwordPolicy": "Password does not meet security requirements.",
+    "emailTaken": "This email is already in use.",
+    "lastCredential": "Set a password before unlinking Google.",
+    "sessionNotFound": "Session no longer exists.",
+    "unavailable": "Account service is temporarily unavailable. Try again later.",
+    "mailUnavailable": "Could not send verification email. Try again later."
+  },
   "actionStatus": {
     "success": "Account updated",
     "error": "Could not update account. Try again.",
-    "mismatch": "Browser is signed in as another account. Sign out there and try again.",
-    "openFailed": "Could not open account page. Try again."
+    "mismatch": "Browser is signed in as another account. Sign out there and try again."
   },
   "delete": {
     "title": "Delete account",

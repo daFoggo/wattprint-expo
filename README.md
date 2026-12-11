@@ -8,9 +8,8 @@ Zustand with MMKV persistence, expo-secure-store, i18next, a validated env modul
 EAS config (no builds yet) and GitHub Actions CI.
 
 The app has five tabs: **Now**, **Stats**, **Wappi**, **Money** and **Devices**.
-Sign-in is real: Keycloak with Google or email (register, password reset and verification on Keycloak's pages; `src/lib/auth-service.ts`), then a profile read from `GET /users/me` (served by the backend's account service behind its Envoy gateway)
-(`src/features/profile`). Real backend calls: the profile, account actions (edit profile, password and 2FA through Keycloak `kc_action`,
-account deletion `DELETE /users/me`), the home and its members and invite codes (`src/features/household`), the demo
+Sign-in is real: Keycloak with Google or email (register and verification on Keycloak's pages; `src/lib/auth-service.ts`), plus a native forgot-password screen (`POST /users/password-reset`, `auth: false`), then a profile read from `GET /users/me` (served by the backend's account service behind its Envoy gateway)
+(`src/features/profile`). Real backend calls: native account settings (name, email, password, sessions, Google unlink, 2FA off, step-up verification, and account deletion `DELETE /users/me` with step-up; only 2FA setup `CONFIGURE_TOTP`, Google link `idp_link:google`, and browser re-sign-in for TOTP step-up use Keycloak), the home and its members and invite codes (`src/features/household`), the demo
 homes and the read-only demo guest session without an account (`POST /demo/homes/{key}/guest/mobile`, refreshed and closed through
 `/demo/guest/*`; the app keeps no secret), and Privacy with its JSON export (`src/features/privacy`). Energy, billing, devices, alerts,
 plan and Wappi chat are still mock data.
@@ -80,11 +79,11 @@ scripts/contrast.test.ts        runs those contrast pairs in Jest
 scripts/docs-links.test.ts      guards docs: relative links, backticked repo paths, skills named in AGENTS.md
 scripts/config-guard.test.ts    guards config (no web, no template leftovers, Metro/Uniwind wiring)
 scripts/app-identity.js|.test.ts  env => application id suffix; eas.json assertions (app-config.test.ts covers app.config.ts)
-src/app/                        routes only: _layout.tsx (ErrorBoundary, auth guard), +not-found.tsx, (auth) sign-in (Keycloak), (app) Stack for detail routes and flat (tabs) routes
+src/app/                        routes only: _layout.tsx (ErrorBoundary, auth guard), +not-found.tsx, (auth) sign-in and forgot-password, (app) Stack for detail routes and flat (tabs) routes
 src/skin/                       design-system `tva` style definitions for the 13 vendored gluestack parts (role tokens only, no `dark:` pairs)
 src/components/ui/              gluestack-ui v5 components (hand-copied): actionsheet, badge, button, card, divider, heading, icon, input, modal, pressable, provider, progress, switch, text
 src/components/                 shared: screen-header, detail-header, round-icon-button, segmented-control, floating-tab-bar
-src/features/profile/           backend-backed slice: GET /users/me, hooks
+src/features/profile/           backend-backed slice: profile, native account settings, sessions, step-up, hooks
 src/features/auth/              sign-in error mapping, guest detection and hooks
 src/screens/now/                Now tab
 src/screens/wappi/              Wappi chat tab

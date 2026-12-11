@@ -17,6 +17,9 @@ jest.mock('expo-auth-session', () => ({
   makeRedirectUri: ({ scheme, path }: { scheme: string; path: string }) => `${scheme}://${path}`,
   Prompt: { Login: 'login' },
 }));
+jest.mock('./pkce', () => ({
+  pkcePair: async () => ({ codeVerifier: 'pkce-verifier', codeChallenge: 'pkce-challenge' }),
+}));
 jest.mock('expo-constants', () => ({ expoConfig: { scheme: 'wattprint-dev' } }));
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn(),
@@ -131,13 +134,51 @@ describe('auth client', () => {
     jest.mocked(AuthRequest).mockImplementation(function () {
       return { promptAsync, codeVerifier: 'v' } as never;
     });
-    await expect(authService.runAction('UPDATE_PASSWORD')).resolves.toEqual({
+    await expect(authService.runAction('CONFIGURE_TOTP')).resolves.toEqual({
       status: 'cancelled',
     });
     const options = jest.mocked(AuthRequest).mock.calls[0]![0];
-    expect(options.extraParams).toEqual({ kc_action: 'UPDATE_PASSWORD', ui_locales: 'vi' });
+    expect(options.extraParams).toEqual({ kc_action: 'CONFIGURE_TOTP', ui_locales: 'vi' });
     expect(options.prompt).toBeUndefined();
   });
+
+  it('reauthenticates with prompt=login, max_age=0, the app language, and no kc_action', async () => {
+    await i18n.changeLanguage('vi');
+    getItem.mockResolvedValue('stored-refresh');
+    promptWith({ type: 'cancel' });
+
+    await expect(authService.reauthenticate()).resolves.toEqual({ status: 'cancelled' });
+
+    const options = jest.mocked(AuthRequest).mock.calls[0]![0];
+    expect(options.prompt).toBe('login');
+    expect(options.extraParams).toEqual({ max_age: '0', ui_locales: 'vi' });
+  });
+
+  it.each([
+    ['sign-in', () => authService.signIn()],
+    ['account action', () => authService.runAction('CONFIGURE_TOTP')],
+    ['reauthentication', () => authService.reauthenticate()],
+  ] as const)(
+    'sets the PKCE pair before the browser opens, so AuthRequest skips its own setup (%s)',
+    async (_flow, run) => {
+      getItem.mockResolvedValue('stored-refresh');
+      const seen: object[] = [];
+      jest.mocked(AuthRequest).mockImplementation(function (this: object) {
+        const request = {
+          promptAsync: async () => {
+            seen.push({ ...request });
+            return { type: 'cancel' };
+          },
+        };
+        return request as never;
+      });
+      await run();
+      expect(seen[0]).toMatchObject({
+        codeVerifier: 'pkce-verifier',
+        codeChallenge: 'pkce-challenge',
+      });
+    },
+  );
 
   it('exports fetchApiToken as the service refresh (null without a stored session)', async () => {
     expect(fetchApiToken).toBe(authService.refreshAccessToken);

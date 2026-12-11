@@ -68,6 +68,7 @@ function setup(
     stored?: Record<string, string>;
     prompt?: () => Promise<typeof code | null>;
     promptAction?: (action: AccountAction) => Promise<ActionCode | null>;
+    promptReauth?: () => Promise<ActionCode | null>;
   } = {},
 ) {
   const { storage, data } = memoryStorage(opts.stored);
@@ -79,6 +80,7 @@ function setup(
     storage,
     prompt: opts.prompt ?? (() => Promise.resolve(code)),
     promptAction: opts.promptAction,
+    promptReauth: opts.promptReauth,
     fetchFn: http.fn,
   });
   return { service, storage, data, ...http };
@@ -362,11 +364,11 @@ describe('runAction (kc_action)', () => {
   it('exchanges the code, keeps the new refresh token and returns the access token', async () => {
     const promptAction = jest.fn().mockResolvedValue(actionCode('success'));
     const { service, data } = setup(exchange('me'), { stored, promptAction });
-    await expect(service.runAction('UPDATE_PROFILE')).resolves.toEqual({
+    await expect(service.runAction('idp_link:google')).resolves.toEqual({
       status: 'success',
       accessToken: jwt('me'),
     });
-    expect(promptAction).toHaveBeenCalledWith('UPDATE_PROFILE');
+    expect(promptAction).toHaveBeenCalledWith('idp_link:google');
     expect(data.get(KEY)).toBe('r2');
   });
 
@@ -389,7 +391,7 @@ describe('runAction (kc_action)', () => {
 
   it('returns cancelled when the browser is closed', async () => {
     const { service } = setup({}, { stored, promptAction: () => Promise.resolve(null) });
-    await expect(service.runAction('UPDATE_PASSWORD')).resolves.toEqual({ status: 'cancelled' });
+    await expect(service.runAction('CONFIGURE_TOTP')).resolves.toEqual({ status: 'cancelled' });
   });
 
   it('drops the tokens when the browser held another person (different sub)', async () => {
@@ -397,7 +399,7 @@ describe('runAction (kc_action)', () => {
       { ...exchange('someone-else'), [`POST ${LOGOUT}`]: () => reply(204) },
       { stored, promptAction: () => Promise.resolve(actionCode('success')) },
     );
-    await expect(service.runAction('UPDATE_PROFILE')).resolves.toEqual({ status: 'mismatch' });
+    await expect(service.runAction('CONFIGURE_TOTP')).resolves.toEqual({ status: 'mismatch' });
     expect(data.get(KEY)).toBe(stored[KEY]);
     expect(bodyOf(calls[1]!.init).get('refresh_token')).toBe('r2');
   });
@@ -407,8 +409,55 @@ describe('runAction (kc_action)', () => {
       {},
       { promptAction: () => Promise.resolve(actionCode('success')) },
     );
-    await expect(service.runAction('UPDATE_PROFILE')).resolves.toEqual({ status: 'error' });
+    await expect(service.runAction('CONFIGURE_TOTP')).resolves.toEqual({ status: 'error' });
     expect(fn).not.toHaveBeenCalled();
+  });
+
+  it('runAction no longer accepts UPDATE_PASSWORD', () => {
+    const { service } = setup({}, { stored, promptAction: () => Promise.resolve(null) });
+    void (() => {
+      // @ts-expect-error UPDATE_PASSWORD was moved to native settings
+      return service.runAction('UPDATE_PASSWORD');
+    });
+  });
+});
+
+describe('reauthenticate', () => {
+  const reauthCode: ActionCode = { ...code, status: null };
+  const exchange = (sub: string) => ({
+    [`POST ${TOKEN}`]: () => reply(200, { access_token: jwt(sub), refresh_token: 'r2' }),
+  });
+  const stored = { [KEY]: jwt('me') };
+
+  it('reauthenticate exchanges the code and keeps the session', async () => {
+    const promptReauth = jest.fn().mockResolvedValue(reauthCode);
+    const { service, data } = setup(exchange('me'), { stored, promptReauth });
+
+    await expect(service.reauthenticate()).resolves.toEqual({
+      status: 'success',
+      accessToken: jwt('me'),
+    });
+    expect(promptReauth).toHaveBeenCalledTimes(1);
+    expect(data.get(KEY)).toBe('r2');
+  });
+
+  it('reauthenticate refuses another account (mismatch) and revokes its token', async () => {
+    const { service, data, calls } = setup(
+      { ...exchange('other-user'), [`POST ${LOGOUT}`]: () => reply(204) },
+      { stored, promptReauth: () => Promise.resolve(reauthCode) },
+    );
+
+    await expect(service.reauthenticate()).resolves.toEqual({ status: 'mismatch' });
+    expect(data.get(KEY)).toBe(stored[KEY]);
+    expect(bodyOf(calls[1]!.init).get('refresh_token')).toBe('r2');
+  });
+
+  it('returns cancelled when the browser is closed and error without a session', async () => {
+    const cancelled = setup({}, { stored, promptReauth: () => Promise.resolve(null) });
+    await expect(cancelled.service.reauthenticate()).resolves.toEqual({ status: 'cancelled' });
+
+    const noSession = setup({}, { promptReauth: () => Promise.resolve(reauthCode) });
+    await expect(noSession.service.reauthenticate()).resolves.toEqual({ status: 'error' });
   });
 });
 

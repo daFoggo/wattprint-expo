@@ -16,11 +16,22 @@
     "emailPlaceholder": "Email",
     "emailInvalid": "Nhập địa chỉ email hợp lệ.",
     "continue": "Tiếp tục",
+    "forgot": "Quên mật khẩu?",
     "tryDemo": "Xem thử nhà mẫu",
     "agree": "Bằng cách tiếp tục, bạn đồng ý với",
     "terms": "Điều khoản",
     "and": "và",
     "privacy": "Quyền riêng tư"
+  },
+  "forgotPassword": {
+    "title": "Quên mật khẩu",
+    "back": "Quay lại",
+    "hint": "Nhập email tài khoản của bạn để nhận liên kết đặt lại mật khẩu.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "ten@example.com",
+    "submit": "Gửi liên kết đặt lại",
+    "sent": "Nếu email này có tài khoản, chúng tôi đã gửi liên kết đặt lại mật khẩu.",
+    "rateLimited": "Bạn gửi yêu cầu quá nhiều lần. Hãy chờ một lát rồi thử lại."
   },
   "demo": {
     "title": "Chọn nhà mẫu",

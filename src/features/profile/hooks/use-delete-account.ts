@@ -7,8 +7,8 @@ import { signOutAndClear } from '@/lib/session';
 // A refusal (`home_has_members`, `account_deleting`, `account_delete_unavailable`) throws and keeps it.
 export function useDeleteAccount() {
   return useMutation({
-    mutationFn: async () => {
-      await deleteMe();
+    mutationFn: async (stepUp?: string) => {
+      await deleteMe(stepUp);
       await signOutAndClear().catch(() => undefined);
     },
   });

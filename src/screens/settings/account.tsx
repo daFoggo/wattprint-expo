@@ -1,6 +1,5 @@
 import { onlineManager } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -23,17 +22,20 @@ import {
   ActionsheetDragIndicatorWrapper,
 } from '@/components/ui/actionsheet';
 import { Card } from '@/components/ui/card';
-import { EditIcon, GlobeIcon, TrashIcon } from '@/components/ui/icon';
+import { EditIcon, GlobeIcon, LinkIcon, MailIcon, TrashIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { env } from '@/env';
 import { isGuestEmail } from '@/features/auth/guest';
 import { useAccountAction } from '@/features/auth/hooks/use-account-action';
 import {
   deleteAccountErrorKey,
   isOfflineDeleteError,
 } from '@/features/profile/delete-account-error';
+import { useAccount } from '@/features/profile/hooks/use-account';
+import { useDisableTotp, useUnlinkGoogle } from '@/features/profile/hooks/use-account-mutations';
 import { useDeleteAccount } from '@/features/profile/hooks/use-delete-account';
 import { useMe } from '@/features/profile/hooks/use-me';
+import type { StepUpPurpose } from '@/features/profile/schemas';
+import { formatAccountError, isStepUpRequired } from '@/features/profile/step-up-error';
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@/i18n';
 import type { AccountAction } from '@/lib/auth-service';
 import { errorMessage } from '@/lib/errors';
@@ -42,13 +44,25 @@ import { useAuthStore } from '@/stores/auth-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
 import { showSnackbar } from '@/stores/snackbar-store';
 
+import { EmailSheet } from './email-sheet';
+import { NameSheet } from './name-sheet';
+import { PasswordSheet } from './password-sheet';
 import { DevicesIcon, KeyIcon, ShieldLockIcon } from './settings-icons';
+import { StepUpSheet } from './step-up-sheet';
 
 const noop = () => undefined;
 
 export default function AccountScreen() {
   const { t, i18n } = useTranslation();
   const [languageOpen, setLanguageOpen] = useState(false);
+  const [nameOpen, setNameOpen] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  // The action stays set while the dialog fades out, so its copy does not flip to the other action.
+  const [confirmAction, setConfirmAction] = useState<'totp_off' | 'unlink_google' | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [stepUpPurpose, setStepUpPurpose] = useState<StepUpPurpose | null>(null);
+  const [deleteStepUpToken, setDeleteStepUpToken] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteOfflineError, setDeleteOfflineError] = useState<string | null>(null);
 
@@ -57,7 +71,12 @@ export default function AccountScreen() {
   const setLanguage = usePreferencesStore((s) => s.setLanguage);
 
   const me = useMe();
+  const guest = isGuestEmail(me.data?.email ?? authUser?.email);
+  const account = useAccount(!guest && Boolean(me.data));
+
   const accountAction = useAccountAction();
+  const unlinkGoogle = useUnlinkGoogle();
+  const disableTotp = useDisableTotp();
   const deleteAccount = useDeleteAccount();
 
   const currentLanguage: SupportedLanguage =
@@ -78,17 +97,58 @@ export default function AccountScreen() {
     }
   };
 
-  const handleOpenSessions = async () => {
+  const runUnlinkGoogle = async (token?: string) => {
     try {
-      await WebBrowser.openBrowserAsync(`${env.EXPO_PUBLIC_KEYCLOAK_URL}/account`);
-    } catch {
-      showSnackbar(t('account.actionStatus.openFailed'));
+      await unlinkGoogle.mutateAsync(token);
+      showSnackbar(t('account.google.unlinked'));
+    } catch (error) {
+      if (isStepUpRequired(error)) {
+        setStepUpPurpose('unlink_google');
+        return;
+      }
+      showSnackbar(formatAccountError(error, t));
+    }
+  };
+
+  const runDisableTotp = async (token?: string) => {
+    try {
+      await disableTotp.mutateAsync(token);
+      showSnackbar(t('account.twoFactorDisabled'));
+    } catch (error) {
+      if (isStepUpRequired(error)) {
+        setStepUpPurpose('totp_off');
+        return;
+      }
+      showSnackbar(formatAccountError(error, t));
+    }
+  };
+
+  const handleStepUpVerified = (token: string | null) => {
+    const purpose = stepUpPurpose;
+    setStepUpPurpose(null);
+    if (purpose === 'unlink_google') {
+      void runUnlinkGoogle(token ?? undefined);
+    } else if (purpose === 'totp_off') {
+      void runDisableTotp(token ?? undefined);
+    } else if (purpose === 'delete') {
+      setDeleteStepUpToken(token);
+      setDeleteOpen(true);
     }
   };
 
   const handleSelectLanguage = (next: SupportedLanguage) => {
     setLanguage(next);
     setLanguageOpen(false);
+  };
+
+  const handlePressDelete = () => {
+    setDeleteOfflineError(null);
+    if (!onlineManager.isOnline()) {
+      setDeleteOfflineError(t('account.delete.offline'));
+      return;
+    }
+    setDeleteStepUpToken(null);
+    setStepUpPurpose('delete');
   };
 
   const handleConfirmDelete = async () => {
@@ -98,10 +158,15 @@ export default function AccountScreen() {
       return;
     }
     try {
-      await deleteAccount.mutateAsync();
+      await deleteAccount.mutateAsync(deleteStepUpToken ?? undefined);
       setDeleteOpen(false);
     } catch (error) {
       setDeleteOpen(false);
+      if (isStepUpRequired(error)) {
+        setDeleteStepUpToken(null);
+        setStepUpPurpose('delete');
+        return;
+      }
       if (isOfflineDeleteError(error)) {
         setDeleteOfflineError(t('account.delete.offline'));
         return;
@@ -111,6 +176,20 @@ export default function AccountScreen() {
     }
   };
 
+  const handleConfirmSecurityAction = () => {
+    const action = confirmAction;
+    setConfirmOpen(false);
+    if (action === 'totp_off') {
+      void runDisableTotp();
+    } else if (action === 'unlink_google') {
+      void runUnlinkGoogle();
+    }
+  };
+
+  const hasPassword = account.data?.has_password ?? true;
+  const totpEnabled = account.data?.totp_enabled ?? false;
+  const googleLinked = account.data?.google_linked ?? false;
+
   const renderBody = () => {
     if (!me.data) {
       if (me.isError) return <ErrorState error={me.error} onRetry={() => void me.refetch()} />;
@@ -118,15 +197,29 @@ export default function AccountScreen() {
       return <LoadingState />;
     }
 
-    const guest = isGuestEmail(me.data.email ?? authUser?.email);
-    const fullName = me.data.full_name?.trim() || null;
-    const displayName = guest ? t('settings.guest.name') : (fullName ?? me.data.email);
-    const actionDisabled = guest || accountAction.isPending;
+    const accountReady = !guest && Boolean(account.data);
+    const email = account.data?.email ?? me.data.email;
+    const fullName = (account.data?.full_name ?? me.data.full_name)?.trim() || null;
+    const displayName = guest ? t('settings.guest.name') : (fullName ?? email);
+    const busy = accountAction.isPending || unlinkGoogle.isPending || disableTotp.isPending;
+    const actionDisabled = guest || busy;
+    const needsAccountDisabled = guest || !accountReady || busy;
+    const googleUnlinkDisabled = accountReady && googleLinked && !hasPassword;
 
     return (
       <ScrollView className="flex-1" contentContainerClassName="gap-3 px-4 pt-2 pb-8">
         {me.isError ? (
           <ErrorState className="flex-none" error={me.error} onRetry={() => void me.refetch()} />
+        ) : !guest && account.isError ? (
+          <ErrorState
+            className="flex-none"
+            error={account.error}
+            onRetry={() => void account.refetch()}
+          />
+        ) : !guest && !account.data && account.fetchStatus === 'paused' ? (
+          <OfflineState className="flex-none" />
+        ) : !guest && !account.data ? (
+          <LoadingState className="flex-none p-2" />
         ) : null}
 
         <Card>
@@ -138,7 +231,7 @@ export default function AccountScreen() {
               </Text>
               {!guest ? (
                 <Text size="sm" className="text-muted-foreground">
-                  {me.data.email}
+                  {email}
                 </Text>
               ) : null}
             </View>
@@ -160,28 +253,90 @@ export default function AccountScreen() {
             }
             disabled={actionDisabled}
             trailing={guest ? 'none' : 'chevron'}
-            onPress={guest ? noop : () => void handleAccountAction('UPDATE_PROFILE')}
+            onPress={guest ? noop : () => setNameOpen(true)}
+          />
+          <ListRow
+            icon={MailIcon}
+            title={t('account.email.row')}
+            value={
+              accountReady ? (
+                <Text size="sm" className="text-muted-foreground">
+                  {email}
+                </Text>
+              ) : undefined
+            }
+            disabled={needsAccountDisabled}
+            trailing={needsAccountDisabled ? 'none' : 'chevron'}
+            onPress={needsAccountDisabled ? noop : () => setEmailOpen(true)}
           />
           <ListRow
             icon={KeyIcon}
-            title={t('account.password')}
-            disabled={actionDisabled}
-            trailing={guest ? 'none' : 'chevron'}
-            onPress={guest ? noop : () => void handleAccountAction('UPDATE_PASSWORD')}
+            title={
+              accountReady && !hasPassword
+                ? t('account.passwordSheet.setRow')
+                : t('account.password')
+            }
+            disabled={needsAccountDisabled}
+            trailing={needsAccountDisabled ? 'none' : 'chevron'}
+            onPress={needsAccountDisabled ? noop : () => setPasswordOpen(true)}
           />
           <ListRow
             icon={ShieldLockIcon}
             title={t('account.twoFactor')}
-            disabled={actionDisabled}
-            trailing={guest ? 'none' : 'chevron'}
-            onPress={guest ? noop : () => void handleAccountAction('CONFIGURE_TOTP')}
+            value={
+              accountReady ? (
+                <Text size="sm" className="text-muted-foreground">
+                  {totpEnabled ? t('account.status.on') : t('account.status.off')}
+                </Text>
+              ) : undefined
+            }
+            disabled={needsAccountDisabled}
+            trailing={needsAccountDisabled ? 'none' : 'chevron'}
+            onPress={
+              needsAccountDisabled
+                ? noop
+                : () => {
+                    if (totpEnabled) {
+                      setConfirmAction('totp_off');
+                      setConfirmOpen(true);
+                    } else {
+                      void handleAccountAction('CONFIGURE_TOTP');
+                    }
+                  }
+            }
+          />
+          <ListRow
+            icon={LinkIcon}
+            title={t('account.google.row')}
+            subtitle={googleUnlinkDisabled ? t('account.google.needPassword') : undefined}
+            value={
+              accountReady ? (
+                <Text size="sm" className="text-muted-foreground">
+                  {googleLinked ? t('account.google.linked') : t('account.google.notLinked')}
+                </Text>
+              ) : undefined
+            }
+            disabled={needsAccountDisabled || googleUnlinkDisabled}
+            trailing={needsAccountDisabled || googleUnlinkDisabled ? 'none' : 'chevron'}
+            onPress={
+              needsAccountDisabled || googleUnlinkDisabled
+                ? noop
+                : () => {
+                    if (googleLinked) {
+                      setConfirmAction('unlink_google');
+                      setConfirmOpen(true);
+                    } else {
+                      void handleAccountAction('idp_link:google');
+                    }
+                  }
+            }
           />
           <ListRow
             icon={DevicesIcon}
             title={t('account.sessions')}
             disabled={guest}
             trailing={guest ? 'none' : 'chevron'}
-            onPress={guest ? noop : () => void handleOpenSessions()}
+            onPress={guest ? noop : () => router.push('/settings/sessions')}
           />
           <ListRow
             icon={GlobeIcon}
@@ -205,15 +360,8 @@ export default function AccountScreen() {
             tone="danger"
             size="tall"
             trailing="none"
-            disabled={guest}
-            onPress={
-              guest
-                ? noop
-                : () => {
-                    setDeleteOfflineError(null);
-                    setDeleteOpen(true);
-                  }
-            }
+            disabled={needsAccountDisabled}
+            onPress={needsAccountDisabled ? noop : handlePressDelete}
           />
         </ListGroup>
       </ScrollView>
@@ -230,6 +378,36 @@ export default function AccountScreen() {
         />
       </View>
       {renderBody()}
+
+      <NameSheet
+        isOpen={nameOpen}
+        initialName={(account.data?.full_name ?? me.data?.full_name ?? '').trim()}
+        onClose={() => setNameOpen(false)}
+      />
+
+      <EmailSheet
+        isOpen={emailOpen}
+        currentEmail={account.data?.email ?? me.data?.email ?? ''}
+        totp={totpEnabled}
+        onClose={() => setEmailOpen(false)}
+      />
+
+      <PasswordSheet
+        isOpen={passwordOpen}
+        hasPassword={hasPassword}
+        totp={totpEnabled}
+        onClose={() => setPasswordOpen(false)}
+      />
+
+      {stepUpPurpose ? (
+        <StepUpSheet
+          purpose={stepUpPurpose}
+          totp={totpEnabled}
+          isOpen
+          onClose={() => setStepUpPurpose(null)}
+          onVerified={handleStepUpVerified}
+        />
+      ) : null}
 
       <Actionsheet isOpen={languageOpen} onClose={() => setLanguageOpen(false)}>
         <ActionsheetBackdrop />
@@ -258,6 +436,33 @@ export default function AccountScreen() {
           </View>
         </ActionsheetContent>
       </Actionsheet>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title={
+          confirmAction === 'totp_off'
+            ? t('account.twoFactorOff.dialogTitle')
+            : t('account.google.unlinkDialog.title')
+        }
+        body={
+          confirmAction === 'totp_off'
+            ? t('account.twoFactorOff.dialogBody')
+            : t('account.google.unlinkDialog.body')
+        }
+        confirmLabel={
+          confirmAction === 'totp_off'
+            ? t('account.twoFactorOff.confirm')
+            : t('account.google.unlinkDialog.confirm')
+        }
+        cancelLabel={
+          confirmAction === 'totp_off'
+            ? t('account.twoFactorOff.cancel')
+            : t('account.google.unlinkDialog.cancel')
+        }
+        tone="danger"
+        onConfirm={handleConfirmSecurityAction}
+        onCancel={() => setConfirmOpen(false)}
+      />
 
       <ConfirmDialog
         open={deleteOpen}

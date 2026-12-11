@@ -16,11 +16,22 @@
     "emailPlaceholder": "Email",
     "emailInvalid": "Enter a valid email address.",
     "continue": "Continue",
+    "forgot": "Forgot password?",
     "tryDemo": "Try a demo home",
     "agree": "By continuing, you agree to the",
     "terms": "Terms",
     "and": "and",
     "privacy": "Privacy"
+  },
+  "forgotPassword": {
+    "title": "Forgot password",
+    "back": "Go back",
+    "hint": "Enter your account email and we'll send a reset link.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "name@example.com",
+    "submit": "Send reset link",
+    "sent": "If an account exists for that email, a reset link is on its way.",
+    "rateLimited": "Too many requests. Wait a while before trying again."
   },
   "demo": {
     "title": "Choose a demo home",

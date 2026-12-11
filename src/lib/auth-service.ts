@@ -16,7 +16,7 @@ export type AuthCode = { code: string; codeVerifier: string; redirectUri: string
 export type AuthProvider = 'google';
 
 // Keycloak required actions the app starts from the account screen (kc_action).
-export type AccountAction = 'UPDATE_PROFILE' | 'UPDATE_PASSWORD' | 'CONFIGURE_TOTP';
+export type AccountAction = 'CONFIGURE_TOTP' | 'idp_link:google';
 
 // The browser step of an action: the code plus Keycloak's `kc_action_status` (success, cancelled, error).
 export type ActionCode = AuthCode & { status: string | null };
@@ -47,6 +47,8 @@ export type AuthServiceOptions = {
   prompt: (provider?: AuthProvider, loginHint?: string) => Promise<AuthCode | null>;
   // Opens a Keycloak required action (no `prompt=login`, so the browser's SSO session is used). null: closed.
   promptAction?: (action: AccountAction) => Promise<ActionCode | null>;
+  // Opens a fresh Keycloak login (`prompt=login&max_age=0`) for step-up proof. null: closed.
+  promptReauth?: () => Promise<ActionCode | null>;
   fetchFn?: typeof fetch;
   // Storage key of the refresh token. SecureStore accepts letters, digits, `.`, `-` and `_`.
   storageKey?: string;
@@ -252,15 +254,7 @@ export function createAuthService(options: AuthServiceOptions) {
     }
   }
 
-  // Runs a required action (edit profile, password, 2FA) for the signed-in user. Keycloak answers with
-  // a fresh code even when the user cancelled, so only `kc_action_status=success` exchanges it.
-  async function runAction(action: AccountAction): Promise<ActionResult> {
-    const current = await currentToken();
-    if (!current || !options.promptAction) return { status: 'error' };
-    const auth = await options.promptAction(action);
-    if (!auth || auth.status !== 'success') {
-      return { status: auth?.status === 'error' ? 'error' : 'cancelled' };
-    }
+  async function exchangeAction(auth: ActionCode, current: string): Promise<ActionResult> {
     const reply = await form(tokenEndpoint, {
       grant_type: 'authorization_code',
       client_id: clientId,
@@ -279,6 +273,27 @@ export function createAuthService(options: AuthServiceOptions) {
     }
     await save(tokens.refresh_token);
     return { status: 'success', accessToken: tokens.access_token };
+  }
+
+  // Runs a required action (2FA setup, Google link) for the signed-in user. Keycloak answers with
+  // a fresh code even when the user cancelled, so only `kc_action_status=success` exchanges it.
+  async function runAction(action: AccountAction): Promise<ActionResult> {
+    const current = await currentToken();
+    if (!current || !options.promptAction) return { status: 'error' };
+    const auth = await options.promptAction(action);
+    if (!auth || auth.status !== 'success') {
+      return { status: auth?.status === 'error' ? 'error' : 'cancelled' };
+    }
+    return exchangeAction(auth, current);
+  }
+
+  // Re-authenticates the signed-in user in the browser to refresh `auth_time` for step-up checks.
+  async function reauthenticate(): Promise<ActionResult> {
+    const current = await currentToken();
+    if (!current || !options.promptReauth) return { status: 'error' };
+    const auth = await options.promptReauth();
+    if (!auth) return { status: 'cancelled' };
+    return exchangeAction(auth, current);
   }
 
   // STALE: a sign-in or sign-out happened while the request was in flight, so its answer belongs to
@@ -366,7 +381,15 @@ export function createAuthService(options: AuthServiceOptions) {
     return unsaved !== null || (await storage.get(key)) !== null;
   }
 
-  return { signIn, signInGuest, runAction, refreshAccessToken, signOut, hasStoredSession };
+  return {
+    signIn,
+    signInGuest,
+    runAction,
+    reauthenticate,
+    refreshAccessToken,
+    signOut,
+    hasStoredSession,
+  };
 }
 
 export type AuthService = ReturnType<typeof createAuthService>;
