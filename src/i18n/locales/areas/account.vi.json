@@ -1,16 +1,109 @@
 {
   "title": "Tài khoản",
-  "editName": "Sửa tên",
+  "editName": "Tên",
   "password": "Mật khẩu",
   "twoFactor": "Xác thực 2 bước",
   "sessions": "Phiên đăng nhập",
   "language": "Ngôn ngữ",
   "signOut": "Đăng xuất",
+  "status": {
+    "on": "Đang bật",
+    "off": "Đang tắt"
+  },
+  "name": {
+    "title": "Sửa tên",
+    "label": "Họ và tên",
+    "placeholder": "Nhập tên của bạn",
+    "required": "Nhập tên của bạn.",
+    "save": "Lưu",
+    "saved": "Đã cập nhật tên"
+  },
+  "email": {
+    "row": "Email",
+    "title": "Đổi email",
+    "label": "Email mới",
+    "placeholder": "ten@example.com",
+    "invalid": "Nhập địa chỉ email hợp lệ.",
+    "same": "Nhập một địa chỉ email khác.",
+    "sendCode": "Gửi mã",
+    "codeTitle": "Xác nhận email mới",
+    "codeHint": "Nhập mã 6 số đã gửi tới {{email}}.",
+    "codeLabel": "Mã xác minh",
+    "codePlaceholder": "000000",
+    "confirm": "Xác nhận",
+    "saved": "Đã cập nhật email"
+  },
+  "passwordSheet": {
+    "changeTitle": "Đổi mật khẩu",
+    "setTitle": "Đặt mật khẩu",
+    "setRow": "Đặt mật khẩu",
+    "newLabel": "Mật khẩu mới",
+    "newPlaceholder": "Nhập mật khẩu mới",
+    "confirmLabel": "Nhập lại mật khẩu",
+    "confirmPlaceholder": "Nhập lại mật khẩu mới",
+    "required": "Nhập mật khẩu.",
+    "mismatch": "Mật khẩu nhập lại chưa khớp.",
+    "save": "Cập nhật mật khẩu",
+    "setSave": "Đặt mật khẩu",
+    "saved": "Đã cập nhật mật khẩu"
+  },
+  "google": {
+    "row": "Google",
+    "linked": "Đã liên kết",
+    "notLinked": "Chưa liên kết",
+    "needPassword": "Đặt mật khẩu trước khi huỷ liên kết Google",
+    "unlinked": "Đã huỷ liên kết Google"
+  },
+  "twoFactorDisabled": "Đã tắt xác thực 2 bước",
+  "stepUp": {
+    "title": "Xác minh danh tính",
+    "codeHint": "Chúng tôi sẽ gửi mã 6 số tới email của bạn để xác nhận thay đổi này.",
+    "sendCode": "Gửi mã xác minh",
+    "enterCodeHint": "Nhập mã 6 số đã gửi tới email của bạn.",
+    "codeLabel": "Mã xác minh",
+    "codePlaceholder": "000000",
+    "verify": "Xác minh",
+    "resend": "Gửi lại mã",
+    "browserHint": "Vì đang bật xác thực 2 bước, hãy đăng nhập lại trên trình duyệt để tiếp tục.",
+    "browserAction": "Xác minh lại",
+    "cancelled": "Đã huỷ xác minh"
+  },
+  "sessionsScreen": {
+    "title": "Phiên đăng nhập",
+    "current": "Phiên này",
+    "empty": "Không có phiên đăng nhập nào",
+    "unknownClient": "WattPrint",
+    "clients": {
+      "wattprint-web": "Trang web",
+      "wattprint-mobile": "Ứng dụng di động"
+    },
+    "endTitle": "Kết thúc phiên",
+    "endBody": "Đăng xuất {{client}} ({{ip}})?",
+    "endConfirm": "Đăng xuất phiên này",
+    "endCancel": "Huỷ",
+    "endedOne": "Đã kết thúc phiên",
+    "signOutOthers": "Đăng xuất nơi khác",
+    "signOutOthersTitle": "Đăng xuất nơi khác",
+    "signOutOthersBody": "Tất cả thiết bị khác sẽ bị đăng xuất. Thiết bị này vẫn giữ đăng nhập.",
+    "signOutOthersConfirm": "Đăng xuất nơi khác",
+    "endedOthers": "Đã đăng xuất các phiên khác"
+  },
+  "errors": {
+    "codeInvalid": "Mã không đúng hoặc đã hết hạn.",
+    "codeInvalidAttempts": "Mã không đúng. Còn {{count}} lần thử.",
+    "rateLimited": "Bạn thao tác quá nhiều lần. Hãy thử lại sau.",
+    "stepUpBrowser": "Hãy xác minh lại trên trình duyệt để tiếp tục.",
+    "passwordPolicy": "Mật khẩu chưa đáp ứng yêu cầu bảo mật.",
+    "emailTaken": "Email này đã được sử dụng.",
+    "lastCredential": "Đặt mật khẩu trước khi huỷ liên kết Google.",
+    "sessionNotFound": "Phiên đăng nhập không còn tồn tại.",
+    "unavailable": "Dịch vụ tài khoản tạm thời không khả dụng. Hãy thử lại sau.",
+    "mailUnavailable": "Không gửi được email xác minh. Hãy thử lại sau."
+  },
   "actionStatus": {
     "success": "Đã cập nhật tài khoản",
     "error": "Không cập nhật được tài khoản. Hãy thử lại.",
-    "mismatch": "Trình duyệt đang đăng nhập tài khoản khác. Hãy đăng xuất ở đó rồi thử lại.",
-    "openFailed": "Không mở được trang tài khoản. Hãy thử lại."
+    "mismatch": "Trình duyệt đang đăng nhập tài khoản khác. Hãy đăng xuất ở đó rồi thử lại."
   },
   "delete": {
     "title": "Xoá tài khoản",
