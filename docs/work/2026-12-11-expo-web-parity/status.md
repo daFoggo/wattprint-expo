@@ -56,10 +56,10 @@ Chủ project: UI còn thô (nhất là cảnh báo), để sau; ưu tiên làm 
 
 | Việc | Trạng thái |
 | --- | --- |
-| Tìm thành viên | xong, chưa commit |
-| Lỗi tham gia dở dang | xong, chưa commit |
-| Xoá mock, coming-soon, code chết | xong, chưa commit |
-| Đơn giá theo thiết bị (web + app) | xong, chưa commit; web `pnpm check` đạt (414 test) |
+| Tìm thành viên | xong (`ee46816`) |
+| Lỗi tham gia dở dang | xong (`ee46816`) |
+| Xoá mock, coming-soon, code chết | xong (`ee46816`) |
+| Đơn giá theo thiết bị (web + app) | xong (app `ee46816`, web `3aff7b6`); web `pnpm check` đạt (414 test) |
 | Icon app, splash, icon thông báo | xong, vẽ bằng `scripts/brand-icons.py` từ logo web |
 | Expo Doctor | 20/20 sau khi nâng 7 gói lên bản SDK 58 yêu cầu |
 | Soát bảng §4 với web mới nhất | xong: không thiếu endpoint hay action nào (spec §4) |
