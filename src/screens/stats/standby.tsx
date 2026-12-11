@@ -20,6 +20,7 @@ import { dailyStatsQuery } from '@/features/stats/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatMoneyShort, formatNumber, vnDayKey } from '@/lib/format';
+import { cyclePrice } from '@/lib/pricing';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 const HOURS_PER_CYCLE = 24 * 30;
@@ -84,7 +85,7 @@ export function StatsStandbyScreen() {
       );
     }
 
-    const price = bill.data && bill.data.kwh > 0 ? bill.data.amountTotal / bill.data.kwh : null;
+    const price = cyclePrice(bill.data);
     const cycleKwh = (watts * HOURS_PER_CYCLE) / 1000;
     const yearKwh = (watts * HOURS_PER_YEAR) / 1000;
     const roundedWatts = formatNumber(Math.round(watts), locale);

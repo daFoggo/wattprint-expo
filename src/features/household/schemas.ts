@@ -25,7 +25,13 @@ export const homeSchema = z.object({
 });
 export type Home = z.infer<typeof homeSchema>;
 
-export type Member = { id: string; name: string; role: 'owner' | 'member'; detail: Home['detail'] };
+export type Member = {
+  id: string;
+  name: string;
+  email: string | null;
+  role: 'owner' | 'member';
+  detail: Home['detail'];
+};
 
 // Backend HomeRead (snake_case).
 export const homeReadSchema = z.object({

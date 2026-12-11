@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,6 +29,7 @@ import { Card } from '@/components/ui/card';
 import { Divider } from '@/components/ui/divider';
 import { EditIcon, Icon, ShareIcon, TrashIcon } from '@/components/ui/icon';
 import { Pressable } from '@/components/ui/pressable';
+import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { useMe } from '@/features/profile/hooks/use-me';
 import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
@@ -38,6 +39,7 @@ import {
   useRemoveMember,
   useSetMemberDetail,
 } from '@/features/household/hooks/use-household-actions';
+import { filterMembers, SEARCH_MEMBERS_FROM } from '@/features/household/members';
 import { homeQuery, membersQuery } from '@/features/household/queries';
 import type { Member } from '@/features/household/schemas';
 import { errorCode } from '@/lib/errors';
@@ -66,6 +68,8 @@ export function HomeSettingsScreen() {
   const [editOpen, setEditOpen] = useState(false);
   const [inviteCode, setInviteCode] = useState<string | null>(null);
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
+  const [search, setSearch] = useState('');
+  const deferredSearch = useDeferredValue(search);
   const [removeTarget, setRemoveTarget] = useState<Member | null>(null);
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
   const [inlineError, setInlineError] = useState<string | null>(null);
@@ -110,6 +114,8 @@ export function HomeSettingsScreen() {
   const currentHome = home.data;
   const isOwner = currentHome.role === 'owner' && !currentHome.isDemo;
   const memberList = members.data ?? [];
+  const searchable = memberList.length >= SEARCH_MEMBERS_FROM;
+  const shownMembers = searchable ? filterMembers(memberList, deferredSearch) : memberList;
 
   const roleLabel = (member: Member) => {
     if (member.role === 'owner') return t('home.role.owner');
@@ -296,11 +302,25 @@ export function HomeSettingsScreen() {
                     onRetry={() => void members.refetch()}
                   />
                 ) : null}
+                {searchable ? (
+                  <Input>
+                    <InputField
+                      value={search}
+                      onChangeText={setSearch}
+                      placeholder={t('home.membersSearch')}
+                      aria-label={t('home.membersSearch')}
+                      accessibilityLabel={t('home.membersSearch')}
+                      returnKeyType="search"
+                    />
+                  </Input>
+                ) : null}
                 {memberList.length === 0 ? (
                   <EmptyState className="flex-none" title={t('home.membersEmpty')} />
+                ) : shownMembers.length === 0 ? (
+                  <EmptyState className="flex-none" title={t('home.membersSearchEmpty')} />
                 ) : (
                   <ListGroup>
-                    {memberList.map((member) => {
+                    {shownMembers.map((member) => {
                       const isMe = myId === member.id;
                       const displayName = member.name || t('home.unnamed');
                       const canManage = isOwner && !isMe && member.role !== 'owner';

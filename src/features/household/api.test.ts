@@ -65,6 +65,7 @@ test('a member without a name parses and falls back to the email', async () => {
   request.mockResolvedValue([row, { ...row, user_id: 'u2', email: null }]);
   const members = await fetchMembers();
   expect(members.map((m) => m.name)).toEqual(['a@b.c', '']);
+  expect(members.map((m) => m.email)).toEqual(['a@b.c', null]);
 });
 
 test('renaming the home patches the name and returns the home', async () => {

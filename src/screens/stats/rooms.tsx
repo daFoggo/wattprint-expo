@@ -111,7 +111,7 @@ export function StatsRoomsScreen() {
 
     const { byRoom, categories, totalAmount } = buildRoomSpending(
       devices.data,
-      bill.data?.amountTotal,
+      bill.data ?? undefined,
       forecasts.data.status === 'available' ? forecasts.data.data.devices : [],
     );
     const refreshError = queries.find((query) => query.isError)?.error;

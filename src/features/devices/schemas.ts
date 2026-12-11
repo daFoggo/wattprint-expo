@@ -44,15 +44,6 @@ export const deviceSchema = z.object({
 });
 export type Device = z.infer<typeof deviceSchema>;
 
-// Kept for legacy `mock-data.ts` still imported by `now.test.tsx` and `mock-consistency.test.ts`.
-export const deviceDetailSchema = deviceSchema.extend({
-  dailyKwh: z.array(z.object({ date: z.iso.date(), kwh: z.number().nonnegative() })).length(30),
-  power24h: z.array(z.object({ at: z.iso.datetime(), watts: z.number().nonnegative() })),
-  cycles: z.array(
-    z.object({ start: z.iso.datetime(), end: z.iso.datetime(), wh: z.number().nonnegative() }),
-  ),
-});
-
 // Backend `Device` row of GET /energy/devices (openapi-energy.json); unlisted fields are dropped.
 export const deviceReadSchema = z.object({
   id: z.string(),

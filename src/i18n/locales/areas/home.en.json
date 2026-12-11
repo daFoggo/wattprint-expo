@@ -70,5 +70,7 @@
     "provinceUnset": "Not set",
     "provinceTitle": "Choose province",
     "saved": "Saved home details."
-  }
+  },
+  "membersSearch": "Search members",
+  "membersSearchEmpty": "No member matches"
 }

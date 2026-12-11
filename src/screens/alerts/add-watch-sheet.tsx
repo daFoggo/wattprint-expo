@@ -26,7 +26,7 @@ import { NumberStepper } from '@/features/alerts/components/number-stepper';
 import { useAddWatch, useSetDeviceEvent } from '@/features/alerts/hooks/use-alert-mutations';
 import { saveError, watchEndDate, type WatchEnd } from '@/features/alerts/presentation';
 import { formatFigure, type WatchOp } from '@/features/alerts/schemas';
-import { alertSources, avgPrice } from '@/features/alerts/sources';
+import { alertSources } from '@/features/alerts/sources';
 import { previewCount, templatesFor, watchInput, type Template } from '@/features/alerts/templates';
 import { currentBillQuery, pastBillsQuery } from '@/features/billing/queries';
 import { isUnmatchedDevice } from '@/features/devices/pricing';
@@ -34,6 +34,7 @@ import { deviceQuery, devicesQuery } from '@/features/devices/queries';
 import type { Device } from '@/features/devices/schemas';
 import type { Home } from '@/features/household/schemas';
 import { dailyStatsQuery, powerSeriesQuery } from '@/features/stats/queries';
+import { cyclePrice } from '@/lib/pricing';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
 import { showSnackbar } from '@/stores/snackbar-store';
 
@@ -85,9 +86,7 @@ export function AddWatchSheet({
   const failed = reads.find((query) => query.isError && query.data === undefined);
   const pending = reads.some((query) => query.isPending);
   const paused = reads.some((query) => query.fetchStatus === 'paused' && query.data === undefined);
-  const price = avgPrice(
-    bill.data ? { kwh: bill.data.kwh, amount_total: bill.data.amountTotal } : null,
-  );
+  const price = cyclePrice(bill.data);
   const points = power.data?.points ?? [];
   const sources = forHome
     ? alertSources({

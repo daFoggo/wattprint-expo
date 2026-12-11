@@ -101,8 +101,8 @@ Modify `jest.setup.ts` (Reanimated mock: add `LinearTransition: chain`, `ReduceM
 
 ### Task 5: tab screens report scroll and keep clearance
 
-**Files:** Modify `src/components/collapsing-scroll-view.tsx`, `src/screens/now/index.tsx`,
-`src/screens/wappi/workspace.tsx`; Test `src/components/collapsing-scroll-view.test.tsx`.
+**Files:** Modify src/components/collapsing-scroll-view.tsx (đã xoá ở GĐ 8), `src/screens/now/index.tsx`,
+`src/screens/wappi/workspace.tsx`; Test src/components/collapsing-scroll-view.test.tsx.
 
 - [ ] Step 1: test: firing `scroll` with offsets 100 then 140 on the ScrollView sets `useTabBarStore` `collapsed` true.
 - [ ] Step 2: FAIL. Step 3: `onScroll` calls `useTabBarStore.getState().scrolled(y)`; append

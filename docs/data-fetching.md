@@ -1,6 +1,6 @@
 # Data fetching
 
-Backend: external FastAPI (no Expo `+api` routes). Real calls: the profile and account deletion (`src/features/profile/api.ts`), the home, members, invites and demo homes (`src/features/household/api.ts`), consents, the outbound log, retention, history erase and the export (`src/features/privacy/api.ts`, `export.ts`), the running bill with its forecast and the bill history (`src/features/billing/api.ts`), the device list (`src/features/devices/api.ts`), the demo guest endpoints (`src/lib/auth-service.ts`), plus the Keycloak token endpoints; the other features still answer from `mockResponse`. Backend refusals carry a stable `code` next to `detail`: read it with `errorCode` (`src/lib/errors.ts`), never match the English text. Sources and claim labels: `docs/superpowers/specs/2026-10-25-data-architecture-design.md`.
+Backend: external FastAPI (no Expo `+api` routes). Every feature calls it through its own `src/features/<name>/api.ts`; the demo guest and Keycloak token endpoints live in `src/lib/auth-service.ts`. Fixtures (`src/features/<name>/fixtures.ts`) are for tests only. Backend refusals carry a stable `code` next to `detail`: read it with `errorCode` (`src/lib/errors.ts`), never match the English text. Sources and claim labels: `docs/superpowers/specs/2026-10-25-data-architecture-design.md`.
 
 ## Rules
 

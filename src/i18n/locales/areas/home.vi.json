@@ -70,5 +70,7 @@
     "provinceUnset": "Chưa chọn",
     "provinceTitle": "Chọn tỉnh",
     "saved": "Đã lưu thông tin nhà."
-  }
+  },
+  "membersSearch": "Tìm thành viên",
+  "membersSearchEmpty": "Không có thành viên nào khớp"
 }

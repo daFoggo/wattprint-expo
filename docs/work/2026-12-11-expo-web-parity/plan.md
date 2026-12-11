@@ -50,7 +50,7 @@ và tối; review `sdlc` (R1, tối đa hai vòng scoped); cập nhật docs li�
 | 6 | Wappi chữ | Chat SSE, bước, 10 loại widget, nguồn, dữ liệu đã gửi ra, trạng thái theo dõi đã kết thúc, hội thoại, xoá tất cả, đánh giá, đồng ý `wappi`, chặn thông tin cá nhân (chép privacy.ts) | Hỏi đủ 7 chủ đề gợi ý (thiết bị, hoá đơn, dự báo, thời tiết, kế hoạch, so hộ, điện chờ) ra widget như web |
 | 7 | Wappi giọng | `expo-audio`; ghi âm, đọc câu trả lời, đọc từng câu (chép live-speech.ts), rảnh tay (im 700 ms kết thúc lượt, 15 s chờ bấm) | Chạy được trên bản native build mới |
 | 3b | Thông báo điện thoại | Backend: đăng ký thiết bị, kênh gửi, trạng thái đã đọc. App: xin quyền, đăng ký, nhận, mở đúng màn, màn danh sách thông báo | N1 đến N4 của `spec.md`; test cả backend lẫn app |
-| 8 | Hoàn thiện | Tìm thành viên; lỗi tham gia dở dang; xoá mock, `lib/mock.ts`, `coming-soon`, component chết trong `docs/debt.md`; docs; kiểm Pixel 8a; đối chiếu lại bảng §4 với web mới nhất | `grep` không còn `mockResponse`; bảng §4 toàn "xong" |
+| 8 | Hoàn thiện | Tìm thành viên; lỗi tham gia dở dang; xoá mock, lib/mock.ts, `coming-soon`, component chết trong `docs/debt.md`; docs; kiểm Pixel 8a; đối chiếu lại bảng §4 với web mới nhất | `grep` không còn `mockResponse`; bảng §4 toàn "xong" |
 
 Thứ tự bắt buộc: 0 trước 3, 6, 7. Giai đoạn 3 trước phần cảnh báo của 2 và 5. Còn lại theo số.
 

@@ -49,3 +49,16 @@ Việc người dùng cần làm một lần để backend local gửi được 
 ```
 gcloud auth application-default login --impersonate-service-account=wattprint-fcm@wattprint.iam.gserviceaccount.com
 ```
+
+## GĐ 8
+
+- **Tham gia dở dang:** `energy_unavailable` và `energy_timeout` khi chấp nhận mã mời nghĩa là đã vào nhà (backend lưu
+  thành viên trước, đọc năng lượng sau; `account_service/routes/home.py`). App xoá cache rồi mở app; màn Đang dùng báo
+  "số liệu đang được nạp". Lý do: giống web (web: features/home/actions.ts), không báo lỗi sai cho việc đã thành công.
+- **Tìm thành viên:** chỉ hiện từ 8 thành viên, lọc theo tên hoặc email, như web. Dùng `useDeferredValue` thay cho debounce.
+- **Fixture:** mock-data.ts đổi thành `fixtures.ts`, chỉ test import; bỏ lib/mock.ts, store kịch bản giả, màn coming-soon.
+- **Gói SDK:** nâng 7 gói (expo 58.1.2, react-native 0.88.2, react-native-screens 4.31...) bằng `npx expo install`, để
+  Expo Doctor đạt 20/20. Không thêm plugin `expo-status-bar` mà `expo install` gợi ý: gói này đã có plugin từ trước, app
+  không cần cấu hình thanh trạng thái gốc.
+- **Một công thức đơn giá:** `cyclePrice` (app `src/lib/pricing.ts`, web apps/dashboard/lib/price.ts) thay ba bản chép ở
+  mỗi bên. Lý do: một bản đổi (ví dụ bỏ VAT) mà bản khác không đổi thì thẻ hoá đơn và tiền thiết bị lệch nhau.

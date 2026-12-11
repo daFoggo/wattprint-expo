@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { billingKeys } from '@/features/billing/queries';
-import { dailyHome, home } from '@/features/household/mock-data';
+import { dailyHome, home } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
 import { profileKeys } from '@/features/profile/queries';
 import type { DailyStatsData, PowerSeriesData } from '@/features/stats/api';
@@ -343,7 +343,7 @@ describe('StatsRoomsScreen', () => {
       { id: 'kettle', name: 'Ấm đun nước', type: 'kettle', room: null, monthKwh: 0.000001 },
       { id: 'other', name: 'Khác', type: 'other', room: null, monthKwh: 0.000001 },
     ]);
-    client.setQueryData(billingKeys.current, sampleBill);
+    client.setQueryData(billingKeys.current, { ...sampleBill, kwh: 120 });
     client.setQueryData(billingKeys.deviceForecasts, roomForecasts);
 
     await renderWithClient(<StatsRoomsScreen />, client);
@@ -355,14 +355,14 @@ describe('StatsRoomsScreen', () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
     client.setQueryData(statsKeys.roomDevices, roomDevices);
-    client.setQueryData(billingKeys.current, { ...sampleBill, amountTotal: 600_000 });
+    client.setQueryData(billingKeys.current, { ...sampleBill, kwh: 120, amountTotal: 600_000 });
     client.setQueryData(billingKeys.deviceForecasts, roomForecasts);
 
     await renderWithClient(<StatsRoomsScreen />, client);
     expect(screen.getByText(/Cuối kỳ ~620k đ/)).toBeTruthy();
 
     await act(() => {
-      client.setQueryData(billingKeys.current, { ...sampleBill, amountTotal: 720_000 });
+      client.setQueryData(billingKeys.current, { ...sampleBill, kwh: 120, amountTotal: 720_000 });
       client.setQueryData(billingKeys.deviceForecasts, {
         ...roomForecasts,
         data: {
@@ -381,7 +381,7 @@ describe('StatsRoomsScreen', () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
     client.setQueryData(statsKeys.roomDevices, roomDevices);
-    client.setQueryData(billingKeys.current, { ...sampleBill, amountTotal: 600_000 });
+    client.setQueryData(billingKeys.current, { ...sampleBill, kwh: 120, amountTotal: 600_000 });
     client.setQueryData(billingKeys.deviceForecasts, roomForecasts);
 
     await renderWithClient(<StatsRoomsScreen />, client);

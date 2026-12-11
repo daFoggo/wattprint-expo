@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import { home } from '@/features/household/mock-data';
+import { home } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
 import { notificationKeys } from '@/features/notifications/queries';
 import type { InboxNotification } from '@/features/notifications/schemas';

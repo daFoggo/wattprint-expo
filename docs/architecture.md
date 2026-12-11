@@ -46,11 +46,8 @@ The first three are enforced by `eslint.boundaries.js` (proved by `scripts/bound
 ## Current features
 
 The signed-in Stack hides native headers (verified: `src/app/(app)/_layout.tsx`). Each tab renders its own screen through
-a flat route (verified: `src/app/(app)/(tabs)/_layout.tsx`); `money`, `stats` and `devices` render `ComingSoonTab`
-(`@/screens/coming-soon`) while the v2 screens are being rebuilt.
-
-The remaining mocked Copilot queries use `mockResponse` for dev scenarios (verified: `src/lib/mock.ts`,
-`src/stores/mock-scenario-store.ts`).
+a flat route (verified: `src/app/(app)/(tabs)/_layout.tsx`). Every screen reads the real API; test fixtures live in
+`src/features/<name>/fixtures.ts` and are imported by tests only.
 
 `profile` is the first backend-backed slice: `api.ts` (GET `/users/me`), `schemas.ts`, `queries.ts`, `hooks/`.
 `auth` holds `auth-error.ts`, `guest.ts` and `hooks/`; the Keycloak flow itself is in `src/lib/auth-service.ts`.
@@ -74,7 +71,7 @@ home's plan cache. The active plan remains readable from its frozen days when th
 | `notifications` | `settings`, `notifications` | Email, phone push registration, inbox and automatic alert preferences |
 | `copilot` | `wappi` | Chat, scripted replies, widgets, consent |
 
-`src/screens` also holds screens that belong to no feature: `auth` (sign-in, demo homes), `coming-soon`, `no-home`, `not-found`,
+`src/screens` also holds screens that belong to no feature: `auth` (sign-in, demo homes), `no-home`, `not-found`,
 `route-error` and `app-header`.
 
 (verified: `src/features`, `src/screens`.)

@@ -67,9 +67,10 @@ export function DevicesScreen() {
       devices.data.some((device) => !isUnmatchedDevice(device) && device.on === null);
     const sorted = sortDevicesForList(devices.data);
     const filtered = filterDevices(sorted, search);
+    // Shares are of the devices' own month; money uses the bill's price.
     const totalKwh = sorted.reduce((sum, device) => sum + device.periodKwh, 0);
     const hasPrice = bill.isSuccess;
-    const rate = hasPrice ? pricePerKwh([totalKwh], bill.data?.amountTotal) : null;
+    const rate = hasPrice ? pricePerKwh(bill.data) : null;
     const refreshError = devices.isError ? devices.error : bill.isError ? bill.error : null;
 
     return (

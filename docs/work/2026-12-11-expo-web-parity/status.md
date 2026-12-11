@@ -48,3 +48,28 @@ Người dùng phản hồi UI (ưu tiên trước GĐ 8):
 Sau đó mới tới GĐ 8 (tìm thành viên, lỗi tham gia nhà một phần, xoá mock, đơn giá theo thiết bị, icon app, Expo Doctor, soát spec §4).
 
 Dữ liệu thử trong stack local: tài khoản `wp.emulator.test@example.test` (thành viên `full` của REFIT House 2), mã mời `WPTEST01`, vài phản hồi cảnh báo, hội thoại Wappi, 3 dòng `tb_notification` thử.
+
+## GĐ 8 (bắt đầu 2026-12-11, sau commit UI `b8bfe23`)
+
+Lane M, base `b8bfe23`. Riêng đơn giá theo thiết bị (tiền, riskyPaths) là lane L với spec và plan riêng.
+Chủ project: UI còn thô (nhất là cảnh báo), để sau; ưu tiên làm đủ tính năng; logic tham khảo web, code theo chuẩn Expo.
+
+| Việc | Trạng thái |
+| --- | --- |
+| Tìm thành viên | xong, chưa commit |
+| Lỗi tham gia dở dang | xong, chưa commit |
+| Xoá mock, coming-soon, code chết | xong, chưa commit |
+| Đơn giá theo thiết bị (web + app) | xong, chưa commit; web `pnpm check` đạt (414 test) |
+| Icon app, splash, icon thông báo | xong, vẽ bằng `scripts/brand-icons.py` từ logo web |
+| Expo Doctor | 20/20 sau khi nâng 7 gói lên bản SDK 58 yêu cầu |
+| Soát bảng §4 với web mới nhất | xong: không thiếu endpoint hay action nào (spec §4) |
+| R1 cho GĐ 8 | xong: app fix 1 (docs), web ship + 2 minor, đã sửa hết (`../2026-12-11-gd8-finish/review.md`, `../2026-12-11-price-per-kwh/review.md`) |
+
+Emulator sau khi build lại native (react-native 0.88.2, screens 4.31):
+- Icon app, splash tối: đúng logo web.
+- Màn Thiết bị và Tiền: tổng tiền thiết bị khớp hoá đơn kỳ (383.076 đ, 171,9 kWh).
+- Không có dòng `E` trong log JS.
+- Lần mở đầu sau khi cài, app bị ANR do dev launcher (kotlin-reflect) chạy chậm khi chưa biên dịch trên x86.
+  Sau `adb shell cmd package compile -m speed -f com.dafoggo.wattprint.dev` app mở trong 3,3 s. Lỗi này chỉ có ở bản dev.
+
+Chưa kiểm: Pixel 8a, splash sáng, icon thông báo trên thông báo thật.

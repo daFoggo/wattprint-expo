@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { billingKeys } from '@/features/billing/queries';
-import { viewerHome } from '@/features/household/mock-data';
+import { viewerHome } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
 import { planKeys } from '@/features/plan/queries';
 import { i18n } from '@/i18n';

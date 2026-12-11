@@ -11,9 +11,6 @@
     "notifications": "Notifications",
     "notificationsUnread": "Notifications, unread"
   },
-  "comingSoon": {
-    "title": "Coming soon"
-  },
   "errors": {
     "title": "Something went wrong",
     "retry": "Try again",

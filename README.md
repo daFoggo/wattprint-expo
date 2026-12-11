@@ -83,7 +83,7 @@ scripts/app-identity.js|.test.ts  env => application id suffix; eas.json asserti
 src/app/                        routes only: _layout.tsx (ErrorBoundary, auth guard), +not-found.tsx, (auth) sign-in (Keycloak), (app) Stack for detail routes and flat (tabs) routes
 src/skin/                       design-system `tva` style definitions for the 13 vendored gluestack parts (role tokens only, no `dark:` pairs)
 src/components/ui/              gluestack-ui v5 components (hand-copied): actionsheet, badge, button, card, divider, heading, icon, input, modal, pressable, provider, progress, switch, text
-src/components/                 shared: collapsing-scroll-view, screen-header, detail-header, round-icon-button, segmented-control, floating-tab-bar
+src/components/                 shared: screen-header, detail-header, round-icon-button, segmented-control, floating-tab-bar
 src/features/profile/           backend-backed slice: GET /users/me, hooks
 src/features/auth/              sign-in error mapping, guest detection and hooks
 src/screens/now/                Now tab
@@ -288,12 +288,10 @@ Keycloak 26.6 or later). Reasons: [research](docs/work/2026-12-05-mobile-native-
 
 ## Open items
 
-1. App icon and splash are Expo template placeholders (`assets/expo.icon`, `assets/images/icon.png`,
-   `splash-icon.png`, `android-icon-foreground.png`, `android-icon-background.png`, `android-icon-monochrome.png`,
-   colours `#E6F4FE` / `#208AEF`). Replace before the first store or preview distribution; they do not block
-   `eas build` development builds.
+App icon, splash and notification icon use the web logo (house with three circuit dots, emerald `#0A9B54`),
+drawn by `scripts/brand-icons.py` into `assets/images/`. Rerun the script after a logo change.
 
-Further open items (persistence spike, chat streaming, per-tab ErrorBoundary, production-env build check,
+Open items (persistence spike, chat streaming, per-tab ErrorBoundary, production-env build check,
 first-frame theme flash, design-system findings, victory-native 43 upgrade) are listed in `docs/superpowers/backlog/`. The backlog note `2026-10-25-auth-session-store.md` is out of date: auth is done.
 
 Accepted without action (owner decision): `vi` stays as the second locale; pnpm 12.14.0 support on EAS build images stays

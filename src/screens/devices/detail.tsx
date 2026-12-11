@@ -159,13 +159,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
   const myForecast = forecastData?.devices.find((item) => item.deviceId === device.id) ?? null;
   const firstAdvice = myForecast?.advice[0];
 
-  const hasPrice = bill.isSuccess && devices.isSuccess;
-  const rate = hasPrice
-    ? pricePerKwh(
-        devices.data.map((item) => item.periodKwh),
-        bill.data?.amountTotal,
-      )
-    : null;
+  const rate = bill.isSuccess ? pricePerKwh(bill.data) : null;
   const periodMoney = rate !== null ? formatMoneyShort(device.periodKwh * rate, locale) : null;
   const periodKwhText = t('devices.stats.kwh', {
     kwh: formatNumber(device.periodKwh, locale, { maximumFractionDigits: 1 }),

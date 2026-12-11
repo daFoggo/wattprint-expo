@@ -69,9 +69,9 @@ const sampleHome: Home = {
 };
 
 const sampleMembers: Member[] = [
-  { id: 'u1', name: 'Trần Đình', role: 'owner', detail: 'hourly' },
-  { id: 'u2', name: 'Nguyễn Mai', role: 'member', detail: 'hourly' },
-  { id: 'u3', name: 'Trần An', role: 'member', detail: 'hourly' },
+  { id: 'u1', name: 'Trần Đình', email: null, role: 'owner', detail: 'hourly' },
+  { id: 'u2', name: 'Nguyễn Mai', email: null, role: 'member', detail: 'hourly' },
+  { id: 'u3', name: 'Trần An', email: null, role: 'member', detail: 'hourly' },
 ];
 
 function renderSettings(client?: QueryClient) {

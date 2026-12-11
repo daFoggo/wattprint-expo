@@ -77,14 +77,11 @@ export function roomSpending(devices: readonly RoomDevice[]): {
 
 export function buildRoomSpending(
   devices: readonly Omit<RoomDevice, 'monthAmount' | 'forecastRemaining'>[],
-  amountTotal: number | undefined,
+  bill: { amountTotal: number; kwh: number } | undefined,
   forecasts: readonly { deviceId: string; amount: number }[],
 ) {
   const forecastById = new Map(forecasts.map(({ deviceId, amount }) => [deviceId, amount]));
-  const price = pricePerKwh(
-    devices.map((device) => device.monthKwh),
-    amountTotal,
-  );
+  const price = pricePerKwh(bill);
   const { data: categories, byRoom } = roomSpending(
     devices.map((device) => ({
       ...device,

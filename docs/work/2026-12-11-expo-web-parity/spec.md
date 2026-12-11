@@ -37,36 +37,38 @@ Intent: `intent.md`. Plan: `plan.md`. Nguồn: code của web `49a211e`, FastAPI
 ## 4. Bảng parity
 
 Trạng thái: **xong** (API thật, có màn), **một phần**, **chưa**. Cột GĐ là giai đoạn trong `plan.md`.
+Soát lại với web ngày 2026-12-11 (GĐ 8): mọi endpoint và server action web gọi đều có trên app; cột App phản ánh lúc đó.
+
 
 | Miền | Khả năng của web | App | GĐ |
 | --- | --- | --- | --- |
 | Tài khoản | Đăng nhập, Google, khách demo, đăng xuất, trang Keycloak, xoá tài khoản | xong | |
 | Hộ | Mã mời, hồ sơ nhà, tỉnh, thành viên, mức dữ liệu, gỡ, rời, nhà demo | xong | |
-| Hộ | Tìm thành viên | chưa | 8 |
-| Hộ | Lỗi tham gia dở dang (`energy_unavailable`, `energy_timeout`) | chưa | 8 |
+| Hộ | Tìm thành viên | xong | 8 |
+| Hộ | Lỗi tham gia dở dang (`energy_unavailable`, `energy_timeout`) | xong | 8 |
 | Riêng tư | Đồng ý Wappi, mức AI, nhật ký gửi ra, dữ liệu đang giữ, xoá lịch sử, xuất JSON, cách AI dùng dữ liệu | xong | |
-| Riêng tư | Xoá toàn bộ hội thoại | chưa | 6 |
+| Riêng tư | Xoá toàn bộ hội thoại | xong | 6 |
 | Thông báo | Đồng ý email, 3 công tắc tự cảnh báo | xong | |
 | Tổng quan | Hoá đơn tạm tính, bậc giá | xong | |
-| Tổng quan | Mức thường ngày (`GET /expected?from&to`), cơ cấu thiết bị, đang bật | một phần | 5 |
-| Tổng quan | 5 cảnh báo gần nhất, dòng thời gian hoạt động, thời tiết | chưa | 5 |
-| Tiền | Hoá đơn kỳ này, bậc, VAT | chưa (API đã nối) | 1 |
-| Tiền | Dự báo cuối kỳ: khoảng, độ tin cậy, lý do thay đổi | chưa | 1 |
-| Tiền | Các kỳ trước | chưa (API đã nối) | 1 |
-| Tiền | Dự báo theo thiết bị | chưa | 1 |
-| Thiết bị | Danh sách | chưa (API đã nối) | 2 |
-| Thiết bị | Chi tiết: số liệu, theo ngày, lượt chạy, công suất 24 h, dự báo 7 ngày | chưa | 2 |
-| Thiết bị | Bất thường và phản hồi, hẹn cảnh báo theo thiết bị | chưa | 3 |
-| Cảnh báo | Danh sách phân trang, đánh dấu đã xem, phản hồi | chưa | 3 |
-| Cảnh báo | Thêm cảnh báo theo mẫu, danh sách theo dõi, huỷ | chưa | 3 |
-| Thống kê | Công suất theo khoảng, dự báo, theo phòng, theo ngày, tuần, kỳ | chưa | 4 |
-| Thống kê | So hộ tương tự, điện chờ | chưa | 4 |
-| Kế hoạch | Tạo (1–3 việc, ngày bắt đầu), đang chạy, dừng, lịch sử, chi tiết | chưa | 5 |
-| Wappi | Giao diện hội thoại, lịch sử, tìm, đổi tên, ghim, xoá, đánh giá | một phần (mock) | 6 |
-| Wappi | Chat thật qua SSE, các bước, widget, nguồn, đồng ý, chặn thông tin cá nhân | chưa | 6 |
-| Wappi | Danh sách dữ liệu đã gửi ra ngoài dưới mỗi câu trả lời | chưa | 6 |
-| Wappi | Widget theo dõi trong hội thoại cũ báo đã kết thúc (`GET /insights/watches`) | chưa | 6 |
-| Wappi | Đọc câu trả lời, ghi âm thành chữ, đọc trực tiếp, rảnh tay | chưa | 7 |
+| Tổng quan | Mức thường ngày (`GET /expected?from&to`), cơ cấu thiết bị, đang bật | xong | 5 |
+| Tổng quan | 5 cảnh báo gần nhất, dòng thời gian hoạt động, thời tiết | xong | 5 |
+| Tiền | Hoá đơn kỳ này, bậc, VAT | xong | 1 |
+| Tiền | Dự báo cuối kỳ: khoảng, độ tin cậy, lý do thay đổi | xong | 1 |
+| Tiền | Các kỳ trước | xong | 1 |
+| Tiền | Dự báo theo thiết bị | xong | 1 |
+| Thiết bị | Danh sách | xong | 2 |
+| Thiết bị | Chi tiết: số liệu, theo ngày, lượt chạy, công suất 24 h, dự báo 7 ngày | xong | 2 |
+| Thiết bị | Bất thường và phản hồi, hẹn cảnh báo theo thiết bị | xong | 3 |
+| Cảnh báo | Danh sách phân trang, đánh dấu đã xem, phản hồi | xong | 3 |
+| Cảnh báo | Thêm cảnh báo theo mẫu, danh sách theo dõi, huỷ | xong | 3 |
+| Thống kê | Công suất theo khoảng, dự báo, theo phòng, theo ngày, tuần, kỳ | xong | 4 |
+| Thống kê | So hộ tương tự, điện chờ | xong | 4 |
+| Kế hoạch | Tạo (1–3 việc, ngày bắt đầu), đang chạy, dừng, lịch sử, chi tiết | xong | 5 |
+| Wappi | Giao diện hội thoại, lịch sử, tìm, đổi tên, ghim, xoá, đánh giá | xong | 6 |
+| Wappi | Chat thật qua SSE, các bước, widget, nguồn, đồng ý, chặn thông tin cá nhân | xong | 6 |
+| Wappi | Danh sách dữ liệu đã gửi ra ngoài dưới mỗi câu trả lời | xong | 6 |
+| Wappi | Widget theo dõi trong hội thoại cũ báo đã kết thúc (`GET /insights/watches`) | xong | 6 |
+| Wappi | Đọc câu trả lời, ghi âm thành chữ, đọc trực tiếp, rảnh tay | xong | 7 |
 
 ## 4b. Khác web: thông báo trên điện thoại
 

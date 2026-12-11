@@ -11,9 +11,6 @@
     "notifications": "Thông báo",
     "notificationsUnread": "Thông báo, có tin chưa đọc"
   },
-  "comingSoon": {
-    "title": "Sắp có"
-  },
   "errors": {
     "title": "Đã xảy ra lỗi",
     "retry": "Thử lại",

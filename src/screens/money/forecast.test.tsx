@@ -10,7 +10,7 @@ import type {
   PastBill,
   RunningBill,
 } from '@/features/billing/schemas';
-import { home } from '@/features/household/mock-data';
+import { home } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
 import type { DailyStatsData } from '@/features/stats/api';
 import { buildDailySeries } from '@/features/stats/days';

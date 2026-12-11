@@ -24,12 +24,13 @@ import {
   usualDeltaQuery,
   yesterdayQuery,
 } from '@/features/energy/queries';
+import { isHomeStillLoading } from '@/features/household/home-loading';
 import { homeQuery } from '@/features/household/queries';
 import { saving } from '@/features/plan/math';
 import { weatherQuery } from '@/features/weather/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
-import { ApiError, errorCode, errorMessage } from '@/lib/errors';
+import { ApiError, errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, vnDayKey } from '@/lib/format';
 import { AppHeader } from '@/screens/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
@@ -73,11 +74,7 @@ function NowContent() {
   const rawError = queries.find(
     (query) => query.isError && !(query === usual && usualUnavailable),
   )?.error;
-  const loadingHome = queries.some(
-    (query) =>
-      query !== usual &&
-      ['energy_unavailable', 'energy_timeout'].includes(errorCode(query.error) ?? ''),
-  );
+  const loadingHome = queries.some((query) => query !== usual && isHomeStillLoading(query.error));
   const blocking = core.find((query) => query.data === undefined && query.isError);
   const dayData = daily ? yesterday.data : overview.data?.todayKwh;
   const usage = dayData ?? (daily ? null : bill.data?.todayKwh || null);
@@ -86,7 +83,6 @@ function NowContent() {
   const canShowMeasurements = hasUsableData || (!daily && overview.data?.watts != null);
   const reportedUsage = usage ?? 0;
 
-  if (home.data === null) return <EmptyState title={t('comingSoon.title')} />;
   if (blocking && !canShowMeasurements && !loadingHome) {
     return <ErrorState error={blocking.error} onRetry={refresh.onRefresh} />;
   }

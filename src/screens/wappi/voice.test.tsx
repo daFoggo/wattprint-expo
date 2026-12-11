@@ -8,7 +8,7 @@ import type { ComponentType } from 'react';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { conversationsQuery } from '@/features/copilot/queries';
-import { home } from '@/features/household/mock-data';
+import { home } from '@/features/household/fixtures';
 import { homeQuery } from '@/features/household/queries';
 import { consentsQuery } from '@/features/privacy/queries';
 import { i18n } from '@/i18n';

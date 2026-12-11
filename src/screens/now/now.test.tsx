@@ -7,7 +7,7 @@ import { alertsKeys } from '@/features/alerts/queries';
 import type { Alert } from '@/features/alerts/schemas';
 import { billingKeys } from '@/features/billing/queries';
 import type { RunningBill } from '@/features/billing/schemas';
-import { dailyDevices, devices } from '@/features/devices/mock-data';
+import { dailyDevices, devices } from '@/features/devices/fixtures';
 import { devicesKeys } from '@/features/devices/queries';
 import {
   activityQuery,
@@ -15,7 +15,7 @@ import {
   usualDeltaQuery,
   yesterdayQuery,
 } from '@/features/energy/queries';
-import { dailyHome, home, viewerHome } from '@/features/household/mock-data';
+import { dailyHome, home, viewerHome } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
 import { profileKeys } from '@/features/profile/queries';
 import { weatherQuery } from '@/features/weather/queries';

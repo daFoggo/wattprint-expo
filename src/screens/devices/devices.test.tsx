@@ -7,7 +7,7 @@ import { billingKeys } from '@/features/billing/queries';
 import type { DeviceForecasts } from '@/features/billing/schemas';
 import { devicesKeys } from '@/features/devices/queries';
 import type { Device, DeviceDetail } from '@/features/devices/schemas';
-import { dailyHome, home } from '@/features/household/mock-data';
+import { dailyHome, home } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
@@ -177,13 +177,13 @@ describe('DevicesScreen (5.10)', () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
     client.setQueryData(devicesKeys.list, sampleDevices);
-    client.setQueryData(billingKeys.current, { amountTotal: 780_000 });
+    client.setQueryData(billingKeys.current, { amountTotal: 780_000, kwh: 260 });
 
     await wrap(<DevicesScreen />, client);
     expect(screen.getByText('300k đ')).toBeTruthy();
 
     await act(() => {
-      client.setQueryData(billingKeys.current, { amountTotal: 1_560_000 });
+      client.setQueryData(billingKeys.current, { amountTotal: 1_560_000, kwh: 260 });
     });
     expect(await screen.findByText('600k đ')).toBeTruthy();
   });
@@ -192,7 +192,7 @@ describe('DevicesScreen (5.10)', () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
     client.setQueryData(devicesKeys.list, sampleDevices);
-    client.setQueryData(billingKeys.current, { amountTotal: 780_000 });
+    client.setQueryData(billingKeys.current, { amountTotal: 780_000, kwh: 260 });
 
     await wrap(<DevicesScreen />, client);
 
@@ -233,7 +233,7 @@ describe('DevicesScreen (5.10)', () => {
       devicesKeys.list,
       sampleDevices.map((device) => ({ ...device, on: null, watts: null })),
     );
-    client.setQueryData(billingKeys.current, { amountTotal: 780_000 });
+    client.setQueryData(billingKeys.current, { amountTotal: 780_000, kwh: 260 });
 
     await wrap(<DevicesScreen />, client);
 
@@ -288,7 +288,7 @@ describe('DeviceDetailScreen (5.11)', () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
     client.setQueryData(devicesKeys.list, sampleDevices);
-    client.setQueryData(billingKeys.current, { amountTotal: 780_000 });
+    client.setQueryData(billingKeys.current, { amountTotal: 780_000, kwh: 260 });
     client.setQueryData(devicesKeys.detail('ac-id'), sampleDetail);
     client.setQueryData(billingKeys.deviceForecasts, {
       status: 'available',
@@ -321,7 +321,7 @@ describe('DeviceDetailScreen (5.11)', () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
     client.setQueryData(devicesKeys.list, sampleDevices);
-    client.setQueryData(billingKeys.current, { amountTotal: 780_000 });
+    client.setQueryData(billingKeys.current, { amountTotal: 780_000, kwh: 260 });
     client.setQueryData(billingKeys.deviceForecasts, {
       status: 'unavailable',
       reason: 'forecast_unavailable',
@@ -341,7 +341,7 @@ describe('DeviceDetailScreen (5.11)', () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, dailyHome);
     client.setQueryData(devicesKeys.list, sampleDevices);
-    client.setQueryData(billingKeys.current, { amountTotal: 780_000 });
+    client.setQueryData(billingKeys.current, { amountTotal: 780_000, kwh: 260 });
     client.setQueryData(devicesKeys.detail('ac-id'), {
       ...sampleDetail,
       on: null,
@@ -421,7 +421,7 @@ describe('DeviceDetailScreen (5.11)', () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
     client.setQueryData(devicesKeys.list, sampleDevices);
-    client.setQueryData(billingKeys.current, { amountTotal: 780_000 });
+    client.setQueryData(billingKeys.current, { amountTotal: 780_000, kwh: 260 });
     client.setQueryData(devicesKeys.detail('ac-id'), sampleDetail);
     client.setQueryData(billingKeys.deviceForecasts, {
       status: 'available',

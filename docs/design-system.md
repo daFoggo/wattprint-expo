@@ -251,16 +251,9 @@ Placeholder, cursor and selection colours come from `*ClassName` bindings alread
 ### Headers and tab bar
 
 The signed-in Stack hides native headers (`<Stack screenOptions={{ headerShown: false }}>`, verified:
-`src/app/(app)/_layout.tsx`). Tab screens can render their scroll content in
-`CollapsingScrollView` (`src/components/collapsing-scroll-view.tsx`), the Sense pattern: a large title (`ScreenHeader`,
-`src/components/screen-header.tsx`: `text-3xl` bold, optional subtitle and action) at the top of the content that scrolls away,
-and a flat compact bar (`bg-background`, no blur, border or shadow) with the centred title that fades in between 16 and 48 dp of
-scroll. The bar is hidden from TalkBack so the title is announced once, by the large header. The scroll offset is written to a
-Reanimated shared value from the JS `onScroll` event (`scrollY.set(...)`; the React Compiler lint forbids `.value =` in a
-handler), which is enough for a fade; use `useAnimatedScrollHandler` if a heavier effect is added. `ScreenHeader` adds the
-safe area top inset itself (`useSafeAreaInsets`), because the native header no longer clears the status bar. The native large
-title is iOS only (verified: `headerLargeTitleEnabled` is marked `@platform ios` in
-`node_modules/expo-router/build/react-navigation/native-stack/types.d.ts`), so Android needs this component. Jest has a
+`src/app/(app)/_layout.tsx`). Tab screens start with `AppHeader` (`src/screens/app-header/index.tsx`: home switcher,
+bell, avatar, on `bg-background`, no blur, border or shadow); `ScreenHeader` (`src/components/screen-header.tsx`) is the
+large title for screens without the home switcher. The native large title is iOS only, so Android draws its own. Jest has a
 global Reanimated mock in `jest.setup.ts` (the official mock does not load without the native worklets runtime).
 `DetailHeader` (`src/components/detail-header.tsx`) is the same idea for a detail screen: a `RoundIconButton`
 (`src/components/round-icon-button.tsx`, 48 dp, `bg-card`, no border or shadow) for back, an optional centred title and a
@@ -350,7 +343,7 @@ the call site. Do not rely on content height for the target.
 
 Provide an `accessibilityLabel` summary on the chart container and render axis labels as React Native `Text` outside
 the Skia canvas so they follow the font scale (opinion). Token colours are read via `useCSSVariable` and converted by
-`toCssColor` (verified: `src/components/line-chart.tsx`, `src/features/energy/hooks/use-chart-bar-color.ts`).
+`toCssColor` (verified: `src/components/line-chart.tsx`, `src/screens/now/device-mix.tsx`).
 
 ### Shared design components
 
@@ -389,8 +382,7 @@ A control that has a design-system part (segmented, switch, choice, list row, sh
 ## 7. Motion
 
 - Reanimated 4.7.1 is installed and used in the gluestack Modal (`FadeIn`/`FadeOut` backdrop, `ZoomIn`/`FadeOut`
-  content, 200 ms) (verified: `modal/index.tsx`), and in `CollapsingScrollView` for the small title fade
-  (verified: `src/components/collapsing-scroll-view.tsx`).
+  content, 200 ms) (verified: `modal/index.tsx`).
 - Reanimated animations default to `ReduceMotion.System`; with reduced motion on, `withTiming`/`withSpring` jump to the
   end value, and entering/keyframe/layout animations jump to their end state while exiting ones are skipped. For
   layout animations the page says to set it per animation (for example `BounceIn.reduceMotion(ReduceMotion.System)`).
@@ -428,7 +420,7 @@ A control that has a design-system part (segmented, switch, choice, list row, sh
       `scripts/contrast.test.ts` green; table in section 2 updated.
 - [ ] A custom bordered control uses `border-input`, never `border-border`; green text and Button fills use `primary-strong`.
 - [ ] Every pressable is at least 48 dp tall and wide, including inputs and icon buttons (or the gap is recorded).
-- [ ] A tab screen that hides the native header uses `CollapsingScrollView` (or `ScreenHeader` for a non-scrolling screen); a scrolling tab screen ends with `useTabBarInset()`; tab bar colours come from tokens.
+- [ ] A tab screen starts with `AppHeader`; a scrolling tab screen ends with `useTabBarInset()`; tab bar colours come from tokens.
 - [ ] Titles have `accessibilityRole="header"`; icon-only controls have a label; status text has a live region.
 - [ ] Text uses a type role from section 3; no fixed heights on text containers.
 - [ ] Looked at light and dark on the phone (see AGENTS.md "Device verification").

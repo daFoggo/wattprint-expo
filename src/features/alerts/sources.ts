@@ -1,11 +1,6 @@
 import { VN_TIMEZONE } from '@/lib/format';
 type ThresholdLineDatum = { key: string; value: number; label: string; tick: string };
 
-/** VND per kWh of the running cycle, VAT included; null before there is a bill to price by. */
-export function avgPrice(bill: { kwh: number; amount_total: number } | null): number | null {
-  return bill && bill.kwh > 0 ? bill.amount_total / bill.kwh : null;
-}
-
 /** A money threshold as the kWh it stands for, to a tenth (the alert is stored in kWh). */
 export function toKwh(vnd: number, price: number): number {
   return Math.round((vnd / price) * 10) / 10;

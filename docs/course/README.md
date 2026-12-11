@@ -84,11 +84,11 @@ Trong 11 thư mục dưới `src/features`, các miền đã nối API thật g�
 - `devices`: danh sách, chi tiết, lượt chạy và dự báo 7 ngày (`src/features/devices/api.ts`).
 - `stats`: công suất, điện theo ngày, so với hộ khác (`src/features/stats/api.ts`).
 
-Các miền còn dùng dữ liệu giả qua `mockResponse` (`src/lib/mock.ts`) gồm:
+- `alerts`: hộp thư cảnh báo, đánh dấu đã xem, phản hồi và theo dõi (`src/features/alerts/api.ts`).
+- `plan`: kế hoạch tiết kiệm, cơ sở tính, lịch sử (`src/features/plan/api.ts`).
+- `copilot`: hội thoại Wappi qua luồng SSE (`src/features/copilot/api.ts`).
 
-- `alerts`: chưa có màn hộp thư cảnh báo (`src/features/alerts/queries.ts:10-16`).
-- `plan`: màn Đang dùng đọc gợi ý tiết kiệm và mục tiêu tiền, khác cấu trúc `actions` và `days` hiện có ở backend (`src/features/plan/queries.ts:15-40`).
-- `copilot`: chat thật dùng luồng SSE, cần bộ đọc stream riêng nên chưa nối (`src/features/copilot/queries.ts:13-20`).
+Không còn miền nào dùng dữ liệu giả; fixture chỉ dùng trong test (`src/features/devices/fixtures.ts`).
 
 ## Kiểm tra tự động
 

@@ -15,7 +15,7 @@ import {
 import { householdKeys } from '@/features/household/queries';
 import type { Home, Member } from '@/features/household/schemas';
 import { fetchMe } from '@/features/profile/api';
-import '@/i18n';
+import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 import { useAuthStore } from '@/stores/auth-store';
 import { useSnackbarStore } from '@/stores/snackbar-store';
@@ -65,9 +65,9 @@ const memberHome: Home = {
 };
 
 const membersList: Member[] = [
-  { id: 'u1', name: 'Trần Đình', role: 'owner', detail: 'hourly' },
-  { id: 'u2', name: 'Nguyễn Mai', role: 'member', detail: 'hourly' },
-  { id: 'u3', name: 'Trần An', role: 'member', detail: 'daily' },
+  { id: 'u1', name: 'Trần Đình', email: null, role: 'owner', detail: 'hourly' },
+  { id: 'u2', name: 'Nguyễn Mai', email: null, role: 'member', detail: 'hourly' },
+  { id: 'u3', name: 'Trần An', email: null, role: 'member', detail: 'daily' },
 ];
 
 async function renderScreen(client?: QueryClient) {
@@ -293,4 +293,32 @@ test('demo home keeps header, hides invite and members, and shows read-only bann
   expect(screen.queryByRole('button', { name: /Create invite code|Tạo mã mời/i })).toBeNull();
   expect(screen.queryByRole('button', { name: /Leave home|Rời nhà/i })).toBeNull();
   expect(fetchMembersMock).not.toHaveBeenCalled();
+});
+
+test('a large household gets a member search by name or email', async () => {
+  fetchCurrentHomeMock.mockResolvedValue(ownerHome);
+  fetchMembersMock.mockResolvedValue([
+    ...membersList,
+    ...Array.from({ length: 6 }, (_, i) => ({
+      id: `x${i}`,
+      name: `Khách ${i}`,
+      email: i === 0 ? 'lan@example.test' : null,
+      role: 'member' as const,
+      detail: 'daily' as const,
+    })),
+  ]);
+  await renderScreen();
+  const search = await screen.findByLabelText(i18n.t('home.membersSearch'));
+  await fireEvent.changeText(search, 'LAN@');
+  expect(await screen.findByText('Khách 0')).toBeOnTheScreen();
+  expect(screen.queryByText('Nguyễn Mai')).toBeNull();
+  await fireEvent.changeText(search, 'zzz');
+  expect(await screen.findByText(i18n.t('home.membersSearchEmpty'))).toBeOnTheScreen();
+});
+
+test('a small household has no member search', async () => {
+  fetchCurrentHomeMock.mockResolvedValue(ownerHome);
+  await renderScreen();
+  expect(await screen.findByText('Nguyễn Mai')).toBeOnTheScreen();
+  expect(screen.queryByLabelText(i18n.t('home.membersSearch'))).toBeNull();
 });

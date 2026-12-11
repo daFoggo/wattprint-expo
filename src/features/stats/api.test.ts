@@ -203,16 +203,17 @@ describe('room spending', () => {
     );
 
     const devices = await fetchRoomDevices();
-    const data = buildRoomSpending(devices, 600_000, [
+    // 300 kWh in the cycle, 200 of them explained by devices: the rooms share 2.000 đ/kWh, not the whole bill.
+    const data = buildRoomSpending(devices, { amountTotal: 600_000, kwh: 300 }, [
       { deviceId: 'd1', amount: 120_000 },
       { deviceId: 'd2', amount: 30_000 },
     ]);
     expect(request.mock.calls.map(([path]) => path)).toEqual(['/energy/devices']);
     expect(data.byRoom).toBe(true);
-    expect(data.totalAmount).toBe(600_000);
+    expect(data.totalAmount).toBe(400_000);
     expect(data.categories.map((c) => [c.label, c.value, c.forecastRemaining])).toEqual([
-      ['Bedroom', 450_000, 150_000],
-      ['Kitchen', 150_000, null],
+      ['Bedroom', 300_000, 150_000],
+      ['Kitchen', 100_000, null],
     ]);
   });
 

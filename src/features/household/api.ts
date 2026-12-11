@@ -82,6 +82,7 @@ export async function fetchMembers(signal?: AbortSignal): Promise<Member[]> {
   return rows.map((row) => ({
     id: row.user_id,
     name: row.name ?? row.email ?? '',
+    email: row.email ?? null,
     role: row.role,
     detail: toDetail(row.detail),
   }));

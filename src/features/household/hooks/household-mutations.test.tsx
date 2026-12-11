@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import { acceptInvite, viewDemoHome } from '@/features/household/api';
 import { householdKeys } from '@/features/household/queries';
+import { ApiError } from '@/lib/errors';
 import type { Home } from '@/features/household/schemas';
 
 import { useAcceptInvite } from './use-accept-invite';
@@ -43,6 +44,28 @@ function createWrapper() {
 beforeEach(() => jest.clearAllMocks());
 
 describe('useAcceptInvite', () => {
+  it.each(['energy_unavailable', 'energy_timeout'])(
+    'treats %s as joined: the home is read again instead of showing an error',
+    async (code) => {
+      mockAccept.mockRejectedValue(new ApiError(503, 'later', { code }));
+      const { client, wrapper } = createWrapper();
+      client.setQueryData(householdKeys.home, null);
+      const { result } = await renderHook(() => useAcceptInvite(), { wrapper });
+
+      await act(() => result.current.mutateAsync('ABC123'));
+
+      // No longer "no home": the app opens and the home screen says its numbers are still loading.
+      expect(client.getQueryData(householdKeys.home)).toBeUndefined();
+    },
+  );
+
+  it('still reports a real refusal', async () => {
+    mockAccept.mockRejectedValue(new ApiError(404, 'no', { code: 'invite_invalid' }));
+    const { wrapper } = createWrapper();
+    const { result } = await renderHook(() => useAcceptInvite(), { wrapper });
+    await expect(result.current.mutateAsync('BAD')).rejects.toBeInstanceOf(ApiError);
+  });
+
   it('accepts an invite and updates the cached home query', async () => {
     mockAccept.mockResolvedValue(sampleHome);
     const { client, wrapper } = createWrapper();
