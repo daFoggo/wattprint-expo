@@ -20,7 +20,7 @@ Backend: external FastAPI (no Expo `+api` routes). Every feature calls it throug
   `src/lib/auth-service.test.ts`, `src/lib/session.test.ts`). The token calls use form bodies outside `createApiClient` (they are
   the auth calls themselves). Sign-in sends `kc_idp_hint=google` only from the Google button (the email button shows Keycloak's
   own page: sign-in, register, reset, verify) and always `ui_locales` = the app language (verified:
-  `src/lib/auth-client.test.ts`). A 409 with `code: account_deleting` has its own message
+  `src/lib/auth-client.test.ts`). Native account settings (`src/features/profile`) use the account service routes directly with `X-Step-Up` (or a fresh browser re-sign-in via `authService.reauthenticate` for TOTP users), keeping only 2FA setup (`CONFIGURE_TOTP`) and Google linking (`idp_link:google`) on `kc_action`; forgot password calls `POST /users/password-reset` with `auth: false`. A 409 with `code: account_deleting` has its own message
   (`src/features/auth/auth-error.ts`). FastAPI errors use `{detail}`; Keycloak's `{error, error_description}` is mapped to `ApiError`.
 - Errors (`src/lib/errors.ts`): `ApiError` (FastAPI `{detail}` string or 422 list), `NetworkError`, `ContractError` (never retried). Throw; never return fallback data. `isRetryable` = network or 5xx.
 - One `<feature>/api.ts` calls the client and parses; `<feature>/queries.ts` holds the key factory and `queryOptions`; the key contains every variable `queryFn` uses.
