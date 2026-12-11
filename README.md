@@ -280,6 +280,13 @@ for `android.package` and `ios.bundleIdentifier`; `app.config.ts` appends a suff
 | preview       | `com.dafoggo.wattprint.preview` | `Wattprint (preview)`     |
 | production    | `com.dafoggo.wattprint`         | `Wattprint`               |
 
+`google-services.json` (FCM) is gitignored, so EAS cloud builds do not receive it. Upload it once per environment as a
+file variable; `app.config.ts` reads its path from `GOOGLE_SERVICES_JSON` and falls back to the local file:
+`eas env:create --environment preview --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --visibility sensitive`
+(repeat with `--environment production`). Without it the build succeeds but push notifications are off.
+Testers' Android build: `eas build -p android --profile preview` gives an installable `.apk` (internal distribution) with
+a download link and QR code.
+
 Local `pnpm android` runs with the default env (`development`), so the local debug app is
 `com.dafoggo.wattprint.dev` (use it in `adb shell pm list packages`, `am force-stop`, `monkey -p`). Each has its own URL
 scheme (`wattprint-dev`, `wattprint-preview`, `wattprint`), so Keycloak's redirect opens the build that asked. The `extra.eas.projectId` (`b6012f6d-0fc1-4b6d-ad59-5451b11a3f70`) was added by hand to `app.json` before login (the

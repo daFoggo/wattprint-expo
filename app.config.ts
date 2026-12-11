@@ -24,8 +24,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     android: {
       ...config.android,
       package: applicationId(config.android?.package, appEnv),
-      ...(fs.existsSync(join(__dirname, 'google-services.json')) && {
-        googleServicesFile: './google-services.json',
+      // gitignored, so EAS cloud builds get it from the file env var GOOGLE_SERVICES_JSON (README, EAS and identifiers).
+      ...((process.env.GOOGLE_SERVICES_JSON ||
+        fs.existsSync(join(__dirname, 'google-services.json'))) && {
+        googleServicesFile: process.env.GOOGLE_SERVICES_JSON || './google-services.json',
       }),
     },
   };

@@ -45,4 +45,15 @@ describe('app.config.ts', () => {
     const cfg = makeConfig({ config: appJson.expo });
     expect(cfg.android.googleServicesFile).toBe('./google-services.json');
   });
+
+  it('uses the EAS file env var GOOGLE_SERVICES_JSON when the gitignored file is not uploaded', () => {
+    jest.spyOn(fs, 'existsSync').mockReturnValue(false);
+    process.env.GOOGLE_SERVICES_JSON = '/home/expo/workingdir/google-services.json';
+    try {
+      const cfg = makeConfig({ config: appJson.expo });
+      expect(cfg.android.googleServicesFile).toBe('/home/expo/workingdir/google-services.json');
+    } finally {
+      delete process.env.GOOGLE_SERVICES_JSON;
+    }
+  });
 });
