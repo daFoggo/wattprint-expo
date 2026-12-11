@@ -58,7 +58,9 @@ export default function AccountScreen() {
   const [nameOpen, setNameOpen] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
+  // The action stays set while the dialog fades out, so its copy does not flip to the other action.
   const [confirmAction, setConfirmAction] = useState<'totp_off' | 'unlink_google' | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [stepUpPurpose, setStepUpPurpose] = useState<StepUpPurpose | null>(null);
   const [deleteStepUpToken, setDeleteStepUpToken] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -176,7 +178,7 @@ export default function AccountScreen() {
 
   const handleConfirmSecurityAction = () => {
     const action = confirmAction;
-    setConfirmAction(null);
+    setConfirmOpen(false);
     if (action === 'totp_off') {
       void runDisableTotp();
     } else if (action === 'unlink_google') {
@@ -214,6 +216,10 @@ export default function AccountScreen() {
             error={account.error}
             onRetry={() => void account.refetch()}
           />
+        ) : !guest && !account.data && account.fetchStatus === 'paused' ? (
+          <OfflineState className="flex-none" />
+        ) : !guest && !account.data ? (
+          <LoadingState className="flex-none p-2" />
         ) : null}
 
         <Card>
@@ -292,6 +298,7 @@ export default function AccountScreen() {
                 : () => {
                     if (totpEnabled) {
                       setConfirmAction('totp_off');
+                      setConfirmOpen(true);
                     } else {
                       void handleAccountAction('CONFIGURE_TOTP');
                     }
@@ -317,6 +324,7 @@ export default function AccountScreen() {
                 : () => {
                     if (googleLinked) {
                       setConfirmAction('unlink_google');
+                      setConfirmOpen(true);
                     } else {
                       void handleAccountAction('idp_link:google');
                     }
@@ -430,7 +438,7 @@ export default function AccountScreen() {
       </Actionsheet>
 
       <ConfirmDialog
-        open={confirmAction !== null}
+        open={confirmOpen}
         title={
           confirmAction === 'totp_off'
             ? t('account.twoFactorOff.dialogTitle')
@@ -453,7 +461,7 @@ export default function AccountScreen() {
         }
         tone="danger"
         onConfirm={handleConfirmSecurityAction}
-        onCancel={() => setConfirmAction(null)}
+        onCancel={() => setConfirmOpen(false)}
       />
 
       <ConfirmDialog

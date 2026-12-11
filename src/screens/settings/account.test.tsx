@@ -19,6 +19,7 @@ import {
   unlinkGoogle,
   verifyStepUp,
 } from '@/features/profile/api';
+import { profileKeys } from '@/features/profile/queries';
 import type { Account, Me } from '@/features/profile/schemas';
 import { i18n } from '@/i18n';
 import { ApiError, NetworkError } from '@/lib/errors';
@@ -85,13 +86,14 @@ const sampleAccount: Account = {
 const runAccountActionMock = jest.fn();
 const reauthenticateMock = jest.fn();
 
-function renderAccount() {
+function renderAccount(opts: { primeMe?: Me } = {}) {
   const client = new QueryClient({
     defaultOptions: {
       queries: { retry: false, gcTime: Infinity },
       mutations: { retry: false, gcTime: Infinity },
     },
   });
+  if (opts.primeMe) client.setQueryData(profileKeys.me, opts.primeMe);
   return render(
     <QueryClientProvider client={client}>
       <GluestackUIProvider>
@@ -372,6 +374,21 @@ describe('AccountScreen', () => {
     await fireEvent.press(languageRow);
     await fireEvent.press(await screen.findByRole('radio', { name: 'English' }));
     expect(usePreferencesStore.getState().language).toBe('en');
+  });
+
+  it('shows an inline OfflineState when account is paused offline while rendering me.data', async () => {
+    onlineManager.setOnline(false);
+
+    await renderAccount({ primeMe: sampleMe });
+
+    expect(await screen.findByText('Bạn đang ngoại tuyến')).toBeTruthy();
+    expect(screen.getAllByText('Trần Đình').length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole('button', { name: 'Mật khẩu' }).props.accessibilityState?.disabled,
+    ).toBe(true);
+    expect(
+      screen.getByRole('button', { name: /Ngôn ngữ/ }).props.accessibilityState?.disabled,
+    ).toBeFalsy();
   });
 
   it('a TOTP user sees the browser check, not a code', async () => {

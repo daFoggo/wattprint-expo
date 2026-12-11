@@ -17,7 +17,7 @@ import { useSessions } from '@/features/profile/hooks/use-account';
 import { useEndOtherSessions, useEndSession } from '@/features/profile/hooks/use-account-mutations';
 import type { AccountSession } from '@/features/profile/schemas';
 import { formatAccountError } from '@/features/profile/step-up-error';
-import { VN_TIMEZONE } from '@/lib/format';
+import { formatVnDayLabel } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { DevicesIcon } from './settings-icons';
@@ -26,14 +26,13 @@ function formatRelativeTime(iso: string, locale: string, now = Date.now()): stri
   const ms = Date.parse(iso);
   if (Number.isNaN(ms)) return iso;
   if (typeof Intl.RelativeTimeFormat !== 'function') {
-    return new Intl.DateTimeFormat(locale, {
+    return formatVnDayLabel(ms, locale, {
       day: 'numeric',
       month: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
-      timeZone: VN_TIMEZONE,
-    }).format(ms);
+    });
   }
   const diffSec = Math.round((ms - now) / 1000);
   const abs = Math.abs(diffSec);
