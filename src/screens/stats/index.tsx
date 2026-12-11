@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
@@ -13,12 +13,19 @@ import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
+import { PreviewState } from '@/components/states/preview-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { homeQuery } from '@/features/household/queries';
+import type { PowerSeriesData } from '@/features/stats/api';
 import { peerSummary } from '@/features/stats/cohort';
-import { backgroundLoad, buildDailyTrend, dayLabel } from '@/features/stats/days';
+import {
+  backgroundLoad,
+  buildDailyTrend,
+  dayLabel,
+  type DailyTrendData,
+} from '@/features/stats/days';
 import type { PowerPoint, PowerRange } from '@/features/stats/expected';
 import { cohortQuery, dailyStatsQuery, powerSeriesQuery } from '@/features/stats/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
@@ -28,6 +35,7 @@ import { formatNumber, formatVnDayLabel, VN_TIMEZONE } from '@/lib/format';
 import { AppHeader } from '@/screens/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
 
+import { SAMPLE_POWER_SERIES, SAMPLE_USAGE_TREND } from './sample';
 import { PeersIcon, RoomsIcon, StandbyIcon, UsageIcon } from './stats-icons';
 
 const RANGE_OPTIONS: readonly PowerRange[] = ['day', 'week', 'month', 'quarter'];
@@ -62,6 +70,117 @@ function formatSignedPercent(ratio: number, locale: string): string {
     maximumFractionDigits: 0,
   });
   return ratio > 0 ? `+${formatted}` : ratio < 0 ? `−${formatted}` : formatted;
+}
+
+type PowerChartCardProps = {
+  data: PowerSeriesData;
+  range: PowerRange;
+  locale: string;
+  status?: ReactNode;
+};
+
+function PowerChartCard({ data, range, locale, status }: PowerChartCardProps) {
+  const { t } = useTranslation();
+
+  return (
+    <Card>
+      <Text size="sm" className="text-muted-foreground">
+        {t(`stats.power.average.${range}`)}
+      </Text>
+      {status}
+      <View className="flex-row flex-wrap items-center gap-2">
+        <Text size="3xl" bold className="text-foreground tabular-nums">
+          {`${formatNumber(Math.round(data.averageWatts ?? 0), locale)} W`}
+        </Text>
+        {data.deltaVsUsual !== null ? (
+          <Badge variant={data.deltaVsUsual > 0 ? 'warning' : 'success'}>
+            <BadgeText>
+              {t('stats.power.vsUsual', {
+                pct: formatSignedPercent(data.deltaVsUsual, locale),
+              })}
+            </BadgeText>
+          </Badge>
+        ) : null}
+      </View>
+
+      <LineChart
+        series={data.points.map((p) => p.watts)}
+        comparison={data.usual ? { values: data.usual, style: 'dashed' } : undefined}
+        band={data.band ? { points: data.band, tone: 'neutral' } : undefined}
+        formatY={(v) => `${formatNumber(Math.round(v), locale)} W`}
+        xLabels={formatPowerXLabels(data.points, range, locale)}
+        highlightIndex={data.points.length - 1}
+        accessibilityLabel={t('stats.power.chartSummary', {
+          range: t(`stats.ranges.${range}`),
+          avg: formatNumber(Math.round(data.averageWatts ?? 0), locale),
+        })}
+      />
+
+      <View className="flex-row flex-wrap items-center gap-4">
+        <View className="flex-row items-center gap-1.5">
+          <View className="bg-primary h-1 w-3 rounded-full" />
+          <Text size="xs" className="text-muted-foreground">
+            {t(range === 'day' ? 'stats.power.today' : 'stats.power.usage')}
+          </Text>
+        </View>
+        {data.band || data.usual ? (
+          <View className="flex-row items-center gap-1.5">
+            <View className="bg-neutral h-2 w-3 rounded-sm opacity-40" />
+            <Text size="xs" className="text-muted-foreground">
+              {t('stats.power.usual')}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+
+      {data.coarsened && range === 'day' ? (
+        <Text size="xs" className="text-muted-foreground">
+          {t('stats.power.coarsened')}
+        </Text>
+      ) : null}
+    </Card>
+  );
+}
+
+type DailyPowerCardProps = {
+  trend: DailyTrendData;
+  locale: string;
+  status?: ReactNode;
+};
+
+function DailyPowerCard({ trend, locale, status }: DailyPowerCardProps) {
+  const { t } = useTranslation();
+
+  return (
+    <Card>
+      <Text size="sm" className="text-muted-foreground">
+        {t('stats.power.dailyAverage')}
+      </Text>
+      {status}
+      <Text size="3xl" bold className="text-foreground tabular-nums">
+        {`${formatNumber(trend.total / trend.days.length, locale, {
+          maximumFractionDigits: 1,
+        })} kWh`}
+      </Text>
+      <BarChart
+        bars={trend.days.map((d, index) => ({
+          key: d.date,
+          value: d.value,
+          current: index === trend.days.length - 1,
+          label:
+            index === 0 || index === trend.days.length - 1
+              ? dayLabel(d.date, locale, { day: 'numeric', month: 'numeric' })
+              : '',
+        }))}
+        accessibilityLabel={t('stats.power.dailyChartSummary', {
+          count: trend.days.length,
+          avg: formatNumber(trend.total / trend.days.length, locale, {
+            maximumFractionDigits: 1,
+          }),
+        })}
+      />
+    </Card>
+  );
 }
 
 function StatsContent() {
@@ -168,74 +287,44 @@ function StatsContent() {
             }))}
             onChange={setRange}
           />
-          <Card>
-            <Text size="sm" className="text-muted-foreground">
-              {t(`stats.power.average.${powerRange}`)}
-            </Text>
-            {renderPrimaryState()}
-            {power.data && power.data.points.length > 0 ? (
-              <>
-                <View className="flex-row flex-wrap items-center gap-2">
-                  <Text size="3xl" bold className="text-foreground tabular-nums">
-                    {`${formatNumber(Math.round(power.data.averageWatts ?? 0), locale)} W`}
-                  </Text>
-                  {power.data.deltaVsUsual !== null ? (
-                    <Badge variant={power.data.deltaVsUsual > 0 ? 'warning' : 'success'}>
-                      <BadgeText>
-                        {t('stats.power.vsUsual', {
-                          pct: formatSignedPercent(power.data.deltaVsUsual, locale),
-                        })}
-                      </BadgeText>
-                    </Badge>
-                  ) : null}
-                </View>
-
-                <LineChart
-                  series={power.data.points.map((p) => p.watts)}
-                  comparison={
-                    power.data.usual ? { values: power.data.usual, style: 'dashed' } : undefined
-                  }
-                  band={power.data.band ? { points: power.data.band, tone: 'neutral' } : undefined}
-                  formatY={(v) => `${formatNumber(Math.round(v), locale)} W`}
-                  xLabels={formatPowerXLabels(power.data.points, powerRange, locale)}
-                  highlightIndex={power.data.points.length - 1}
-                  accessibilityLabel={t('stats.power.chartSummary', {
-                    range: t(`stats.ranges.${powerRange}`),
-                    avg: formatNumber(Math.round(power.data.averageWatts ?? 0), locale),
-                  })}
-                />
-
-                <View className="flex-row flex-wrap items-center gap-4">
-                  <View className="flex-row items-center gap-1.5">
-                    <View className="bg-primary h-1 w-3 rounded-full" />
-                    <Text size="xs" className="text-muted-foreground">
-                      {t(powerRange === 'day' ? 'stats.power.today' : 'stats.power.usage')}
-                    </Text>
-                  </View>
-                  {power.data.band || power.data.usual ? (
-                    <View className="flex-row items-center gap-1.5">
-                      <View className="bg-neutral h-2 w-3 rounded-sm opacity-40" />
-                      <Text size="xs" className="text-muted-foreground">
-                        {t('stats.power.usual')}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-
-                {power.data.coarsened && powerRange === 'day' ? (
-                  <Text size="xs" className="text-muted-foreground">
-                    {t('stats.power.coarsened')}
-                  </Text>
-                ) : null}
-              </>
-            ) : power.data ? (
-              <EmptyState
-                className="flex-none p-2"
+          {power.data && power.data.points.length > 0 ? (
+            <PowerChartCard
+              data={power.data}
+              range={powerRange}
+              locale={locale}
+              status={renderPrimaryState()}
+            />
+          ) : power.data ? (
+            <>
+              {renderPrimaryState()}
+              <PreviewState
                 title={t('stats.power.emptyTitle')}
                 description={t('stats.power.emptyDescription')}
-              />
-            ) : null}
-          </Card>
+              >
+                <PowerChartCard
+                  data={SAMPLE_POWER_SERIES[powerRange]}
+                  range={powerRange}
+                  locale={locale}
+                />
+              </PreviewState>
+            </>
+          ) : (
+            <Card>
+              <Text size="sm" className="text-muted-foreground">
+                {t(`stats.power.average.${powerRange}`)}
+              </Text>
+              {renderPrimaryState()}
+            </Card>
+          )}
+        </>
+      ) : dailyTrend && dailyTrend.days.length > 0 ? (
+        <DailyPowerCard trend={dailyTrend} locale={locale} status={renderPrimaryState()} />
+      ) : dailyStats.data ? (
+        <>
+          {renderPrimaryState()}
+          <PreviewState title={t('stats.power.emptyTitle')}>
+            <DailyPowerCard trend={SAMPLE_USAGE_TREND} locale={locale} />
+          </PreviewState>
         </>
       ) : (
         <Card>
@@ -243,34 +332,6 @@ function StatsContent() {
             {t('stats.power.dailyAverage')}
           </Text>
           {renderPrimaryState()}
-          {dailyTrend && dailyTrend.days.length > 0 ? (
-            <>
-              <Text size="3xl" bold className="text-foreground tabular-nums">
-                {`${formatNumber(dailyTrend.total / dailyTrend.days.length, locale, {
-                  maximumFractionDigits: 1,
-                })} kWh`}
-              </Text>
-              <BarChart
-                bars={dailyTrend.days.map((d, index) => ({
-                  key: d.date,
-                  value: d.value,
-                  current: index === dailyTrend.days.length - 1,
-                  label:
-                    index === 0 || index === dailyTrend.days.length - 1
-                      ? dayLabel(d.date, locale, { day: 'numeric', month: 'numeric' })
-                      : '',
-                }))}
-                accessibilityLabel={t('stats.power.dailyChartSummary', {
-                  count: dailyTrend.days.length,
-                  avg: formatNumber(dailyTrend.total / dailyTrend.days.length, locale, {
-                    maximumFractionDigits: 1,
-                  }),
-                })}
-              />
-            </>
-          ) : dailyStats.data ? (
-            <EmptyState className="flex-none p-2" title={t('stats.power.emptyTitle')} />
-          ) : null}
         </Card>
       )}
 

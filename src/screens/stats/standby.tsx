@@ -11,11 +11,12 @@ import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
+import { PreviewState } from '@/components/states/preview-state';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { currentBillQuery } from '@/features/billing/queries';
 import { homeQuery } from '@/features/household/queries';
-import { backgroundLoad, dayLabel } from '@/features/stats/days';
+import { backgroundLoad, dayLabel, type BaselineDay } from '@/features/stats/days';
 import { dailyStatsQuery } from '@/features/stats/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
@@ -23,8 +24,62 @@ import { formatMoneyShort, formatNumber, vnDayKey } from '@/lib/format';
 import { cyclePrice } from '@/lib/pricing';
 import { showSnackbar } from '@/stores/snackbar-store';
 
+import { SAMPLE_STANDBY } from './sample';
+
 const HOURS_PER_CYCLE = 24 * 30;
 const HOURS_PER_YEAR = 8_760;
+
+type StandbyCardProps = {
+  days: readonly BaselineDay[];
+  watts: number;
+  price: number | null;
+  locale: string;
+};
+
+function StandbyCard({ days, watts, price, locale }: StandbyCardProps) {
+  const { t } = useTranslation();
+  const cycleKwh = (watts * HOURS_PER_CYCLE) / 1000;
+  const yearKwh = (watts * HOURS_PER_YEAR) / 1000;
+  const roundedWatts = formatNumber(Math.round(watts), locale);
+  const subtitleParts = [
+    price !== null
+      ? t('stats.standby.perCycle', { money: formatMoneyShort(cycleKwh * price, locale) })
+      : null,
+    t('stats.standby.perYear', { kwh: formatNumber(Math.round(yearKwh), locale) }),
+    price !== null
+      ? t('stats.standby.costPerYear', { money: formatMoneyShort(yearKwh * price, locale) })
+      : null,
+  ].filter(Boolean);
+
+  return (
+    <Card>
+      <Text size="sm" className="text-muted-foreground">
+        {t('stats.standby.chartTitle')}
+      </Text>
+      <Text size="3xl" bold className="text-foreground tabular-nums">
+        {`${roundedWatts} W`}
+      </Text>
+      <Text size="sm" className="text-muted-foreground tabular-nums">
+        {subtitleParts.join(' · ')}
+      </Text>
+      <BarChart
+        bars={days.map((d, index) => ({
+          key: d.date,
+          value: d.watts,
+          label:
+            index === 0 || index === days.length - 1
+              ? dayLabel(d.date, locale, { day: 'numeric', month: 'numeric' })
+              : '',
+        }))}
+        target={watts}
+        accessibilityLabel={t('stats.standby.chartSummary', {
+          count: days.length,
+          watts: roundedWatts,
+        })}
+      />
+    </Card>
+  );
+}
 
 export function StatsStandbyScreen() {
   const { t, i18n } = useTranslation();
@@ -76,29 +131,6 @@ export function StatsStandbyScreen() {
     const last30 = baseline.filter((d) => d.date < today).slice(-30);
     const watts = backgroundLoad(baseline, now);
 
-    if (watts === null || last30.length === 0) {
-      return (
-        <EmptyState
-          title={t('stats.standby.title')}
-          description={t('stats.standby.notEnoughDays')}
-        />
-      );
-    }
-
-    const price = cyclePrice(bill.data);
-    const cycleKwh = (watts * HOURS_PER_CYCLE) / 1000;
-    const yearKwh = (watts * HOURS_PER_YEAR) / 1000;
-    const roundedWatts = formatNumber(Math.round(watts), locale);
-    const subtitleParts = [
-      price !== null
-        ? t('stats.standby.perCycle', { money: formatMoneyShort(cycleKwh * price, locale) })
-        : null,
-      t('stats.standby.perYear', { kwh: formatNumber(Math.round(yearKwh), locale) }),
-      price !== null
-        ? t('stats.standby.costPerYear', { money: formatMoneyShort(yearKwh * price, locale) })
-        : null,
-    ].filter(Boolean);
-
     return (
       <ScrollView
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
@@ -109,41 +141,37 @@ export function StatsStandbyScreen() {
           <Banner tone="error">{errorMessage(dailyStats.error, t)}</Banner>
         ) : null}
 
-        <Card>
-          <Text size="sm" className="text-muted-foreground">
-            {t('stats.standby.chartTitle')}
-          </Text>
-          <Text size="3xl" bold className="text-foreground tabular-nums">
-            {`${roundedWatts} W`}
-          </Text>
-          <Text size="sm" className="text-muted-foreground tabular-nums">
-            {subtitleParts.join(' · ')}
-          </Text>
-          <BarChart
-            bars={last30.map((d, index) => ({
-              key: d.date,
-              value: d.watts,
-              label:
-                index === 0 || index === last30.length - 1
-                  ? dayLabel(d.date, locale, { day: 'numeric', month: 'numeric' })
-                  : '',
-            }))}
-            target={watts}
-            accessibilityLabel={t('stats.standby.chartSummary', {
-              count: last30.length,
-              watts: roundedWatts,
-            })}
-          />
-        </Card>
+        {watts === null || last30.length === 0 ? (
+          <PreviewState
+            title={t('stats.standby.title')}
+            description={t('stats.standby.notEnoughDays')}
+          >
+            <StandbyCard
+              days={SAMPLE_STANDBY.days}
+              watts={SAMPLE_STANDBY.watts}
+              price={SAMPLE_STANDBY.price}
+              locale={locale}
+            />
+          </PreviewState>
+        ) : (
+          <>
+            <StandbyCard
+              days={last30}
+              watts={watts}
+              price={cyclePrice(bill.data)}
+              locale={locale}
+            />
 
-        <Card>
-          <Text size="md" bold className="text-foreground">
-            {t('stats.standby.tipTitle')}
-          </Text>
-          <Text size="sm" className="text-muted-foreground">
-            {t('stats.standby.tipBody')}
-          </Text>
-        </Card>
+            <Card>
+              <Text size="md" bold className="text-foreground">
+                {t('stats.standby.tipTitle')}
+              </Text>
+              <Text size="sm" className="text-muted-foreground">
+                {t('stats.standby.tipBody')}
+              </Text>
+            </Card>
+          </>
+        )}
       </ScrollView>
     );
   };

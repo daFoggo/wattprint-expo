@@ -15,6 +15,7 @@ import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
+import { PreviewState } from '@/components/states/preview-state';
 import {
   Actionsheet,
   ActionsheetBackdrop,
@@ -33,6 +34,8 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatMoneyShort, formatNumber } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
+
+import { sampleRoomSpending } from './sample';
 
 const TONES: readonly Tone[] = ['primary-strong', 'primary', 'grid', 'neutral'];
 
@@ -61,6 +64,106 @@ function buildBarBreakdown(
     ...top,
     { key: 'other-devices', label: otherLabel(restCount), value: restValue, tone: 'neutral' },
   ];
+}
+
+type RoomsBreakdownProps = {
+  byRoom: boolean;
+  categories: readonly RoomCategory[];
+  totalAmount: number;
+  locale: string;
+  onSelectCategory?: (category: RoomCategory) => void;
+};
+
+function RoomsBreakdown({
+  byRoom,
+  categories,
+  totalAmount,
+  locale,
+  onSelectCategory,
+}: RoomsBreakdownProps) {
+  const { t } = useTranslation();
+  const breakdown = buildBarBreakdown(categories, (count) =>
+    t('now.otherDevices', { count }),
+  ).filter(({ value }) => Math.round(value) > 0);
+  const formatShare = (value: number) =>
+    formatNumber(totalAmount > 0 ? value / totalAmount : 0, locale, {
+      style: 'percent',
+      maximumFractionDigits: 0,
+    });
+
+  return (
+    <View className="gap-4">
+      <Card>
+        <Text size="sm" className="text-muted-foreground">
+          {t(byRoom ? 'stats.rooms.byRoomHeading' : 'stats.rooms.byDeviceHeading')}
+        </Text>
+        <Text size="3xl" bold className="text-foreground tabular-nums">
+          {`~${formatMoneyShort(totalAmount, locale)}`}
+        </Text>
+        <StackBar
+          segments={breakdown}
+          accessibilityLabel={t('stats.rooms.chartSummary', {
+            count: categories.length,
+            total: formatMoneyShort(totalAmount, locale),
+          })}
+        />
+        <Legend
+          items={breakdown.map((item) => ({
+            key: item.key,
+            label: item.label,
+            value: `${formatShare(item.value)} · ~${formatMoneyShort(item.value, locale)}`,
+            tone: item.tone,
+          }))}
+        />
+        <Text size="xs" className="text-muted-foreground">
+          {t('stats.rooms.estimatedNote')}
+        </Text>
+      </Card>
+
+      <ListGroup>
+        {categories.map((category) => {
+          const hasChildren = Boolean(category.children && category.children.length > 0);
+          const subtitleParts = [
+            hasChildren
+              ? t('stats.rooms.devicesCount', { count: category.children?.length ?? 0 })
+              : null,
+            category.forecastRemaining !== null
+              ? t('stats.rooms.forecastEnd', {
+                  money: formatMoneyShort(category.value + category.forecastRemaining, locale),
+                })
+              : null,
+          ].filter(Boolean);
+
+          return (
+            <ListRow
+              key={category.id}
+              testID={`room-row-${category.id}`}
+              size="tall"
+              leading={
+                !hasChildren && category.deviceType ? (
+                  <DeviceIcon type={category.deviceType} />
+                ) : undefined
+              }
+              title={category.label}
+              subtitle={subtitleParts.length > 0 ? subtitleParts.join(' · ') : undefined}
+              value={
+                <View className="items-end">
+                  <Text size="md" bold className="text-foreground tabular-nums">
+                    {`~${formatMoneyShort(category.value, locale)}`}
+                  </Text>
+                  <Text size="xs" className="text-muted-foreground tabular-nums">
+                    {formatShare(category.value)}
+                  </Text>
+                </View>
+              }
+              trailing={onSelectCategory ? undefined : 'chevron'}
+              onPress={onSelectCategory ? () => onSelectCategory(category) : undefined}
+            />
+          );
+        })}
+      </ListGroup>
+    </View>
+  );
 }
 
 export function StatsRoomsScreen() {
@@ -115,23 +218,14 @@ export function StatsRoomsScreen() {
       forecasts.data.status === 'available' ? forecasts.data.data.devices : [],
     );
     const refreshError = queries.find((query) => query.isError)?.error;
-    if (categories.length === 0 || totalAmount <= 0) {
-      return (
-        <EmptyState
-          title={t('stats.rooms.emptyTitle')}
-          description={t('stats.rooms.emptyDescription')}
-        />
-      );
-    }
-
-    const breakdown = buildBarBreakdown(categories, (count) =>
-      t('now.otherDevices', { count }),
-    ).filter(({ value }) => Math.round(value) > 0);
-    const formatShare = (value: number) =>
-      formatNumber(totalAmount > 0 ? value / totalAmount : 0, locale, {
-        style: 'percent',
-        maximumFractionDigits: 0,
-      });
+    const isEmpty = categories.length === 0 || totalAmount <= 0;
+    const sample = isEmpty
+      ? sampleRoomSpending({
+          bedroom: t('stats.rooms.sample.bedroom'),
+          livingRoom: t('stats.rooms.sample.livingRoom'),
+          kitchen: t('stats.rooms.sample.kitchen'),
+        })
+      : null;
 
     return (
       <ScrollView
@@ -141,77 +235,30 @@ export function StatsRoomsScreen() {
       >
         {refreshError ? <Banner tone="error">{errorMessage(refreshError, t)}</Banner> : null}
 
-        <Card>
-          <Text size="sm" className="text-muted-foreground">
-            {t(byRoom ? 'stats.rooms.byRoomHeading' : 'stats.rooms.byDeviceHeading')}
-          </Text>
-          <Text size="3xl" bold className="text-foreground tabular-nums">
-            {`~${formatMoneyShort(totalAmount, locale)}`}
-          </Text>
-          <StackBar
-            segments={breakdown}
-            accessibilityLabel={t('stats.rooms.chartSummary', {
-              count: categories.length,
-              total: formatMoneyShort(totalAmount, locale),
-            })}
+        {sample ? (
+          <PreviewState
+            title={t('stats.rooms.emptyTitle')}
+            description={t('stats.rooms.emptyDescription')}
+          >
+            <RoomsBreakdown
+              byRoom={sample.byRoom}
+              categories={sample.categories}
+              totalAmount={sample.totalAmount}
+              locale={locale}
+            />
+          </PreviewState>
+        ) : (
+          <RoomsBreakdown
+            byRoom={byRoom}
+            categories={categories}
+            totalAmount={totalAmount}
+            locale={locale}
+            onSelectCategory={(category) => {
+              if (category.children && category.children.length > 0) setSelectedRoom(category);
+              else openDevice(category.id);
+            }}
           />
-          <Legend
-            items={breakdown.map((item) => ({
-              key: item.key,
-              label: item.label,
-              value: `${formatShare(item.value)} · ~${formatMoneyShort(item.value, locale)}`,
-              tone: item.tone,
-            }))}
-          />
-          <Text size="xs" className="text-muted-foreground">
-            {t('stats.rooms.estimatedNote')}
-          </Text>
-        </Card>
-
-        <ListGroup>
-          {categories.map((category) => {
-            const hasChildren = Boolean(category.children && category.children.length > 0);
-            const subtitleParts = [
-              hasChildren
-                ? t('stats.rooms.devicesCount', { count: category.children?.length ?? 0 })
-                : null,
-              category.forecastRemaining !== null
-                ? t('stats.rooms.forecastEnd', {
-                    money: formatMoneyShort(category.value + category.forecastRemaining, locale),
-                  })
-                : null,
-            ].filter(Boolean);
-
-            return (
-              <ListRow
-                key={category.id}
-                testID={`room-row-${category.id}`}
-                size="tall"
-                leading={
-                  !hasChildren && category.deviceType ? (
-                    <DeviceIcon type={category.deviceType} />
-                  ) : undefined
-                }
-                title={category.label}
-                subtitle={subtitleParts.length > 0 ? subtitleParts.join(' · ') : undefined}
-                value={
-                  <View className="items-end">
-                    <Text size="md" bold className="text-foreground tabular-nums">
-                      {`~${formatMoneyShort(category.value, locale)}`}
-                    </Text>
-                    <Text size="xs" className="text-muted-foreground tabular-nums">
-                      {formatShare(category.value)}
-                    </Text>
-                  </View>
-                }
-                onPress={() => {
-                  if (hasChildren) setSelectedRoom(category);
-                  else openDevice(category.id);
-                }}
-              />
-            );
-          })}
-        </ListGroup>
+        )}
       </ScrollView>
     );
   };
