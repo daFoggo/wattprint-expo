@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -239,20 +240,14 @@ export function ForecastCumulativeContent({
   );
 }
 
-export function ForecastCumulativeCard(props: {
-  chart: ForecastChartData;
-  periodStart: string;
-  periodEnd: string;
-  usedKwh: number;
-  forecastKwh: number;
-}) {
+export function ForecastCumulativeCard({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   return (
     <Card>
       <Text size="sm" className="text-muted-foreground font-semibold">
         {t('money.cumulativeTitle')}
       </Text>
-      <ForecastCumulativeContent {...props} />
+      {children}
     </Card>
   );
 }

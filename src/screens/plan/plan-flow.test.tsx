@@ -226,6 +226,9 @@ test('empty plan shows a sample preview and keeps the create button pressable', 
     );
     expect(await screen.findByRole('header', { name: i18n.t('plan.empty') })).toBeOnTheScreen();
     expect(screen.getByTestId('preview-sample')).toBeOnTheScreen();
+    // No plan is not missing data: the hint points at the button, not at waiting.
+    expect(screen.getByText('Make a plan to track progress like this')).toBeOnTheScreen();
+    expect(screen.queryByText(i18n.t('states.previewHint'))).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: i18n.t('plan.create') }));
     expect(router.push).toHaveBeenCalledWith('/plan/new');
   } finally {

@@ -16,9 +16,7 @@ import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import { Button, ButtonText } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Icon, InfoIcon } from '@/components/ui/icon';
-import { Text } from '@/components/ui/text';
 import {
   buildForecastChart,
   percentChange,
@@ -128,13 +126,15 @@ export default function MoneyForecast() {
           <PreviewState title={t('money.needSevenDays')}>
             <View className="gap-4">
               <ForecastHeadlineCard forecast={SAMPLE_FORECAST} vsLast={SAMPLE_FORECAST_VS_LAST} />
-              <ForecastCumulativeCard
-                chart={SAMPLE_FORECAST_CHART}
-                periodStart={SAMPLE_FORECAST.periodStart}
-                periodEnd={SAMPLE_FORECAST.periodEnd}
-                usedKwh={SAMPLE_FORECAST_USED_KWH}
-                forecastKwh={SAMPLE_FORECAST.kwh}
-              />
+              <ForecastCumulativeCard>
+                <ForecastCumulativeContent
+                  chart={SAMPLE_FORECAST_CHART}
+                  periodStart={SAMPLE_FORECAST.periodStart}
+                  periodEnd={SAMPLE_FORECAST.periodEnd}
+                  usedKwh={SAMPLE_FORECAST_USED_KWH}
+                  forecastKwh={SAMPLE_FORECAST.kwh}
+                />
+              </ForecastCumulativeCard>
             </View>
           </PreviewState>
         </ScrollView>
@@ -178,10 +178,7 @@ export default function MoneyForecast() {
         <ForecastHeadlineCard forecast={f} vsLast={vsLast} />
 
         {dailyStats.data && !chart ? null : (
-          <Card>
-            <Text size="sm" className="text-muted-foreground font-semibold">
-              {t('money.cumulativeTitle')}
-            </Text>
+          <ForecastCumulativeCard>
             {(home.isError && !home.data) ||
             (dailyStats.isError && dailyStats.data === undefined) ? (
               <ErrorState
@@ -200,7 +197,7 @@ export default function MoneyForecast() {
                 forecastKwh={f.kwh}
               />
             ) : null}
-          </Card>
+          </ForecastCumulativeCard>
         )}
 
         {deviceForecasts.isPending && deviceForecasts.data === undefined ? (

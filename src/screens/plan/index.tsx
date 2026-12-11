@@ -115,7 +115,7 @@ export function CurrentPlan() {
           />
         </>
       ) : (
-        <PreviewState title={t('plan.empty')}>
+        <PreviewState title={t('plan.empty')} hint={t('plan.previewHint')}>
           <View className="gap-3">
             <PlanProgress plan={samplePlan(t)} asOf={SAMPLE_PLAN_AS_OF} />
           </View>

@@ -15,6 +15,7 @@
   "running": "Đang chạy kế hoạch",
   "ended": "Đã hết kỳ",
   "empty": "Chưa có kế hoạch",
+  "previewHint": "Lập kế hoạch để theo dõi tiến độ như sau",
   "noHistory": "Chưa có kế hoạch trước",
   "notFound": "Không tìm thấy kế hoạch",
   "noTariff": "Chưa có giá điện hiện tại. Bạn vẫn xem được số điện tiết kiệm đã ghi.",

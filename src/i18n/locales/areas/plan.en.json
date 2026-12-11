@@ -15,6 +15,7 @@
   "running": "Plan in progress",
   "ended": "Cycle ended",
   "empty": "No plan yet",
+  "previewHint": "Make a plan to track progress like this",
   "noHistory": "No past plans",
   "notFound": "Plan not found",
   "noTariff": "The current tariff is unavailable. Your recorded energy savings are still shown.",

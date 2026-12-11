@@ -65,6 +65,7 @@ export function DeviceList({
               </View>
             }
             accessibilityLabel={label}
+            trailing="chevron"
             onPress={onSelect ? () => onSelect(device) : undefined}
           />
         );
