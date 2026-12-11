@@ -6,6 +6,8 @@ import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { VoiceIssue } from '@/features/copilot/voice-errors';
 
+import { MOODS } from '@/features/copilot/moods';
+
 import { WappiAvatar } from './wappi-avatar';
 
 export type VoicePhase = 'idle' | 'starting' | 'listening' | 'thinking' | 'speaking';
@@ -33,7 +35,18 @@ export function VoiceMode({
       <View className="flex-1 items-center justify-center gap-4">
         <WappiAvatar
           size={192}
-          state={phase === 'speaking' ? 'happy' : phase === 'listening' ? 'playful' : 'idle'}
+          live
+          state={
+            phase === 'speaking'
+              ? MOODS.speaking
+              : phase === 'listening'
+                ? MOODS.listening
+                : phase === 'starting'
+                  ? MOODS.listening
+                  : phase === 'thinking'
+                    ? MOODS.transcribing
+                    : MOODS.idle
+          }
         />
         {phase === 'idle' ? (
           <Button onPress={start} isDisabled={!ready}>

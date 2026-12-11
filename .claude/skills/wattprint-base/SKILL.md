@@ -25,7 +25,7 @@ Read the digest for the pattern, then the doc section for the rule and the reaso
 | Edit or add a gluestack part | Hand-copy, stable pins, styles in `src/skin/<part>.ts`, note deviation; never the CLI | [digest][tool] / [doc][comp-vendored], [README][decisions] |
 | Move a component to shared | Only when a second feature needs it | [digest][comp] / [doc][comp-extract] |
 | Colour, dark mode, spacing, type | Tokens from `src/global.css`; green text and Button fills use `primary-strong`; Input is a filled field | [digest][ds] / [doc][ds-tokens] |
-| Page header, back button, tab bar | `CollapsingScrollView` (large title to compact bar) / `DetailHeader` with `headerShown: false`; `NativeTabs` on iOS, `FloatingTabBar` on Android (`useTabBarStore`, `useTabBarInset`); Settings still native | [digest][ds] / [doc][ds-headers] |
+| Page header, back button, tab bar | `CollapsingScrollView` (large title to compact bar) / `DetailHeader` with `headerShown: false`; `NativeTabs` on iOS, `FloatingTabBar` on Android (`useTabBarInset`); Settings still native | [digest][ds] / [doc][ds-headers] |
 | Class has no effect on device | Unsupported variant, or `*ClassName` binding missing | [digest][ds] / [README][uniwind] |
 | Third-party component needs `className` | `withUniwind` once in one file | [digest][ds] / [doc][comp-extract] |
 | Touch targets, labels, live regions | 48 dp minimum; roles and labels; `min-h-*` on text | [digest][ds] / [doc][ds-android] |

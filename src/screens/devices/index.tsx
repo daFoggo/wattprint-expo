@@ -30,14 +30,12 @@ import { formatMoneyShort, formatNumber } from '@/lib/format';
 import { pricePerKwh } from '@/lib/pricing';
 import { AppHeader } from '@/screens/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
-import { useTabBarStore } from '@/stores/tab-bar-store';
 
 export function DevicesScreen() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const [search, setSearch] = useState('');
   const tabBarInset = useTabBarInset();
-  const reportScroll = useTabBarStore((s) => s.scrolled);
 
   const home = useQuery(homeQuery());
   const hasHome = Boolean(home.data);
@@ -79,8 +77,6 @@ export function DevicesScreen() {
         className="flex-1"
         contentContainerClassName="gap-3 px-4 pt-2 pb-4"
         keyboardShouldPersistTaps="handled"
-        scrollEventThrottle={16}
-        onScroll={(event) => reportScroll(event.nativeEvent.contentOffset.y)}
         refreshControl={
           <RefreshControl refreshing={pullRefresh.refreshing} onRefresh={pullRefresh.onRefresh} />
         }

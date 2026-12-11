@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "docs/design-system/components.css"
+        ],
+        "createdAt": "2026-12-11T02:44:44.936Z",
+        "reason": "agent triage: line 130 is the .legend i swatch, a 16px chart-legend line mark drawn with border-top, not a rounded card; unchanged by this work"
+      }
+    ]
+  }
+}

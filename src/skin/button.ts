@@ -30,7 +30,7 @@ export const buttonStyle = tva({
 });
 
 export const buttonTextStyle = tva({
-  base: 'font-semibold',
+  base: 'font-sans font-semibold',
   parentVariants: {
     variant: {
       default: 'text-primary-foreground',

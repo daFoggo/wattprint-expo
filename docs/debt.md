@@ -26,3 +26,8 @@ is still unused when that work ends.
 | src/components/collapsing-scroll-view.tsx | The tab-screen header pattern in docs/design-system.md section 6; tabs still use ScreenHeader. |
 | src/features/household/mock-data.ts | Test fixture (home, dailyHome, viewerHome), not production code. |
 | src/components/device-icon.tsx | Listed above: delete it or use it in the devices screen. |
+
+## 2026-12-11 UI polish deferred by the owner
+
+The owner finds the UI still plain and untidy, the alert parts most of all (home banner, alerts screen). Deferred until
+the web-parity features are finished (`docs/work/2026-12-11-expo-web-parity`). Redo them from `docs/design-system/`.

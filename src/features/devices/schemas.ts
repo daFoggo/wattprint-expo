@@ -38,6 +38,7 @@ export const deviceSchema = z.object({
   on: z.boolean().nullable(),
   watts: z.number().nonnegative().nullable(),
   todayKwh: z.number().nonnegative(),
+  weekKwh: z.number().nonnegative().optional(),
   periodKwh: z.number().nonnegative(),
   confidence: z.enum(['high', 'medium', 'low']).nullable(),
 });
@@ -61,6 +62,7 @@ export const deviceReadSchema = z.object({
   on: z.boolean().nullable(),
   watts: z.number().nonnegative().nullable(),
   today_kwh: z.number().nonnegative(),
+  week_kwh: z.array(z.number()).optional(),
   month_kwh: z.number().nonnegative(),
   estimate: z.object({ level: z.enum(['high', 'medium', 'low']) }).nullable(),
 });
@@ -178,6 +180,7 @@ export const toDevice = (read: z.infer<typeof deviceReadSchema>): Device => ({
   on: read.on,
   watts: read.watts,
   todayKwh: read.today_kwh,
+  ...(read.week_kwh && { weekKwh: read.week_kwh.reduce((sum, kwh) => sum + kwh, 0) }),
   // Calendar month (`month_kwh`), not the bill cycle that starts on `billing_cycle_day`: never add it to bill money.
   periodKwh: read.month_kwh,
   confidence: read.estimate?.level ?? null,

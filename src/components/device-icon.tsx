@@ -37,7 +37,16 @@ const symbols: Readonly<Record<string, AndroidSymbol>> = {
   alert: 'notifications',
 };
 
-export function DeviceIcon({ type, size = 'md' }: { type: string; size?: 'md' | 'lg' }) {
+// `color` tints the tile with a chart slice's colour, so the row reads as that slice.
+export function DeviceIcon({
+  type,
+  size = 'md',
+  color,
+}: {
+  type: string;
+  size?: 'sm' | 'md' | 'lg';
+  color?: string;
+}) {
   const symbol = Object.hasOwn(symbols, type) ? symbols[type] : 'more_horiz';
   const known = type !== 'other' && symbol !== 'more_horiz';
   return (
@@ -45,15 +54,24 @@ export function DeviceIcon({ type, size = 'md' }: { type: string; size?: 'md' | 
       testID="device-icon"
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
-      className={`items-center justify-center rounded-2xl ${
-        size === 'lg' ? 'size-20' : 'size-12'
-      } ${known ? 'bg-grid/15' : 'bg-neutral/15'}`}
+      className={`items-center justify-center overflow-hidden ${
+        size === 'lg'
+          ? 'size-20 rounded-2xl'
+          : size === 'sm'
+            ? 'size-8 rounded-lg'
+            : 'size-12 rounded-2xl'
+      } ${color ? '' : known ? 'bg-grid/15' : 'bg-neutral/15'}`}
     >
+      {color ? (
+        <View className="absolute inset-0 opacity-15" style={{ backgroundColor: color }} />
+      ) : null}
       <StyledSymbol
         testID="device-symbol"
         name={{ android: symbol }}
-        size={size === 'lg' ? 40 : 24}
-        tintColorClassName={known ? 'accent-grid' : 'accent-neutral'}
+        size={size === 'lg' ? 40 : size === 'sm' ? 18 : 24}
+        {...(color
+          ? { tintColor: color }
+          : { tintColorClassName: known ? 'accent-grid' : 'accent-neutral' })}
       />
     </View>
   );

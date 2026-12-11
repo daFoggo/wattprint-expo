@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { requestRecordingPermissionsAsync } from 'expo-audio';
 import * as Clipboard from 'expo-clipboard';
-import { Platform } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import * as widgets from '@/features/copilot/components/widget-view';
@@ -32,6 +32,8 @@ jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }));
 const question = 'How much will I pay this cycle?';
 
 beforeEach(async () => {
+  // A still Wappi: its frame loop would redraw the whole screen test thirty times a second.
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
   await i18n.changeLanguage('en');
   jest.clearAllMocks();
 });

@@ -11,9 +11,10 @@ import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
+import { ChevronRightIcon, Icon } from '@/components/ui/icon';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
-import { AlertFeedback } from '@/features/alerts/components/alert-feedback';
-import { alertCopy, isModelAlert } from '@/features/alerts/presentation';
+import { alertCopy } from '@/features/alerts/presentation';
 import { recentAlertsQuery } from '@/features/alerts/queries';
 import { runningBillQuery } from '@/features/billing/queries';
 import { devicesQuery } from '@/features/devices/queries';
@@ -32,10 +33,9 @@ import { ApiError, errorCode, errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, vnDayKey } from '@/lib/format';
 import { AppHeader } from '@/screens/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
-import { useTabBarStore } from '@/stores/tab-bar-store';
 
 import { ActivityList } from './activity-list';
-import { LivePowerCard } from './live-power-card';
+import { DeviceMix } from './device-mix';
 import { WeatherChip } from './weather-chip';
 
 function NowContent() {
@@ -43,7 +43,6 @@ function NowContent() {
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const home = useQuery(homeQuery());
   const tabBarInset = useTabBarInset();
-  const reportScroll = useTabBarStore((s) => s.scrolled);
   const id = home.data?.id ?? '';
   const enabled = Boolean(id);
   const daily = home.data?.detail === 'daily';
@@ -130,40 +129,32 @@ function NowContent() {
       ? 'now.todayMoney'
       : 'now.todayEnergy';
   const delta = daily || usualUnavailable ? null : (usual.data ?? null);
-  const watts = daily ? null : (overview.data?.watts ?? null);
   const latest = alerts.data?.recent[0];
   const latestCopy = latest ? alertCopy(latest, t, locale, daily) : null;
-  const canWrite = home.data?.role !== 'viewer';
   const readingsReady = usage !== null;
 
   return (
-    <ScrollView
-      scrollEventThrottle={16}
-      onScroll={(event) => reportScroll(event.nativeEvent.contentOffset.y)}
-      refreshControl={<RefreshControl {...refresh} />}
-    >
+    <ScrollView refreshControl={<RefreshControl {...refresh} />}>
       <View className="gap-3 px-4 py-3">
         {loadingHome ? (
           <Banner tone="info">{t('now.loadingHome')}</Banner>
         ) : rawError ? (
           <Banner tone="error">{errorMessage(rawError, t)}</Banner>
         ) : null}
-        {readingsReady || watts !== null ? (
-          <View className="bg-card gap-3 rounded-3xl p-4">
-            {readingsReady ? (
-              <Headline>
-                <Trans
-                  i18nKey={titleKey}
-                  components={{ em: <HeadlineEm /> }}
-                  values={{
-                    money: withCost ? formatCurrency(cost, locale, 'VND') : '',
-                    kwh: t('plan.kwh', {
-                      kwh: formatNumber(reportedUsage, locale, { maximumFractionDigits: 1 }),
-                    }),
-                  }}
-                />
-              </Headline>
-            ) : null}
+        {readingsReady ? (
+          <View className="gap-2 px-1 py-2">
+            <Headline>
+              <Trans
+                i18nKey={titleKey}
+                components={{ em: <HeadlineEm large /> }}
+                values={{
+                  money: withCost ? formatCurrency(cost, locale, 'VND') : '',
+                  kwh: t('plan.kwh', {
+                    kwh: formatNumber(reportedUsage, locale, { maximumFractionDigits: 1 }),
+                  }),
+                }}
+              />
+            </Headline>
             <View className="flex-row flex-wrap items-center gap-2">
               {delta !== null ? (
                 <Badge variant={delta > 0 ? 'warning' : 'success'}>
@@ -173,15 +164,6 @@ function NowContent() {
                         style: 'percent',
                         signDisplay: 'exceptZero',
                       }),
-                    })}
-                  </BadgeText>
-                </Badge>
-              ) : null}
-              {watts !== null ? (
-                <Badge variant="secondary">
-                  <BadgeText>
-                    {t('now.watts', {
-                      value: formatNumber(watts, locale, { maximumFractionDigits: 0 }),
                     })}
                   </BadgeText>
                 </Badge>
@@ -203,27 +185,33 @@ function NowContent() {
           </EmptyState>
         ) : null}
         {latestCopy && latest ? (
-          <Banner tone={latest.severity === 'info' ? 'info' : 'warning'}>
-            <Text bold>{latestCopy.title}</Text>
-            <Text size="sm" className="text-muted-foreground">
-              {latestCopy.body}
-            </Text>
-            {canWrite && isModelAlert(latest) ? (
-              <AlertFeedback key={latest.id} alert={latest} homeId={id} canWrite />
-            ) : null}
-          </Banner>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={latestCopy.title}
+            onPress={() => router.push('/alerts')}
+          >
+            <Banner tone={latest.severity === 'info' ? 'info' : 'warning'}>
+              <View className="flex-row items-center gap-2">
+                <Text size="sm" bold className="flex-1" numberOfLines={2}>
+                  {latestCopy.title}
+                </Text>
+                <Icon as={ChevronRightIcon} size="md" className="text-muted-foreground" />
+              </View>
+            </Banner>
+          </Pressable>
         ) : null}
         {devices.data && (readingsReady || devices.data.length > 0) ? (
-          <LivePowerCard devices={devices.data} daily={daily} />
+          <DeviceMix key={`mix-${id}`} devices={devices.data} daily={daily} />
         ) : null}
-        <ListGroup>
-          <ListRow
-            title={t('alerts.title')}
-            value={alerts.data ? t('now.needsReview', { count: alerts.data.count }) : undefined}
-            onPress={() => router.push('/alerts')}
-          />
-        </ListGroup>
-        {!daily && activity.data ? <ActivityList key={id} activity={activity.data} /> : null}
+        {/* One way into the alerts: the banner, or this row when there is nothing to announce. */}
+        {latestCopy ? null : (
+          <ListGroup>
+            <ListRow title={t('alerts.title')} onPress={() => router.push('/alerts')} />
+          </ListGroup>
+        )}
+        {!daily && activity.data ? (
+          <ActivityList key={id} activity={activity.data} devices={devices.data ?? []} />
+        ) : null}
       </View>
       <View style={{ height: tabBarInset }} />
     </ScrollView>

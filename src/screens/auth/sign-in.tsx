@@ -120,7 +120,7 @@ export function SignInScreen() {
 
         <View className="my-auto gap-4">
           <View className="items-center">
-            <WappiAvatar state="playful" size={96} />
+            <WappiAvatar state="playful" size={144} live />
           </View>
 
           <Heading size="2xl" accessibilityRole="header" className="text-center">

@@ -8,7 +8,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/banner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { Headline } from '@/components/headline';
 import { RoundIconButton } from '@/components/round-icon-button';
 import { Heading } from '@/components/ui/heading';
 import { ErrorState } from '@/components/states/error-state';
@@ -19,6 +18,7 @@ import { AddIcon, ArrowUpIcon, ClockIcon, CloseIcon, Icon } from '@/components/u
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { watchesQuery } from '@/features/alerts/queries';
+import { useScreenFocused } from '@/hooks/use-screen-focused';
 import { isWatched } from '@/features/alerts/schemas';
 import { readAnswer, transcribe } from '@/features/copilot/api';
 import { playMp3, recordAudio } from '@/features/copilot/audio';
@@ -55,6 +55,7 @@ const subscribeOnline = (notify: () => void) => onlineManager.subscribe(notify);
 const isOnline = () => onlineManager.isOnline();
 
 export function WappiWorkspace({ home }: { home: Home }) {
+  const focused = useScreenFocused();
   const { t, i18n } = useTranslation();
   const [id, setId] = useState<string | null>(null);
   const [listKey, setListKey] = useState(0);
@@ -243,6 +244,7 @@ export function WappiWorkspace({ home }: { home: Home }) {
       ) : (
         <AnswerCard
           message={item}
+          last={focused && index === chat.messages.length - 1}
           open={openAnswer}
           feedback={rate}
           retry={
@@ -346,8 +348,10 @@ export function WappiWorkspace({ home }: { home: Home }) {
           <ErrorState error={chat.detail.error} onRetry={() => void chat.detail.refetch()} />
         ) : chat.messages.length === 0 ? (
           <View className="flex-1 items-center justify-center gap-2 px-4">
-            <WappiAvatar state="playful" size={96} />
-            <Headline>{t('wappi.greeting')}</Headline>
+            <WappiAvatar state="playful" size={144} live={focused} />
+            <Text accessibilityRole="header" className="text-center font-serif text-3xl">
+              {t('wappi.greeting')}
+            </Text>
           </View>
         ) : (
           <FlashList

@@ -326,7 +326,7 @@ spacing:
 
 Phân tầng bằng màu, không bằng bóng. Nền trang xám {colors.light.background}, card trắng {colors.light.card} nằm trên đó, không viền, không bóng. Theme tối đảo lại: trang là bước tối nhất, card sáng hơn một bước.
 
-Chỉ lớp nổi mới có bóng: sheet, dialog, tooltip, snackbar. Tab bar nổi nhưng phẳng: nền card trên nền trang, không bóng, không glass. Phía sau thanh là nền trang đặc tới khoảng mép trên capsule rồi mờ dần 24 phía trên, để card cuộn dưới thanh không làm mất mép capsule. Bóng là `0 8px 24px` đen 12%. Sau sheet và dialog có scrim đen 50%.
+Chỉ lớp nổi mới có bóng: sheet, dialog, tooltip, snackbar. Tab bar là lớp nổi thật: capsule card có bóng, không glass, phía sau không vẽ gì, nội dung cuộn thấy được dưới và quanh thanh. Bóng là `0 8px 24px` đen 12%. Sau sheet và dialog có scrim đen 50%.
 
 ## Shapes
 
@@ -385,13 +385,15 @@ Mọi component được vẽ với đủ trạng thái (Default, Pressed, Focus
 - **Buttons** → `@gallery.html#buttons`: `button-primary`, `button-secondary`, `button-outline`, `button-ghost`, `button-link`, `button-destructive`, `button-icon`. Mỗi màn có một nút Primary. Nút xoá luôn đứng cuối và luôn hỏi lại.
 - **Control** → `@gallery.html#control`: `switch`, `segmented`, `chip`, `chip-selected`. Đổi khoảng thời gian bằng segmented, không bằng dropdown.
 - **Selection** → `@gallery.html#control`: `choice`, `radio`, `pick`, `slider`. Đang chọn = nền tint primary + dấu check, không bao giờ dùng viền.
-- **Navigation** → `@gallery.html#navigation`: `tab-bar`, `tab-active`, `header`. Tab bar theo tỉ lệ iOS 26: capsule nổi 296 × 52 ở giữa màn, cách đáy `max(safe area, 16)`, chỉ có icon 24 (tên tab nằm trong `aria-label`); mỗi tab chạm đủ cao 52. Icon chưa chọn là nét màu `foreground`; tab đang chọn tô đặc trên capsule `muted` 58 × 40, dẹt chứ không tròn. Năm tab, Wappi ở giữa: Đang dùng, Tiền điện, Wappi, Thống kê, Thiết bị; tab Wappi là avatar Wappi (PNG màu gốc), mặt cao khoảng 22 cho ngang các icon. Cuộn xuống thì thu thành vòng tròn 52 chỉ còn tab đang chọn, cách trái 20; cuộn lên, chạm vào hoặc đổi tab thì bung ra (220 ms); ẩn khi bàn phím mở. iOS dùng tab bar hệ thống (`minimizeBehavior` khi cuộn), Android dùng thanh này (`src/components/floating-tab-bar.tsx`).
+- **Navigation** → `@gallery.html#navigation`: `tab-bar`, `tab-active`, `header`. Tab bar theo tỉ lệ iOS 26: capsule nổi 296 × 52 ở giữa màn, cách đáy `max(safe area, 16)`, chỉ có icon 24 (tên tab nằm trong `aria-label`); mỗi tab chạm đủ cao 52. Icon chưa chọn là nét màu `foreground`; tab đang chọn tô đặc trên capsule `muted` 58 × 40, dẹt chứ không tròn. Năm tab, Wappi ở giữa: Đang dùng, Tiền điện, Wappi, Thống kê, Thiết bị; tab Wappi là avatar Wappi (PNG màu gốc), mặt cao khoảng 22 cho ngang các icon. Thanh giữ nguyên khi cuộn, không thu nhỏ; ẩn khi bàn phím mở. iOS dùng tab bar hệ thống, Android dùng thanh này (`src/components/floating-tab-bar.tsx`).
 - **Forms** → `@gallery.html#forms`: `input`, `input-focus`, `input-error`, `composer`. Chọn một trong nhiều thì mở sheet.
 - **Cards** → `@gallery.html#cards`: `card`, `card-stat`. Mỗi card một ý, một hình.
 - **Lists** → `@gallery.html#lists`: `list-row`, `list-row-tall`, `device-tile`. Danh sách thay cho bảng trên mobile.
 - **Sheets & dialogs** → `@gallery.html#sheets`: `sheet`, `dialog`, `tooltip`. Sheet cho lựa chọn ngắn, dialog chỉ để hỏi lại việc không hoàn tác được.
 - **Banners & messaging** → `@gallery.html#banners`: `banner-info`, `banner-success`, `banner-warning`, `banner-error`, `snackbar`, `bubble-user`, `bubble-wappi`, `wappi-greeting`.
 - **Charts** → `@gallery.html#charts`: `chart-bar`, `chart-bar-selected`, `chart-over-target`, `chart-callout`, `chart-forecast`, `chart-axis`. Cột pill xám nhạt, cột đang chọn primary kèm nhãn số đảo màu, cột vượt mục tiêu amber, mục tiêu là nét đứt. Đường thực tế liền, có vùng gradient bên dưới và chấm halo ở "hôm nay"; dự kiến nét đứt 5/5, quạt tint 14% là khoảng sai số, xám là kỳ trước. Lưới chấm, trục Geist Mono 11. Vẽ cột bằng `barChart()` trong `charts.js`. Con số lớn luôn đứng trên chart.
+- **Đang dùng** → số lớn trên đầu ("Hôm nay đã dùng" + `number-xl`), một banner cảnh báo, card "Theo thiết bị", rồi danh sách "Hôm nay". Card: một câu giải thích, segmented Hôm nay / 7 ngày qua, donut bốn lát đúng bốn màu `chart-1..4` (ba thiết bị lớn nhất và "Còn lại"), giữa vòng là tổng kWh. Chạm một lát: giữa vòng đổi thành % và tên. Chạm một dòng chú giải: ẩn hoặc hiện lát. Vòng vẽ một lần, giảm chuyển động thì hiện ngay (`src/screens/now/device-mix.tsx`).
+- **Wappi** động ở mọi nơi trừ tab bar: cùng file nhân vật và engine với web, `live` thì cử động liên tục, còn lại đứng yên sau 3 giây; giảm chuyển động thì một mặt tĩnh.
 - **Devices** → `@gallery.html#devices`: khung Pixel 9 (màn 376 × 844, CSS riêng `.device.pixel9`) và iPhone 14 Pro (390 × 830) từ devices.css (MIT, `vendor/devices-css`). Màn hoàn chỉnh dựng trong khung này, Pixel trước. Trong khung: status bar, header, nội dung, tab bar chừa 24 px cho thanh cử chỉ.
 
 ```yaml
@@ -602,4 +604,4 @@ components:
 - **Don't** tô chữ bằng `primary` {colors.light.primary-500}; chữ thương hiệu là `primary-strong`.
 - **Don't** đặt hai nút Primary trên một màn, hoặc nút xoá ở giữa các hành động khác.
 - **Don't** dùng dropdown; đổi khoảng thời gian bằng segmented, lựa chọn dài bằng sheet.
-- **Don't** đưa glow, glass hay ảnh minh hoạ vào màn hình số liệu. Gradient chỉ dùng cho vùng tô dưới đường chart và lớp mờ dưới tab bar.
+- **Don't** đưa glow, glass hay ảnh minh hoạ vào màn hình số liệu. Gradient chỉ dùng cho vùng tô dưới đường chart.

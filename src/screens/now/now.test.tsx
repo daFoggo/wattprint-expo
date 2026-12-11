@@ -145,18 +145,13 @@ beforeEach(async () => {
 
 afterEach(() => onlineManager.setOnline(true));
 
-test('shows today’s cost, usual level, real meter power and linked device shares', async () => {
+test('shows today’s cost, usual level and linked device shares', async () => {
   await mount();
   expect(screen.getByRole('header', { name: /Today’s use/ })).toHaveTextContent(/35,000/);
   expect(screen.getByText('+12% vs usual')).toBeTruthy();
-  expect(screen.getByText('1,240 W')).toBeTruthy();
-  expect(screen.getByText('Device share')).toBeTruthy();
-  expect(screen.getByText('1 to review')).toBeTruthy();
-  await fireEvent.press(screen.getAllByRole('button', { name: devices[0].name })[0]);
-  expect(router.push).toHaveBeenCalledWith({
-    pathname: '/devices/[id]',
-    params: { id: devices[0].id },
-  });
+  expect(screen.queryByText('1,240 W')).toBeNull();
+  expect(screen.getByRole('tab', { name: 'Today' })).toBeTruthy();
+  expect(screen.getByText('By device')).toBeTruthy();
 });
 
 test('opens weather and expands the initially five-row activity list', async () => {
@@ -171,10 +166,9 @@ test('opens weather and expands the initially five-row activity list', async () 
 test('daily hides live data while keeping the yesterday total and share', async () => {
   await mount({ selected: dailyHome });
   expect(screen.getByRole('header', { name: 'Yesterday’s use ~₫23,112' })).toBeOnTheScreen();
-  expect(screen.getByText('Device share')).toBeTruthy();
+  expect(screen.getByRole('tab', { name: 'Yesterday' })).toBeTruthy();
   expect(screen.queryByText('1,240 W')).toBeNull();
   expect(screen.queryByText('Run 1')).toBeNull();
-  expect(screen.queryByText('Running')).toBeNull();
   expect(apiClient.request).not.toHaveBeenCalledWith('/energy/activity', expect.anything());
 });
 
@@ -183,7 +177,7 @@ test('daily shows yesterday’s kWh at the start of a new billing cycle', async 
   expect(screen.getByRole('header', { name: 'Yesterday’s use 8.2 kWh' })).toBeOnTheScreen();
 });
 
-test('shows only the latest alert banner and keeps the count linked to the inbox', async () => {
+test('shows only the latest alert, as one banner into the alerts', async () => {
   await mount({
     selected: viewerHome,
     recent: [
@@ -197,11 +191,11 @@ test('shows only the latest alert banner and keeps the count linked to the inbox
       },
     ],
   });
-  expect(screen.getByText(/Today your home used 3 kWh more than usual/)).toBeOnTheScreen();
+  // The banner is one line: the detail and the feedback live in the inbox it opens.
+  await fireEvent.press(screen.getByRole('button', { name: /more than usual/ }));
+  expect(router.push).toHaveBeenCalledWith('/alerts');
   expect(screen.queryByText('Night-time standby up to 120 W')).toBeNull();
   expect(screen.queryByText(i18n.t('alerts.feedback.useful'))).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: 'Alerts, 2 to review' }));
-  expect(router.push).toHaveBeenCalledWith('/alerts');
 });
 
 test('keeps plan navigation off Now', async () => {
@@ -215,7 +209,7 @@ test('keeps plan navigation off Now', async () => {
   }
 });
 
-test('shows watts and today’s kWh when the usual-usage endpoint returns 503', async () => {
+test('shows today’s kWh when the usual-usage endpoint returns 503', async () => {
   const request = jest.mocked(apiClient.request).mockImplementation(async (path, options) => {
     if (path.startsWith('/expected')) throw new ApiError(503, 'Model unavailable', null);
     if (path === '/energy/overview')
@@ -228,7 +222,7 @@ test('shows watts and today’s kWh when the usual-usage endpoint returns 503', 
   try {
     await mount({ live: true, currentBill: null });
     expect(await screen.findByRole('header', { name: 'Today’s use 12 kWh' })).toBeOnTheScreen();
-    expect(screen.getByText('1,240 W')).toBeOnTheScreen();
+    expect(screen.queryByText('1,240 W')).toBeNull();
     expect(screen.queryByText(/vs usual/)).toBeNull();
     expect(screen.queryByText('Model unavailable')).toBeNull();
   } finally {
@@ -236,32 +230,50 @@ test('shows watts and today’s kWh when the usual-usage endpoint returns 503', 
   }
 });
 
-test.each([
-  [0.1, true],
-  [0.01, false],
-])(
-  'keeps the unmatched device distinct from an overflow of %s kWh per device',
-  async (todayKwh, visible) => {
-    const [first, second, third, ...remaining] = devices;
-    await mount({
-      share: [
-        { ...first, name: 'Other' },
-        second,
-        third,
-        ...remaining.slice(0, 2).map((device) => ({ ...device, todayKwh })),
-      ],
-    });
-    expect(screen.getAllByRole('button', { name: 'Other' })).toHaveLength(2);
-    const overflow = screen.queryAllByRole('button', { name: '2 other devices' });
-    expect(overflow).toHaveLength(visible ? 2 : 0);
-    expect(screen.queryByText('0 kWh')).toBeNull();
-  },
-);
+// 7-day kWh of 8, 7, … 1 for the eight mock devices.
+const weekly = devices.map((device, i) => ({ ...device, weekKwh: 8 - i }));
+
+const showWeek = () => fireEvent.press(screen.getByRole('tab', { name: 'Last 7 days' }));
+
+test('one sentence and the three biggest devices, the rest together', async () => {
+  await mount({ share: weekly });
+  await showWeek();
+  expect(screen.getByText(`${devices[0].name} used the most`)).toBeTruthy();
+  expect(screen.getByText('36 kWh')).toBeTruthy();
+  expect(screen.getByRole('switch', { name: `${devices[0].name}, 8 kWh` })).toBeTruthy();
+  expect(screen.getByRole('switch', { name: 'Everything else, 15 kWh' })).toBeTruthy();
+  expect(screen.queryByRole('switch', { name: new RegExp(devices[3].name) })).toBeNull();
+});
+
+test('says so when most of the power is no device’s', async () => {
+  await mount({
+    share: weekly.map((d, i) => (i === 0 ? { ...d, catalogType: 'other', weekKwh: 40 } : d)),
+  });
+  await showWeek();
+  expect(screen.getByText('Mostly not matched to a device')).toBeTruthy();
+  expect(screen.getByRole('switch', { name: 'Everything else, 50 kWh' })).toBeTruthy();
+});
+
+test('a legend row takes its slice out of the total', async () => {
+  await mount({ share: weekly });
+  await showWeek();
+  await fireEvent.press(screen.getByRole('switch', { name: new RegExp(devices[0].name) }));
+  expect(screen.getByText('28 kWh')).toBeTruthy();
+});
+
+test('touching a slice puts its share in the centre', async () => {
+  await mount({ share: weekly });
+  await showWeek();
+  await fireEvent.press(screen.getByTestId('donut'), {
+    nativeEvent: { locationX: 110, locationY: 20 },
+  });
+  expect(screen.getByText('22%')).toBeTruthy();
+});
 
 test('keeps alerts accessible when there are no readings', async () => {
   await mount({ empty: true });
   expect(screen.getByRole('header', { name: 'No readings today' })).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: /Alerts, 1 to review/ }));
+  await fireEvent.press(screen.getByRole('button', { name: /more than usual/ }));
   expect(router.push).toHaveBeenCalledWith('/alerts');
 });
 

@@ -1,0 +1,45 @@
+import { act, render, screen } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
+
+import { WappiAvatar } from './wappi-avatar';
+
+const advance = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
+
+// Every faked frame renders the SVG again, which is slow when the whole suite runs.
+jest.setTimeout(30_000);
+
+beforeEach(() => jest.useFakeTimers());
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+test('stops asking for frames once an avatar that is not live has settled', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+  const frames = jest.spyOn(globalThis, 'requestAnimationFrame');
+  await render(<WappiAvatar state="idle" size={32} />);
+  expect(screen.getByTestId('wappi-avatar', { includeHiddenElements: true })).toBeTruthy();
+  await advance(8000);
+  const asked = frames.mock.calls.length;
+  expect(asked).toBeGreaterThan(30);
+  await advance(2000);
+  expect(frames.mock.calls.length).toBe(asked);
+});
+
+test('keeps moving while live', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+  const frames = jest.spyOn(globalThis, 'requestAnimationFrame');
+  await render(<WappiAvatar state="working" size={32} live />);
+  await advance(5000);
+  const asked = frames.mock.calls.length;
+  await advance(1000);
+  expect(frames.mock.calls.length).toBeGreaterThan(asked);
+});
+
+test('draws a still face when the system asks for reduced motion', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  const frames = jest.spyOn(globalThis, 'requestAnimationFrame');
+  await render(<WappiAvatar state="playful" size={144} live />);
+  await advance(1000);
+  expect(frames).not.toHaveBeenCalled();
+});

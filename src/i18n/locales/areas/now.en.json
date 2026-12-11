@@ -1,18 +1,15 @@
 {
   "today": "Today",
-  "todayMoney": "Today’s use ~<em>{{money}}</em>",
-  "yesterdayMoney": "Yesterday’s use ~<em>{{money}}</em>",
-  "todayEnergy": "Today’s use <em>{{kwh}}</em>",
-  "yesterdayEnergy": "Yesterday’s use <em>{{kwh}}</em>",
+  "todayMoney": "Today’s use\n<em>~{{money}}</em>",
+  "yesterdayMoney": "Yesterday’s use\n<em>~{{money}}</em>",
+  "todayEnergy": "Today’s use\n<em>{{kwh}}</em>",
+  "yesterdayEnergy": "Yesterday’s use\n<em>{{kwh}}</em>",
   "daily": "Daily data",
   "noReadings": "No readings today",
   "noDailyReadings": "No readings yesterday",
-  "running": "Running",
   "watts": "{{value}} W",
   "usual": "{{value}} vs usual",
-  "share": "Device share",
   "noDevices": "No device estimates yet",
-  "needsReview": "{{count}} to review",
   "noActivity": "No activity today",
   "allDay": "Show all day",
   "showLess": "Show recent activity",
@@ -24,6 +21,15 @@
   "rain": "{{percent}} rain",
   "noWeatherAhead": "No forecast yet",
   "loadingHome": "The home’s readings are loading. Check back in a few minutes.",
+  "mix": {
+    "title": "By device",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "week": "Last 7 days",
+    "rest": "Everything else",
+    "top": "{{name}} used the most",
+    "mostlyUnknown": "Mostly not matched to a device"
+  },
   "otherDevices_one": "{{count}} other device",
   "otherDevices_other": "{{count}} other devices"
 }

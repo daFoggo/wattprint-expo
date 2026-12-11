@@ -96,9 +96,11 @@
 }
 
 /* ─── Non-colour design tokens (mirroring docs/design-system/tokens.css) ───
-   Font families (Geist, Geist Mono, Geist Serif) are intentionally omitted until the font
-   files are bundled via expo-font: Uniwind native requires loaded single font names. */
+   Font names are the families the expo-font plugin embeds (app.json), one single name each as React Native needs. */
 @theme {
+  --font-sans: 'Geist';
+  --font-mono: 'Geist Mono';
+  --font-serif: 'Geist Serif';
   --radius-s: 8px;
   --radius-m: 12px;
   --radius-l: 16px;

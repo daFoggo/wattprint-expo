@@ -27,7 +27,6 @@ import { errorMessage } from '@/lib/errors';
 import { formatNumber, formatVnDayLabel, VN_TIMEZONE } from '@/lib/format';
 import { AppHeader } from '@/screens/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
-import { useTabBarStore } from '@/stores/tab-bar-store';
 
 import { PeersIcon, RoomsIcon, StandbyIcon, UsageIcon } from './stats-icons';
 
@@ -69,7 +68,6 @@ function StatsContent() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const tabBarInset = useTabBarInset();
-  const reportScroll = useTabBarStore((s) => s.scrolled);
   const [range, setRange] = useState<PowerRange>('day');
 
   const home = useQuery(homeQuery());
@@ -153,8 +151,6 @@ function StatsContent() {
 
   return (
     <ScrollView
-      scrollEventThrottle={16}
-      onScroll={(event) => reportScroll(event.nativeEvent.contentOffset.y)}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       contentContainerClassName="gap-3 px-4 pt-2"
     >

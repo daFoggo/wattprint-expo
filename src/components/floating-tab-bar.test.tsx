@@ -1,9 +1,8 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { useKeyboardVisible } from '@/hooks/use-keyboard-visible';
-import { useTabBarStore } from '@/stores/tab-bar-store';
 
 import { FloatingTabBar } from './floating-tab-bar';
 
@@ -38,8 +37,6 @@ const setup = (index = 1) => {
   );
   return { emit, navigateToTab, props, ui };
 };
-
-afterEach(() => act(() => useTabBarStore.getState().expand()));
 
 test('shows the five tabs by name with the focused one selected', async () => {
   const { props, ui } = setup();
@@ -77,25 +74,6 @@ test('a prevented tabPress does not navigate; long press emits tabLongPress', as
   expect(emit).toHaveBeenLastCalledWith({ type: 'tabLongPress', target: 'devices-key' });
 });
 
-test('collapsed: only the selected tab stays, and tapping it expands the bar', async () => {
-  const { navigateToTab, props, ui } = setup();
-  await render(ui(props));
-  await act(() => useTabBarStore.setState({ collapsed: true }));
-  expect(screen.getAllByRole('tab')).toHaveLength(1);
-  await fireEvent.press(screen.getByRole('tab', { name: 'Tiền điện', selected: true }));
-  expect(useTabBarStore.getState().collapsed).toBe(false);
-  expect(navigateToTab).not.toHaveBeenCalled();
-  expect(screen.getAllByRole('tab')).toHaveLength(5);
-});
-
-test('changing tab expands a collapsed bar', async () => {
-  const { props, ui } = setup();
-  const view = await render(ui(props));
-  await act(() => useTabBarStore.setState({ collapsed: true }));
-  await view.rerender(ui({ ...props, state: { index: 3, routes } }));
-  expect(useTabBarStore.getState().collapsed).toBe(false);
-});
-
 test('hidden while the keyboard is up', async () => {
   jest.mocked(useKeyboardVisible).mockReturnValue(true);
   const { props, ui } = setup();
@@ -111,16 +89,10 @@ test('never wider than the screen minus 32 dp', async () => {
 });
 
 // Jest cannot resolve classes: a capsule with no vertical padding lets each tab fill its 52 dp height (48 dp minimum).
-test('tabs fill the 52 dp capsule height, expanded and collapsed', async () => {
+test('tabs fill the 52 dp capsule height', async () => {
   const { props, ui } = setup();
   await render(ui(props));
-  const verticalPadding = () =>
-    (screen.getByTestId('tab-bar').props.className as string)
-      .split(' ')
-      .filter((t) => /^p[ytb]?-/.test(t));
-  expect(screen.getByTestId('tab-bar')).toHaveStyle({ height: 52 });
-  expect(verticalPadding()).toEqual([]);
-  await act(() => useTabBarStore.setState({ collapsed: true }));
-  expect(screen.getByTestId('tab-bar')).toHaveStyle({ height: 52, width: 52 });
-  expect(verticalPadding()).toEqual([]);
+  const bar = screen.getByTestId('tab-bar');
+  expect(bar).toHaveStyle({ height: 52 });
+  expect((bar.props.className as string).split(' ').filter((t) => /^p[ytb]?-/.test(t))).toEqual([]);
 });

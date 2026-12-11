@@ -37,7 +37,7 @@ Intent: docs/work/2026-12-08-floating-tab-bar/intent.md. Status: approved (owner
    existing `tabs.*` keys, `accessibilityState.selected`; the capsule has `accessibilityRole="tablist"`.
 5. Press: a tab press emits `tabPress`; when the route is not focused and the event is not prevented it navigates to
    it (the React Navigation contract). Long press emits `tabLongPress`.
-6. Collapse, driven by `src/stores/tab-bar-store.ts` (not persisted):
+6. Collapse, driven by tab-bar-store (đã gỡ) (not persisted):
    - the first offset after a reset is only recorded;
    - offset ≤ 24 dp → expanded;
    - moved down more than 12 dp since the last recorded offset → collapsed; up more than 12 dp → expanded; a
@@ -62,7 +62,7 @@ Intent: docs/work/2026-12-08-floating-tab-bar/intent.md. Status: approved (owner
 - `src/components/floating-tab-bar.tsx` takes `BottomTabBarProps` (`state`, `descriptors`, `navigation`) plus nothing else;
   tab icons come from a local map keyed by route name. Reads `collapsed` and `expand` from the store, safe-area insets,
   and `useKeyboardVisible`.
-- `src/stores/tab-bar-store.ts`: Zustand, `{ collapsed, lastY, scrolled(y), expand() }`; the pure step
+- tab-bar-store (đã gỡ): Zustand, `{ collapsed, lastY, scrolled(y), expand() }`; the pure step
   `nextScroll(state, y)` is exported for tests.
 - `src/hooks/use-keyboard-visible.ts`: `Keyboard` show/hide listeners (`keyboardDidShow`/`keyboardDidHide`).
 - `src/hooks/use-tab-bar-inset.ts` (one file with a `Platform.OS` check, so Jest covers both branches).

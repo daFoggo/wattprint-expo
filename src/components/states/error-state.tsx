@@ -21,14 +21,14 @@ export function ErrorState({ error, title, onRetry, className, ...props }: Error
     <View {...props} className={stateContainerStyle({ class: className })}>
       <Text
         accessibilityRole="header"
-        className="text-foreground text-center text-lg font-semibold"
+        className="font-sans text-foreground text-center text-lg font-semibold"
       >
         {title ?? t('errors.title')}
       </Text>
       <Text
         selectable
         accessibilityLiveRegion="polite"
-        className="text-muted-foreground text-center text-sm"
+        className="font-sans text-muted-foreground text-center text-sm"
       >
         {message}
       </Text>

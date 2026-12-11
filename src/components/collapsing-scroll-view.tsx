@@ -12,7 +12,6 @@ import { withUniwind } from 'uniwind';
 import { ScreenHeader } from '@/components/screen-header';
 import { Heading } from '@/components/ui/heading';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
-import { useTabBarStore } from '@/stores/tab-bar-store';
 
 const AnimatedView = withUniwind(Animated.createAnimatedComponent(View));
 
@@ -29,8 +28,8 @@ type Props = ComponentProps<typeof ScrollView> & {
 
 // A tab screen like Sense: a large title at the top of the scroll content that, once scrolled away, hands over to a
 // compact bar with the centred title. The bar is a flat `bg-background` strip (no blur, border or shadow). The scroll
-// offset is written from the JS scroll event (one value per frame at most), which is enough for a fade. The offset also
-// drives the floating tab bar (`useTabBarStore`), and the content ends with the space that bar needs.
+// offset is written from the JS scroll event (one value per frame at most), which is enough for a fade. The content ends
+// with the space the floating tab bar needs.
 export function CollapsingScrollView({
   title,
   subtitle,
@@ -43,7 +42,6 @@ export function CollapsingScrollView({
   const { top } = useSafeAreaInsets();
   const scrollY = useSharedValue(0);
   const tabBarInset = useTabBarInset();
-  const reportScroll = useTabBarStore((s) => s.scrolled);
   const barStyle = useAnimatedStyle(() => ({
     opacity: interpolate(scrollY.value, [FADE_START, FADE_END], [0, 1], Extrapolation.CLAMP),
   }));
@@ -56,7 +54,6 @@ export function CollapsingScrollView({
         className={className}
         onScroll={(event) => {
           scrollY.set(event.nativeEvent.contentOffset.y);
-          reportScroll(event.nativeEvent.contentOffset.y);
           onScroll?.(event);
         }}
       >

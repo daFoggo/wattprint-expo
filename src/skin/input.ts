@@ -13,5 +13,5 @@ export const inputSlotStyle = tva({
 });
 
 export const inputFieldStyle = tva({
-  base: 'flex-1 text-foreground text-base py-1 h-12 -my-0.5',
+  base: 'flex-1 font-sans text-foreground text-base py-1 h-12 -my-0.5',
 });

@@ -1,7 +1,7 @@
 import { tva } from '@gluestack-ui/utils/nativewind-utils';
 
 export const textStyle = tva({
-  base: 'text-foreground',
+  base: 'text-foreground font-sans',
   variants: {
     isTruncated: {
       true: 'line-clamp-1',

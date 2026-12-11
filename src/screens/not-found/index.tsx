@@ -8,10 +8,12 @@ export function NotFound() {
   const { t } = useTranslation();
   return (
     <View className="bg-background flex-1 items-center justify-center gap-4 px-6">
-      <Text accessibilityRole="header" className="text-foreground text-2xl font-bold">
+      <Text accessibilityRole="header" className="font-sans text-foreground text-2xl font-bold">
         {t('notFound.title')}
       </Text>
-      <Text className="text-muted-foreground text-center text-sm">{t('notFound.message')}</Text>
+      <Text className="font-sans text-muted-foreground text-center text-sm">
+        {t('notFound.message')}
+      </Text>
       <Button onPress={() => router.replace('/')}>
         <ButtonText>{t('notFound.goHome')}</ButtonText>
       </Button>

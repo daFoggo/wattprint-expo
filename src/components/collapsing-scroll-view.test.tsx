@@ -2,12 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import { useTabBarStore } from '@/stores/tab-bar-store';
 
 import { CollapsingScrollView } from './collapsing-scroll-view';
-
-// Earlier tests scroll too; start each one from a fresh, expanded bar.
-beforeEach(() => useTabBarStore.getState().expand());
 
 const renderScreen = (props: Partial<React.ComponentProps<typeof CollapsingScrollView>> = {}) =>
   render(
@@ -40,17 +36,4 @@ test('forwards the subtitle and keeps the caller onScroll', async () => {
     nativeEvent: { contentOffset: { y: 80 } },
   });
   expect(onScroll).toHaveBeenCalledTimes(1);
-});
-
-// The floating tab bar minimises while a tab screen scrolls down and comes back on scroll up.
-test('reports its scroll offset to the tab bar store', async () => {
-  await renderScreen({ testID: 'scroll' });
-  const scroll = (y: number) =>
-    fireEvent.scroll(screen.getByTestId('scroll'), { nativeEvent: { contentOffset: { y } } });
-  await scroll(100);
-  expect(useTabBarStore.getState().collapsed).toBe(false);
-  await scroll(140);
-  expect(useTabBarStore.getState().collapsed).toBe(true);
-  await scroll(100);
-  expect(useTabBarStore.getState().collapsed).toBe(false);
 });

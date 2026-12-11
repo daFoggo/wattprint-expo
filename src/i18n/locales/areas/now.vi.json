@@ -1,18 +1,15 @@
 {
   "today": "Hôm nay",
-  "todayMoney": "Hôm nay đã dùng ~<em>{{money}}</em>",
-  "yesterdayMoney": "Hôm qua đã dùng ~<em>{{money}}</em>",
-  "todayEnergy": "Hôm nay đã dùng <em>{{kwh}}</em>",
-  "yesterdayEnergy": "Hôm qua đã dùng <em>{{kwh}}</em>",
+  "todayMoney": "Hôm nay đã dùng\n<em>~{{money}}</em>",
+  "yesterdayMoney": "Hôm qua đã dùng\n<em>~{{money}}</em>",
+  "todayEnergy": "Hôm nay đã dùng\n<em>{{kwh}}</em>",
+  "yesterdayEnergy": "Hôm qua đã dùng\n<em>{{kwh}}</em>",
   "daily": "Theo ngày",
   "noReadings": "Chưa có số đo hôm nay",
   "noDailyReadings": "Chưa có số đo hôm qua",
-  "running": "Đang bật",
   "watts": "{{value}} W",
   "usual": "{{value}} so với thường lệ",
-  "share": "Cơ cấu thiết bị",
   "noDevices": "Chưa có ước tính thiết bị",
-  "needsReview": "{{count}} cần xem",
   "noActivity": "Hôm nay chưa có hoạt động",
   "allDay": "Xem cả ngày",
   "showLess": "Xem hoạt động gần đây",
@@ -24,6 +21,15 @@
   "rain": "{{percent}} mưa",
   "noWeatherAhead": "Chưa có dự báo",
   "loadingHome": "Số liệu nhà đang được nạp, quay lại sau ít phút.",
+  "mix": {
+    "title": "Theo thiết bị",
+    "today": "Hôm nay",
+    "yesterday": "Hôm qua",
+    "week": "7 ngày qua",
+    "rest": "Còn lại",
+    "top": "{{name}} dùng nhiều nhất",
+    "mostlyUnknown": "Phần lớn chưa rõ của thiết bị nào"
+  },
   "otherDevices_one": "{{count}} thiết bị khác",
   "otherDevices_other": "{{count}} thiết bị khác"
 }

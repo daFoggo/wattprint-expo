@@ -11,7 +11,10 @@ jest.mock('react-native-reanimated', () => {
   const chain: object = new Proxy(() => chain, { get: () => () => chain });
   return {
     __esModule: true,
-    default: { createAnimatedComponent: <T>(component: T) => component },
+    default: {
+      createAnimatedComponent: <T>(component: T) => component,
+      View: jest.requireActual('react-native').View,
+    },
     useSharedValue: <T>(initial: T) => {
       const ref = { value: initial, get: () => ref.value, set: (v: T) => (ref.value = v) };
       return ref;

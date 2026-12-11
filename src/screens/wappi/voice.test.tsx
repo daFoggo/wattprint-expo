@@ -1,3 +1,4 @@
+import { AccessibilityInfo } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { createAudioPlayer, requestRecordingPermissionsAsync, type AudioStatus } from 'expo-audio';
@@ -55,6 +56,8 @@ const granted = {
 } as Awaited<ReturnType<typeof requestRecordingPermissionsAsync>>;
 
 beforeEach(async () => {
+  // A still Wappi: its frame loop would redraw on every faked animation frame.
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
   jest.mocked(apiClient.request).mockReset();
   jest.mocked(apiClient.stream).mockReset();
   jest.mocked(createAudioPlayer).mockReset();

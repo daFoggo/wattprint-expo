@@ -35,7 +35,6 @@ import { errorMessage } from '@/lib/errors';
 import { formatCurrency, formatMoneyShort, formatNumber } from '@/lib/format';
 import { AppHeader } from '@/screens/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
-import { useTabBarStore } from '@/stores/tab-bar-store';
 
 import { formatCycleMonth, formatSignedPercent, formatVnTime } from './format-helpers';
 
@@ -43,7 +42,6 @@ function MoneyContent() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const tabBarInset = useTabBarInset();
-  const reportScroll = useTabBarStore((s) => s.scrolled);
   const [mountedAt] = useState(() => Date.now());
 
   const home = useQuery(homeQuery());
@@ -148,8 +146,6 @@ function MoneyContent() {
 
   return (
     <ScrollView
-      scrollEventThrottle={16}
-      onScroll={(event) => reportScroll(event.nativeEvent.contentOffset.y)}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       contentContainerClassName="gap-3 px-4 pt-2 pb-4"
     >

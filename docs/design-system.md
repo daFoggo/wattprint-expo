@@ -50,8 +50,8 @@ and `bg-overlay/50` all exist (verified: `src/global.css`). `Uniwind.setTheme` s
 
 Surface rule (opinion, from the Sense app measured on 2026-10-24): depth comes from the step from `background` to `card`,
 never from a border or shadow. Non-colour radius tokens (`--radius-s: 8px`, `--radius-m: 12px`, `--radius-l: 16px`,
-`--radius-xl: 24px`) are defined in `src/global.css` `@theme`, mirroring `docs/design-system/tokens.css` (Geist font
-families are deferred until bundled via `expo-font`). Cards are `rounded-3xl` (24 dp), Buttons are pill (`rounded-full`,
+`--radius-xl: 24px`) are defined in `src/global.css` `@theme`, mirroring `docs/design-system/tokens.css` (Geist, Geist Mono and
+Geist Serif are bundled by the `expo-font` plugin in `app.json`; the `--font-*` tokens name them). Cards are `rounded-3xl` (24 dp), Buttons are pill (`rounded-full`,
 40 dp visible with 4 dp vertical `hitSlop` for a 48 dp target; `lg` 48 dp), and Inputs are `rounded-2xl` (16 dp).
 
 Rules:
@@ -268,20 +268,18 @@ trailing slot (verified: `src/components/detail-header.test.tsx`).
 
 The tab bar follows the iOS 26 floating bar (verified: `src/app/(app)/(tabs)/_layout.ios.tsx`, `_layout.tsx`):
 
-- **iOS:** the system `NativeTabs`, icons only (`Label hidden`, which still names the tab for VoiceOver) and
-  `minimizeBehavior="onScrollDown"` (iOS 26+; older iOS shows the classic bar). `useTabBarTheme`
-  (`src/hooks/use-tab-bar-theme.ts`, pure part `src/lib/tab-bar-theme.ts`) passes token colours as props, read with
-  `useCSSVariable` like `use-nav-theme`. Not run on a device yet (no iOS build).
+- **iOS:** the system `NativeTabs`, icons only (`Label hidden`, which still names the tab for VoiceOver).
+  `useTabBarTheme` (`src/hooks/use-tab-bar-theme.ts`, pure part `src/lib/tab-bar-theme.ts`) passes token colours as
+  props, read with `useCSSVariable` like `use-nav-theme`. Not run on a device yet (no iOS build).
 - **Android:** Material has no floating tab bar, so the layout uses expo-router JS `Tabs` with `FloatingTabBar`
-  (`src/components/floating-tab-bar.tsx`): a flat `bg-card` capsule 296 x 52 dp, icons only, the selected tab on a
-  `bg-muted` capsule 40 dp tall, centred at `max(safe-area bottom, 16)` dp over `background`, solid behind the capsule
-  and fading out 24 dp above it (a card under the bar keeps its edge). It collapses to a 52 dp capsule holding the
-  selected tab (20 dp from the left) while the content scrolls down and expands on scroll up, on a tap or on a tab
-  change: `CollapsingScrollView` and the Now screen report their offset to `src/stores/tab-bar-store.ts` (top 24 dp
-  always expanded, a move over 12 dp flips it). The bar is hidden while the keyboard is up. The change animates with a
-  220 ms layout transition (`ReduceMotion.System`).
+  (`src/components/floating-tab-bar.tsx`): a `bg-card` capsule 296 x 52 dp with a shadow, icons only, the selected tab
+  on a `bg-muted` capsule 40 dp tall, centred at `max(safe-area bottom, 16)` dp. Nothing is drawn behind it, so content
+  scrolls visibly under and around it, and it does not change while scrolling. It is hidden while the keyboard is up.
 
-The tabs are Now, Money, Wappi, Stats and Devices. Wappi uses a static PNG with original colours.
+The tabs are Now, Money, Wappi, Stats and Devices. The Wappi tab uses a static PNG with original colours. Everywhere
+else Wappi is animated: `src/features/copilot/components/wappi-avatar.tsx` draws the web's character file with
+`@bible-strong/avatar-core` and react-native-svg, and `src/features/copilot/moods.ts` picks the state like the web does.
+A `live` avatar keeps moving, the others settle after 3 s; reduced motion shows one still face.
 
 ### Modal
 
@@ -430,7 +428,7 @@ A control that has a design-system part (segmented, switch, choice, list row, sh
       `scripts/contrast.test.ts` green; table in section 2 updated.
 - [ ] A custom bordered control uses `border-input`, never `border-border`; green text and Button fills use `primary-strong`.
 - [ ] Every pressable is at least 48 dp tall and wide, including inputs and icon buttons (or the gap is recorded).
-- [ ] A tab screen that hides the native header uses `CollapsingScrollView` (or `ScreenHeader` for a non-scrolling screen); a scrolling tab screen reports its offset to `useTabBarStore` and ends with `useTabBarInset()`; tab bar colours come from tokens.
+- [ ] A tab screen that hides the native header uses `CollapsingScrollView` (or `ScreenHeader` for a non-scrolling screen); a scrolling tab screen ends with `useTabBarInset()`; tab bar colours come from tokens.
 - [ ] Titles have `accessibilityRole="header"`; icon-only controls have a label; status text has a live region.
 - [ ] Text uses a type role from section 3; no fixed heights on text containers.
 - [ ] Looked at light and dark on the phone (see AGENTS.md "Device verification").

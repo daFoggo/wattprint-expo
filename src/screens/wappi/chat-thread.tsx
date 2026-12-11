@@ -12,6 +12,7 @@ import { Text } from '@/components/ui/text';
 import { VoiceIcon } from '@/features/copilot/components/voice-icon';
 import { WidgetView } from '@/features/copilot/components/widget-view';
 import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
+import { answerState } from '@/features/copilot/moods';
 import type { AssistantMessage, UserMessage } from '@/features/copilot/schemas';
 import { showSnackbar } from '@/stores/snackbar-store';
 
@@ -29,6 +30,7 @@ export const ChatBubble = memo(function ChatBubble({ message }: { message: UserM
 
 export const AnswerCard = memo(function AnswerCard({
   message,
+  last,
   open,
   feedback,
   retry,
@@ -40,6 +42,8 @@ export const AnswerCard = memo(function AnswerCard({
   read,
 }: {
   message: AssistantMessage;
+  /** The latest answer keeps Wappi moving, like the web. */
+  last?: boolean;
   open: (kind: AnswerSheet, message: AssistantMessage) => void;
   feedback: (messageId: string, value: 'up' | null) => void;
   retry?: () => void;
@@ -64,7 +68,7 @@ export const AnswerCard = memo(function AnswerCard({
   return (
     <Card size="sm" className="gap-2">
       <View className="flex-row flex-wrap items-center gap-2">
-        <WappiAvatar state={isWorking ? 'idle' : 'happy'} size={24} />
+        <WappiAvatar state={answerState(message)} live={last} size={32} />
         <Text size="sm" bold>
           {t('tabs.wappi')}
         </Text>

@@ -36,7 +36,7 @@ expo-symbols, Uniwind, Zustand 5, jest-expo.
 
 ### Task 1: scroll-to-collapse store
 
-**Files:** Create `src/stores/tab-bar-store.ts`, Test `src/stores/tab-bar-store.test.ts`
+**Files:** Create tab-bar-store (đã gỡ), Test tab-bar-store (đã gỡ)
 
 **Interfaces — Produces:**
 - `type ScrollState = { collapsed: boolean; lastY: number | null }`

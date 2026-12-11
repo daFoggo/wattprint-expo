@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@bible-strong/avatar-core": "1.2.1",
     "@expo/html-elements": "^58.0.3",
     "@gluestack-ui/core": "5.0.16",
     "@gluestack-ui/utils": "5.0.6",
@@ -87,7 +88,7 @@
   "jest": {
     "preset": "jest-expo",
     "transformIgnorePatterns": [
-      "node_modules/(?!(.pnpm|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|standard-navigation|@sentry/react-native|native-base|react-native-svg|@shopify/flash-list|@gluestack-ui/.*|uniwind))"
+      "node_modules/(?!(.pnpm|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|standard-navigation|@sentry/react-native|native-base|react-native-svg|@bible-strong/.*|@shopify/flash-list|@gluestack-ui/.*|uniwind))"
     ],
     "setupFilesAfterEnv": [
       "<rootDir>/jest.setup.ts"
@@ -98,7 +99,10 @@
     ],
     "modulePathIgnorePatterns": [
       "<rootDir>/.claude/worktrees/"
-    ]
+    ],
+    "moduleNameMapper": {
+      "^@bible-strong/avatar-core$": "<rootDir>/node_modules/@bible-strong/avatar-core/dist/index.js"
+    }
   },
   "lint-staged": {
     "*.{ts,tsx,js}": [

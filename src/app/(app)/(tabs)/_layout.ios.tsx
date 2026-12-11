@@ -10,7 +10,7 @@ export default function TabsLayout() {
   const tabBarTheme = useTabBarTheme();
 
   return (
-    <NativeTabs {...tabBarTheme} minimizeBehavior="onScrollDown">
+    <NativeTabs {...tabBarTheme}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label hidden>{t('tabs.now')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon md="bolt" sf="bolt.fill" />

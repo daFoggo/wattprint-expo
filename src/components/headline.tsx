@@ -13,6 +13,10 @@ export function Headline({ children }: Props) {
   );
 }
 
-export function HeadlineEm({ children }: Props) {
-  return <InlineText className="text-primary-strong">{children}</InlineText>;
+export function HeadlineEm({ children, large }: Props & { large?: boolean }) {
+  return (
+    <InlineText className={`font-mono text-primary-strong ${large ? 'text-4xl font-bold' : ''}`}>
+      {children}
+    </InlineText>
+  );
 }

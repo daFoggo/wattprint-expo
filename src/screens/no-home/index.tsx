@@ -81,7 +81,7 @@ export function NoHome() {
       >
         <View className="my-auto gap-4">
           <View className="items-center">
-            <WappiAvatar state="playful" size={96} />
+            <WappiAvatar state="playful" size={144} live />
           </View>
 
           <View className="gap-2">

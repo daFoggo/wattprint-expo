@@ -160,7 +160,7 @@ export function ListRow({
         ) : null}
       </View>
       {typeof value === 'string' || typeof value === 'number' ? (
-        <Text size="md" className="text-foreground text-right font-semibold">
+        <Text size="md" className="text-foreground text-right font-mono font-medium">
           {value}
         </Text>
       ) : value !== undefined && value !== null ? (

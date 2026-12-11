@@ -18,12 +18,12 @@ export function EmptyState({ title, description, className, children, ...props }
     <View {...props} className={stateContainerStyle({ class: className })}>
       <Text
         accessibilityRole="header"
-        className="text-foreground text-center text-lg font-semibold"
+        className="font-sans text-foreground text-center text-lg font-semibold"
       >
         {title ?? t('states.emptyTitle')}
       </Text>
       {description !== undefined && (
-        <Text className="text-muted-foreground text-center text-sm">{description}</Text>
+        <Text className="font-sans text-muted-foreground text-center text-sm">{description}</Text>
       )}
       {children}
     </View>
