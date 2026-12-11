@@ -45,6 +45,7 @@
   "across_one": "Qua {{count}} kế hoạch",
   "across_other": "Qua {{count}} kế hoạch",
   "sample": "Kế hoạch của chủ nhà",
+  "sampleActionAc": "Đặt điều hoà từ 26 °C trở lên",
   "historyAmount": "~{{money}} theo giá điện hiện tại",
   "dateSpan": "{{from}} đến {{to}}",
   "standby": "Giảm điện chờ",

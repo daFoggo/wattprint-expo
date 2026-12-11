@@ -207,3 +207,58 @@ test('history values measured savings at the current marginal tiers including VA
     client.clear();
   }
 });
+
+test('empty plan shows a sample preview and keeps the create button pressable', async () => {
+  const client = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity, retry: false, gcTime: Infinity } },
+  });
+  const home = { ...viewerHome, detail: 'daily' };
+  client.setQueryData(householdKeys.home, home);
+  client.setQueryData(planKeys.current(home.id), null);
+  await i18n.changeLanguage('en');
+  try {
+    await render(
+      <QueryClientProvider client={client}>
+        <GluestackUIProvider>
+          <CurrentPlan />
+        </GluestackUIProvider>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole('header', { name: i18n.t('plan.empty') })).toBeOnTheScreen();
+    expect(screen.getByTestId('preview-sample')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: i18n.t('plan.create') }));
+    expect(router.push).toHaveBeenCalledWith('/plan/new');
+  } finally {
+    client.clear();
+  }
+});
+
+test('new plan shows a sample preview when readings are not ready yet', async () => {
+  const client = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity, retry: false, gcTime: Infinity } },
+  });
+  const home = { ...viewerHome, detail: 'daily' };
+  client.setQueryData(householdKeys.home, home);
+  client.setQueryData(planKeys.current(home.id), null);
+  client.setQueryData(planKeys.basis(home.id), null);
+  client.setQueryData(billingKeys.current, null);
+  client.setQueryData(billingKeys.forecast, null);
+  client.setQueryData(billingKeys.deviceForecasts, {
+    status: 'unavailable',
+    reason: 'forecast_unavailable',
+  });
+  await i18n.changeLanguage('en');
+  try {
+    await render(
+      <QueryClientProvider client={client}>
+        <GluestackUIProvider>
+          <NewPlan add={[]} />
+        </GluestackUIProvider>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole('header', { name: i18n.t('plan.noBasis') })).toBeOnTheScreen();
+    expect(screen.getByTestId('preview-sample')).toBeOnTheScreen();
+  } finally {
+    client.clear();
+  }
+});

@@ -16,6 +16,15 @@
     "title": "Wappi is learning your devices",
     "description": "Detected appliances will appear here once the meter has enough readings."
   },
+  "sample": {
+    "ac": "Bedroom AC",
+    "waterHeater": "Water heater",
+    "fridge": "Fridge",
+    "washer": "Washing machine",
+    "roomBedroom": "Bedroom",
+    "roomBathroom": "Bathroom",
+    "roomKitchen": "Kitchen"
+  },
   "notFound": {
     "title": "Device not found",
     "description": "This device is no longer in your home or the link is invalid.",

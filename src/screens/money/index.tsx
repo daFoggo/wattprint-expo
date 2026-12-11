@@ -12,7 +12,7 @@ import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
-import { Badge, BadgeText } from '@/components/ui/badge';
+import { PreviewState } from '@/components/states/preview-state';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CalendarDaysIcon } from '@/components/ui/icon';
@@ -36,7 +36,9 @@ import { formatCurrency, formatMoneyShort, formatNumber } from '@/lib/format';
 import { AppHeader } from '@/screens/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
 
+import { ForecastOverview } from './forecast-summary';
 import { formatCycleMonth, formatSignedPercent, formatVnTime } from './format-helpers';
+import { SAMPLE_FORECAST, SAMPLE_FORECAST_VS_LAST } from './sample';
 
 function MoneyContent() {
   const { t, i18n } = useTranslation();
@@ -222,59 +224,11 @@ function MoneyContent() {
         ) : forecastData === undefined ? (
           <LoadingState className="flex-none p-2" />
         ) : forecastData === null ? (
-          <Text size="sm" className="text-muted-foreground">
-            {t('money.needSevenDays')}
-          </Text>
+          <PreviewState title={t('money.needSevenDays')}>
+            <ForecastOverview forecast={SAMPLE_FORECAST} vsLast={SAMPLE_FORECAST_VS_LAST} />
+          </PreviewState>
         ) : (
-          <View className="gap-2">
-            <Headline>
-              {forecastData.next ? (
-                <Trans
-                  i18nKey="money.forecastHeadlineNext"
-                  values={{
-                    money: formatMoneyShort(forecastData.amount, locale),
-                    tier: forecastData.next.tier,
-                  }}
-                  components={{ em: <HeadlineEm /> }}
-                />
-              ) : (
-                <Trans
-                  i18nKey="money.forecastHeadline"
-                  values={{ money: formatMoneyShort(forecastData.amount, locale) }}
-                  components={{ em: <HeadlineEm /> }}
-                />
-              )}
-            </Headline>
-            {forecastData.method === 'context' &&
-            forecastData.amountP90 > forecastData.amountP10 ? (
-              <Text size="sm" className="text-muted-foreground tabular-nums">
-                {t('money.rangeShort', {
-                  low: formatMoneyShort(forecastData.amountP10, locale),
-                  high: formatMoneyShort(forecastData.amountP90, locale),
-                })}
-              </Text>
-            ) : null}
-            <View className="flex-row flex-wrap items-center gap-2">
-              {forecastVsLast !== null ? (
-                Math.abs(forecastVsLast) < 0.005 ? (
-                  <Badge variant="secondary">
-                    <BadgeText>{t('money.sameAsLast')}</BadgeText>
-                  </Badge>
-                ) : (
-                  <Badge variant={forecastVsLast > 0 ? 'warning' : 'success'}>
-                    <BadgeText>
-                      {t('money.vsLastPct', { pct: formatSignedPercent(forecastVsLast, locale) })}
-                    </BadgeText>
-                  </Badge>
-                )
-              ) : null}
-              {forecastData.simulated.length > 0 ? (
-                <Badge variant="warning">
-                  <BadgeText>{t('money.simulated')}</BadgeText>
-                </Badge>
-              ) : null}
-            </View>
-          </View>
+          <ForecastOverview forecast={forecastData} vsLast={forecastVsLast} />
         )}
         {activePlan ??
           (forecastData && plan.data === null ? (

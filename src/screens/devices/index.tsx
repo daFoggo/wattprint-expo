@@ -6,31 +6,26 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { SectionLabel } from '@/components/section-label';
 import { Banner } from '@/components/banner';
-import { DeviceIcon } from '@/components/device-icon';
-import { ListGroup, ListRow } from '@/components/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
+import { PreviewState } from '@/components/states/preview-state';
 import { Input, InputField } from '@/components/ui/input';
-import { Text } from '@/components/ui/text';
 import { currentBillQuery } from '@/features/billing/queries';
 import { formatVnTime } from '@/features/devices/power-runs';
-import {
-  deviceShare,
-  filterDevices,
-  isUnmatchedDevice,
-  sortDevicesForList,
-} from '@/features/devices/pricing';
+import { filterDevices, isUnmatchedDevice, sortDevicesForList } from '@/features/devices/pricing';
 import { devicesQuery } from '@/features/devices/queries';
 import { homeQuery } from '@/features/household/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { errorMessage } from '@/lib/errors';
-import { formatMoneyShort, formatNumber } from '@/lib/format';
 import { pricePerKwh } from '@/lib/pricing';
 import { AppHeader } from '@/screens/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
+
+import { DeviceList } from './device-list';
+import { SAMPLE_DEVICE_RATE, SAMPLE_DEVICES_TOTAL_KWH, sampleDevices } from './sample';
 
 export function DevicesScreen() {
   const { t, i18n } = useTranslation();
@@ -96,14 +91,17 @@ export function DevicesScreen() {
         {daily ? <Banner tone="info">{t('devices.dailyNote')}</Banner> : null}
 
         {sorted.length === 0 ? (
-          <View className="items-center gap-3 py-8">
-            <DeviceIcon type="unknown" size="lg" />
-            <EmptyState
-              className="flex-none p-2"
-              title={t('devices.empty.title')}
-              description={t('devices.empty.description')}
+          <PreviewState
+            title={t('devices.empty.title')}
+            description={t('devices.empty.description')}
+          >
+            <DeviceList
+              devices={sampleDevices(t)}
+              totalKwh={SAMPLE_DEVICES_TOTAL_KWH}
+              daily={daily}
+              rate={SAMPLE_DEVICE_RATE}
             />
-          </View>
+          </PreviewState>
         ) : (
           <>
             <Input>
@@ -124,56 +122,15 @@ export function DevicesScreen() {
             {filtered.length === 0 ? (
               <EmptyState className="flex-none" title={t('devices.searchEmpty')} />
             ) : (
-              <ListGroup>
-                {filtered.map((device) => {
-                  const unmatched = isUnmatchedDevice(device);
-                  const active =
-                    !daily && !unmatched && device.on === true && device.watts !== null;
-                  const subtitle = unmatched
-                    ? t('devices.learning')
-                    : active && device.watts !== null
-                      ? t('devices.runningWatts', {
-                          watts: formatNumber(Math.round(device.watts), locale),
-                        })
-                      : (device.room ?? undefined);
-                  const primaryValue =
-                    rate !== null
-                      ? formatMoneyShort(device.periodKwh * rate, locale)
-                      : t('devices.stats.kwh', {
-                          kwh: formatNumber(device.periodKwh, locale, { maximumFractionDigits: 1 }),
-                        });
-                  const sharePct = `${Math.round(deviceShare(device, totalKwh) * 100)}%`;
-                  const label = [device.name, subtitle, primaryValue, sharePct]
-                    .filter(Boolean)
-                    .join(', ');
-
-                  return (
-                    <ListRow
-                      key={device.id}
-                      testID={`device-row-${device.id}`}
-                      size="tall"
-                      leading={<DeviceIcon type={device.catalogType ?? device.type} />}
-                      title={device.name}
-                      subtitle={subtitle}
-                      subtitleTone={active ? 'primary' : 'default'}
-                      value={
-                        <View className="shrink-0 items-end gap-0.5">
-                          <Text size="md" className="text-foreground font-semibold tabular-nums">
-                            {primaryValue}
-                          </Text>
-                          <Text size="xs" className="text-muted-foreground tabular-nums">
-                            {sharePct}
-                          </Text>
-                        </View>
-                      }
-                      accessibilityLabel={label}
-                      onPress={() =>
-                        router.push({ pathname: '/devices/[id]', params: { id: device.id } })
-                      }
-                    />
-                  );
-                })}
-              </ListGroup>
+              <DeviceList
+                devices={filtered}
+                totalKwh={totalKwh}
+                daily={daily}
+                rate={rate}
+                onSelect={(device) =>
+                  router.push({ pathname: '/devices/[id]', params: { id: device.id } })
+                }
+              />
             )}
           </>
         )}

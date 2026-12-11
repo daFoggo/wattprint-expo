@@ -202,6 +202,13 @@ test('shows the full-days requirement without counting from the cycle start', as
   }
 });
 
+test('shows a sample forecast preview inside the card when forecast is unavailable', async () => {
+  await renderMoney({ forecast: null });
+  expect(await screen.findByText(i18n.t('money.needSevenDays'))).toBeOnTheScreen();
+  expect(screen.getByTestId('preview-sample')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: i18n.t('money.forecastEyebrow') })).toBeNull();
+});
+
 test('retries a failed first history load from the past bills block', async () => {
   const past = pastBills[1];
   (apiClient.request as jest.Mock)
