@@ -37,7 +37,7 @@ import { showSnackbar } from '@/stores/snackbar-store';
 
 import { ActivityList } from './activity-list';
 import { DeviceMix } from './device-mix';
-import { WeatherChip } from './weather-chip';
+import { WeatherPill } from './weather-pill';
 
 function NowContent() {
   const { t, i18n } = useTranslation();
@@ -128,6 +128,8 @@ function NowContent() {
   const latest = alerts.data?.recent[0];
   const latestCopy = latest ? alertCopy(latest, t, locale, daily) : null;
   const readingsReady = usage !== null;
+  const weatherPill =
+    weather.data && !weather.isError ? <WeatherPill weather={weather.data} /> : null;
 
   return (
     <ScrollView refreshControl={<RefreshControl {...refresh} />}>
@@ -139,18 +141,24 @@ function NowContent() {
         ) : null}
         {readingsReady ? (
           <View className="gap-2 px-1 py-2">
-            <Headline>
-              <Trans
-                i18nKey={titleKey}
-                components={{ em: <HeadlineEm large /> }}
-                values={{
-                  money: withCost ? formatCurrency(cost, locale, 'VND') : '',
-                  kwh: t('plan.kwh', {
-                    kwh: formatNumber(reportedUsage, locale, { maximumFractionDigits: 1 }),
-                  }),
-                }}
-              />
-            </Headline>
+            {/* The weather sits beside the first line of the headline, out of the badge row. */}
+            <View className="flex-row items-start gap-2">
+              <View className="flex-1">
+                <Headline>
+                  <Trans
+                    i18nKey={titleKey}
+                    components={{ em: <HeadlineEm large /> }}
+                    values={{
+                      money: withCost ? formatCurrency(cost, locale, 'VND') : '',
+                      kwh: t('plan.kwh', {
+                        kwh: formatNumber(reportedUsage, locale, { maximumFractionDigits: 1 }),
+                      }),
+                    }}
+                  />
+                </Headline>
+              </View>
+              <View className="-mt-2">{weatherPill}</View>
+            </View>
             <View className="flex-row flex-wrap items-center gap-2">
               {delta !== null ? (
                 <Badge variant={delta > 0 ? 'warning' : 'success'}>
@@ -169,7 +177,6 @@ function NowContent() {
                   {t('now.daily')}
                 </Text>
               ) : null}
-              {weather.data && !weather.isError ? <WeatherChip weather={weather.data} /> : null}
             </View>
           </View>
         ) : !loadingHome ? (
@@ -177,7 +184,7 @@ function NowContent() {
             className="flex-none"
             title={t(daily ? 'now.noDailyReadings' : 'now.noReadings')}
           >
-            {weather.data && !weather.isError ? <WeatherChip weather={weather.data} /> : null}
+            {weatherPill}
           </EmptyState>
         ) : null}
         {latestCopy && latest ? (

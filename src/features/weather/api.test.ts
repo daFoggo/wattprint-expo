@@ -18,6 +18,7 @@ test('requests the display language and converts weather seconds to milliseconds
     observedAt: 1796936400000,
     temperature: 28,
     description: 'Sunny',
+    sky: '01d',
     next: [{ at: 1796947200000, temperature: 27, rainChance: 0.2 }],
   });
   expect(request).toHaveBeenCalledWith('/energy/weather?lang=en', expect.anything());

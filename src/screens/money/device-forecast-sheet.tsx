@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { SectionLabel } from '@/components/section-label';
 import { DeviceIcon } from '@/components/device-icon';
 import { ListGroup, ListRow } from '@/components/list-group';
 import { SheetHeader } from '@/components/sheet-header';
@@ -146,9 +147,7 @@ export function DeviceForecastSheet({ device, periodEnd, onClose }: DeviceForeca
 
           {explain ? (
             <View className="gap-2">
-              <Text size="xs" className="text-muted-foreground px-2 font-bold uppercase">
-                {t('money.deviceWhy')}
-              </Text>
+              <SectionLabel>{t('money.deviceWhy')}</SectionLabel>
               {device.method === 'model' && !explain.explainable ? (
                 <Text size="sm" className="text-muted-foreground px-2">
                   {t('money.deviceUnfit')}
@@ -188,9 +187,7 @@ export function DeviceForecastSheet({ device, periodEnd, onClose }: DeviceForeca
 
           {device.advice.length > 0 ? (
             <View className="gap-2">
-              <Text size="xs" className="text-muted-foreground px-2 font-bold uppercase">
-                {t('money.deviceAdvice')}
-              </Text>
+              <SectionLabel>{t('money.deviceAdvice')}</SectionLabel>
               <ListGroup>
                 {device.advice.map((tip) => {
                   const params = Object.fromEntries(

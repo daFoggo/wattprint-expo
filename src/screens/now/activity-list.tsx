@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import { DeviceIcon } from '@/components/device-icon';
 import { ListGroup, ListRow } from '@/components/list-group';
+import { SectionLabel } from '@/components/section-label';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { Device } from '@/features/devices/schemas';
@@ -20,14 +21,7 @@ export function ActivityList({ activity, devices }: { activity: Activity[]; devi
   const types = new Map(devices.map((d) => [d.id, d.catalogType ?? d.type]));
   return (
     <View className="gap-2">
-      <Text
-        accessibilityRole="header"
-        size="xs"
-        bold
-        className="text-muted-foreground tracking-wide uppercase"
-      >
-        {t('now.today')}
-      </Text>
+      <SectionLabel>{t('now.today')}</SectionLabel>
       {activity.length ? (
         <ListGroup>
           {(expanded ? activity : activity.slice(0, PREVIEW)).map((run) => (

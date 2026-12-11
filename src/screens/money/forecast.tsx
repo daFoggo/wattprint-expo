@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
+import { SectionLabel } from '@/components/section-label';
 import { Banner } from '@/components/banner';
 import { DetailHeader } from '@/components/detail-header';
 import { DeviceIcon } from '@/components/device-icon';
@@ -320,9 +321,7 @@ export default function MoneyForecast() {
           />
         ) : sortedDevices.length > 0 ? (
           <View className="gap-2">
-            <Text size="xs" className="text-muted-foreground px-2 font-bold uppercase">
-              {t('money.byDevice')}
-            </Text>
+            <SectionLabel>{t('money.byDevice')}</SectionLabel>
             <ListGroup>
               {sortedDevices.map((device) => {
                 const subtitle =

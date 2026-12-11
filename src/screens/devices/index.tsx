@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
+import { SectionLabel } from '@/components/section-label';
 import { Banner } from '@/components/banner';
 import { DeviceIcon } from '@/components/device-icon';
 import { ListGroup, ListRow } from '@/components/list-group';
@@ -116,9 +117,9 @@ export function DevicesScreen() {
               />
             </Input>
 
-            <Text size="xs" className="text-muted-foreground px-2 pt-1 font-bold uppercase">
+            <SectionLabel>
               {hasPrice ? t('devices.groupLabel') : t('devices.groupLabelKwh')}
-            </Text>
+            </SectionLabel>
 
             {filtered.length === 0 ? (
               <EmptyState className="flex-none" title={t('devices.searchEmpty')} />

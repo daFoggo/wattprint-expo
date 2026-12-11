@@ -127,7 +127,12 @@ function mount({
     observedAt: 1796936400000,
     temperature: 28,
     description: 'Sunny',
-    next: [{ at: 1796947200000, temperature: 27, rainChance: 0.2 }],
+    sky: '01d',
+    next: [
+      { at: 1796947200000, temperature: 27, rainChance: 0.2 },
+      { at: 1796950800000, temperature: 26, rainChance: 0.7 },
+      { at: 1796954400000, temperature: 26, rainChance: 0.4 },
+    ],
   }));
   return render(
     <QueryClientProvider client={client}>
@@ -161,6 +166,8 @@ test('opens weather and expands the initially five-row activity list', async () 
   expect(screen.getByText('Run 6')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: '28° · Sunny' }));
   expect(await screen.findByText('20% rain')).toBeTruthy();
+  // The summary names the wettest slot, not the first or the last.
+  expect(screen.getByText(/^70% rain at /)).toBeTruthy();
 });
 
 test('daily hides live data while keeping the yesterday total and share', async () => {

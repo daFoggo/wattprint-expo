@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
+import { SectionLabel } from '@/components/section-label';
 import { Banner } from '@/components/banner';
 import { DetailHeader } from '@/components/detail-header';
 import { LineChart } from '@/components/line-chart';
@@ -183,9 +184,7 @@ export function DeviceRunsScreen({ deviceId }: DeviceRunsScreenProps) {
           )}
         </Card>
 
-        <Text size="xs" className="text-muted-foreground px-2 pt-1 font-bold uppercase">
-          {t('devices.runs.listTitle', { count: cycles.length })}
-        </Text>
+        <SectionLabel>{t('devices.runs.listTitle', { count: cycles.length })}</SectionLabel>
 
         {cycles.length === 0 ? (
           <Card>

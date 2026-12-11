@@ -372,7 +372,7 @@ motion:
 ## Voice & Content Strategy
 
 - **Giọng:** bình tĩnh, ngắn, như người nhà nói. Không dấu chấm than, không từ quảng cáo, không thuật ngữ kỹ thuật khi có từ thường.
-- **Viết hoa:** chỉ viết hoa chữ đầu câu, cho mọi tiêu đề, nút, nhãn. Overline in hoa bằng CSS, không gõ hoa.
+- **Viết hoa:** chỉ viết hoa chữ đầu câu, cho mọi tiêu đề, nút, nhãn. Không in hoa bằng CSS: tiêu đề card (`EyebrowCard`) là 18/600 màu `primary-strong`, nhãn trên danh sách (`SectionLabel`) là 14/600 màu `muted-foreground`, badge 14/600 (chủ project chốt 2026-12-11: chữ hoa nhỏ trông bé và xấu). Token `overline` không còn dùng trong app.
 - **Thuật ngữ:** "nhà" (không dùng "hộ", "căn hộ"), "thiết bị", "tiền điện", "bậc" (bậc giá EVN), "Wappi" (không dùng "trợ lý AI", "bot").
 - **Nhãn nút:** động từ cộng kết quả: "Thêm thiết bị", "Rời nhà". Không dùng "OK", "Gửi".
 - **Trạng thái trống, lỗi:** một icon, một câu nói chuyện gì xảy ra, một nút để làm tiếp. Lỗi nói cái gì hỏng và nên làm gì.

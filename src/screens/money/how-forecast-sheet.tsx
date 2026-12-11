@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { SectionLabel } from '@/components/section-label';
 import { ListGroup, ListRow } from '@/components/list-group';
 import { SheetHeader } from '@/components/sheet-header';
 import {
@@ -89,9 +90,7 @@ export function HowForecastSheet({ isOpen, onClose, bill, forecast }: HowForecas
           </ListGroup>
 
           <View className="gap-2">
-            <Text size="xs" className="text-muted-foreground px-2 font-bold uppercase">
-              {t('money.how.changeTitle')}
-            </Text>
+            <SectionLabel>{t('money.how.changeTitle')}</SectionLabel>
             {why ? (
               <ListGroup>
                 {why.parts.map(([part, amount]) => (
@@ -119,9 +118,7 @@ export function HowForecastSheet({ isOpen, onClose, bill, forecast }: HowForecas
           </View>
 
           <View className="gap-2">
-            <Text size="xs" className="text-muted-foreground px-2 font-bold uppercase">
-              {t('money.how.vatTitle')}
-            </Text>
+            <SectionLabel>{t('money.how.vatTitle')}</SectionLabel>
             <ListGroup>
               <ListRow
                 title={t('money.how.subtotal')}

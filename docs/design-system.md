@@ -33,6 +33,7 @@ and `bg-overlay/50` all exist (verified: `src/global.css`). `Uniwind.setTheme` s
 | `primary-strong`         | 6 122 70        | 43 212 125      | Default Button and Badge fill, Progress fill, link text; the only green for small text |
 | `grid`                   | 101 142 208     | 139 170 224     | Blue chart segment and device icon |
 | `neutral`                | 134 141 137     | 110 117 113     | Grey chart segment |
+| `weather-<mood>`         | Tailwind 600    | Tailwind 400 (snow 300) | Weather card glyph (`accent-`) and its `/15` tint; moods clear, night, clouds, rain, storm, snow, mist, same palette as the web card (decorative, no text on it) |
 | `primary-foreground`     | 255 255 255     | 4 33 15         | Text and icons on `primary-strong`                                             |
 | `secondary`              | 236 238 237     | 34 43 39        | Secondary Button fill, Input fill (`bg-secondary`)                             |
 | `secondary-foreground`   | 14 32 25        | 242 245 243     | Text on `secondary`                                                            |
@@ -326,7 +327,7 @@ The whole row is the control: a `Pressable` with `accessibilityRole="switch"`, `
 
 ### Badge
 
-`Badge variant="default | secondary | destructive | outline | success | warning"` (`rounded-full`) with a `BadgeText` child (`text-xs uppercase`); `success` (`bg-primary/15`, `text-primary-strong`) and `warning` (`bg-warning/15`, `text-warning`) reuse the same semantic tint pairs as `Banner`. Put them on a `Card` only: on `background` the light theme falls below 4.5:1 (verified: `src/skin/badge.ts`).
+`Badge variant="default | secondary | destructive | outline | success | warning"` (`rounded-full`) with a `BadgeText` child (`text-sm font-semibold`, sentence case); `success` (`bg-primary/15`, `text-primary-strong`) and `warning` (`bg-warning/15`, `text-warning`) reuse the same semantic tint pairs as `Banner`. Put them on a `Card` only: on `background` the light theme falls below 4.5:1 (verified: `src/skin/badge.ts`).
 
 ### Progress
 
@@ -367,7 +368,8 @@ A control that has a design-system part (segmented, switch, choice, list row, sh
 | Component | Usage |
 | --- | --- |
 | `Headline` and `HeadlineEm` | A 24 dp accessible heading. Pass `HeadlineEm` to i18n `Trans` as the inline `em` part. |
-| `EyebrowCard` | A labeled card. Pass `href` to add the 48 dp chevron action. |
+| `EyebrowCard` | A labeled card: an 18 dp semibold `primary-strong` title in sentence case. Pass `href` to add the chevron action; its 48 dp target overhangs the row so the 32 dp circle sits on the card edge, centred on the title. |
+| `SectionLabel` | The label above a `ListGroup`: 14 dp semibold `muted-foreground`, sentence case. No uppercase labels anywhere (user decision 2026-12-11). |
 | `SegmentedControl` | A controlled tab list: a 48 dp `bg-muted` pill track holding 40 dp options (selected = `bg-card`). Give it the current value and handle `onChange`. The sign-in language toggle is a deliberate exception: a short ghost `Button` that switches to the other language (user decision 2026-12-08). |
 | `StackBar` and `Legend` | A proportional bar and matching legend. Use the same tone for a segment and its legend entry. |
 | `BarChart` | Relative heights with an optional dashed projection (`projected`), `used` fill, and optional `target` dashed reference line (bars exceeding `target` turn `warning`). Use `variant="actual"` to fill measured bars with `primary` alongside projected data. Pass translated labels and a chart summary. |
@@ -375,7 +377,7 @@ A control that has a design-system part (segmented, switch, choice, list row, sh
 | `TierLadder` | Tariff tiers with used and forecast markers. Pass translated marker labels and a chart summary. |
 | `DeviceIcon` | A decorative Material symbol. Use `lg` on a detail screen and show the device name nearby. |
 
-(verified: `src/components/headline.tsx`, `src/components/eyebrow-card.tsx`, `src/components/segmented-control.tsx`,
+(verified: `src/components/headline.tsx`, `src/components/eyebrow-card.tsx`, `src/components/section-label.tsx`, `src/components/segmented-control.tsx`,
 `src/components/stack-bar.tsx`, `src/components/bar-chart.tsx`, `src/components/line-chart.tsx`,
 `src/features/billing/components/tier-ladder.tsx`, `src/components/device-icon.tsx`.)
 

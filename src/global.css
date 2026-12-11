@@ -33,6 +33,14 @@
     --warning: 150 88 0;
     --grid: 101 142 208;
     --neutral: 134 141 137;
+    /* Weather moods (the web weather card palette): text-strength ink per theme, tinted at /15 for the card. */
+    --weather-clear: 217 119 6;
+    --weather-night: 79 70 229;
+    --weather-clouds: 71 85 105;
+    --weather-rain: 2 132 199;
+    --weather-storm: 124 58 237;
+    --weather-snow: 8 145 178;
+    --weather-mist: 82 82 91;
   }
 
   :where(.dark, .dark *) {
@@ -61,6 +69,13 @@
     --warning: 246 196 104;
     --grid: 139 170 224;
     --neutral: 110 117 113;
+    --weather-clear: 251 191 36;
+    --weather-night: 129 140 248;
+    --weather-clouds: 148 163 184;
+    --weather-rain: 56 189 248;
+    --weather-storm: 167 139 250;
+    --weather-snow: 103 232 249;
+    --weather-mist: 161 161 170;
   }
 }
 
@@ -93,6 +108,13 @@
   --color-warning: rgb(var(--warning));
   --color-grid: rgb(var(--grid));
   --color-neutral: rgb(var(--neutral));
+  --color-weather-clear: rgb(var(--weather-clear));
+  --color-weather-night: rgb(var(--weather-night));
+  --color-weather-clouds: rgb(var(--weather-clouds));
+  --color-weather-rain: rgb(var(--weather-rain));
+  --color-weather-storm: rgb(var(--weather-storm));
+  --color-weather-snow: rgb(var(--weather-snow));
+  --color-weather-mist: rgb(var(--weather-mist));
 }
 
 /* ─── Non-colour design tokens (mirroring docs/design-system/tokens.css) ───

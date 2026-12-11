@@ -4,15 +4,21 @@ import { View, type ViewProps } from 'react-native';
 import { Text } from '@/components/ui/text';
 
 const avatarStyle = tva({
-  base: 'size-10 shrink-0 items-center justify-center rounded-full',
+  base: 'shrink-0 items-center justify-center rounded-full',
   variants: {
     tone: {
       default: 'bg-muted',
       me: 'bg-primary/15',
     },
+    // lg matches RoundIconButton, for a header where the avatar sits next to icon buttons.
+    size: {
+      default: 'size-10',
+      lg: 'size-12',
+    },
   },
   defaultVariants: {
     tone: 'default',
+    size: 'default',
   },
 });
 
@@ -32,12 +38,14 @@ const avatarTextStyle = tva({
 export type AvatarProps = Omit<ViewProps, 'children' | 'className'> & {
   initials: string;
   tone?: 'default' | 'me';
+  size?: 'default' | 'lg';
   className?: string;
 };
 
 export function Avatar({
   initials,
   tone = 'default',
+  size = 'default',
   accessibilityLabel,
   className,
   ...props
@@ -48,7 +56,7 @@ export function Avatar({
       accessibilityRole="image"
       accessibilityLabel={accessibilityLabel ?? initials}
       {...props}
-      className={avatarStyle({ tone, class: className })}
+      className={avatarStyle({ tone, size, class: className })}
     >
       <Text size="sm" className={avatarTextStyle({ tone })}>
         {initials}

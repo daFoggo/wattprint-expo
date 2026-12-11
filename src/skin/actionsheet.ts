@@ -57,7 +57,7 @@ export const actionsheetSectionListStyle = tva({
 });
 
 export const actionsheetSectionHeaderTextStyle = tva({
-  base: 'leading-5 font-semibold my-0 text-muted-foreground px-6 py-2 uppercase text-xs',
+  base: 'leading-5 font-semibold my-0 text-muted-foreground px-6 py-2 text-sm',
   variants: {
     isTruncated: {
       true: '',

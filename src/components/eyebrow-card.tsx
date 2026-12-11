@@ -12,13 +12,19 @@ type Props = { eyebrow: string; href?: Href; children?: ReactNode };
 export function EyebrowCard({ eyebrow, href, children }: Props) {
   return (
     <Card>
-      <View className="flex-row items-center">
-        <Text size="xs" bold className="flex-1 uppercase tracking-wider text-primary-strong">
+      {/* The row is 48 dp and reaches 8 dp into the card padding, so the 32 dp circle sits on the card edge, centred
+          on the title, while the whole 48 dp target stays inside its parent (Android drops touches outside it). */}
+      <View className="-my-2 -mr-2 min-h-12 flex-row items-center gap-3">
+        <Text
+          size="lg"
+          accessibilityRole="header"
+          className="text-primary-strong flex-1 font-semibold"
+        >
           {eyebrow}
         </Text>
         {href ? (
           <RoundIconButton accessibilityLabel={eyebrow} onPress={() => router.push(href)}>
-            <View className="bg-muted size-7 items-center justify-center rounded-full">
+            <View className="bg-muted size-8 items-center justify-center rounded-full">
               <Icon as={ChevronRightIcon} size="md" className="text-muted-foreground" />
             </View>
           </RoundIconButton>

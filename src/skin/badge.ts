@@ -15,7 +15,7 @@ export const badgeStyle = tva({
 });
 
 export const badgeTextStyle = tva({
-  base: 'font-sans text-xs font-medium tracking-normal uppercase',
+  base: 'font-sans text-sm font-semibold',
   parentVariants: {
     variant: {
       default: 'text-primary-foreground',

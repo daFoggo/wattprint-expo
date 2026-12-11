@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
+import { SectionLabel } from '@/components/section-label';
 import { Avatar } from '@/components/avatar';
 import { DetailHeader } from '@/components/detail-header';
 import { ListGroup, ListRow } from '@/components/list-group';
@@ -82,9 +83,7 @@ export default function SettingsScreen() {
           />
         </ListGroup>
 
-        <Text size="xs" className="text-muted-foreground px-2 pt-2 font-bold uppercase">
-          {t('settings.groups.home')}
-        </Text>
+        <SectionLabel>{t('settings.groups.home')}</SectionLabel>
         <ListGroup>
           <ListRow
             icon={HomeIcon}
@@ -110,9 +109,7 @@ export default function SettingsScreen() {
           />
         </ListGroup>
 
-        <Text size="xs" className="text-muted-foreground px-2 pt-2 font-bold uppercase">
-          {t('settings.groups.app')}
-        </Text>
+        <SectionLabel>{t('settings.groups.app')}</SectionLabel>
         <ListGroup>
           <ListRow
             testID="settings-notifications-row"

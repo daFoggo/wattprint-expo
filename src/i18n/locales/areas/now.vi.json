@@ -19,6 +19,7 @@
   "weatherNow": "{{temp}}° · {{description}}",
   "temperature": "{{temp}}°C",
   "rain": "{{percent}} mưa",
+  "rainAt": "{{percent}} mưa lúc {{time}}",
   "noWeatherAhead": "Chưa có dự báo",
   "loadingHome": "Số liệu nhà đang được nạp, quay lại sau ít phút.",
   "mix": {

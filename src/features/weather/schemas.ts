@@ -20,6 +20,7 @@ export const toWeather = ({ now, next }: z.infer<typeof weatherReadSchema>) => (
   observedAt: now.dt * 1000,
   temperature: now.temp,
   description: now.sky.description,
+  sky: now.sky.icon,
   next: next.map(({ dt, temp, pop }) => ({ at: dt * 1000, temperature: temp, rainChance: pop })),
 });
 

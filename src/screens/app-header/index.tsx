@@ -61,7 +61,7 @@ export function SettingsAvatarButton() {
       onPress={() => router.push('/settings')}
       className="min-h-12 min-w-12 items-center justify-center rounded-full"
     >
-      <Avatar initials={initialsOf(displayName, 'K')} tone="me" />
+      <Avatar initials={initialsOf(displayName, 'K')} tone="me" size="lg" />
     </Pressable>
   );
 }

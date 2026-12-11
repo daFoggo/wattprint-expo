@@ -19,6 +19,7 @@
   "weatherNow": "{{temp}}° · {{description}}",
   "temperature": "{{temp}}°C",
   "rain": "{{percent}} rain",
+  "rainAt": "{{percent}} rain at {{time}}",
   "noWeatherAhead": "No forecast yet",
   "loadingHome": "The home’s readings are loading. Check back in a few minutes.",
   "mix": {
