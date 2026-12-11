@@ -131,12 +131,24 @@ describe('auth client', () => {
     jest.mocked(AuthRequest).mockImplementation(function () {
       return { promptAsync, codeVerifier: 'v' } as never;
     });
-    await expect(authService.runAction('UPDATE_PASSWORD')).resolves.toEqual({
+    await expect(authService.runAction('CONFIGURE_TOTP')).resolves.toEqual({
       status: 'cancelled',
     });
     const options = jest.mocked(AuthRequest).mock.calls[0]![0];
-    expect(options.extraParams).toEqual({ kc_action: 'UPDATE_PASSWORD', ui_locales: 'vi' });
+    expect(options.extraParams).toEqual({ kc_action: 'CONFIGURE_TOTP', ui_locales: 'vi' });
     expect(options.prompt).toBeUndefined();
+  });
+
+  it('reauthenticates with prompt=login, max_age=0, the app language, and no kc_action', async () => {
+    await i18n.changeLanguage('vi');
+    getItem.mockResolvedValue('stored-refresh');
+    promptWith({ type: 'cancel' });
+
+    await expect(authService.reauthenticate()).resolves.toEqual({ status: 'cancelled' });
+
+    const options = jest.mocked(AuthRequest).mock.calls[0]![0];
+    expect(options.prompt).toBe('login');
+    expect(options.extraParams).toEqual({ max_age: '0', ui_locales: 'vi' });
   });
 
   it('exports fetchApiToken as the service refresh (null without a stored session)', async () => {

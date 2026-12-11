@@ -1,0 +1,60 @@
+import { ApiError, NetworkError } from '@/lib/errors';
+
+import { accountErrorKey, codeAttemptsLeft, isStepUpRequired } from './step-up-error';
+
+describe('isStepUpRequired', () => {
+  it('recognises 403 step_up_required', () => {
+    const err = new ApiError(403, 'Step-up required', {
+      detail: 'Step-up required',
+      code: 'step_up_required',
+    });
+    expect(isStepUpRequired(err)).toBe(true);
+  });
+
+  it('does not treat 401 as step_up_required', () => {
+    const err = new ApiError(401, 'Step-up required', {
+      detail: 'Step-up required',
+      code: 'step_up_required',
+    });
+    expect(isStepUpRequired(err)).toBe(false);
+  });
+
+  it('returns false for other 403 codes and non-ApiError values', () => {
+    expect(isStepUpRequired(new ApiError(403, 'Guest', { code: 'guest_account' }))).toBe(false);
+    expect(isStepUpRequired(new NetworkError('offline'))).toBe(false);
+    expect(isStepUpRequired(null)).toBe(false);
+  });
+});
+
+describe('accountErrorKey', () => {
+  it.each([
+    ['code_invalid', 'account.errors.codeInvalid'],
+    ['rate_limited', 'account.errors.rateLimited'],
+    ['step_up_browser', 'account.errors.stepUpBrowser'],
+    ['password_policy', 'account.errors.passwordPolicy'],
+    ['email_taken', 'account.errors.emailTaken'],
+    ['last_credential', 'account.errors.lastCredential'],
+    ['session_not_found', 'account.errors.sessionNotFound'],
+    ['account_admin_unavailable', 'account.errors.unavailable'],
+    ['mail_unavailable', 'account.errors.mailUnavailable'],
+  ])('maps %s to %s', (code, expected) => {
+    expect(accountErrorKey(new ApiError(400, 'err', { detail: 'err', code }))).toBe(expected);
+  });
+
+  it('returns null for unknown codes and non-ApiError values', () => {
+    expect(accountErrorKey(new ApiError(500, 'oops', { code: 'unknown' }))).toBeNull();
+    expect(accountErrorKey(new NetworkError('offline'))).toBeNull();
+  });
+});
+
+describe('codeAttemptsLeft', () => {
+  it('reads attempts_left from a code_invalid error body', () => {
+    const err = new ApiError(400, 'bad code', { code: 'code_invalid', attempts_left: 3 });
+    expect(codeAttemptsLeft(err)).toBe(3);
+  });
+
+  it('returns null when attempts_left is absent', () => {
+    expect(codeAttemptsLeft(new ApiError(400, 'bad code', { code: 'code_invalid' }))).toBeNull();
+    expect(codeAttemptsLeft(new Error('nope'))).toBeNull();
+  });
+});

@@ -32,8 +32,9 @@ describe('useDeleteAccount', () => {
     jest.mocked(deleteMe).mockResolvedValue(reply);
     const { result } = await renderHook(() => useDeleteAccount(), { wrapper });
 
-    await act(() => result.current.mutateAsync());
+    await act(() => result.current.mutateAsync('step-up-tok'));
 
+    expect(deleteMe).toHaveBeenCalledWith('step-up-tok');
     expect(signOutAndClear).toHaveBeenCalledTimes(1);
   });
 

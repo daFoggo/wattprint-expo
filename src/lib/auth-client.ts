@@ -87,6 +87,32 @@ async function promptAction(action: AccountAction): Promise<ActionCode | null> {
   };
 }
 
+// Fresh browser sign-in for step-up checks (forces a new `auth_time`, no `kc_action`).
+async function promptReauth(): Promise<ActionCode | null> {
+  const request = new AuthRequest({
+    clientId: KEYCLOAK_CLIENT_ID,
+    redirectUri,
+    scopes: ['openid', 'profile', 'email'],
+    usePKCE: true,
+    prompt: Prompt.Login,
+    extraParams: { max_age: '0', ui_locales: i18n.language },
+  });
+  const result = await request.promptAsync(oidcEndpoints(issuer));
+  if (result.type === 'error') {
+    if (result.error?.code === 'access_denied') return null;
+    throw new Error(
+      result.error?.description ?? result.error?.message ?? 'Re-authentication failed',
+    );
+  }
+  if (result.type !== 'success' || !request.codeVerifier) return null;
+  return {
+    code: result.params.code,
+    codeVerifier: request.codeVerifier,
+    redirectUri,
+    status: null,
+  };
+}
+
 export const authService = createAuthService({
   apiUrl: env.EXPO_PUBLIC_API_URL,
   issuer,
@@ -95,6 +121,7 @@ export const authService = createAuthService({
   storageKey: REFRESH_TOKEN_KEY,
   prompt: promptLogin,
   promptAction,
+  promptReauth,
 });
 
 // A fresh access token for the API. null: no session (nothing stored, or Keycloak rejected the

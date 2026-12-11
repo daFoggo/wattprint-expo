@@ -26,11 +26,12 @@ describe('useAccountAction', () => {
     const invalidate = jest.spyOn(client, 'invalidateQueries');
     const { result } = await renderHook(() => useAccountAction(), { wrapper });
 
-    await act(() => result.current.mutateAsync('UPDATE_PROFILE'));
+    await act(() => result.current.mutateAsync('idp_link:google'));
 
-    expect(runAction).toHaveBeenCalledWith('UPDATE_PROFILE');
+    expect(runAction).toHaveBeenCalledWith('idp_link:google');
     expect(primeAccessToken).toHaveBeenCalledWith('a2');
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['profile', 'me'] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['profile', 'account'] });
   });
 
   it.each(['cancelled', 'error', 'mismatch'])(
