@@ -1,6 +1,7 @@
 import { OverlayProvider } from '@gluestack-ui/core/overlay/creator';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 
 import { useSignIn } from '@/features/auth/hooks/use-sign-in';
@@ -12,6 +13,7 @@ import { usePreferencesStore } from '@/stores/preferences-store';
 
 import { SignInScreen } from './sign-in';
 
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('@/features/auth/hooks/use-sign-in', () => ({ useSignIn: jest.fn() }));
 jest.mock('@/features/auth/hooks/use-sign-in-guest', () => ({ useSignInGuest: jest.fn() }));
 jest.mock('@/features/household/api', () => ({ fetchDemoHomes: jest.fn() }));
@@ -183,6 +185,14 @@ describe('SignInScreen', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Tiếng Việt' }));
     expect(usePreferencesStore.getState().language).toBe('vi');
+  });
+
+  it('sign-in links to forgot password', async () => {
+    await renderScreen(<SignInScreen />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Quên mật khẩu?' }));
+
+    expect(router.push).toHaveBeenCalledWith('/forgot-password');
   });
 
   it('gives the demo button and both legal links a 48 dp target', async () => {

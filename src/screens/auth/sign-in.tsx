@@ -1,4 +1,5 @@
 import { onlineManager } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Fragment, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -198,6 +199,15 @@ export function SignInScreen() {
               />
             ) : null}
             <ButtonText>{t('auth.signIn.continue')}</ButtonText>
+          </Button>
+
+          <Button
+            variant="link"
+            size="sm"
+            className="self-center"
+            onPress={() => router.push('/forgot-password')}
+          >
+            <ButtonText>{t('auth.signIn.forgot')}</ButtonText>
           </Button>
 
           <Button
