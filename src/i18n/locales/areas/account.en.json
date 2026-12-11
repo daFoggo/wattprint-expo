@@ -52,7 +52,19 @@
     "linked": "Linked",
     "notLinked": "Not linked",
     "needPassword": "Set a password before unlinking Google",
-    "unlinked": "Google unlinked"
+    "unlinked": "Google unlinked",
+    "unlinkDialog": {
+      "title": "Unlink Google",
+      "body": "You will no longer be able to sign in with Google until you link it again.",
+      "confirm": "Unlink",
+      "cancel": "Cancel"
+    }
+  },
+  "twoFactorOff": {
+    "dialogTitle": "Turn off two-factor authentication",
+    "dialogBody": "Your account will only be protected by your password.",
+    "confirm": "Turn off 2FA",
+    "cancel": "Cancel"
   },
   "twoFactorDisabled": "Two-factor authentication turned off",
   "stepUp": {

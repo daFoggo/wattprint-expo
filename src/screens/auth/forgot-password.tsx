@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
-import { z } from 'zod';
 
 import { Banner } from '@/components/banner';
 import { DetailHeader } from '@/components/detail-header';
@@ -11,9 +10,8 @@ import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { useForgotPassword } from '@/features/auth/hooks/use-forgot-password';
+import { emailInputSchema } from '@/features/profile/schemas';
 import { ApiError, errorCode, errorMessage } from '@/lib/errors';
-
-const emailSchema = z.string().trim().max(320).pipe(z.email());
 
 export function ForgotPasswordScreen() {
   const { t } = useTranslation();
@@ -22,7 +20,7 @@ export function ForgotPasswordScreen() {
   const [emailError, setEmailError] = useState<string | null>(null);
 
   const handleSubmit = () => {
-    const parsed = emailSchema.safeParse(email);
+    const parsed = emailInputSchema.safeParse(email);
     if (!parsed.success) {
       setEmailError(t('auth.signIn.emailInvalid'));
       return;

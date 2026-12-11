@@ -144,6 +144,21 @@ beforeEach(async () => {
   } as never);
 });
 
+const stepUpRequiredError = () =>
+  new ApiError(403, 'Step-up required', {
+    detail: 'Step-up required',
+    code: 'step_up_required',
+  });
+
+async function completeEmailStepUp(purpose: 'delete' | 'unlink_google') {
+  await fireEvent.press(await screen.findByRole('button', { name: 'Gửi mã xác minh' }));
+  await waitFor(() => expect(sendStepUp).toHaveBeenCalledWith(purpose));
+
+  await fireEvent.changeText(await screen.findByLabelText('Mã xác minh'), '123456');
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác minh' }));
+  await waitFor(() => expect(verifyStepUp).toHaveBeenCalledWith(purpose, '123456'));
+}
+
 describe('AccountScreen', () => {
   it('shows loading state while profile is pending', async () => {
     jest.mocked(fetchMe).mockReturnValue(new Promise(() => undefined));
@@ -168,8 +183,9 @@ describe('AccountScreen', () => {
   it('no row opens the account console and sessions navigates natively', async () => {
     runAccountActionMock.mockResolvedValue('success');
     await renderAccount();
+    await screen.findByText('Đang tắt');
 
-    expect((await screen.findAllByText('dinh@example.com')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('dinh@example.com').length).toBeGreaterThan(0);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Phiên đăng nhập' }));
     expect(router.push).toHaveBeenCalledWith('/settings/sessions');
@@ -189,32 +205,26 @@ describe('AccountScreen', () => {
 
     await renderAccount();
 
-    const googleRow = await screen.findByRole('button', { name: /Google/ });
+    expect(await screen.findByText('Đặt mật khẩu trước khi huỷ liên kết Google')).toBeTruthy();
+    const googleRow = screen.getByRole('button', { name: /Google/ });
     expect(googleRow.props.accessibilityState?.disabled).toBe(true);
-    expect(screen.getByText('Đặt mật khẩu trước khi huỷ liên kết Google')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Đặt mật khẩu' })).toBeTruthy();
   });
 
   it('delete asks for step-up before the confirm dialog', async () => {
     await renderAccount();
+    await screen.findByText('Đang tắt');
 
-    await fireEvent.press(await screen.findByRole('button', { name: 'Xoá tài khoản' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Xoá tài khoản' }));
+    await screen.findByText('Xác minh danh tính');
 
-    // Step-up sheet opens first; confirm dialog is not shown yet.
-    expect(await screen.findByText('Xác minh danh tính')).toBeTruthy();
     expect(
       screen.queryByText(
         'Tài khoản và dữ liệu của bạn sẽ bị xoá vĩnh viễn. Nếu nhà chỉ có một mình bạn, nhà và toàn bộ số đo cũng sẽ bị xoá.',
       ),
     ).toBeNull();
 
-    // Complete email code step-up.
-    await fireEvent.press(screen.getByRole('button', { name: 'Gửi mã xác minh' }));
-    await waitFor(() => expect(sendStepUp).toHaveBeenCalledWith('delete'));
-
-    await fireEvent.changeText(await screen.findByLabelText('Mã xác minh'), '123456');
-    await fireEvent.press(screen.getByRole('button', { name: 'Xác minh' }));
-    await waitFor(() => expect(verifyStepUp).toHaveBeenCalledWith('delete', '123456'));
+    await completeEmailStepUp('delete');
 
     // Now the confirm dialog opens and forwards the step-up token to deleteMe.
     expect(
@@ -229,6 +239,141 @@ describe('AccountScreen', () => {
     await waitFor(() => expect(signOutAndClear).toHaveBeenCalledTimes(1));
   });
 
+  it('shows a mapped Snackbar message when delete fails with home_has_members after step-up', async () => {
+    jest
+      .mocked(deleteMe)
+      .mockRejectedValue(
+        new ApiError(409, 'refused', { detail: 'refused', code: 'home_has_members' }),
+      );
+
+    await renderAccount();
+    await screen.findByText('Đang tắt');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Xoá tài khoản' }));
+    await completeEmailStepUp('delete');
+
+    const confirmButtons = await screen.findAllByRole('button', { name: 'Xoá tài khoản' });
+    await fireEvent.press(confirmButtons[confirmButtons.length - 1]);
+
+    await waitFor(() =>
+      expect(useSnackbarStore.getState().message).toBe(
+        'Hãy xoá các thành viên khác hoặc rời nhà trước khi xoá tài khoản.',
+      ),
+    );
+    expect(signOutAndClear).not.toHaveBeenCalled();
+  });
+
+  it('disables confirm button while delete is in flight and signs out on success', async () => {
+    let resolveDelete: (() => void) | undefined;
+    jest.mocked(deleteMe).mockImplementation(
+      () =>
+        new Promise<undefined>((resolve) => {
+          resolveDelete = () => resolve(undefined);
+        }),
+    );
+
+    await renderAccount();
+    await screen.findByText('Đang tắt');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Xoá tài khoản' }));
+    await completeEmailStepUp('delete');
+
+    const confirmButtons = await screen.findAllByRole('button', { name: 'Xoá tài khoản' });
+    await fireEvent.press(confirmButtons[confirmButtons.length - 1]);
+
+    await waitFor(() => {
+      const updated = screen.getAllByRole('button', { name: 'Xoá tài khoản' });
+      expect(updated[updated.length - 1].props.accessibilityState?.disabled).toBe(true);
+    });
+
+    resolveDelete?.();
+    await waitFor(() => expect(signOutAndClear).toHaveBeenCalledTimes(1));
+  });
+
+  it('reopens the step-up sheet when confirm delete receives 403 step_up_required', async () => {
+    jest.mocked(deleteMe).mockRejectedValueOnce(stepUpRequiredError());
+
+    await renderAccount();
+    await screen.findByText('Đang tắt');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Xoá tài khoản' }));
+    await completeEmailStepUp('delete');
+
+    const confirmButtons = await screen.findAllByRole('button', { name: 'Xoá tài khoản' });
+    await fireEvent.press(confirmButtons[confirmButtons.length - 1]);
+
+    expect(await screen.findByText('Xác minh danh tính')).toBeTruthy();
+    expect(signOutAndClear).not.toHaveBeenCalled();
+  });
+
+  it('asks confirmation before turning 2FA off, then reauthenticates on 403 step_up_required and retries', async () => {
+    jest.mocked(fetchAccount).mockResolvedValue({
+      ...sampleAccount,
+      totp_enabled: true,
+    });
+    jest
+      .mocked(disableTotp)
+      .mockRejectedValueOnce(stepUpRequiredError())
+      .mockResolvedValueOnce(undefined);
+    reauthenticateMock.mockResolvedValue('success');
+
+    await renderAccount();
+    await screen.findByText('Đang bật');
+
+    await fireEvent.press(screen.getByRole('button', { name: /Xác thực 2 bước/ }));
+    expect(disableTotp).not.toHaveBeenCalled();
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Tắt xác thực 2 bước' }));
+    await waitFor(() => expect(disableTotp).toHaveBeenCalledTimes(1));
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Xác minh lại' }));
+    await waitFor(() => expect(reauthenticateMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(disableTotp).toHaveBeenCalledTimes(2));
+  });
+
+  it('asks confirmation before unlinking Google, verifies code on 403 step_up_required, and retries with token', async () => {
+    jest
+      .mocked(unlinkGoogle)
+      .mockRejectedValueOnce(stepUpRequiredError())
+      .mockResolvedValueOnce(undefined);
+
+    await renderAccount();
+    await screen.findByText('Đã liên kết');
+
+    await fireEvent.press(screen.getByRole('button', { name: /Google/ }));
+    expect(unlinkGoogle).not.toHaveBeenCalled();
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Huỷ liên kết' }));
+    await waitFor(() => expect(unlinkGoogle).toHaveBeenCalledWith(undefined));
+
+    await completeEmailStepUp('unlink_google');
+    await waitFor(() => expect(unlinkGoogle).toHaveBeenNthCalledWith(2, 'step-tok'));
+  });
+
+  it('renders rows from me.data with inline error when GET /users/me/account fails with 503, keeping language working', async () => {
+    jest
+      .mocked(fetchAccount)
+      .mockRejectedValue(
+        new ApiError(503, 'Account admin unavailable', { code: 'account_admin_unavailable' }),
+      );
+
+    await renderAccount();
+
+    expect((await screen.findAllByText('Trần Đình')).length).toBeGreaterThan(0);
+    expect(await screen.findByText('Account admin unavailable')).toBeTruthy();
+
+    for (const label of ['Email', 'Mật khẩu', 'Xác thực 2 bước', 'Google', 'Xoá tài khoản']) {
+      const row = screen.getByRole('button', { name: label });
+      expect(row.props.accessibilityState?.disabled).toBe(true);
+    }
+
+    const languageRow = screen.getByRole('button', { name: /Ngôn ngữ/ });
+    expect(languageRow.props.accessibilityState?.disabled).toBeFalsy();
+    await fireEvent.press(languageRow);
+    await fireEvent.press(await screen.findByRole('radio', { name: 'English' }));
+    expect(usePreferencesStore.getState().language).toBe('en');
+  });
+
   it('a TOTP user sees the browser check, not a code', async () => {
     jest.mocked(fetchAccount).mockResolvedValue({
       ...sampleAccount,
@@ -237,8 +382,9 @@ describe('AccountScreen', () => {
     reauthenticateMock.mockResolvedValue('success');
 
     await renderAccount();
+    await screen.findByText('Đang bật');
 
-    await fireEvent.press(await screen.findByRole('button', { name: 'Xoá tài khoản' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Xoá tài khoản' }));
 
     expect(await screen.findByRole('button', { name: 'Xác minh lại' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Gửi mã xác minh' })).toBeNull();
@@ -256,8 +402,9 @@ describe('AccountScreen', () => {
     jest.mocked(deleteMe).mockRejectedValue(new NetworkError('offline'));
 
     await renderAccount();
+    await screen.findByText('Đang tắt');
 
-    const deleteRow = await screen.findByRole('button', { name: 'Xoá tài khoản' });
+    const deleteRow = screen.getByRole('button', { name: 'Xoá tài khoản' });
     onlineManager.setOnline(false);
     await fireEvent.press(deleteRow);
 

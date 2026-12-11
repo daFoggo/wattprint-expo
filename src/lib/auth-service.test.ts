@@ -415,9 +415,10 @@ describe('runAction (kc_action)', () => {
 
   it('runAction no longer accepts UPDATE_PASSWORD', () => {
     const { service } = setup({}, { stored, promptAction: () => Promise.resolve(null) });
-    // @ts-expect-error UPDATE_PASSWORD was moved to native settings
-    const rejected: () => Promise<unknown> = () => service.runAction('UPDATE_PASSWORD');
-    expect(typeof rejected).toBe('function');
+    void (() => {
+      // @ts-expect-error UPDATE_PASSWORD was moved to native settings
+      return service.runAction('UPDATE_PASSWORD');
+    });
   });
 });
 

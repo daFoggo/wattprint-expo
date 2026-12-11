@@ -58,6 +58,7 @@ export default function AccountScreen() {
   const [nameOpen, setNameOpen] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<'totp_off' | 'unlink_google' | null>(null);
   const [stepUpPurpose, setStepUpPurpose] = useState<StepUpPurpose | null>(null);
   const [deleteStepUpToken, setDeleteStepUpToken] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -173,6 +174,16 @@ export default function AccountScreen() {
     }
   };
 
+  const handleConfirmSecurityAction = () => {
+    const action = confirmAction;
+    setConfirmAction(null);
+    if (action === 'totp_off') {
+      void runDisableTotp();
+    } else if (action === 'unlink_google') {
+      void runUnlinkGoogle();
+    }
+  };
+
   const hasPassword = account.data?.has_password ?? true;
   const totpEnabled = account.data?.totp_enabled ?? false;
   const googleLinked = account.data?.google_linked ?? false;
@@ -184,20 +195,14 @@ export default function AccountScreen() {
       return <LoadingState />;
     }
 
-    if (!guest && !account.data) {
-      if (account.isError) {
-        return <ErrorState error={account.error} onRetry={() => void account.refetch()} />;
-      }
-      if (account.fetchStatus === 'paused') return <OfflineState />;
-      return <LoadingState />;
-    }
-
+    const accountReady = !guest && Boolean(account.data);
     const email = account.data?.email ?? me.data.email;
     const fullName = (account.data?.full_name ?? me.data.full_name)?.trim() || null;
     const displayName = guest ? t('settings.guest.name') : (fullName ?? email);
     const busy = accountAction.isPending || unlinkGoogle.isPending || disableTotp.isPending;
     const actionDisabled = guest || busy;
-    const googleUnlinkDisabled = !guest && googleLinked && !hasPassword;
+    const needsAccountDisabled = guest || !accountReady || busy;
+    const googleUnlinkDisabled = accountReady && googleLinked && !hasPassword;
 
     return (
       <ScrollView className="flex-1" contentContainerClassName="gap-3 px-4 pt-2 pb-8">
@@ -248,42 +253,49 @@ export default function AccountScreen() {
             icon={MailIcon}
             title={t('account.email.row')}
             value={
-              !guest ? (
+              accountReady ? (
                 <Text size="sm" className="text-muted-foreground">
                   {email}
                 </Text>
               ) : undefined
             }
-            disabled={actionDisabled}
-            trailing={guest ? 'none' : 'chevron'}
-            onPress={guest ? noop : () => setEmailOpen(true)}
+            disabled={needsAccountDisabled}
+            trailing={needsAccountDisabled ? 'none' : 'chevron'}
+            onPress={needsAccountDisabled ? noop : () => setEmailOpen(true)}
           />
           <ListRow
             icon={KeyIcon}
             title={
-              !guest && !hasPassword ? t('account.passwordSheet.setRow') : t('account.password')
+              accountReady && !hasPassword
+                ? t('account.passwordSheet.setRow')
+                : t('account.password')
             }
-            disabled={actionDisabled}
-            trailing={guest ? 'none' : 'chevron'}
-            onPress={guest ? noop : () => setPasswordOpen(true)}
+            disabled={needsAccountDisabled}
+            trailing={needsAccountDisabled ? 'none' : 'chevron'}
+            onPress={needsAccountDisabled ? noop : () => setPasswordOpen(true)}
           />
           <ListRow
             icon={ShieldLockIcon}
             title={t('account.twoFactor')}
             value={
-              !guest ? (
+              accountReady ? (
                 <Text size="sm" className="text-muted-foreground">
                   {totpEnabled ? t('account.status.on') : t('account.status.off')}
                 </Text>
               ) : undefined
             }
-            disabled={actionDisabled}
-            trailing={guest ? 'none' : 'chevron'}
+            disabled={needsAccountDisabled}
+            trailing={needsAccountDisabled ? 'none' : 'chevron'}
             onPress={
-              guest
+              needsAccountDisabled
                 ? noop
-                : () =>
-                    void (totpEnabled ? runDisableTotp() : handleAccountAction('CONFIGURE_TOTP'))
+                : () => {
+                    if (totpEnabled) {
+                      setConfirmAction('totp_off');
+                    } else {
+                      void handleAccountAction('CONFIGURE_TOTP');
+                    }
+                  }
             }
           />
           <ListRow
@@ -291,19 +303,24 @@ export default function AccountScreen() {
             title={t('account.google.row')}
             subtitle={googleUnlinkDisabled ? t('account.google.needPassword') : undefined}
             value={
-              !guest ? (
+              accountReady ? (
                 <Text size="sm" className="text-muted-foreground">
                   {googleLinked ? t('account.google.linked') : t('account.google.notLinked')}
                 </Text>
               ) : undefined
             }
-            disabled={actionDisabled || googleUnlinkDisabled}
-            trailing={guest || googleUnlinkDisabled ? 'none' : 'chevron'}
+            disabled={needsAccountDisabled || googleUnlinkDisabled}
+            trailing={needsAccountDisabled || googleUnlinkDisabled ? 'none' : 'chevron'}
             onPress={
-              guest || googleUnlinkDisabled
+              needsAccountDisabled || googleUnlinkDisabled
                 ? noop
-                : () =>
-                    void (googleLinked ? runUnlinkGoogle() : handleAccountAction('idp_link:google'))
+                : () => {
+                    if (googleLinked) {
+                      setConfirmAction('unlink_google');
+                    } else {
+                      void handleAccountAction('idp_link:google');
+                    }
+                  }
             }
           />
           <ListRow
@@ -335,8 +352,8 @@ export default function AccountScreen() {
             tone="danger"
             size="tall"
             trailing="none"
-            disabled={guest}
-            onPress={guest ? noop : handlePressDelete}
+            disabled={needsAccountDisabled}
+            onPress={needsAccountDisabled ? noop : handlePressDelete}
           />
         </ListGroup>
       </ScrollView>
@@ -411,6 +428,33 @@ export default function AccountScreen() {
           </View>
         </ActionsheetContent>
       </Actionsheet>
+
+      <ConfirmDialog
+        open={confirmAction !== null}
+        title={
+          confirmAction === 'totp_off'
+            ? t('account.twoFactorOff.dialogTitle')
+            : t('account.google.unlinkDialog.title')
+        }
+        body={
+          confirmAction === 'totp_off'
+            ? t('account.twoFactorOff.dialogBody')
+            : t('account.google.unlinkDialog.body')
+        }
+        confirmLabel={
+          confirmAction === 'totp_off'
+            ? t('account.twoFactorOff.confirm')
+            : t('account.google.unlinkDialog.confirm')
+        }
+        cancelLabel={
+          confirmAction === 'totp_off'
+            ? t('account.twoFactorOff.cancel')
+            : t('account.google.unlinkDialog.cancel')
+        }
+        tone="danger"
+        onConfirm={handleConfirmSecurityAction}
+        onCancel={() => setConfirmAction(null)}
+      />
 
       <ConfirmDialog
         open={deleteOpen}

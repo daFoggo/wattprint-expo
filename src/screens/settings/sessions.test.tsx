@@ -103,4 +103,26 @@ describe('SessionsScreen', () => {
     expect(await screen.findByText('Phiên này')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Đăng xuất nơi khác' })).toBeNull();
   });
+
+  it('falls back to absolute time when Intl.RelativeTimeFormat is unavailable', async () => {
+    const original = Intl.RelativeTimeFormat;
+    Object.defineProperty(Intl, 'RelativeTimeFormat', {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    });
+    try {
+      await renderSessions();
+
+      expect(await screen.findByText('Phiên này')).toBeTruthy();
+      // 2026-12-11T05:30:00Z is 12:30 in Asia/Ho_Chi_Minh (UTC+7).
+      expect(screen.getByText(/10\.0\.0\.1 · .*12:30/)).toBeTruthy();
+    } finally {
+      Object.defineProperty(Intl, 'RelativeTimeFormat', {
+        value: original,
+        configurable: true,
+        writable: true,
+      });
+    }
+  });
 });

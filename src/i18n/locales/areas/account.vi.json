@@ -52,7 +52,19 @@
     "linked": "Đã liên kết",
     "notLinked": "Chưa liên kết",
     "needPassword": "Đặt mật khẩu trước khi huỷ liên kết Google",
-    "unlinked": "Đã huỷ liên kết Google"
+    "unlinked": "Đã huỷ liên kết Google",
+    "unlinkDialog": {
+      "title": "Huỷ liên kết Google",
+      "body": "Bạn sẽ không thể đăng nhập bằng Google cho đến khi liên kết lại.",
+      "confirm": "Huỷ liên kết",
+      "cancel": "Huỷ"
+    }
+  },
+  "twoFactorOff": {
+    "dialogTitle": "Tắt xác thực 2 bước",
+    "dialogBody": "Tài khoản của bạn sẽ chỉ còn được bảo vệ bằng mật khẩu.",
+    "confirm": "Tắt xác thực 2 bước",
+    "cancel": "Huỷ"
   },
   "twoFactorDisabled": "Đã tắt xác thực 2 bước",
   "stepUp": {
