@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-import { AuthRequest, makeRedirectUri, Prompt } from 'expo-auth-session';
+import { AuthRequest, makeRedirectUri, Prompt, type AuthRequestConfig } from 'expo-auth-session';
 import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
 
@@ -13,6 +13,7 @@ import {
   type AuthProvider,
   type AuthStorage,
 } from '@/lib/auth-service';
+import { pkcePair } from '@/lib/pkce';
 
 // Only does something on web; native completes the session through the redirect URL.
 WebBrowser.maybeCompleteAuthSession();
@@ -38,12 +39,21 @@ const scheme = Constants.expoConfig?.scheme;
 if (typeof scheme !== 'string') throw new Error('app.config.ts sets no URL scheme');
 export const redirectUri = makeRedirectUri({ scheme, path: 'auth' });
 
-async function promptLogin(provider?: AuthProvider, loginHint?: string) {
+// Every browser step of the `wattprint-mobile` client. The PKCE pair is set up front (see pkce.ts),
+// so AuthRequest finds a verifier and skips its own setup.
+async function newRequest(config: Pick<AuthRequestConfig, 'extraParams' | 'prompt'>) {
   const request = new AuthRequest({
     clientId: KEYCLOAK_CLIENT_ID,
     redirectUri,
     scopes: ['openid', 'profile', 'email'],
     usePKCE: true,
+    ...config,
+  });
+  return Object.assign(request, await pkcePair());
+}
+
+async function promptLogin(provider?: AuthProvider, loginHint?: string) {
+  const request = await newRequest({
     extraParams: {
       // The hint skips Keycloak's page; without it the user gets email sign-in, register and reset.
       ...(provider && { kc_idp_hint: provider }),
@@ -70,11 +80,7 @@ async function promptLogin(provider?: AuthProvider, loginHint?: string) {
 // Keycloak's account actions (kc_action). No `prompt=login`: the browser's SSO session is the point, and
 // `runAction` compares `sub` so a browser that holds someone else's session cannot swap ours.
 async function promptAction(action: AccountAction): Promise<ActionCode | null> {
-  const request = new AuthRequest({
-    clientId: KEYCLOAK_CLIENT_ID,
-    redirectUri,
-    scopes: ['openid', 'profile', 'email'],
-    usePKCE: true,
+  const request = await newRequest({
     extraParams: { kc_action: action, ui_locales: i18n.language },
   });
   const result = await request.promptAsync(oidcEndpoints(issuer));
@@ -89,11 +95,7 @@ async function promptAction(action: AccountAction): Promise<ActionCode | null> {
 
 // Fresh browser sign-in for step-up checks (forces a new `auth_time`, no `kc_action`).
 async function promptReauth(): Promise<ActionCode | null> {
-  const request = new AuthRequest({
-    clientId: KEYCLOAK_CLIENT_ID,
-    redirectUri,
-    scopes: ['openid', 'profile', 'email'],
-    usePKCE: true,
+  const request = await newRequest({
     prompt: Prompt.Login,
     extraParams: { max_age: '0', ui_locales: i18n.language },
   });
