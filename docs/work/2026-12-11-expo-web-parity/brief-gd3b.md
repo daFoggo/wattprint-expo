@@ -25,3 +25,5 @@ Your stage: GĐ 3b, phone notifications in the app.
 - Notification list screen /notifications (5.2) with read, read all, pull to refresh, permission banner, empty and
   guest states; BellButton with unread dot in the tab headers.
 Mock only the expo-notifications boundary in tests. Do not run `eas` anything or create credentials.
+
+A previous worker ran out of quota partway through. Its uncommitted changes are in the working tree (git status). Check them against this brief, keep what is right, fix what is not, and finish the stage.

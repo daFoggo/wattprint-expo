@@ -7,7 +7,9 @@
     "devices": "Thiết bị"
   },
   "header": {
-    "settings": "Cài đặt"
+    "settings": "Cài đặt",
+    "notifications": "Thông báo",
+    "notificationsUnread": "Thông báo, có tin chưa đọc"
   },
   "comingSoon": {
     "title": "Sắp có"

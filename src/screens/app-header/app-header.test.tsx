@@ -5,17 +5,19 @@ import { router } from 'expo-router';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { home } from '@/features/household/mock-data';
 import { householdKeys } from '@/features/household/queries';
+import { notificationKeys } from '@/features/notifications/queries';
+import type { InboxNotification } from '@/features/notifications/schemas';
 import { profileKeys } from '@/features/profile/queries';
 import { i18n } from '@/i18n';
 import { apiClient } from '@/lib/session';
 import { useAuthStore } from '@/stores/auth-store';
 
-import { AppHeader, SettingsAvatarButton } from './index';
+import { AppHeader, BellButton, SettingsAvatarButton } from './index';
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
-function makeClient() {
+function makeClient(inbox: InboxNotification[] = []) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
   });
@@ -25,6 +27,7 @@ function makeClient() {
     email: 'dinh@example.com',
     full_name: 'Trần Đình',
   });
+  client.setQueryData(notificationKeys.inbox(), inbox);
   return client;
 }
 
@@ -108,5 +111,87 @@ describe('AppHeader', () => {
     expect(screen.getByText('KH')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: i18n.t('header.settings') }));
     expect(router.push).toHaveBeenCalledWith('/settings');
+  });
+
+  it('shows the bell button with an unread dot when unread notifications exist and opens /notifications', async () => {
+    const unreadRow: InboxNotification = {
+      id: '2d04044a-24e0-4c66-a2ef-8ba865680343',
+      kind: 'alert',
+      channel: 'push',
+      status: 'SENT',
+      title: 'Sắp lên bậc 5',
+      body: 'Còn 2 ngày',
+      target: 'bill',
+      created_at: '2026-12-11T10:00:00Z',
+      sent_at: '2026-12-11T10:00:01Z',
+      read_at: null,
+    };
+    const client = makeClient([unreadRow]);
+    await render(
+      <QueryClientProvider client={client}>
+        <GluestackUIProvider>
+          <AppHeader />
+        </GluestackUIProvider>
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByTestId('bell-unread-dot')).toBeOnTheScreen();
+    await fireEvent.press(
+      screen.getByRole('button', { name: i18n.t('header.notificationsUnread') }),
+    );
+    expect(router.push).toHaveBeenCalledWith('/notifications');
+  });
+
+  it('hides the unread dot when all notifications are read', async () => {
+    const readRow: InboxNotification = {
+      id: '2d04044a-24e0-4c66-a2ef-8ba865680343',
+      kind: 'weekly',
+      channel: 'push',
+      status: 'SENT',
+      title: 'Tóm tắt tuần',
+      body: 'Tuần qua dùng 40 kWh',
+      target: 'stats',
+      created_at: '2026-12-11T10:00:00Z',
+      sent_at: '2026-12-11T10:00:01Z',
+      read_at: '2026-12-11T10:05:00Z',
+    };
+    const client = makeClient([readRow]);
+    await render(
+      <QueryClientProvider client={client}>
+        <GluestackUIProvider>
+          <BellButton />
+        </GluestackUIProvider>
+      </QueryClientProvider>,
+    );
+
+    expect(screen.queryByTestId('bell-unread-dot')).toBeNull();
+    expect(screen.getByRole('button', { name: i18n.t('header.notifications') })).toBeOnTheScreen();
+  });
+
+  it('skips inbox fetching and hides the unread dot for demo guests', async () => {
+    const guestClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
+    });
+    const guestMe = { id: 'g1', email: 'demo@guest.wattprint.local', full_name: null };
+    guestClient.setQueryData(profileKeys.me, guestMe);
+    useAuthStore.setState({
+      user: {
+        id: 'g1',
+        email: 'demo@guest.wattprint.local',
+        full_name: null,
+        is_active: true,
+        roles: [],
+      },
+    });
+    await render(
+      <QueryClientProvider client={guestClient}>
+        <GluestackUIProvider>
+          <BellButton />
+        </GluestackUIProvider>
+      </QueryClientProvider>,
+    );
+
+    expect(screen.queryByTestId('bell-unread-dot')).toBeNull();
+    expect(apiClient.request).not.toHaveBeenCalled();
   });
 });

@@ -101,3 +101,5 @@ Metro, and device checks.
 
 GĐ 7 R1 (Opus): must=1 should=3 minor=3. R2 (scoped, Opus): ship, 7/7 đã sửa, 0 mới. Base `58579ba`, snapshot R1 `bd57aee`.
 Ruling: các câu đọc trực tiếp gửi song song tới `/voice/speak` như web; 429 rơi về đọc câu trả lời đã lưu.
+
+GĐ 3b R1 (Opus): must=1 should=2 minor=4. R2 (scoped): còn must=1 should=1 (thu hồi token khi mất mạng, bước không có hạn giờ). R3 (scoped): đóng cả hai, must=1 mới (kho khoá hỏng làm bỏ qua thu hồi) minor=2, đã sửa kèm test, không review thêm (hết 3 vòng). Base `3c48e4d`. `pnpm format:check && pnpm check`: 150 suite, 1267 test.

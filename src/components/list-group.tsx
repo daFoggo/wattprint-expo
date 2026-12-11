@@ -35,15 +35,20 @@ const listRowStyle = tva({
 });
 
 const listRowTitleStyle = tva({
-  base: 'font-semibold',
   variants: {
     tone: {
       default: 'text-foreground',
       danger: 'text-destructive',
     },
+    weight: {
+      regular: 'font-normal',
+      semibold: 'font-semibold',
+      bold: 'font-bold',
+    },
   },
   defaultVariants: {
     tone: 'default',
+    weight: 'semibold',
   },
 });
 
@@ -94,7 +99,9 @@ export function ListGroup({ children, className, ...props }: ListGroupProps) {
 export type ListRowProps = {
   icon?: ElementType;
   title: string;
+  titleWeight?: 'regular' | 'semibold' | 'bold';
   subtitle?: string;
+  subtitleLines?: number;
   subtitleTone?: 'default' | 'primary';
   value?: ReactNode;
   trailing?: 'chevron' | 'none' | ReactNode;
@@ -111,7 +118,9 @@ export type ListRowProps = {
 export function ListRow({
   icon,
   title,
+  titleWeight = 'semibold',
   subtitle,
+  subtitleLines,
   subtitleTone = 'default',
   value,
   trailing,
@@ -137,11 +146,15 @@ export function ListRow({
         <Icon as={icon} size="xl" className={listRowIconStyle({ tone })} />
       ) : null}
       <View className="min-w-0 flex-1 gap-0.5">
-        <Text size="md" className={listRowTitleStyle({ tone })}>
+        <Text size="md" className={listRowTitleStyle({ tone, weight: titleWeight })}>
           {title}
         </Text>
         {subtitle ? (
-          <Text size="sm" className={listRowSubtitleStyle({ tone: subtitleTone })}>
+          <Text
+            size="sm"
+            numberOfLines={subtitleLines}
+            className={listRowSubtitleStyle({ tone: subtitleTone })}
+          >
             {subtitle}
           </Text>
         ) : null}

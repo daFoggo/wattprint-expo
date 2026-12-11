@@ -156,3 +156,30 @@ jest.mock('@shopify/react-native-skia', () => {
       createElement(View, { testID: 'skia-dash', intervals: props.intervals }),
   };
 });
+
+// expo-notifications touches native modules and logs an Expo Go warning at import time.
+jest.mock('expo-notifications', () => ({
+  AndroidImportance: { DEFAULT: 3, HIGH: 4 },
+  DEFAULT_ACTION_IDENTIFIER: 'expo.modules.notifications.actions.DEFAULT',
+  addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  addPushTokenListener: jest.fn(() => ({ remove: jest.fn() })),
+  clearLastNotificationResponse: jest.fn(),
+  dismissAllNotificationsAsync: jest.fn(() => Promise.resolve()),
+  getDevicePushTokenAsync: jest.fn(() => Promise.resolve({ type: 'android', data: '' })),
+  getLastNotificationResponse: jest.fn(() => null),
+  getPermissionsAsync: jest.fn(() =>
+    Promise.resolve({
+      status: 'undetermined',
+      granted: false,
+      canAskAgain: true,
+      expires: 'never',
+    }),
+  ),
+  requestPermissionsAsync: jest.fn(() =>
+    Promise.resolve({ status: 'denied', granted: false, canAskAgain: true, expires: 'never' }),
+  ),
+  setNotificationChannelAsync: jest.fn(() => Promise.resolve(null)),
+  setNotificationHandler: jest.fn(),
+  unregisterForNotificationsAsync: jest.fn(() => Promise.resolve()),
+}));

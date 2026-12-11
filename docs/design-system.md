@@ -358,7 +358,7 @@ the Skia canvas so they follow the font scale (opinion). Token colours are read 
 
 | Component | Parts and props | Usage |
 | --- | --- | --- |
-| `ListGroup` / `ListRow` | `icon?`, `title`, `subtitle?`, `value?`, `trailing?: 'chevron' \| 'none' \| ReactNode`, `size?: 'default' \| 'tall'`, `tone?: 'default' \| 'danger'`, `onPress?`, `leading?` | Grouped rows in a `bg-card rounded-3xl` card with hairline `Divider`s; 56 dp (`tall` 64 dp), pressed `bg-accent`, `button` role when pressable. |
+| `ListGroup` / `ListRow` | `icon?`, `title`, `titleWeight?`, `subtitle?`, `subtitleLines?`, `value?`, `trailing?: 'chevron' \| 'none' \| ReactNode`, `size?: 'default' \| 'tall'`, `tone?: 'default' \| 'danger'`, `onPress?`, `leading?` | Grouped rows in a `bg-card rounded-3xl` card with hairline `Divider`s; 56 dp (`tall` 64 dp), pressed `bg-accent`, `button` role when pressable. |
 | `Avatar` | `initials`, `tone?: 'default' \| 'me'` | 40 dp circle (`bg-muted` default; `me` uses tinted primary). |
 | `Banner` | `tone: 'info' \| 'success' \| 'warning' \| 'error'`, `icon?`, `children` | Inline status strip (`rounded-2xl`). `error` uses solid `bg-destructive` and `role="alert"`; other tones use `accessibilityLiveRegion="polite"`. |
 | `FormField` | `label?`, `error?`, `hint?`, `children` | Wraps `Input` with label above and `selectable` `text-destructive` error (or `hint`) below, linking the error `nativeID` via `accessibilityHint`. |

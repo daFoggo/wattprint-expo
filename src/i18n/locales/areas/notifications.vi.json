@@ -3,6 +3,38 @@
   "back": "Quay lại",
   "close": "Đóng",
   "guestHint": "Tài khoản khách không thể thay đổi cài đặt thông báo.",
+  "device": {
+    "title": "Trên máy này",
+    "on": "Đang bật",
+    "off": "Đang tắt"
+  },
+  "push": {
+    "watchTitle": "Báo lên máy khi chạm mức?",
+    "enableTitle": "Bật thông báo",
+    "later": "Để sau",
+    "blocked": "Máy đang chặn thông báo của app",
+    "enableFailed": "Chưa bật được thông báo. Thử lại nhé."
+  },
+  "inbox": {
+    "readAll": "Đánh dấu đã đọc hết",
+    "readAllDone": "Đã đọc hết",
+    "settings": "Cài đặt thông báo",
+    "permissionBanner": "Bật thông báo để nhận trên máy",
+    "enable": "Bật",
+    "emptyTitle": "Chưa có thông báo",
+    "openSettings": "Cài đặt thông báo",
+    "guestEmptyTitle": "Nhà mẫu không gửi thông báo",
+    "unread": "chưa đọc",
+    "reloadFailed": "Chưa tải lại được",
+    "loadFailed": "Chưa tải được thông báo mới",
+    "offline": "Ngoại tuyến · số lúc {{time}}",
+    "actionFailed": "Chưa cập nhật được thông báo. Thử lại nhé.",
+    "groups": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "older": "Trước đó"
+    }
+  },
   "email": {
     "title": "Email",
     "allowed": "Đã cho phép",

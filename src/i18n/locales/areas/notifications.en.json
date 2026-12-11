@@ -3,6 +3,38 @@
   "back": "Back",
   "close": "Close",
   "guestHint": "Guest accounts cannot change notification settings.",
+  "device": {
+    "title": "On this phone",
+    "on": "On",
+    "off": "Off"
+  },
+  "push": {
+    "watchTitle": "Notify this phone when triggered?",
+    "enableTitle": "Turn on notifications",
+    "later": "Not now",
+    "blocked": "Notifications are blocked on this phone.",
+    "enableFailed": "Could not enable notifications. Try again."
+  },
+  "inbox": {
+    "readAll": "Mark all as read",
+    "readAllDone": "All marked as read",
+    "settings": "Notification settings",
+    "permissionBanner": "Turn on notifications to receive alerts on this phone",
+    "enable": "Turn on",
+    "emptyTitle": "No notifications yet",
+    "openSettings": "Notification settings",
+    "guestEmptyTitle": "Demo homes do not send notifications",
+    "unread": "unread",
+    "reloadFailed": "Could not refresh",
+    "loadFailed": "Could not load new notifications",
+    "offline": "Offline · updated {{time}}",
+    "actionFailed": "Could not update notifications. Try again.",
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "older": "Earlier"
+    }
+  },
   "email": {
     "title": "Email",
     "allowed": "Allowed",

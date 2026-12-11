@@ -1,6 +1,9 @@
+import { z } from 'zod';
+
 import { apiClient } from '@/lib/session';
 
 import {
+  inboxSchema,
   notificationPreferencesSchema,
   type NotificationPreferences,
   type NotificationPreferencesPatch,
@@ -13,6 +16,18 @@ export const fetchNotificationPreferences = (
     schema: notificationPreferencesSchema,
     signal,
   });
+
+export const fetchInbox = (signal?: AbortSignal) =>
+  apiClient.request('/notifications', { schema: inboxSchema, signal });
+
+export const markInboxRead = (id?: string) =>
+  apiClient.request(
+    id ? `/notifications/${encodeURIComponent(id)}/read` : '/notifications/read-all',
+    {
+      method: 'POST',
+      schema: z.undefined(),
+    },
+  );
 
 export const patchNotificationPreferences = (
   patch: NotificationPreferencesPatch,

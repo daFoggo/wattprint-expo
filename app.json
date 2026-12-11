@@ -35,6 +35,7 @@
       "./plugins/with-android-text-bounds",
       "expo-secure-store",
       "expo-web-browser",
+      ["expo-notifications", { "defaultChannel": "wattprint" }],
       [
         "expo-audio",
         {

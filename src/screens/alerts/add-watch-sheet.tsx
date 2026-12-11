@@ -34,6 +34,7 @@ import { deviceQuery, devicesQuery } from '@/features/devices/queries';
 import type { Device } from '@/features/devices/schemas';
 import type { Home } from '@/features/household/schemas';
 import { dailyStatsQuery, powerSeriesQuery } from '@/features/stats/queries';
+import { usePushPromptStore } from '@/stores/push-prompt-store';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 const groups = ['money', 'device', 'home'] as const;
@@ -123,7 +124,7 @@ export function AddWatchSheet({
     const onSuccess = () => {
       onClose();
       showSnackbar(t('alerts.add.saved'));
-      // Stage 3b requests notification permission here after a successful watch save.
+      usePushPromptStore.getState().request();
     };
     if (event && selectedDevice) {
       setDeviceEvent.mutate(

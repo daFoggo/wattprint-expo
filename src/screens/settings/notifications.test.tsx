@@ -1,5 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { getPermissionsAsync, requestPermissionsAsync } from 'expo-notifications';
+import { Linking, Platform } from 'react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import {
@@ -157,4 +159,112 @@ test('guests are recognised from /users/me when the store has no user (after a r
   await renderScreen();
 
   expect(await screen.findByText(/Guest accounts|Tài khoản khách/i)).toBeOnTheScreen();
+});
+
+describe('Android push permission row and switch prompt', () => {
+  const originalOs = Platform.OS;
+  const originalVersion = Platform.Version;
+
+  beforeEach(() => {
+    Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
+    Object.defineProperty(Platform, 'Version', { value: 33, configurable: true });
+    fetchPrefsMock.mockResolvedValue({
+      notify_anomaly: false,
+      notify_tier: false,
+      weekly_summary: false,
+    });
+    patchPrefsMock.mockResolvedValue({
+      notify_anomaly: true,
+      notify_tier: false,
+      weekly_summary: false,
+    });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(Platform, 'OS', { value: originalOs, configurable: true });
+    Object.defineProperty(Platform, 'Version', { value: originalVersion, configurable: true });
+    jest.restoreAllMocks();
+  });
+
+  test('shows "On this phone" row as Off and requests Android permission when tapped', async () => {
+    jest.mocked(getPermissionsAsync).mockResolvedValue({
+      status: 'undetermined',
+      granted: false,
+      canAskAgain: true,
+      expires: 'never',
+    } as Awaited<ReturnType<typeof getPermissionsAsync>>);
+    jest.mocked(requestPermissionsAsync).mockResolvedValue({
+      status: 'granted',
+      granted: true,
+      canAskAgain: true,
+      expires: 'never',
+    } as Awaited<ReturnType<typeof requestPermissionsAsync>>);
+
+    await renderScreen();
+
+    const row = await screen.findByRole('button', { name: /On this phone|Trên máy này/i });
+    await fireEvent.press(row);
+
+    await waitFor(() => expect(requestPermissionsAsync).toHaveBeenCalledTimes(1));
+  });
+
+  test('opens app settings when tapping "On this phone" after permanent denial', async () => {
+    jest.mocked(getPermissionsAsync).mockResolvedValue({
+      status: 'denied',
+      granted: false,
+      canAskAgain: false,
+      expires: 'never',
+    } as Awaited<ReturnType<typeof getPermissionsAsync>>);
+    const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
+
+    await renderScreen();
+
+    const row = await screen.findByRole('button', { name: /On this phone|Trên máy này/i });
+    await fireEvent.press(row);
+
+    await waitFor(() => expect(openSettings).toHaveBeenCalledTimes(1));
+  });
+
+  test('turning a switch on asks Android permission, saves for email and shows snackbar when denied', async () => {
+    jest.mocked(getPermissionsAsync).mockResolvedValue({
+      status: 'undetermined',
+      granted: false,
+      canAskAgain: true,
+      expires: 'never',
+    } as Awaited<ReturnType<typeof getPermissionsAsync>>);
+    jest.mocked(requestPermissionsAsync).mockResolvedValue({
+      status: 'denied',
+      granted: false,
+      canAskAgain: true,
+      expires: 'never',
+    } as Awaited<ReturnType<typeof requestPermissionsAsync>>);
+
+    await renderScreen();
+
+    const anomalySwitch = await screen.findByRole('switch', { name: /Anomalies|Bất thường/i });
+    await fireEvent.press(anomalySwitch);
+
+    await waitFor(() => expect(patchPrefsMock).toHaveBeenCalledWith({ notify_anomaly: true }));
+    await waitFor(() => expect(requestPermissionsAsync).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(useSnackbarStore.getState().message).toMatch(
+        /Notifications are blocked|Máy đang chặn thông báo/i,
+      ),
+    );
+  });
+
+  test('shows "On this phone" as non-interactive when already granted', async () => {
+    jest.mocked(getPermissionsAsync).mockResolvedValue({
+      status: 'granted',
+      granted: true,
+      canAskAgain: true,
+      expires: 'never',
+    } as Awaited<ReturnType<typeof getPermissionsAsync>>);
+
+    await renderScreen();
+
+    expect(await screen.findByText(/On this phone|Trên máy này/i)).toBeOnTheScreen();
+    await waitFor(() => expect(screen.getByText(/^(On|Đang bật)$/)).toBeOnTheScreen());
+    expect(screen.queryByRole('button', { name: /On this phone|Trên máy này/i })).toBeNull();
+  });
 });

@@ -33,3 +33,18 @@ application-default login` (ghi trong D4).
 - GĐ 5 commit `2cec8eb` (R2 ship, 1156 test; emulator: tạo, xem, dừng kế hoạch chạy). GĐ 6 đang chạy (brief-gd6.md), base review `2cec8eb`. Còn: 7, 3b, 8.
 - GĐ 6 (Wappi chữ) xong, review đạt; emulator: SSE thật, đồng ý, widget, nguồn, lịch sử, chặn số điện thoại, chép, sáng và tối. App native đã build lại cho expo-clipboard. Tiếp: GĐ 7 (brief-gd7.md), rồi 3b, 8.
 - GĐ 7 (Wappi giọng) xong, review đạt. Emulator: cấp quyền micro, ghi âm, backend nhận m4a 200, báo "chưa nghe được" khi im, rảnh tay nghe rồi hết giờ 15 s, đọc câu trả lời (GET speech 200, có trình phát). Chưa kiểm: nói thật vào micro (emulator chạy -no-audio), nghe tiếng ra loa. Tiếp: 3b (brief-gd3b.md), rồi 8.
+- Người dùng (2026-12-11 sáng): làm xong giai đoạn đang chạy (3b sửa review, ctx_02ebbae8ec3e) thì DỪNG, ghi tiến độ vào docs. Không bắt đầu GĐ 8.
+
+## Làm tiếp (2026-12-11)
+
+GĐ 3b đã đóng và commit. Chưa kiểm trên máy: đăng xuất khi mất mạng, bấm thông báo khi app đã tắt hẳn, Pixel 8a.
+
+Người dùng phản hồi UI (ưu tiên trước GĐ 8):
+
+1. Tab bar: bỏ hiệu ứng thu thành một icon; thanh nổi hẳn, không có nền phía sau che nội dung.
+2. UI phải đúng `docs/design-system/`; trang Đang dùng dùng bong bóng kiểu Sense (`wattprint-fastapi/docs/references/sense/frames`).
+3. Wappi phải động như web (`wattprint-nextjs/packages/ui-patterns/src/wappi.tsx`).
+
+Sau đó mới tới GĐ 8 (tìm thành viên, lỗi tham gia nhà một phần, xoá mock, đơn giá theo thiết bị, icon app, Expo Doctor, soát spec §4).
+
+Dữ liệu thử trong stack local: tài khoản `wp.emulator.test@example.test` (thành viên `full` của REFIT House 2), mã mời `WPTEST01`, vài phản hồi cảnh báo, hội thoại Wappi, 3 dòng `tb_notification` thử.

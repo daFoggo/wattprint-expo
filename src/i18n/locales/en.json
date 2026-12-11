@@ -7,7 +7,9 @@
     "devices": "Devices"
   },
   "header": {
-    "settings": "Settings"
+    "settings": "Settings",
+    "notifications": "Notifications",
+    "notificationsUnread": "Notifications, unread"
   },
   "comingSoon": {
     "title": "Coming soon"

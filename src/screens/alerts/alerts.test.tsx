@@ -14,6 +14,7 @@ import { statsKeys } from '@/features/stats/queries';
 import { i18n } from '@/i18n';
 import { ApiError, NetworkError } from '@/lib/errors';
 import { apiClient } from '@/lib/session';
+import { usePushPromptStore } from '@/stores/push-prompt-store';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 
 import { AddWatchSheet } from './add-watch-sheet';
@@ -59,6 +60,7 @@ async function openAlerts(home: Home, total = 1) {
 beforeEach(() => {
   jest.clearAllMocks();
   jest.mocked(apiClient.request).mockReset();
+  usePushPromptStore.getState().reset();
 });
 
 afterEach(() => useSnackbarStore.getState().hide());
@@ -127,6 +129,7 @@ it.each(['on', 'off'])(
     await fireEvent.press(screen.getByText(`A device turns ${event}`));
     await fireEvent.press(screen.getByRole('button', { name: 'Save alert' }));
     await waitFor(() => expect(close).toHaveBeenCalled());
+    expect(usePushPromptStore.getState().pending).toBe(true);
     expect(request.mock.calls.map(([path, options]) => [path, options.method])).toEqual([
       ['/insights/watches', undefined],
     ]);

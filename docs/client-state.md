@@ -19,9 +19,9 @@ Pick the first row that fits.
 | Data read from FastAPI or a mock query                           | TanStack Query cache                 | profile and device data (verified: `src/features/profile/queries.ts`, `src/features/devices/queries.ts`) |
 | Which item or filter a screen shows, and must survive a deep link | Route params, `useLocalSearchParams` | route parameters read in `src/app` |
 | Draft or toggle used by one component tree                        | `useState` / `useReducer`            | modal/sheet visibility and chat draft (verified: `src/screens/wappi/index.tsx`), or TanStack Form for form fields |
-| Development scenario shared across screens                       | Non-persisted Zustand store          | selected mock scenario (verified: `src/stores/mock-scenario-store.ts`) |
-| Client preference that must survive app restarts, read by several screens | Zustand + MMKV              | `src/stores/preferences-store.ts` (theme, language)                                 |
-| Secret (refresh token, API key)                                   | `expo-secure-store`                  | Keycloak refresh token and guest flag (verified: `src/lib/auth-client.ts`) |
+| App-wide transient state shared across screens                    | Non-persisted Zustand store          | auth status, push prompt, mock scenario (verified: `src/stores/auth-store.ts`, `src/stores/push-prompt-store.ts`, `src/stores/mock-scenario-store.ts`) |
+| Client preference that must survive app restarts, read by several screens | Zustand + MMKV              | `src/stores/preferences-store.ts` (theme, language, `watchPushPrompt`)        |
+| Secret or device token (refresh token, API key, FCM token)        | `expo-secure-store`                  | Keycloak refresh token, guest flag and Android FCM token (verified: `src/lib/auth-client.ts`, `src/lib/session.ts`) |
 
 Notes:
 
@@ -68,8 +68,10 @@ type PreferencesState = {
   theme: ThemePreference;
   // undefined: follow the device language.
   language?: SupportedLanguage;
+  watchPushPrompt?: number | 'answered';
   setTheme: (theme: ThemePreference) => void;
   setLanguage: (language: SupportedLanguage) => void;
+  setWatchPushPrompt: (choice: number | 'answered') => void;
 };
 
 export const usePreferencesStore = create<PreferencesState>()(
@@ -78,11 +80,12 @@ export const usePreferencesStore = create<PreferencesState>()(
       theme: 'system',
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => set({ language }),
+      setWatchPushPrompt: (watchPushPrompt) => set({ watchPushPrompt }),
     }),
     {
       name: 'preferences',
-      version: 1,
-      // 0 -> 1 added the optional `language`: the old shape is still valid.
+      version: 2,
+      // Earlier shapes omit language or the watch permission choice.
       migrate: (persisted) => persisted as PreferencesState,
       storage: createJSONStorage(() => zustandStorage),
     },
@@ -143,8 +146,9 @@ Behaviour read from `zustand/esm/middleware.mjs`:
 The official page recommends a custom storage that validates data (for example with Zod) because the default does no
 runtime validation (verified: <https://zustand.docs.pmnd.rs/reference/middlewares/persist>).
 
-**Current state of our store:** `preferences-store` is at `version: 1` with a `migrate` that keeps the unversioned `theme`
-(1 added the optional `language`; verified: `src/stores/preferences-store.test.ts`). No `partialize` or `merge`: an unknown
+**Current state of our store:** `preferences-store` is at `version: 2` with a `migrate` that keeps older shapes
+(1 added the optional `language`, 2 added the optional `watchPushPrompt`; verified:
+`src/stores/preferences-store.test.ts`). No `partialize` or `merge`: an unknown
 stored `language` falls back to the device language (`src/i18n/index.ts` subscribes to the store), an unexpected `theme`
 string would pass through to `Uniwind.setTheme`. That is acceptable for these two small preferences (opinion).
 A new persisted store should start with:
@@ -190,7 +194,8 @@ verified: [research](work/2026-12-05-mobile-native-auth/research.md)). On iOS th
 (`preferEphemeralSession`, not tried on a device); `access_denied` from Keycloak counts as backing out.
 
 Auth is Keycloak (OIDC authorization code + PKCE in the system browser, public client `wattprint-mobile`; realm in
-`wattprint-fastapi/keycloak/realm`); FastAPI verifies the access token and serves `/users/me`. Three places hold session state:
+`wattprint-fastapi/keycloak/realm`); FastAPI verifies the access token and serves `/users/me`. Session and push
+device state lives in:
 
 - **Refresh token**: SecureStore, one key `wattprint.refresh-token`, written only by `src/lib/auth-service.ts` through the
   storage built in `src/lib/auth-client.ts`. The realm has rotation on; a rotated token is saved
@@ -200,6 +205,10 @@ Auth is Keycloak (OIDC authorization code + PKCE in the system browser, public c
   the account service (`POST /demo/guest/refresh` and `/demo/guest/logout`, which hold the client secret and refuse non-guest
   tokens), every other one to Keycloak; the flag picks the endpoint, also after a restart. A guest is recognised in the UI by its
   email domain `guest.wattprint.local` (`isGuestEmail`, verified: `src/features/auth/guest.ts`, `src/features/auth/guest.test.ts`), like the web dashboard.
+- **Push device token** (Android only): SecureStore key `wattprint.fcm-token`, written by `pushDevice` in
+  `src/lib/session.ts` (through `src/lib/push-device.ts`) before `PUT /notifications/devices` and removed on
+  `DELETE /notifications/devices` or local revocation. `wattprint.fcm-revoke` marks a local revocation that has not
+  succeeded yet (offline); it is retried at launch, on foreground and before the next registration.
 - **Account actions** (`kc_action`: edit profile, password, 2FA): a new browser round trip without `prompt=login`; the new
   tokens are kept only when their `sub` equals the current session's, otherwise they are revoked (`runAction`).
 - **Access token** (15 min, Keycloak): memory only, in `createTokenProvider` (`src/lib/auth-token.ts`); never persisted or logged.
@@ -208,16 +217,26 @@ Auth is Keycloak (OIDC authorization code + PKCE in the system browser, public c
   stored, without asking the server (works offline), else `signedOut`; the route guard in `src/app/_layout.tsx` reads
   `useSessionGate` (`src/hooks/use-session-gate.ts`).
 
-Sign-out is `signOutAndClear` (`src/lib/session.ts`): drop the cached JWT and `queryClient.clear()` first, then the service
-sign-out (best-effort Keycloak `logout` with the refresh token, the stored token is always removed), then the store becomes `signedOut` (verified:
-`src/lib/session.test.ts`). `useSessionGate` repeats the cleanup when a signed-in session ends or its user changes. The
-auth store is user scoped and is reset by `setSignedOut`; no other user-scoped store exists yet. The rule for any store added later:
+Sign-out is `signOutAndClear` (`src/lib/session.ts`): on Android it first deletes the FCM device registration
+(`DELETE /notifications/devices`, each Firebase and API step capped at 5 s, aborting any queued `PUT`; if the delete fails, it revokes the
+device token locally with `unregisterForNotificationsAsync()` and removes `wattprint.fcm-token`) and clears the
+Android notification tray while the access token is still valid. Then `endSession` runs `clearUserScope()` (dropping
+the cached JWT, clearing the query cache, and resetting `usePushPromptStore` and `pushDevice`), sets `signedOut`, and
+runs the service sign-out (best-effort Keycloak `logout` with the refresh token; the stored refresh token is always
+removed) (verified: `src/lib/session.test.ts`, `src/lib/push-device.test.ts`). When a session expires
+(`handleSessionExpired`) or hits a non-network refresh error on Android, it also revokes the local FCM token with
+`unregisterForNotificationsAsync()` and clears the tray, since the server can no longer accept an authenticated
+`DELETE`. `beforeAccountDeletion` unregisters the device before `DELETE /users/me` and restores it if account
+deletion fails while still signed in. `useSessionGate` repeats `clearUserScope()` when a signed-in session ends or
+its user changes. Two stores are user scoped: `src/stores/auth-store.ts` (reset by `setSignedOut`) and
+`src/stores/push-prompt-store.ts` (in-memory, reset by `clearUserScope()` via `reset()`). The rule for any store
+added later:
 
-| Store scope                     | On logout                                                                             |
-| ------------------------------- | ------------------------------------------------------------------------------------- |
-| Device-scoped (theme, locale)   | Keep. `preferences` is device scoped.                                                 |
-| User-scoped (session, drafts)   | Reset to initial state and remove its storage key.                                    |
-| TanStack Query cache            | `queryClient.clear()` (typed in `@tanstack/query-core`; verified: `QueryClient.clear(): void`) |
+| Store scope                                      | On logout                                                                             |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Device-scoped (theme, locale, `watchPushPrompt`) | Keep. `preferences` is device scoped.                                                 |
+| User-scoped (session, drafts, push prompt)       | Reset to initial state and remove its storage key.                                    |
+| TanStack Query cache                             | `queryClient.clear()` (typed in `@tanstack/query-core`; verified: `QueryClient.clear(): void`) |
 
 A user-scoped store exposes `reset: () => set(useXStore.getInitialState())` (verified: `getInitialState` is in the
 vanilla store API, `node_modules/zustand/vanilla.d.ts`) and a logout function calls every `reset`, then

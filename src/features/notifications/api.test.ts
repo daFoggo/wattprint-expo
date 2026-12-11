@@ -1,6 +1,11 @@
 import { apiClient } from '@/lib/session';
 
-import { fetchNotificationPreferences, patchNotificationPreferences } from './api';
+import {
+  fetchInbox,
+  fetchNotificationPreferences,
+  markInboxRead,
+  patchNotificationPreferences,
+} from './api';
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 const request = apiClient.request as jest.Mock;
@@ -31,5 +36,29 @@ test('patches notification preferences with PATCH /users/me/preferences', async 
       body: { weekly_summary: false },
       schema: expect.anything(),
     }),
+  );
+});
+
+test('fetches inbox notifications from GET /notifications', async () => {
+  request.mockResolvedValue([]);
+  await expect(fetchInbox()).resolves.toEqual([]);
+  expect(request).toHaveBeenCalledWith(
+    '/notifications',
+    expect.objectContaining({ schema: expect.anything() }),
+  );
+});
+
+test('marks one notification or all notifications read', async () => {
+  request.mockResolvedValue(undefined);
+  await markInboxRead('2d04044a-24e0-4c66-a2ef-8ba865680343');
+  expect(request).toHaveBeenLastCalledWith(
+    '/notifications/2d04044a-24e0-4c66-a2ef-8ba865680343/read',
+    expect.objectContaining({ method: 'POST', schema: expect.anything() }),
+  );
+
+  await markInboxRead();
+  expect(request).toHaveBeenLastCalledWith(
+    '/notifications/read-all',
+    expect.objectContaining({ method: 'POST', schema: expect.anything() }),
   );
 });

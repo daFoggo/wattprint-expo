@@ -1,4 +1,6 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
+import fs from 'node:fs';
+import { join } from 'node:path';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { ENVS, applicationId, urlScheme } = require('./scripts/app-identity');
@@ -22,6 +24,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     android: {
       ...config.android,
       package: applicationId(config.android?.package, appEnv),
+      ...(fs.existsSync(join(__dirname, 'google-services.json')) && {
+        googleServicesFile: './google-services.json',
+      }),
     },
   };
 };

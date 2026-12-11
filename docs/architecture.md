@@ -71,7 +71,7 @@ home's plan cache. The active plan remains readable from its frozen days when th
 | `plan` | `plan`, `money` | Savings plan, history, records |
 | `household` | `settings` | Home profile, members, role, demo homes |
 | `privacy` | `settings` | Sent-outside log, retention, export, deletion |
-| `notifications` | `settings` | Email and automatic alert preferences |
+| `notifications` | `settings`, `notifications` | Email, phone push registration, inbox and automatic alert preferences |
 | `copilot` | `wappi` | Chat, scripted replies, widgets, consent |
 
 `src/screens` also holds screens that belong to no feature: `auth` (sign-in, demo homes), `coming-soon`, `no-home`, `not-found`,

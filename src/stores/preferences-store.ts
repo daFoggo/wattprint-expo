@@ -10,8 +10,10 @@ type PreferencesState = {
   theme: ThemePreference;
   // undefined: follow the device language.
   language?: SupportedLanguage;
+  watchPushPrompt?: number | 'answered';
   setTheme: (theme: ThemePreference) => void;
   setLanguage: (language: SupportedLanguage) => void;
+  setWatchPushPrompt: (choice: number | 'answered') => void;
 };
 
 export const usePreferencesStore = create<PreferencesState>()(
@@ -20,11 +22,12 @@ export const usePreferencesStore = create<PreferencesState>()(
       theme: 'system',
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => set({ language }),
+      setWatchPushPrompt: (watchPushPrompt) => set({ watchPushPrompt }),
     }),
     {
       name: 'preferences',
-      version: 1,
-      // 0 -> 1 added the optional `language`: the old shape is still valid.
+      version: 2,
+      // Earlier shapes omit language or the watch permission choice.
       migrate: (persisted) => persisted as PreferencesState,
       storage: createJSONStorage(() => zustandStorage),
     },

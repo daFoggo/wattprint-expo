@@ -120,3 +120,17 @@ test('ListRow subtitleTone highlights the subtitle with primary-strong when prim
   expect(activeSubtitleClasses).toContain('text-primary-strong');
   expect(activeSubtitleClasses).toContain('font-medium');
 });
+
+test('ListRow supports titleWeight variants and subtitleLines clamping', async () => {
+  await renderInProvider(
+    <ListGroup>
+      <ListRow title="Unread item" subtitle="Long body" titleWeight="bold" subtitleLines={1} />
+      <ListRow title="Read item" subtitle="Normal body" titleWeight="regular" />
+    </ListGroup>,
+  );
+
+  expect(screen.getByText('Unread item').props.className.split(/\s+/)).toContain('font-bold');
+  expect(screen.getByText('Long body').props.numberOfLines).toBe(1);
+  expect(screen.getByText('Read item').props.className.split(/\s+/)).toContain('font-normal');
+  expect(screen.getByText('Normal body').props.numberOfLines).toBeUndefined();
+});

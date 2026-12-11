@@ -7,6 +7,7 @@ import { billingKeys } from '@/features/billing/queries';
 import type { BillForecast, PastBill, RunningBill } from '@/features/billing/schemas';
 import { home } from '@/features/household/mock-data';
 import { householdKeys } from '@/features/household/queries';
+import { notificationKeys } from '@/features/notifications/queries';
 import { planKeys } from '@/features/plan/queries';
 import type { Plan } from '@/features/plan/schemas';
 import { profileKeys } from '@/features/profile/queries';
@@ -112,6 +113,7 @@ function renderMoney(seed: Seed = {}) {
     full_name: 'Test User',
   });
   client.setQueryData(householdKeys.home, home);
+  client.setQueryData(notificationKeys.inbox(), []);
   client.setQueryData(planKeys.current(home.id), seed.plan ?? null);
   if (seed.seedBill !== false) {
     client.setQueryData(billingKeys.current, 'bill' in seed ? seed.bill : runningBill);

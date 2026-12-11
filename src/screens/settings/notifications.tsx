@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/banner';
@@ -20,16 +20,17 @@ import {
   ActionsheetDragIndicator,
   ActionsheetDragIndicatorWrapper,
 } from '@/components/ui/actionsheet';
-import { MailIcon } from '@/components/ui/icon';
+import { BellIcon, MailIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { isGuestEmail } from '@/features/auth/guest';
-import { useMe } from '@/features/profile/hooks/use-me';
+import { usePushPermission } from '@/features/notifications/hooks/use-push-permission';
 import { useUpdateNotificationPreference } from '@/features/notifications/hooks/use-update-notification-preference';
 import { notificationQuery } from '@/features/notifications/queries';
 import type { NotificationPreferencesPatch } from '@/features/notifications/schemas';
 import { useSetConsent } from '@/features/privacy/hooks/use-privacy-actions';
 import { privacyErrorKey } from '@/features/privacy/privacy-error';
 import { consentsQuery } from '@/features/privacy/queries';
+import { useMe } from '@/features/profile/hooks/use-me';
 import { useAuthStore } from '@/stores/auth-store';
 import { showSnackbar } from '@/stores/snackbar-store';
 
@@ -39,7 +40,10 @@ export function NotificationsSettingsScreen() {
   const { bottom } = useSafeAreaInsets();
   const authUser = useAuthStore((s) => s.user);
   const me = useMe();
-  const isGuest = isGuestEmail(me.data?.email ?? authUser?.email);
+  const email = me.data?.email ?? authUser?.email;
+  const isGuest = isGuestEmail(email);
+  const { permission, enable, requestOnToggle } = usePushPermission(Boolean(email) && !isGuest);
+  const showDeviceRow = Platform.OS === 'android';
 
   const prefs = useQuery(notificationQuery());
   const consents = useQuery(consentsQuery());
@@ -77,6 +81,7 @@ export function NotificationsSettingsScreen() {
 
   const handleToggle = (patch: NotificationPreferencesPatch) => {
     if (isGuest) return;
+    if (Object.values(patch).some(Boolean)) requestOnToggle();
     updatePref.mutate(patch, {
       onError: () => showSnackbar(t('notifications.saveFailed')),
     });
@@ -114,6 +119,24 @@ export function NotificationsSettingsScreen() {
         {isGuest ? <Banner tone="info">{t('notifications.guestHint')}</Banner> : null}
 
         <ListGroup>
+          {showDeviceRow ? (
+            <ListRow
+              icon={BellIcon}
+              title={t('notifications.device.title')}
+              value={
+                !isGuest && permission === 'on'
+                  ? t('notifications.device.on')
+                  : t('notifications.device.off')
+              }
+              disabled={isGuest || permission === undefined}
+              onPress={
+                isGuest || permission === undefined || permission === 'on' ? undefined : enable
+              }
+              trailing={
+                isGuest || permission === undefined || permission === 'on' ? 'none' : 'chevron'
+              }
+            />
+          ) : null}
           <ListRow
             icon={MailIcon}
             title={t('notifications.email.title')}

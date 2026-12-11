@@ -1,5 +1,5 @@
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const makeConfig = require('../app.config').default;
@@ -11,6 +11,7 @@ describe('app.config.ts', () => {
   afterEach(() => {
     if (original === undefined) delete process.env.EXPO_PUBLIC_APP_ENV;
     else process.env.EXPO_PUBLIC_APP_ENV = original;
+    jest.restoreAllMocks();
   });
 
   it.each([
@@ -31,5 +32,17 @@ describe('app.config.ts', () => {
   it('throws on an invalid env', () => {
     process.env.EXPO_PUBLIC_APP_ENV = 'staging';
     expect(() => makeConfig({ config: appJson.expo })).toThrow(/Invalid EXPO_PUBLIC_APP_ENV/);
+  });
+
+  it('evaluates cleanly and omits android.googleServicesFile when google-services.json is absent', () => {
+    jest.spyOn(fs, 'existsSync').mockReturnValue(false);
+    const cfg = makeConfig({ config: appJson.expo });
+    expect(cfg.android.googleServicesFile).toBeUndefined();
+  });
+
+  it('points android.googleServicesFile at ./google-services.json when present', () => {
+    jest.spyOn(fs, 'existsSync').mockReturnValue(true);
+    const cfg = makeConfig({ config: appJson.expo });
+    expect(cfg.android.googleServicesFile).toBe('./google-services.json');
   });
 });

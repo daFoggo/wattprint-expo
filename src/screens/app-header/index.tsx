@@ -5,14 +5,43 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
+import { RoundIconButton } from '@/components/round-icon-button';
 import { Heading } from '@/components/ui/heading';
+import { BellIcon, Icon } from '@/components/ui/icon';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { isGuestEmail } from '@/features/auth/guest';
 import { homeQuery } from '@/features/household/queries';
+import { inboxQuery } from '@/features/notifications/queries';
 import { useMe } from '@/features/profile/hooks/use-me';
 import { initialsOf } from '@/lib/initials';
 import { useAuthStore } from '@/stores/auth-store';
+
+import { useNotificationAccount } from './use-notification-account';
+
+export function BellButton() {
+  const { t } = useTranslation();
+  const { id } = useNotificationAccount();
+  const inbox = useQuery(inboxQuery(Boolean(id)));
+  const hasUnread = Boolean(inbox.data?.some((item) => item.read_at === null));
+
+  return (
+    <RoundIconButton
+      accessibilityLabel={t(hasUnread ? 'header.notificationsUnread' : 'header.notifications')}
+      onPress={() => router.push('/notifications')}
+    >
+      <View className="relative items-center justify-center">
+        <Icon as={BellIcon} size="lg" />
+        {hasUnread ? (
+          <View
+            testID="bell-unread-dot"
+            className="bg-primary absolute -top-0.5 -right-0.5 size-2 rounded-full"
+          />
+        ) : null}
+      </View>
+    </RoundIconButton>
+  );
+}
 
 export function SettingsAvatarButton() {
   const { t } = useTranslation();
@@ -51,7 +80,10 @@ export function AppHeader({ title }: AppHeaderProps) {
         <Text size="md" numberOfLines={1} className="text-foreground flex-1 font-semibold">
           {home.data?.name ?? ''}
         </Text>
-        <SettingsAvatarButton />
+        <View className="flex-row items-center gap-1">
+          <BellButton />
+          <SettingsAvatarButton />
+        </View>
       </View>
       {title ? (
         <Heading size="3xl" bold accessibilityRole="header">
