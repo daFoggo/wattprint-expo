@@ -25,7 +25,10 @@
     "loading": "Loading",
     "emptyTitle": "Nothing here yet",
     "pausedTitle": "You are offline",
-    "pausedDescription": "Content will load when the connection is back."
+    "pausedDescription": "Content will load when the connection is back.",
+    "previewBadge": "Example",
+    "previewHint": "With enough data you will see something like this",
+    "previewLabel": "Example with sample data, not your home’s numbers"
   },
   "languages": {
     "en": "English",

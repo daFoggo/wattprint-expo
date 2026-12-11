@@ -25,7 +25,10 @@
     "loading": "Đang tải",
     "emptyTitle": "Chưa có gì ở đây",
     "pausedTitle": "Bạn đang ngoại tuyến",
-    "pausedDescription": "Nội dung sẽ tải khi có kết nối trở lại."
+    "pausedDescription": "Nội dung sẽ tải khi có kết nối trở lại.",
+    "previewBadge": "Ví dụ",
+    "previewHint": "Khi đủ dữ liệu, bạn sẽ thấy như sau",
+    "previewLabel": "Ví dụ với số liệu mẫu, chưa phải số của nhà bạn"
   },
   "languages": {
     "en": "English",

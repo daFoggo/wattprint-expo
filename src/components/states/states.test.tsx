@@ -10,6 +10,7 @@ import { EmptyState } from './empty-state';
 import { ErrorState } from './error-state';
 import { LoadingState } from './loading-state';
 import { OfflineState } from './offline-state';
+import { PreviewState } from './preview-state';
 
 describe('LoadingState', () => {
   it('is an accessible progress indicator with a label', async () => {
@@ -115,5 +116,24 @@ describe('ErrorState', () => {
   it('announces itself to screen readers', async () => {
     await render(<ErrorState error={new Error('x')} />);
     expect(screen.getByText('x').props.accessibilityLiveRegion).toBe('polite');
+  });
+});
+
+describe('PreviewState', () => {
+  it('states why, then shows the sample as one labelled, non-interactive example', async () => {
+    const onPress = jest.fn();
+    await render(
+      <PreviewState title="Not enough homes yet" description="Comparison unlocks later">
+        <Button onPress={onPress}>
+          <ButtonText>Sample action</ButtonText>
+        </Button>
+      </PreviewState>,
+    );
+    expect(screen.getByRole('header', { name: 'Not enough homes yet' })).toBeTruthy();
+    expect(screen.getByText('Comparison unlocks later')).toBeTruthy();
+    const sample = screen.getByTestId('preview-sample');
+    expect(sample.props.accessibilityLabel).toBe(en.states.previewLabel);
+    expect(sample.props.pointerEvents).toBe('none');
+    expect(screen.getByText(en.states.previewBadge)).toBeTruthy();
   });
 });
