@@ -80,9 +80,8 @@ Chưa kiểm: Pixel 8a, splash sáng, icon thông báo trên thông báo thật.
 | --- | --- |
 | Tab Thống kê và Tiền đổi chỗ; lịch sử Wappi bớt đỏ | xong (`5e3f5ef`) |
 | Tiêu đề card, nhãn danh sách, badge chữ thường to hơn; avatar 48 dp; thời tiết thành pill màu theo trời | xong, R1 ship + 3 minor đã sửa (`37987fa`, `../2026-12-11-titles-weather/`) |
-| `PreviewState` (ví dụ với số liệu mẫu khi chưa đủ dữ liệu) | component xong (`1b65d89`); áp vào màn: 2 Orca worker (agy gemini-4-neon-high) ở worktree `preview-stats`, `preview-money`, spec `../2026-12-11-preview-states/spec.md` |
-| Lối vào kế hoạch: `PlanCard` trên Đang dùng | code + test xong, kiểm trên emulator, đang chờ R1 (`../2026-12-11-plan-entry/spec.md`) |
-| Tài khoản native (Keycloak Admin API) | nghiên cứu xong (`2a4368b`, `../2026-12-11-native-account/research.md`); chờ chủ project duyệt vì là lane L ba repo |
+| `PreviewState` áp vào mọi màn chưa đủ dữ liệu (thống kê, tiền, kế hoạch, thiết bị) | xong: 2 Orca worker, merge `fa72276` `c0ebc57`, R1 ship + 3 minor đã sửa (`8eb9f00`, `../2026-12-11-preview-states/review.md`) |
+| Lối vào kế hoạch: `PlanCard` trên Đang dùng | xong, R1 ship + 1 minor đã sửa (`f411119`) |
+| Tài khoản native (Keycloak Admin API) | chủ project duyệt 2026-12-11 ("native hết mức có thể"); lane L ba repo, artifact ở `wattprint-fastapi/docs/work/2026-12-11-native-account/` (intent, spec, plan) |
 
-Pixel 8a đã rút; kiểm trên emulator-5554. Metro chạy ở task nền cổng 11094.
-Việc còn lại: review và merge hai nhánh worker, kiểm emulator từng màn mẫu, R1 cho phần preview, `pnpm check` đầy đủ, commit.
+Pixel 8a đã rút; kiểm trên emulator-5554.
