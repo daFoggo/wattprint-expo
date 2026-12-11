@@ -63,7 +63,9 @@ describe('SignInScreen', () => {
   it('renders heading, Google button, email field, continue button and demo link', async () => {
     await renderScreen(<SignInScreen />);
 
-    expect(screen.getByRole('header', { name: 'Hiểu điện nhà mình' })).toBeTruthy();
+    expect(
+      screen.getByRole('header', { name: 'Làm chủ năng lượng nhà bạn cùng Wappi' }),
+    ).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Tiếp tục với Google' })).toBeTruthy();
     expect(screen.getByLabelText('Email')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Tiếp tục' })).toBeTruthy();
