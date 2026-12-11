@@ -113,13 +113,14 @@ describe('account mutations', () => {
 
   it('sends step-up, changes password, changes email, unlinks Google and disables TOTP with proper invalidations', async () => {
     jest.mocked(sendStepUp).mockResolvedValue(undefined);
-    jest.mocked(changePassword).mockResolvedValue(undefined);
+    jest.mocked(changePassword).mockResolvedValue({ sessions_revoked: true });
     jest.mocked(requestEmailChange).mockResolvedValue(undefined);
     jest.mocked(confirmEmailChange).mockResolvedValue({
       id: '11111111-1111-4111-8111-111111111111',
       email: 'new@example.com',
       full_name: 'Trần An',
       is_active: true,
+      sessions_revoked: true,
     });
     jest.mocked(unlinkGoogle).mockResolvedValue(undefined);
     jest.mocked(disableTotp).mockResolvedValue(undefined);

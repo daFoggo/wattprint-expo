@@ -5,7 +5,9 @@ import { apiClient, beforeAccountDeletion } from '@/lib/session';
 import {
   accountSchema,
   deleteResultSchema,
+  emailChangeResultSchema,
   meSchema,
+  passwordChangeResultSchema,
   sessionsSchema,
   stepUpTokenSchema,
   userReadSchema,
@@ -63,7 +65,7 @@ export const changePassword = (password: string, stepUp?: string) =>
     method: 'PUT',
     body: { new_password: password },
     ...stepUpOption(stepUp),
-    schema: emptySchema,
+    schema: passwordChangeResultSchema,
   });
 
 export const requestEmailChange = (email: string, stepUp?: string) =>
@@ -78,7 +80,7 @@ export const confirmEmailChange = (code: string) =>
   apiClient.request('/users/me/email/confirm', {
     method: 'POST',
     body: { code },
-    schema: userReadSchema,
+    schema: emailChangeResultSchema,
   });
 
 export const unlinkGoogle = (stepUp?: string) =>

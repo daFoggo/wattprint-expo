@@ -13,6 +13,10 @@ export const userReadSchema = z.object({
 });
 export type UserRead = z.output<typeof userReadSchema>;
 
+// Password and email changes end the other sessions; false means Keycloak did not confirm it.
+export const passwordChangeResultSchema = z.object({ sessions_revoked: z.boolean() });
+export const emailChangeResultSchema = userReadSchema.extend({ sessions_revoked: z.boolean() });
+
 export const accountSchema = z.object({
   email: z.string(),
   email_verified: z.boolean(),

@@ -31,7 +31,8 @@
     "codeLabel": "Mã xác minh",
     "codePlaceholder": "000000",
     "confirm": "Xác nhận",
-    "saved": "Đã cập nhật email"
+    "saved": "Đã cập nhật email",
+    "savedSessionsLeft": "Đã cập nhật email. Máy khác có thể vẫn đăng nhập, hãy đăng xuất ở mục Phiên đăng nhập."
   },
   "passwordSheet": {
     "changeTitle": "Đổi mật khẩu",
@@ -45,7 +46,8 @@
     "mismatch": "Mật khẩu nhập lại chưa khớp.",
     "save": "Cập nhật mật khẩu",
     "setSave": "Đặt mật khẩu",
-    "saved": "Đã cập nhật mật khẩu"
+    "saved": "Đã cập nhật mật khẩu",
+    "savedSessionsLeft": "Đã cập nhật mật khẩu. Máy khác có thể vẫn đăng nhập, hãy đăng xuất ở mục Phiên đăng nhập."
   },
   "google": {
     "row": "Google",

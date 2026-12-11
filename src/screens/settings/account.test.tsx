@@ -124,13 +124,14 @@ beforeEach(async () => {
     full_name: 'Trần Văn An',
     is_active: true,
   });
-  jest.mocked(changePassword).mockResolvedValue(undefined);
+  jest.mocked(changePassword).mockResolvedValue({ sessions_revoked: true });
   jest.mocked(requestEmailChange).mockResolvedValue(undefined);
   jest.mocked(confirmEmailChange).mockResolvedValue({
     id: sampleMe.id,
     email: 'new@example.com',
     full_name: sampleMe.full_name,
     is_active: true,
+    sessions_revoked: true,
   });
   jest.mocked(unlinkGoogle).mockResolvedValue(undefined);
   jest.mocked(disableTotp).mockResolvedValue(undefined);

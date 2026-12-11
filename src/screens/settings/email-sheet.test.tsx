@@ -50,6 +50,7 @@ beforeEach(async () => {
     email: 'new@example.com',
     full_name: 'An',
     is_active: true,
+    sessions_revoked: true,
   });
 });
 

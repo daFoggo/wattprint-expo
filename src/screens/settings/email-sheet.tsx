@@ -97,8 +97,10 @@ function EmailSheetBody({ currentEmail, totp, onClose }: EmailSheetProps) {
     setFieldError(null);
     setSubmitError(null);
     try {
-      await confirmChange.mutateAsync(parsed.data);
-      showSnackbar(t('account.email.saved'));
+      const result = await confirmChange.mutateAsync(parsed.data);
+      showSnackbar(
+        result.sessions_revoked ? t('account.email.saved') : t('account.email.savedSessionsLeft'),
+      );
       onClose();
     } catch (error) {
       setSubmitError(formatAccountError(error, t));

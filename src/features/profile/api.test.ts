@@ -44,12 +44,16 @@ beforeEach(() => mockFetch.mockReset());
 describe('profile account API', () => {
   it('sends X-Step-Up only when given', async () => {
     mockFetch.mockImplementation(() => reply(204));
+    mockFetch.mockResolvedValueOnce(reply(200, { sessions_revoked: true }));
+    mockFetch.mockResolvedValueOnce(reply(200, { sessions_revoked: false }));
 
-    await changePassword('StrongPass!123');
+    await expect(changePassword('StrongPass!123')).resolves.toEqual({ sessions_revoked: true });
     const withoutStepUp = mockFetch.mock.calls[0][1].headers as Record<string, string>;
     expect(withoutStepUp['X-Step-Up']).toBeUndefined();
 
-    await changePassword('StrongPass!123', 'step-tok-1');
+    await expect(changePassword('StrongPass!123', 'step-tok-1')).resolves.toEqual({
+      sessions_revoked: false,
+    });
     const withStepUp = mockFetch.mock.calls[1][1].headers as Record<string, string>;
     expect(withStepUp['X-Step-Up']).toBe('step-tok-1');
 
@@ -109,10 +113,13 @@ describe('profile account API', () => {
     expect(mockFetch.mock.calls[1][0]).toBe('http://api.test/api/v1/users/me');
     expect(mockFetch.mock.calls[1][1].method).toBe('PATCH');
 
-    mockFetch.mockResolvedValueOnce(reply(200, { ...updatedUser, email: 'new@example.com' }));
+    mockFetch.mockResolvedValueOnce(
+      reply(200, { ...updatedUser, email: 'new@example.com', sessions_revoked: true }),
+    );
     await expect(confirmEmailChange('123456')).resolves.toEqual({
       ...updatedUser,
       email: 'new@example.com',
+      sessions_revoked: true,
     });
     expect(mockFetch.mock.calls[2][0]).toBe('http://api.test/api/v1/users/me/email/confirm');
 

@@ -47,8 +47,15 @@ function PasswordSheetBody({ hasPassword, totp, onClose }: PasswordSheetProps) {
   const submitWithToken = async (nextPassword: string, token: string | null) => {
     setSubmitError(null);
     try {
-      await changePassword.mutateAsync({ password: nextPassword, stepUp: token ?? undefined });
-      showSnackbar(t('account.passwordSheet.saved'));
+      const result = await changePassword.mutateAsync({
+        password: nextPassword,
+        stepUp: token ?? undefined,
+      });
+      showSnackbar(
+        result.sessions_revoked
+          ? t('account.passwordSheet.saved')
+          : t('account.passwordSheet.savedSessionsLeft'),
+      );
       onClose();
     } catch (error) {
       if (isStepUpRequired(error)) {

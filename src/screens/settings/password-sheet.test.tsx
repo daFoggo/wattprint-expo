@@ -52,7 +52,7 @@ describe('PasswordSheet', () => {
           code: 'step_up_required',
         }),
       )
-      .mockResolvedValueOnce(undefined);
+      .mockResolvedValueOnce({ sessions_revoked: true });
 
     await renderSheet(onClose);
 
@@ -73,5 +73,21 @@ describe('PasswordSheet', () => {
       expect(changePassword).toHaveBeenNthCalledWith(2, 'StrongPass!1234', 'pw-step-tok'),
     );
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('says other sessions may still be signed in when the backend could not end them', async () => {
+    const onClose = jest.fn();
+    jest.mocked(changePassword).mockResolvedValueOnce({ sessions_revoked: false });
+
+    await renderSheet(onClose);
+
+    await fireEvent.changeText(screen.getByLabelText('Mật khẩu mới'), 'StrongPass!1234');
+    await fireEvent.changeText(screen.getByLabelText('Nhập lại mật khẩu'), 'StrongPass!1234');
+    await fireEvent.press(screen.getByRole('button', { name: 'Cập nhật mật khẩu' }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(useSnackbarStore.getState().message).toBe(
+      'Đã cập nhật mật khẩu. Máy khác có thể vẫn đăng nhập, hãy đăng xuất ở mục Phiên đăng nhập.',
+    );
   });
 });

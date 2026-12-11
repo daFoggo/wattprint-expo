@@ -31,7 +31,8 @@
     "codeLabel": "Verification code",
     "codePlaceholder": "000000",
     "confirm": "Confirm",
-    "saved": "Email updated"
+    "saved": "Email updated",
+    "savedSessionsLeft": "Email updated. Other devices may still be signed in; sign them out in Sign-in sessions."
   },
   "passwordSheet": {
     "changeTitle": "Change password",
@@ -45,7 +46,8 @@
     "mismatch": "Passwords do not match.",
     "save": "Update password",
     "setSave": "Set password",
-    "saved": "Password updated"
+    "saved": "Password updated",
+    "savedSessionsLeft": "Password updated. Other devices may still be signed in; sign them out in Sign-in sessions."
   },
   "google": {
     "row": "Google",
