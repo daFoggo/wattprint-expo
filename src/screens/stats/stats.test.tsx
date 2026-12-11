@@ -296,6 +296,43 @@ describe('StatsScreen', () => {
 
     expect(await screen.findByText('less than 62% of homes')).toBeTruthy();
   });
+
+  test('shows sample preview when power series has no points in range', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.power('day'), {
+      ...powerDay,
+      points: [],
+      averageWatts: null,
+      usual: null,
+      band: null,
+      deltaVsUsual: null,
+    });
+    client.setQueryData(statsKeys.daily(false), dailyData);
+    client.setQueryData(statsKeys.cohort, sampleCohort);
+
+    await renderWithClient(<StatsScreen />, client);
+
+    expect(await screen.findByText('Chưa có số đo trong khoảng này')).toBeTruthy();
+    expect(screen.getByTestId('preview-sample')).toBeTruthy();
+  });
+
+  test('shows sample preview in daily mode when daily stats have no whole days yet', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, dailyHome);
+    client.setQueryData(statsKeys.daily(true), {
+      ...dailyData,
+      byDay: true,
+      days: [],
+      baseline: [],
+    });
+    client.setQueryData(statsKeys.cohort, null);
+
+    await renderWithClient(<StatsScreen />, client);
+
+    expect(await screen.findByText('Chưa có số đo trong khoảng này')).toBeTruthy();
+    expect(screen.getByTestId('preview-sample')).toBeTruthy();
+  });
 });
 
 describe('StatsUsageScreen', () => {
@@ -316,6 +353,27 @@ describe('StatsUsageScreen', () => {
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Kỳ' }));
     expect(await screen.findByText('Cộng dồn kỳ này')).toBeTruthy();
+  });
+
+  test('shows sample previews in Day, Week and Cycle modes when readings are not ready', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.daily(false), { ...dailyData, days: [], baseline: [] });
+    client.setQueryData(billingKeys.current, sampleBill);
+
+    await renderWithClient(<StatsUsageScreen />, client);
+
+    expect(await screen.findByText('Chưa đủ số đo')).toBeTruthy();
+    expect(screen.getByTestId('preview-sample')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Tuần' }));
+    expect(await screen.findByText('Chưa đủ số đo')).toBeTruthy();
+    expect(screen.getByText('Cần ít nhất 14 ngày trọn vẹn để so sánh theo tuần.')).toBeTruthy();
+    expect(screen.getByTestId('preview-sample')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Kỳ' }));
+    expect(await screen.findByText('Chưa đủ số đo')).toBeTruthy();
+    expect(screen.getByTestId('preview-sample')).toBeTruthy();
   });
 });
 
@@ -396,6 +454,22 @@ describe('StatsRoomsScreen', () => {
     await fireEvent.press(acRow);
     expect(mockPush).toHaveBeenCalledWith('/devices/dev-ac');
   });
+
+  test('shows sample preview when there is no device spending yet', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.roomDevices, []);
+    client.setQueryData(billingKeys.current, sampleBill);
+    client.setQueryData(billingKeys.deviceForecasts, {
+      status: 'available',
+      data: { devices: [] },
+    });
+
+    await renderWithClient(<StatsRoomsScreen />, client);
+
+    expect(await screen.findByText('Chưa có số liệu theo phòng')).toBeTruthy();
+    expect(screen.getByTestId('preview-sample')).toBeTruthy();
+  });
 });
 
 describe('StatsStandbyScreen', () => {
@@ -421,6 +495,19 @@ describe('StatsStandbyScreen', () => {
     expect(
       await screen.findByText('Nhà này chỉ chia sẻ số theo ngày nên chưa có mức điện chờ.'),
     ).toBeTruthy();
+  });
+
+  test('shows sample preview when there are fewer than 7 baseline days', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.daily(false), { ...dailyData, baseline: [] });
+    client.setQueryData(billingKeys.current, sampleBill);
+
+    await renderWithClient(<StatsStandbyScreen />, client);
+
+    expect(await screen.findByText('Cần ít nhất 7 ngày trọn vẹn để tính điện chờ.')).toBeTruthy();
+    expect(screen.getAllByRole('header', { name: 'Điện chờ' }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByTestId('preview-sample')).toBeTruthy();
   });
 });
 
@@ -455,6 +542,31 @@ describe('StatsPeersScreen', () => {
     await renderWithClient(<StatsPeersScreen />, client);
 
     expect(await screen.findByText('Chưa đủ nhà tương tự để so sánh')).toBeTruthy();
+  });
+
+  test('shows sample preview when cohort is null or meter readings are missing', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.cohort, null);
+
+    const { rerender } = await renderWithClient(<StatsPeersScreen />, client);
+
+    expect(await screen.findByText('Chưa đủ nhà tương tự để so sánh')).toBeTruthy();
+    expect(screen.getByTestId('preview-sample')).toBeTruthy();
+
+    await act(() => {
+      client.setQueryData(statsKeys.cohort, { ...sampleCohort, kwh: null });
+    });
+    await rerender(
+      <QueryClientProvider client={client}>
+        <GluestackUIProvider>
+          <StatsPeersScreen />
+        </GluestackUIProvider>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText('Công tơ thiếu số nên chưa so được')).toBeTruthy();
+    expect(screen.getByTestId('preview-sample')).toBeTruthy();
   });
 });
 

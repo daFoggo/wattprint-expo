@@ -70,7 +70,12 @@
     "forecastEnd": "End of cycle ~{{money}}",
     "emptyTitle": "No device spending yet",
     "emptyDescription": "Usage by room appears once devices have readings this cycle.",
-    "chartSummary": "Spending split across {{count}} categories, total about {{total}}."
+    "chartSummary": "Spending split across {{count}} categories, total about {{total}}.",
+    "sample": {
+      "bedroom": "Bedroom",
+      "livingRoom": "Living room",
+      "kitchen": "Kitchen"
+    }
   },
   "standby": {
     "title": "Standby power",

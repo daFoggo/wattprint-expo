@@ -70,7 +70,12 @@
     "forecastEnd": "Cuối kỳ ~{{money}}",
     "emptyTitle": "Chưa có số liệu theo phòng",
     "emptyDescription": "Số liệu sẽ hiện khi thiết bị có mức dùng trong kỳ này.",
-    "chartSummary": "Phân bổ tiền điện theo {{count}} mục, tổng khoảng {{total}}."
+    "chartSummary": "Phân bổ tiền điện theo {{count}} mục, tổng khoảng {{total}}.",
+    "sample": {
+      "bedroom": "Phòng ngủ",
+      "livingRoom": "Phòng khách",
+      "kitchen": "Bếp"
+    }
   },
   "standby": {
     "title": "Điện chờ",

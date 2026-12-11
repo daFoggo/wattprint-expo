@@ -15,6 +15,7 @@ import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
+import { PreviewState } from '@/components/states/preview-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
@@ -25,12 +26,17 @@ import {
   buildDailyTrend,
   comparePeriods,
   dayLabel,
+  type CycleComparison,
+  type DailyTrendData,
+  type PeriodPair,
 } from '@/features/stats/days';
 import { dailyStatsQuery } from '@/features/stats/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber, vnDayKey } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
+
+import { SAMPLE_USAGE_CYCLE, SAMPLE_USAGE_TREND, SAMPLE_USAGE_WEEKS } from './sample';
 
 type UsageMode = 'day' | 'week' | 'cycle';
 const MODES: readonly UsageMode[] = ['day', 'week', 'cycle'];
@@ -41,6 +47,163 @@ function signedPercent(ratio: number, locale: string): string {
     maximumFractionDigits: 0,
   });
   return ratio > 0 ? `+${formatted}` : ratio < 0 ? `−${formatted}` : formatted;
+}
+
+function UsageDayCard({ trend, locale }: { trend: DailyTrendData; locale: string }) {
+  const { t } = useTranslation();
+  const avg = trend.total / trend.days.length;
+  const delta =
+    trend.previousTotal !== null && trend.previousTotal > 0
+      ? (trend.total - trend.previousTotal) / trend.previousTotal
+      : null;
+
+  return (
+    <Card>
+      <Text size="sm" className="text-muted-foreground">
+        {t('stats.usage.dayAverage')}
+      </Text>
+      <View className="flex-row flex-wrap items-center gap-2">
+        <Text size="3xl" bold className="text-foreground tabular-nums">
+          {`${formatNumber(avg, locale, { maximumFractionDigits: 1 })} kWh`}
+        </Text>
+        {delta !== null ? (
+          <Badge variant={delta > 0 ? 'warning' : 'success'}>
+            <BadgeText>
+              {t('stats.usage.vsPrevious', { pct: signedPercent(delta, locale) })}
+            </BadgeText>
+          </Badge>
+        ) : null}
+      </View>
+      <BarChart
+        bars={trend.days.map((d, index) => ({
+          key: d.date,
+          value: d.value,
+          label:
+            index === 0 || index === trend.days.length - 1
+              ? dayLabel(d.date, locale, { day: 'numeric', month: 'numeric' })
+              : '',
+        }))}
+        target={avg}
+        accessibilityLabel={t('stats.usage.dayChartSummary', {
+          count: trend.days.length,
+          avg: formatNumber(avg, locale, { maximumFractionDigits: 1 }),
+        })}
+      />
+    </Card>
+  );
+}
+
+function UsageWeekCard({
+  pairs,
+  weekly,
+  locale,
+}: {
+  pairs: readonly PeriodPair[];
+  weekly: boolean;
+  locale: string;
+}) {
+  const { t } = useTranslation();
+  const totalCurrent = pairs.reduce((sum, p) => sum + p.current, 0);
+  const totalPrevious = pairs.reduce((sum, p) => sum + p.previous, 0);
+  const average = totalCurrent / pairs.length;
+  const delta = totalPrevious > 0 ? (totalCurrent - totalPrevious) / totalPrevious : null;
+
+  return (
+    <Card>
+      <Text size="sm" className="text-muted-foreground">
+        {t(weekly ? 'stats.usage.weekAverage' : 'stats.usage.dayAverage')}
+      </Text>
+      <View className="flex-row flex-wrap items-center gap-2">
+        <Text size="3xl" bold className="text-foreground tabular-nums">
+          {`${formatNumber(average, locale, { maximumFractionDigits: 1 })} kWh`}
+        </Text>
+        {delta !== null ? (
+          <Badge variant={delta > 0 ? 'warning' : 'success'}>
+            <BadgeText>
+              {t('stats.usage.vsPrevious', { pct: signedPercent(delta, locale) })}
+            </BadgeText>
+          </Badge>
+        ) : null}
+      </View>
+      <BarChart
+        bars={pairs.map((p, index) => ({
+          key: `${p.first}-${index}`,
+          value: p.current,
+          current: index === pairs.length - 1,
+          label: weekly
+            ? dayLabel(p.first, locale, { day: 'numeric', month: 'numeric' })
+            : dayLabel(p.first, locale, { weekday: 'short' }),
+        }))}
+        accessibilityLabel={t('stats.usage.weekChartSummary', { count: pairs.length })}
+      />
+    </Card>
+  );
+}
+
+function UsageCycleCard({ cycle, locale }: { cycle: CycleComparison; locale: string }) {
+  const { t } = useTranslation();
+  const totalNow = cycle.current[cycle.current.length - 1] ?? 0;
+  const midIndex = Math.floor((cycle.dates.length - 1) / 2);
+  const xLabels =
+    cycle.dates.length >= 3
+      ? [0, midIndex, cycle.dates.length - 1].map((i) =>
+          dayLabel(cycle.dates[i], locale, { day: 'numeric', month: 'numeric' }),
+        )
+      : cycle.dates.map((d) => dayLabel(d, locale, { day: 'numeric', month: 'numeric' }));
+
+  return (
+    <Card>
+      <Text size="sm" className="text-muted-foreground">
+        {t('stats.usage.cycleTotal')}
+      </Text>
+      <View className="flex-row flex-wrap items-center gap-2">
+        <Text size="3xl" bold className="text-foreground tabular-nums">
+          {`${formatNumber(totalNow, locale, { maximumFractionDigits: 1 })} kWh`}
+        </Text>
+        {cycle.changeRatio !== null ? (
+          <Badge variant={cycle.changeRatio > 0 ? 'warning' : 'success'}>
+            <BadgeText>
+              {t(cycle.changeRatio <= 0 ? 'stats.usage.cycleLess' : 'stats.usage.cycleMore', {
+                pct: formatNumber(Math.abs(cycle.changeRatio), locale, {
+                  style: 'percent',
+                  maximumFractionDigits: 0,
+                }),
+              })}
+            </BadgeText>
+          </Badge>
+        ) : null}
+      </View>
+      {cycle.changeRatio === null ? (
+        <Text size="sm" className="text-muted-foreground">
+          {t('stats.usage.cycleNew')}
+        </Text>
+      ) : null}
+      <LineChart
+        series={cycle.current}
+        comparison={{ values: cycle.previous, style: 'dashed' }}
+        formatY={(v) => `${formatNumber(v, locale, { maximumFractionDigits: 0 })} kWh`}
+        xLabels={xLabels}
+        highlightIndex={cycle.current.length - 1}
+        accessibilityLabel={t('stats.usage.cycleChartSummary', {
+          current: formatNumber(totalNow, locale, { maximumFractionDigits: 1 }),
+        })}
+      />
+      <View className="flex-row flex-wrap items-center gap-4">
+        <View className="flex-row items-center gap-1.5">
+          <View className="bg-primary h-1 w-3 rounded-full" />
+          <Text size="xs" className="text-muted-foreground">
+            {t('stats.usage.thisCycle')}
+          </Text>
+        </View>
+        <View className="flex-row items-center gap-1.5">
+          <View className="bg-neutral h-1 w-3 rounded-full" />
+          <Text size="xs" className="text-muted-foreground">
+            {t('stats.usage.lastCycle')}
+          </Text>
+        </View>
+      </View>
+    </Card>
+  );
 }
 
 export function StatsUsageScreen() {
@@ -86,49 +249,17 @@ export function StatsUsageScreen() {
       if (mode === 'day') {
         const trend = buildDailyTrend(days);
         if (!trend || trend.days.length === 0) {
-          return <EmptyState className="flex-none" title={t('stats.usage.emptyTitle')} />;
+          return (
+            <PreviewState title={t('stats.usage.emptyTitle')}>
+              <UsageDayCard trend={SAMPLE_USAGE_TREND} locale={locale} />
+            </PreviewState>
+          );
         }
-        const avg = trend.total / trend.days.length;
-        const delta =
-          trend.previousTotal !== null && trend.previousTotal > 0
-            ? (trend.total - trend.previousTotal) / trend.previousTotal
-            : null;
         const recent = [...trend.days].slice(-7).reverse();
 
         return (
           <>
-            <Card>
-              <Text size="sm" className="text-muted-foreground">
-                {t('stats.usage.dayAverage')}
-              </Text>
-              <View className="flex-row flex-wrap items-center gap-2">
-                <Text size="3xl" bold className="text-foreground tabular-nums">
-                  {`${formatNumber(avg, locale, { maximumFractionDigits: 1 })} kWh`}
-                </Text>
-                {delta !== null ? (
-                  <Badge variant={delta > 0 ? 'warning' : 'success'}>
-                    <BadgeText>
-                      {t('stats.usage.vsPrevious', { pct: signedPercent(delta, locale) })}
-                    </BadgeText>
-                  </Badge>
-                ) : null}
-              </View>
-              <BarChart
-                bars={trend.days.map((d, index) => ({
-                  key: d.date,
-                  value: d.value,
-                  label:
-                    index === 0 || index === trend.days.length - 1
-                      ? dayLabel(d.date, locale, { day: 'numeric', month: 'numeric' })
-                      : '',
-                }))}
-                target={avg}
-                accessibilityLabel={t('stats.usage.dayChartSummary', {
-                  count: trend.days.length,
-                  avg: formatNumber(avg, locale, { maximumFractionDigits: 1 }),
-                })}
-              />
-            </Card>
+            <UsageDayCard trend={trend} locale={locale} />
 
             <View className="gap-2">
               <Text size="sm" className="text-muted-foreground px-2 font-semibold">
@@ -154,48 +285,18 @@ export function StatsUsageScreen() {
         const pairs = weekly ?? dailyPairs;
         if (!pairs) {
           return (
-            <EmptyState
-              className="flex-none"
+            <PreviewState
               title={t('stats.usage.emptyTitle')}
               description={t('stats.usage.emptyWeek')}
-            />
+            >
+              <UsageWeekCard pairs={SAMPLE_USAGE_WEEKS} weekly locale={locale} />
+            </PreviewState>
           );
         }
-        const totalCurrent = pairs.reduce((sum, p) => sum + p.current, 0);
-        const totalPrevious = pairs.reduce((sum, p) => sum + p.previous, 0);
-        const average = totalCurrent / pairs.length;
-        const delta = totalPrevious > 0 ? (totalCurrent - totalPrevious) / totalPrevious : null;
 
         return (
           <>
-            <Card>
-              <Text size="sm" className="text-muted-foreground">
-                {t(weekly ? 'stats.usage.weekAverage' : 'stats.usage.dayAverage')}
-              </Text>
-              <View className="flex-row flex-wrap items-center gap-2">
-                <Text size="3xl" bold className="text-foreground tabular-nums">
-                  {`${formatNumber(average, locale, { maximumFractionDigits: 1 })} kWh`}
-                </Text>
-                {delta !== null ? (
-                  <Badge variant={delta > 0 ? 'warning' : 'success'}>
-                    <BadgeText>
-                      {t('stats.usage.vsPrevious', { pct: signedPercent(delta, locale) })}
-                    </BadgeText>
-                  </Badge>
-                ) : null}
-              </View>
-              <BarChart
-                bars={pairs.map((p, index) => ({
-                  key: `${p.first}-${index}`,
-                  value: p.current,
-                  current: index === pairs.length - 1,
-                  label: weekly
-                    ? dayLabel(p.first, locale, { day: 'numeric', month: 'numeric' })
-                    : dayLabel(p.first, locale, { weekday: 'short' }),
-                }))}
-                accessibilityLabel={t('stats.usage.weekChartSummary', { count: pairs.length })}
-              />
-            </Card>
+            <UsageWeekCard pairs={pairs} weekly={Boolean(weekly)} locale={locale} />
 
             <View className="gap-2">
               <Text size="sm" className="text-muted-foreground px-2 font-semibold">
@@ -229,70 +330,14 @@ export function StatsUsageScreen() {
       const cycleStart = bill.data?.periodStart ?? `${vnDayKey(now).slice(0, 8)}01`;
       const cycle = buildCycleComparison(days, cycleStart);
       if (!cycle) {
-        return <EmptyState className="flex-none" title={t('stats.usage.emptyTitle')} />;
+        return (
+          <PreviewState title={t('stats.usage.emptyTitle')}>
+            <UsageCycleCard cycle={SAMPLE_USAGE_CYCLE} locale={locale} />
+          </PreviewState>
+        );
       }
-      const totalNow = cycle.current[cycle.current.length - 1] ?? 0;
-      const midIndex = Math.floor((cycle.dates.length - 1) / 2);
-      const xLabels =
-        cycle.dates.length >= 3
-          ? [0, midIndex, cycle.dates.length - 1].map((i) =>
-              dayLabel(cycle.dates[i], locale, { day: 'numeric', month: 'numeric' }),
-            )
-          : cycle.dates.map((d) => dayLabel(d, locale, { day: 'numeric', month: 'numeric' }));
 
-      return (
-        <Card>
-          <Text size="sm" className="text-muted-foreground">
-            {t('stats.usage.cycleTotal')}
-          </Text>
-          <View className="flex-row flex-wrap items-center gap-2">
-            <Text size="3xl" bold className="text-foreground tabular-nums">
-              {`${formatNumber(totalNow, locale, { maximumFractionDigits: 1 })} kWh`}
-            </Text>
-            {cycle.changeRatio !== null ? (
-              <Badge variant={cycle.changeRatio > 0 ? 'warning' : 'success'}>
-                <BadgeText>
-                  {t(cycle.changeRatio <= 0 ? 'stats.usage.cycleLess' : 'stats.usage.cycleMore', {
-                    pct: formatNumber(Math.abs(cycle.changeRatio), locale, {
-                      style: 'percent',
-                      maximumFractionDigits: 0,
-                    }),
-                  })}
-                </BadgeText>
-              </Badge>
-            ) : null}
-          </View>
-          {cycle.changeRatio === null ? (
-            <Text size="sm" className="text-muted-foreground">
-              {t('stats.usage.cycleNew')}
-            </Text>
-          ) : null}
-          <LineChart
-            series={cycle.current}
-            comparison={{ values: cycle.previous, style: 'dashed' }}
-            formatY={(v) => `${formatNumber(v, locale, { maximumFractionDigits: 0 })} kWh`}
-            xLabels={xLabels}
-            highlightIndex={cycle.current.length - 1}
-            accessibilityLabel={t('stats.usage.cycleChartSummary', {
-              current: formatNumber(totalNow, locale, { maximumFractionDigits: 1 }),
-            })}
-          />
-          <View className="flex-row flex-wrap items-center gap-4">
-            <View className="flex-row items-center gap-1.5">
-              <View className="bg-primary h-1 w-3 rounded-full" />
-              <Text size="xs" className="text-muted-foreground">
-                {t('stats.usage.thisCycle')}
-              </Text>
-            </View>
-            <View className="flex-row items-center gap-1.5">
-              <View className="bg-neutral h-1 w-3 rounded-full" />
-              <Text size="xs" className="text-muted-foreground">
-                {t('stats.usage.lastCycle')}
-              </Text>
-            </View>
-          </View>
-        </Card>
-      );
+      return <UsageCycleCard cycle={cycle} locale={locale} />;
     };
 
     return (
