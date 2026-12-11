@@ -32,5 +32,11 @@
     "mostlyUnknown": "Phần lớn chưa rõ của thiết bị nào"
   },
   "otherDevices_one": "{{count}} thiết bị khác",
-  "otherDevices_other": "{{count}} thiết bị khác"
+  "otherDevices_other": "{{count}} thiết bị khác",
+  "plan": {
+    "title": "Kế hoạch tiết kiệm",
+    "saved": "Đã tiết kiệm {{saved}} / {{target}} kWh",
+    "pitch": "Chọn vài thay đổi nhỏ, Wappi sẽ theo dõi xem tiết kiệm được bao nhiêu.",
+    "create": "Lập kế hoạch"
+  }
 }

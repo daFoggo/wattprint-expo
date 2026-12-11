@@ -44,7 +44,7 @@ Mọi màn có dữ liệu theo bảng này. Bảng từng màn ở §5 chỉ gh
 | Chuông ở header mở hộp thông báo, không mở Cảnh báo như mock `#s-alerts` | Hộp thông báo chứa cả tóm tắt tuần và sắp sang bậc, không phải cảnh báo. Một icon cho hai danh sách khác nhau làm người dùng lẫn |
 | Cảnh báo dùng icon `emergency_home`, vào từ tab Đang dùng, chi tiết thiết bị và thông báo | Icon chuông chỉ dành cho thông báo. Cảnh báo là chuyện của nhà nên nằm trong nội dung nhà |
 | Hero tab Đang dùng là tiền hôm nay như mock `#s-now`, không phải dự báo kỳ và bậc giá như code hiện tại | Dự báo và bậc giá đã có ở tab Tiền điện. Giữ ở hai nơi thì tab Đang dùng không trả lời được "hôm nay thế nào" |
-| `ActionCard` (gợi ý kế hoạch) rời tab Đang dùng sang thẻ dự kiến ở tab Tiền điện | Kế hoạch sinh ra từ dự báo cuối kỳ. Tab Đang dùng giữ một hình |
+| `ActionCard` (gợi ý kế hoạch) rời tab Đang dùng sang thẻ dự kiến ở tab Tiền điện | Kế hoạch sinh ra từ dự báo cuối kỳ. Tab Đang dùng giữ một hình. Sửa 2026-12-11: chủ project thấy kế hoạch khó tìm, nên Đang dùng có lại thẻ `PlanCard` (một dòng và thanh tiến độ, không phải hình thứ hai), xem `docs/work/2026-12-11-plan-entry/spec.md` |
 | Chi tiết thiết bị bỏ nút thiết bị trước, sau | `spec.md` §5 |
 | Sheet thiết bị bỏ Đổi tên, Gộp, Báo nhận nhầm, Xoá; thay bằng "Báo khi bật", "Báo khi tắt", "Thêm cảnh báo" | API hiện chỉ có sự kiện bật tắt và watch theo thiết bị. Không làm nút không có backend |
 | Thêm cảnh báo dùng nút trừ, cộng thay thanh trượt | App chưa có slider. Bước nhảy lấy từ mẫu của web (15 phút, theo đơn vị), không thêm gói |

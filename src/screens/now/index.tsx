@@ -27,6 +27,7 @@ import {
 import { isHomeStillLoading } from '@/features/household/home-loading';
 import { homeQuery } from '@/features/household/queries';
 import { saving } from '@/features/plan/math';
+import { planQuery } from '@/features/plan/queries';
 import { weatherQuery } from '@/features/weather/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
@@ -37,6 +38,7 @@ import { showSnackbar } from '@/stores/snackbar-store';
 
 import { ActivityList } from './activity-list';
 import { DeviceMix } from './device-mix';
+import { PlanCard } from './plan-card';
 import { WeatherPill } from './weather-pill';
 
 function NowContent() {
@@ -54,6 +56,7 @@ function NowContent() {
   const yesterday = useQuery({ ...yesterdayQuery(id), enabled: enabled && daily });
   const activity = useQuery({ ...activityQuery(id), enabled: enabled && !daily });
   const alerts = useQuery({ ...recentAlertsQuery(id, daily), enabled });
+  const plan = useQuery({ ...planQuery(id), enabled });
   const weather = useQuery({ ...weatherQuery(id, locale.startsWith('vi') ? 'vi' : 'en'), enabled });
   const core = [home, bill, devices, daily ? yesterday : overview];
   const queries = [...core, alerts, ...(daily ? [] : [activity, usual])];
@@ -63,9 +66,13 @@ function NowContent() {
     enabled
       ? [
           ...reported.map((query) => query.refetch),
-          // Weather and the usual-usage model are extras: their failure is not a failed refresh.
+          // Weather, the plan and the usual-usage model are extras: their failure is not a failed refresh.
           async () => {
-            await Promise.all([weather.refetch(), ...(daily ? [] : [usual.refetch()])]);
+            await Promise.all([
+              weather.refetch(),
+              plan.refetch(),
+              ...(daily ? [] : [usual.refetch()]),
+            ]);
           },
         ]
       : [home.refetch],
@@ -203,6 +210,8 @@ function NowContent() {
             </Banner>
           </Pressable>
         ) : null}
+        {/* The plan is an extra like the weather: shown once loaded, never an error on Now. */}
+        {plan.data !== undefined ? <PlanCard plan={plan.data} /> : null}
         {devices.data && (readingsReady || devices.data.length > 0) ? (
           <DeviceMix key={`mix-${id}`} devices={devices.data} daily={daily} />
         ) : null}

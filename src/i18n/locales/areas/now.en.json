@@ -32,5 +32,11 @@
     "mostlyUnknown": "Mostly not matched to a device"
   },
   "otherDevices_one": "{{count}} other device",
-  "otherDevices_other": "{{count}} other devices"
+  "otherDevices_other": "{{count}} other devices",
+  "plan": {
+    "title": "Savings plan",
+    "saved": "Saved {{saved}} of {{target}} kWh",
+    "pitch": "Pick a few small changes and Wappi tracks what they save.",
+    "create": "Create a plan"
+  }
 }

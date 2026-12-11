@@ -13,7 +13,7 @@ the data is there, so the user can picture it.
   takes no touches.
 - Each screen renders the same component for real data and for the sample: the card is extracted into a component
   that takes its data as props, so the preview can never drift from the real UI.
-- Sample values live next to the screen in `sample.ts`, plausible for a Vietnamese household (about 6–12 kWh a day,
+- Sample values live next to the screen in a sample.ts file, plausible for a Vietnamese household (about 6–12 kWh a day,
   about 2,500–3,000 đ per kWh), constants only, never sent anywhere and never mixed into real data or caches.
 - Genuinely empty lists (no notifications, no search results, no members, no Wappi history, no home) keep
   `EmptyState`: there is nothing to picture there.

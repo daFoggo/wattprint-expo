@@ -1,5 +1,5 @@
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
@@ -17,6 +17,8 @@ import {
 } from '@/features/energy/queries';
 import { dailyHome, home, viewerHome } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
+import { planQuery } from '@/features/plan/queries';
+import type { Plan } from '@/features/plan/schemas';
 import { profileKeys } from '@/features/profile/queries';
 import { weatherQuery } from '@/features/weather/queries';
 import { i18n } from '@/i18n';
@@ -69,6 +71,7 @@ function mount({
   currentBill = bill,
   share,
   recent = [latest],
+  plan,
 }: {
   selected?: typeof home;
   empty?: boolean;
@@ -78,6 +81,7 @@ function mount({
   currentBill?: RunningBill | null;
   share?: typeof devices;
   recent?: Alert[];
+  plan?: Plan | null;
 } = {}) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
@@ -108,6 +112,7 @@ function mount({
     devicesKeys.list,
     share ?? (empty || missing ? [] : daily ? dailyDevices : devices),
   );
+  if (plan !== undefined) client.setQueryData(planQuery(selected.id).queryKey, plan);
   client.setQueryData(alertsKeys.recent(selected.id, daily), {
     count: recent.length,
     recent,
@@ -205,17 +210,6 @@ test('shows only the latest alert, as one banner into the alerts', async () => {
   expect(screen.queryByText(i18n.t('alerts.feedback.useful'))).toBeNull();
 });
 
-test('keeps plan navigation off Now', async () => {
-  const previous = jest.mocked(apiClient.request).mockResolvedValue(null);
-  try {
-    await mount();
-    expect(previous.mock.calls.map(([path]) => path)).not.toContain('/insights/plans/current');
-    expect(screen.queryByRole('button', { name: 'Make a plan' })).toBeNull();
-  } finally {
-    previous.mockReset();
-  }
-});
-
 test('shows today’s kWh when the usual-usage endpoint returns 503', async () => {
   const request = jest.mocked(apiClient.request).mockImplementation(async (path, options) => {
     if (path.startsWith('/expected')) throw new ApiError(503, 'Model unavailable', null);
@@ -295,4 +289,62 @@ test('shows a retry on failure without cached measurements', async () => {
   await mount({ missing: true });
   expect(await screen.findByRole('button', { name: i18n.t('errors.retry') })).toBeTruthy();
   jest.mocked(apiClient.request).mockReset();
+});
+
+const runningPlan: Plan = {
+  id: 'plan-1',
+  startOn: '2026-12-01',
+  endOn: '2026-12-31',
+  modelVersion: 'ctx-v3',
+  sigma: 2,
+  forecastKwh: 300,
+  actions: [
+    {
+      deviceId: null,
+      key: 'kettle_fill',
+      label: 'Boil only what you need',
+      kwh: 30,
+      amount: 90_000,
+      baseline: null,
+      watts: null,
+    },
+  ],
+  days: [
+    { date: '2026-12-01', expected: 10, actual: 7, devices: {} },
+    { date: '2026-12-02', expected: 10, actual: 7, devices: {} },
+  ],
+  status: 'active',
+};
+
+test('a running plan shows its progress on Now and opens the plan', async () => {
+  await mount({ plan: runningPlan });
+  expect(screen.getByRole('header', { name: 'Savings plan' })).toBeTruthy();
+  expect(screen.getByText('Saved 6 of 30 kWh')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Savings plan' }));
+  expect(router.push).toHaveBeenCalledWith('/plan');
+});
+
+test('with no plan, Now offers to create one', async () => {
+  await mount({ plan: null });
+  expect(screen.getByRole('header', { name: 'Savings plan' })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Create a plan' }));
+  expect(router.push).toHaveBeenCalledWith('/plan/new');
+});
+
+test('a failed plan request leaves no plan card and no error on Now', async () => {
+  const request = jest.mocked(apiClient.request).mockImplementation(async (path) => {
+    if (path === '/insights/plans/current') throw new ApiError(500, 'Server error', null);
+    return null;
+  });
+  try {
+    await mount();
+    await waitFor(() =>
+      expect(request.mock.calls.map(([path]) => path)).toContain('/insights/plans/current'),
+    );
+    await waitFor(() => expect(screen.queryByText('Server error')).toBeNull());
+    expect(screen.queryByRole('header', { name: 'Savings plan' })).toBeNull();
+    expect(screen.queryByRole('button', { name: i18n.t('errors.retry') })).toBeNull();
+  } finally {
+    request.mockReset();
+  }
 });
