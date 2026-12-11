@@ -42,8 +42,8 @@ GĐ 3b đã đóng và commit. Chưa kiểm trên máy: đăng xuất khi mất 
 Người dùng phản hồi UI (ưu tiên trước GĐ 8):
 
 1. Tab bar: bỏ hiệu ứng thu thành một icon; thanh nổi hẳn, không có nền phía sau che nội dung.
-2. UI phải đúng `docs/design-system/`; trang Đang dùng dùng bong bóng kiểu Sense (`wattprint-fastapi/docs/references/sense/frames`).
-3. Wappi phải động như web (`wattprint-nextjs/packages/ui-patterns/src/wappi.tsx`).
+2. UI phải đúng `docs/design-system/`; trang Đang dùng dùng bong bóng kiểu Sense (wattprint-fastapi/docs/references/sense/frames).
+3. Wappi phải động như web (wattprint-nextjs/packages/ui-patterns/src/wappi.tsx).
 
 Sau đó mới tới GĐ 8 (tìm thành viên, lỗi tham gia nhà một phần, xoá mock, đơn giá theo thiết bị, icon app, Expo Doctor, soát spec §4).
 
