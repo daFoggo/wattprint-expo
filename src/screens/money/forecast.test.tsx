@@ -268,6 +268,14 @@ test('hides the cumulative card while the cached readings end before the cycle',
   expect(screen.queryByText(i18n.t('money.cumulativeTitle'))).toBeNull();
 });
 
+test('shows a sample preview with the seven-day reason when forecast is unavailable', async () => {
+  await renderForecast({ forecast: null, devices: null });
+  expect(
+    await screen.findByRole('header', { name: i18n.t('money.needSevenDays') }),
+  ).toBeOnTheScreen();
+  expect(screen.getByTestId('preview-sample')).toBeOnTheScreen();
+});
+
 test('navigates back from header', async () => {
   await renderForecast();
   await fireEvent.press(screen.getByRole('button', { name: 'Quay lại' }));

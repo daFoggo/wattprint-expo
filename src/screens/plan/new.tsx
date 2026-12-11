@@ -13,6 +13,7 @@ import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
+import { PreviewState } from '@/components/states/preview-state';
 import {
   Actionsheet,
   ActionsheetBackdrop,
@@ -51,6 +52,8 @@ import { ApiError, errorCode, errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, formatVnDayLabel, vnDayKey } from '@/lib/format';
 
 import { PlanPage, usePlanHome } from './plan-page';
+import { PlanProgress } from './plan-progress';
+import { SAMPLE_PLAN_AS_OF, samplePlan } from './sample';
 
 const MAX_ACTIONS = 3;
 const ALWAYS_ON = 'always_on';
@@ -118,7 +121,11 @@ export function NewPlan({ add }: { add: string[] }) {
         ) : noTariff ? (
           <EmptyState title={t('plan.refused.tariff_not_found')} />
         ) : unavailable ? (
-          <EmptyState title={t('plan.noBasis')} />
+          <PreviewState title={t('plan.noBasis')}>
+            <View className="gap-3">
+              <PlanProgress plan={samplePlan(t)} asOf={SAMPLE_PLAN_AS_OF} />
+            </View>
+          </PreviewState>
         ) : failure ? (
           <ErrorState error={failure.error} onRetry={() => void failure.refetch()} />
         ) : queries.some((query) => query.fetchStatus === 'paused') ? (

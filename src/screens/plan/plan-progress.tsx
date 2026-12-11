@@ -25,13 +25,21 @@ export function PlanVerdict({ result }: { result: ReturnType<typeof verdict> }) 
   );
 }
 
-export function PlanProgress({ plan, readOnly }: { plan: Plan; readOnly?: boolean }) {
+export function PlanProgress({
+  plan,
+  readOnly,
+  asOf,
+}: {
+  plan: Plan;
+  readOnly?: boolean;
+  asOf?: number;
+}) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const [view, setView] = useState<'day' | 'week' | 'actions'>('day');
   const [deviceId, setDeviceId] = useState<string>();
   const { saved, target, percent } = planProgress(plan.days, plan.actions);
-  const [mountedAt] = useState(Date.now);
+  const [mountedAt] = useState(() => asOf ?? Date.now());
   const today = vnDayKey(mountedAt);
   const duration = Math.max(
     1,

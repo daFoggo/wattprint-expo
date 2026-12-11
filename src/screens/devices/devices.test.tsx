@@ -253,6 +253,18 @@ describe('DevicesScreen (5.10)', () => {
     expect(screen.getByText('Wappi đang học thiết bị nhà bạn')).toBeTruthy();
   });
 
+  test('shows a sample preview with the empty title when no devices are detected', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(devicesKeys.list, []);
+    client.setQueryData(billingKeys.current, null);
+
+    await wrap(<DevicesScreen />, client);
+
+    expect(screen.getByRole('header', { name: i18n.t('devices.empty.title') })).toBeTruthy();
+    expect(screen.getByTestId('preview-sample')).toBeTruthy();
+  });
+
   test('renders error state when initial fetch fails', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);

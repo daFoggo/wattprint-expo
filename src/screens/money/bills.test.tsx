@@ -95,6 +95,14 @@ test('shows empty state when there are no ended cycles yet', async () => {
   expect(router.back).toHaveBeenCalled();
 });
 
+test('shows a sample preview with the empty title when there are no past bills', async () => {
+  await renderBills([]);
+  expect(
+    await screen.findByRole('header', { name: i18n.t('money.noPastBills') }),
+  ).toBeOnTheScreen();
+  expect(screen.getByTestId('preview-sample')).toBeOnTheScreen();
+});
+
 test('uses the singular label for an average based on one cycle in English', async () => {
   await i18n.changeLanguage('en');
   await renderBills([bills[0]]);

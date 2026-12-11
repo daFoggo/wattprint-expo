@@ -16,6 +16,15 @@
     "title": "Wappi đang học thiết bị nhà bạn",
     "description": "Thiết bị nhận ra sẽ hiện ở đây khi công tơ có đủ số đo."
   },
+  "sample": {
+    "ac": "Điều hòa phòng ngủ",
+    "waterHeater": "Bình nóng lạnh",
+    "fridge": "Tủ lạnh",
+    "washer": "Máy giặt",
+    "roomBedroom": "Phòng ngủ",
+    "roomBathroom": "Phòng tắm",
+    "roomKitchen": "Bếp"
+  },
   "notFound": {
     "title": "Không tìm thấy thiết bị",
     "description": "Thiết bị này không còn trong nhà hoặc đường dẫn không hợp lệ.",

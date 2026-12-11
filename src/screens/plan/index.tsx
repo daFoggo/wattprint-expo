@@ -2,16 +2,17 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
 
 import { Banner } from '@/components/banner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { ListGroup, ListRow } from '@/components/list-group';
 import { RoundIconButton } from '@/components/round-icon-button';
 import { SheetHeader } from '@/components/sheet-header';
-import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
+import { PreviewState } from '@/components/states/preview-state';
 import { Actionsheet, ActionsheetBackdrop, ActionsheetContent } from '@/components/ui/actionsheet';
 import { Button, ButtonText } from '@/components/ui/button';
 import { ClockIcon, Icon, ThreeDotsIcon } from '@/components/ui/icon';
@@ -22,6 +23,7 @@ import { errorMessage } from '@/lib/errors';
 
 import { PlanPage, usePlanHome } from './plan-page';
 import { PlanProgress } from './plan-progress';
+import { SAMPLE_PLAN_AS_OF, samplePlan } from './sample';
 
 export function CurrentPlan() {
   const { t } = useTranslation();
@@ -46,6 +48,15 @@ export function CurrentPlan() {
             <Icon as={ClockIcon} size="xl" />
           </RoundIconButton>
         )
+      }
+      footer={
+        homeId && current.data === null ? (
+          <View className="pt-2 pb-4">
+            <Button onPress={() => router.push('/plan/new')}>
+              <ButtonText>{t('plan.create')}</ButtonText>
+            </Button>
+          </View>
+        ) : undefined
       }
     >
       {!homeId ? (
@@ -104,11 +115,11 @@ export function CurrentPlan() {
           />
         </>
       ) : (
-        <EmptyState title={t('plan.empty')}>
-          <Button onPress={() => router.push('/plan/new')}>
-            <ButtonText>{t('plan.create')}</ButtonText>
-          </Button>
-        </EmptyState>
+        <PreviewState title={t('plan.empty')}>
+          <View className="gap-3">
+            <PlanProgress plan={samplePlan(t)} asOf={SAMPLE_PLAN_AS_OF} />
+          </View>
+        </PreviewState>
       )}
     </PlanPage>
   );

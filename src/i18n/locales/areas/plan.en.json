@@ -45,6 +45,7 @@
   "across_one": "Across {{count}} plan",
   "across_other": "Across {{count}} plans",
   "sample": "Home owner's plan",
+  "sampleActionAc": "Set AC to 26 °C or higher",
   "historyAmount": "~{{money}} at today’s tariff",
   "dateSpan": "{{from}} to {{to}}",
   "standby": "Reduce standby power",
