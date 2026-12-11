@@ -82,6 +82,6 @@ Chưa kiểm: Pixel 8a, splash sáng, icon thông báo trên thông báo thật.
 | Tiêu đề card, nhãn danh sách, badge chữ thường to hơn; avatar 48 dp; thời tiết thành pill màu theo trời | xong, R1 ship + 3 minor đã sửa (`37987fa`, `../2026-12-11-titles-weather/`) |
 | `PreviewState` áp vào mọi màn chưa đủ dữ liệu (thống kê, tiền, kế hoạch, thiết bị) | xong: 2 Orca worker, merge `fa72276` `c0ebc57`, R1 ship + 3 minor đã sửa (`8eb9f00`, `../2026-12-11-preview-states/review.md`) |
 | Lối vào kế hoạch: `PlanCard` trên Đang dùng | xong, R1 ship + 1 minor đã sửa (`f411119`) |
-| Tài khoản native (Keycloak Admin API) | chủ project duyệt 2026-12-11 ("native hết mức có thể"); lane L ba repo, artifact ở `wattprint-fastapi/docs/work/2026-12-11-native-account/` (intent, spec, plan) |
+| Tài khoản native (Keycloak Admin API) | chủ project duyệt 2026-12-11 ("native hết mức có thể"); xong, merge `4f33aba`; R1, R2, R3 ship; emulator kiểm đủ luồng, sửa 2 lỗi (PKCE treo, quay về tab Đang dùng). Chi tiết ở `wattprint-fastapi/docs/work/2026-12-11-native-account/` (`status.md`, `review.md`) |
 
 Pixel 8a đã rút; kiểm trên emulator-5554.
