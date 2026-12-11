@@ -2,17 +2,25 @@
 
 ## What this is
 
-WattPrint's Android app: Expo SDK 58 / React Native 0.88 (New Architecture), run as a development build (no Expo Go, no web).
-Stack: Expo Router with native tabs, Uniwind (Tailwind CSS v4) and gluestack-ui v5 components, TanStack Query,
-Zustand with MMKV persistence, expo-secure-store, i18next, a validated env module, lint/format/typecheck/test, git hooks,
-EAS config (no builds yet) and GitHub Actions CI.
+WattPrint's Android app uses Expo SDK 58 and React Native 0.88 with the New Architecture. Use an Android development build for local work.
+The app runs React 19.3 on Hermes. Expo Router handles file-based routes. TanStack Query and Zod handle server data.
+Zustand and MMKV hold client state, and expo-secure-store holds tokens. Auth uses expo-auth-session and expo-web-browser.
+Expo Notifications handles push, and expo-audio handles recording and playback. The UI uses Uniwind with Tailwind CSS 4
+and gluestack-ui v5, Reanimated for motion, Skia and victory-native for charts, FlashList for long lists, and i18next for
+Vietnamese and English. expo-dev-client is used for Android development builds and EAS for release builds.
 
-The app has five tabs: **Now**, **Stats**, **Wappi**, **Money** and **Devices**.
-Sign-in is real: Keycloak with Google or email (register and verification on Keycloak's pages; `src/lib/auth-service.ts`), plus a native forgot-password screen (`POST /users/password-reset`, `auth: false`), then a profile read from `GET /users/me` (served by the backend's account service behind its Envoy gateway)
-(`src/features/profile`). Real backend calls: native account settings (name, email, password, sessions, Google unlink, 2FA off, step-up verification, and account deletion `DELETE /users/me` with step-up; only 2FA setup `CONFIGURE_TOTP`, Google link `idp_link:google`, and browser re-sign-in for TOTP step-up use Keycloak), the home and its members and invite codes (`src/features/household`), the demo
-homes and the read-only demo guest session without an account (`POST /demo/homes/{key}/guest/mobile`, refreshed and closed through
-`/demo/guest/*`; the app keeps no secret), and Privacy with its JSON export (`src/features/privacy`). Energy, billing, devices, alerts,
-plan and Wappi chat are still mock data.
+The app uses the production WattPrint API and covers the web dashboard's main features. **Now** shows today's overview and recent
+activity. **Stats** shows usage by period, standby power, rooms and peer comparisons. **Money** shows bills, forecasts and savings
+plans. **Devices** shows usage, runs and forecasts. Device and room costs use the current bill's amount divided by its own kWh.
+The alerts inbox supports watches and feedback. Android receives anomaly alerts, price tier changes and weekly summaries through
+Firebase Cloud Messaging (FCM). The in-app notification list tracks read state. **Wappi** streams chat over SSE and supports voice
+recording, read-aloud and hands-free conversation. When a screen needs more data, `PreviewState` shows a labeled sample.
+
+Sign in with Google or email through Keycloak, or reset your password from the app. Native account settings cover profile,
+email, password, sessions, two-factor authentication, Google linking and account deletion. Sensitive actions require step-up
+verification. Keycloak handles Google linking, authenticator setup and browser re-sign-in for users with two-factor authentication.
+Home settings cover members and invite codes. Privacy settings include a JSON export. The sign-in screen also opens a read-only demo
+home without an account. See the [feature inventory](docs/architecture.md#current-features).
 
 ## Requirements
 
@@ -90,7 +98,7 @@ src/screens/wappi/              Wappi chat tab
 src/screens/not-found/          not-found screen (used by +not-found.tsx)
 src/screens/route-error/        error screen (used by the root ErrorBoundary)
 src/hooks/                      shared hooks
-src/components/states/          loading, empty, error, offline state components
+src/components/states/          loading, empty, error, offline and sample preview components
 src/lib/                        wiring: http + errors, auth + session, query-client, online-manager, nav and tab bar themes, storage (MMKV), format
 eslint.boundaries.js            import boundary rules (tested by scripts/boundaries.test.ts)
 src/stores/                     Zustand stores (preferences, persisted; auth status, in memory)
@@ -119,17 +127,17 @@ Resolved from `pnpm-lock.yaml` (`pnpm list --depth 0`).
 
 | Package                        | Version | Package                    | Version          |
 | ------------------------------ | ------- | -------------------------- | ---------------- |
-| expo                           | 58.1.1  | uniwind                    | 1.13.0           |
-| react-native                   | 0.88.1  | tailwindcss                | 4.3.3            |
+| expo                           | 58.1.2  | uniwind                    | 1.13.0           |
+| react-native                   | 0.88.2  | tailwindcss                | 4.3.3            |
 | react                          | 19.3.0  | @gluestack-ui/core         | 5.0.16           |
-| expo-router                    | 58.0.34 | @gluestack-ui/utils        | 5.0.6            |
+| expo-router                    | 58.0.35 | @gluestack-ui/utils        | 5.0.6            |
 | expo-dev-client                | 58.0.22 | @tanstack/react-query      | 5.104.5          |
 | react-native-reanimated        | 4.7.1   | zustand                    | 5.0.16           |
 | react-native-worklets          | 0.13.0  | react-native-mmkv          | 4.3.2            |
 | react-native-gesture-handler   | 3.3.0   | react-native-nitro-modules | 0.37.1           |
-| react-native-screens           | 4.30.1  |                            |                  |
-| react-native-safe-area-context | 5.11.1  |                            |                  |
-| react-native-svg               | 15.16.0 | expo-secure-store          | 58.0.3           |
+| react-native-screens           | 4.31.0  | @shopify/flash-list        | 2.3.2            |
+| react-native-safe-area-context | 5.11.1  | expo-notifications         | 58.1.11          |
+| react-native-svg               | 15.16.0 | expo-secure-store          | 58.0.4           |
 | zod                            | 4.6.7   | expo-localization          | 58.0.5           |
 | i18next                        | 26.5.6  | react-i18next              | 17.1.4           |
 | typescript                     | 6.0.3   | eslint                     | 9.39.5           |
@@ -137,7 +145,8 @@ Resolved from `pnpm-lock.yaml` (`pnpm list --depth 0`).
 | @testing-library/react-native  | 14.1.0  | husky / lint-staged        | 9.1.7 / 17.6.0   |
 | @commitlint/cli                | 21.2.4  | eas-cli (global)           | 25.3.0           |
 | @shopify/react-native-skia     | 2.14.0  | victory-native             | 42.0.1           |
-| @expo/html-elements            | 58.0.3  |                            |                  |
+| @expo/html-elements            | 58.0.3  | expo-audio                 | 58.0.12          |
+| expo-auth-session              | 58.0.20 | expo-web-browser           | 58.1.0           |
 
 ## Uniwind native rules
 
@@ -280,17 +289,17 @@ resolves for all three profiles. The display name changes the native app label o
 `vi` is the second locale (`supportedLocales: en, vi`).
 
 **CI.** `.github/workflows/ci.yml` (checkout@v7, setup-node@v7, pnpm/action-setup@v6) runs `pnpm format:check`, `pnpm check` and
-`npx expo-doctor` on push and pull request. The latest runs on `main` succeeded (`gh run list --repo daFoggo/wattprint-expo`, checked 2026-10-25).
+`npx expo-doctor` on push and pull request.
 
 Sign-in stays OIDC code + PKCE in the system browser: no native password form and no native Google SDK (native Google needs
 Keycloak 26.6 or later). Reasons: [research](docs/work/2026-12-05-mobile-native-auth/research.md).
 
-## Open items
-
 App icon, splash and notification icon use the web logo (house with three circuit dots, emerald `#0A9B54`),
 drawn by `scripts/brand-icons.py` into `assets/images/`. Rerun the script after a logo change.
 
-Open items (persistence spike, chat streaming, per-tab ErrorBoundary, production-env build check,
+## Open items
+
+Open items (persistence spike, per-tab ErrorBoundary, production-env build check,
 first-frame theme flash, design-system findings, victory-native 43 upgrade) are listed in `docs/superpowers/backlog/`. The backlog note `2026-10-25-auth-session-store.md` is out of date: auth is done.
 
 Accepted without action (owner decision): `vi` stays as the second locale; pnpm 12.14.0 support on EAS build images stays

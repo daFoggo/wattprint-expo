@@ -5,13 +5,13 @@ Use when state is needed beyond one component, or a store, persistence, logout o
 
 ## Decision matrix (first row that fits)
 
-| State is                                                   | Home                                                                                                                                                    |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend data                                               | TanStack Query cache; never copied into a store                                                                                                         |
-| Which item or filter a screen shows (deep-linkable)        | Route params (strings; parse at the screen edge)                                                                                                        |
-| Draft or toggle for one component tree                     | `useState` / `useReducer`; TanStack Form for form fields; shared by two tabs: a lifted provider (`DeviceStatesProvider`, mounted above the tabs layout) |
-| Preference that survives restarts, read by screens         | Zustand + MMKV in `src/stores/<name>-store.ts`                                                                                                          |
-| Secret or device token (refresh token, API key, FCM token) | `expo-secure-store`, small values only; never MMKV                                                                                                      |
+| State is                                                   | Home                                                                                      |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Backend data                                               | TanStack Query cache; never copied into a store                                           |
+| Which item or filter a screen shows (deep-linkable)        | Route params (strings; parse at the screen edge)                                          |
+| Draft or toggle for one component tree                     | `useState` or `useReducer`. Lift state to the nearest common parent for multiple readers. |
+| Preference that survives restarts, read by screens         | Zustand + MMKV in `src/stores/<name>-store.ts`                                            |
+| Secret or device token (refresh token, API key, FCM token) | `expo-secure-store`, small values only; never MMKV                                        |
 
 ## Store recipe
 

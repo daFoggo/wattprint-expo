@@ -1,17 +1,16 @@
-# HANDOFF: wattprint-expo (refreshed 2026-10-26)
+# HANDOFF: wattprint-expo
 
 Read this first after a compaction or in a new session. It holds goals, standing rules, state and next steps. Keep it short;
 details live in specs, reports and the backlog. Update it when goals move.
 
 ## Product and stack
 
-Expo SDK 58 / RN 0.88 base for a future app: **energy tracking, dashboard and chatbot**. Android only for now. Backend: **external
-FastAPI** (no Expo `+api` routes).
+The Android app uses the production FastAPI gateway shared with the WattPrint web dashboard. It supports Now, Money,
+Devices, Stats, alerts and watches, savings plans, Wappi text and voice, FCM push with an in-app notification list,
+and native account settings. Users sign in through Keycloak with PKCE or open a demo home as a guest.
 
-Stack in the repo: Expo Router (typed routes, Native Tabs), Uniwind (Tailwind v4) and gluestack v5 (hand-copied components),
-TanStack Query/Form/Pacer, Zustand and MMKV, expo-secure-store, i18next (en, vi), Zod env, jest-expo and RNTL,
-ESLint/Prettier/Husky/commitlint, EAS config, GitHub Actions CI. `README.md` and `AGENTS.md` are binding; the docs named in
-the `AGENTS.md` routing table are the rules per area.
+The [current stack](../../README.md#what-this-is) and [pinned versions](../../README.md#pinned-versions) live in the README.
+Follow the area rules in the `AGENTS.md` routing table.
 
 Repo: `D:\Dev_Projects\project-wattprint\wattprint-expo`, origin `https://github.com/daFoggo/wattprint-expo`. Reference-only project (never copy):
 `D:\Dev_Projects\noi-that-khanh-linh` (Next.js monorepo with feature slices).
@@ -77,20 +76,14 @@ item), Next. Reference report: `reports/2026-10-25-base-and-data-layer.md`.
   benchmarks (data removed on 2026-10-26), architecture). Details: `reports/2026-10-25-base-and-data-layer.md`.
 - **Documentation pass** (branch `docs/base-documentation`): `docs/components.md`, `design-system.md`, `client-state.md`,
   `performance.md`, the routing table in `AGENTS.md`, `scripts/design-guard.test.ts`, reports and backlog folders.
-- **Smarthome UI demo (mock data) done** (`reports/2026-10-26-smarthome-ui-demo.md`): Home, Devices, Energy and Settings tabs, `devices` and `energy` mock-backed slices,
-  victory-native chart, hand-copied gluestack parts; verified on the physical phone in light, dark, vi and font scale 2.0.
-- **Open items** (each a file in `backlog/`): query persistence spike, chat streaming, per-tab
+- The [feature inventory](../architecture.md#current-features) lists the API-backed screen areas.
+- **Open items** (each a file in `backlog/`): query persistence spike, per-tab
   ErrorBoundary, production-env build check, first-frame theme flash in a release build, design-system findings (contrast, Input
   touch target), victory-native 43 upgrade, font-scale and dark-Switch findings, CMake policy variable.
-- Open for the owner (`README.md`): `vi` stays the second locale; app icon and splash are Expo placeholders; pnpm 12.14.0 on EAS
-  build images is unverified until the first `eas build`.
-- CI: green on `main` (`gh run list --repo daFoggo/wattprint-expo`, checked 2026-10-25).
 
 ## Next
 
-Take the backend contract (FastAPI `/openapi.json`) and replace the mock data of `devices` and `energy` with
-`<feature>/api.ts` and `<feature>/queries.ts` (see `docs/architecture.md`). Pick the next backlog item only when its "Start when" is
-true.
+Pick the next backlog item when its "Start when" condition holds.
 
 ## Environment pitfalls (learned the hard way)
 

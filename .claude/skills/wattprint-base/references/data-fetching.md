@@ -14,7 +14,7 @@ Use for any request to the FastAPI backend, query keys, cache timing, or a data 
 | Freshness             | Defaults in `src/lib/query-client.ts` (`staleTime` 30 s); tune per query, never default to 0                                                                            |
 | Detail screen         | Cached list row as `placeholderData`                                                                                                                                    |
 | Search box            | Debounce 300 ms with a small in-repo hook plus `keepPreviousData`                                                                                                       |
-| Screen states         | `components/states/{loading,empty,error}-state`; paused offline is `OfflineState`; a failed refresh keeps cached data with a banner                                     |
+| Screen states         | `src/components/states`: loading, empty, error and offline. Use `PreviewState` for labeled samples when a successful response has insufficient data.                    |
 | Long lists            | FlashList v2 from a few hundred rows; row images use `expo-image` with `recyclingKey`                                                                                   |
 | Login or refresh call | `auth: false`: no token sent, never triggers a refresh                                                                                                                  |
 | Auth tokens           | `src/lib/auth-service.ts` (Keycloak OIDC + PKCE): refresh token in SecureStore (a rotated one persisted before use), one refresh in flight; access token in memory only |
@@ -26,5 +26,6 @@ Use for any request to the FastAPI backend, query keys, cache timing, or a data 
 - Put a token in a URL (the `onRequest` hook logs paths) or call `fetch` outside the client.
 - Mirror query data into a Zustand store.
 
-Not decided yet (read first): query persistence, chat streaming; each has a file in
+Query persistence is open in
 [docs/superpowers/backlog](../../../../docs/superpowers/backlog/README.md).
+Wappi streams SSE through `src/features/copilot/api.ts`. The chat hook aborts when the thread changes and refreshes the affected queries after a reply.

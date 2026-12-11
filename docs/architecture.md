@@ -4,7 +4,7 @@ Decision (2026-10-25): **feature slices with thin routes**. Rationale and resear
 
 Expo has no official feature-based standard (its guidance is type-based, routes only in `src/app`). Feature slices are our choice: one domain's api, schemas, queries, hooks, UI and tests live together, so a new domain (energy, dashboard, chat, auth) is one folder.
 
-The mobile mock shell update targets Expo SDK 58 and TanStack Query 5. See [data fetching](data-fetching.md) and
+The Android app uses Expo SDK 58 and calls the same production Envoy gateway as the web dashboard. See [data fetching](data-fetching.md) and
 [client state](client-state.md).
 
 ## Layout
@@ -12,7 +12,7 @@ The mobile mock shell update targets Expo SDK 58 and TanStack Query 5. See [data
 ```
 src/
   app/                routes only: read params, render a screen, layouts, ErrorBoundary, +not-found
-    (auth)/           sign-in
+    (auth)/           sign-in, demo homes, forgot password
     (app)/            Stack for signed-in routes
       (tabs)/         flat tab routes (NativeTabs on iOS, floating JS tab bar on Android): index, stats, wappi, money, devices
   features/<name>/    api.ts          fetch + Zod parse; the only caller of the http client
@@ -24,7 +24,7 @@ src/
                       store.ts        feature Zustand store, only if needed
                       *.test.ts(x)    colocated (feature-specific extra folders are allowed)
   screens/            screen bodies (composition of features lives here)
-  components/ui/      gluestack (hand-copied)        components/states/  loading, empty, error
+  components/ui/      gluestack                       components/states/  loading, empty, error, offline, preview
   lib/                http, errors, auth-*, session, legacy-auth-storage, query-client, online-manager,
                       nav-theme, tab-bar-theme, storage, format
   stores/             app-wide stores (preferences, auth status)      hooks/  i18n/  env.ts
@@ -46,11 +46,12 @@ The first three are enforced by `eslint.boundaries.js` (proved by `scripts/bound
 ## Current features
 
 The signed-in Stack hides native headers (verified: `src/app/(app)/_layout.tsx`). Each tab renders its own screen through
-a flat route (verified: `src/app/(app)/(tabs)/_layout.tsx`). Every screen reads the real API; test fixtures live in
-`src/features/<name>/fixtures.ts` and are imported by tests only.
+a flat route (verified: `src/app/(app)/(tabs)/_layout.tsx`). Feature data comes from FastAPI. Screens with insufficient
+data can render labeled samples through `PreviewState` (verified: `src/screens/money`, `src/screens/stats`,
+`src/screens/devices`, `src/screens/plan`). Tests import their own fixtures from `src/features/<name>/fixtures.ts`.
 
-`profile` is the first backend-backed slice: `api.ts` (GET `/users/me`), `schemas.ts`, `queries.ts`, `hooks/`.
-`auth` holds `auth-error.ts`, `guest.ts` and `hooks/`; the Keycloak flow itself is in `src/lib/auth-service.ts`.
+`auth` holds sign-in, guest and reset hooks. The Keycloak flow is in `src/lib/auth-service.ts`.
+`profile` owns profile reads, native account settings and step-up verification.
 
 Billing, devices, alerts, stats, energy, weather and plan use FastAPI. The Now screen composes those reads
 without feature-to-feature imports. Plan queries are scoped by the active home and writes invalidate that
@@ -59,17 +60,18 @@ home's plan cache. The active plan remains readable from its frozen days when th
 
 | Feature | Current screens (`src/screens`) | Holds |
 | --- | --- | --- |
-| `devices` | `now` | Devices, power, runs |
-| `billing` | `now` | Current and past bills, tariff tiers |
+| `devices` | `devices`, `now` | Device list, power and runs |
+| `billing` | `money`, `devices`, `stats` | Current and past bills, tariff tiers and forecasts |
 | `energy` | `now` | Live meter, usual usage, yesterday's usage and activity |
 | `stats` | `stats` | Usage by range, peers, standby, rooms |
 | `weather` | `now` | Current conditions and forecast |
-| `alerts` | — | Alerts and watches |
+| `alerts` | `alerts`, `now` | Alert inbox, watches and feedback |
 | `plan` | `plan`, `money` | Savings plan, history, records |
+| `profile` | `settings` | Account settings, sessions and step-up |
 | `household` | `settings` | Home profile, members, role, demo homes |
 | `privacy` | `settings` | Sent-outside log, retention, export, deletion |
-| `notifications` | `settings`, `notifications` | Email, phone push registration, inbox and automatic alert preferences |
-| `copilot` | `wappi` | Chat, scripted replies, widgets, consent |
+| `notifications` | `settings`, `notifications` | Notification inbox, read state and preferences. Device registration uses `src/lib/push-device.ts`. |
+| `copilot` | `wappi` | Chat over SSE, voice, widgets and consent |
 
 `src/screens` also holds screens that belong to no feature: `auth` (sign-in, demo homes), `no-home`, `not-found`,
 `route-error` and `app-header`.
@@ -83,5 +85,5 @@ follows the layout above.
 
 ## Open
 
-- Per-tab `ErrorBoundary` once tabs hold real screens (the root one replaces the whole shell).
+- Per-tab `ErrorBoundary` (the root one replaces the whole shell).
 - Import cost of barrels: verify with Expo Atlas if a barrel is ever proposed.

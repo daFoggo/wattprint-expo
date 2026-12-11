@@ -16,9 +16,9 @@ Pick the first row that fits.
 
 | State is...                                                       | Home                                 | In this repo                                                                  |
 | ----------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------- |
-| Data read from FastAPI or a mock query                           | TanStack Query cache                 | profile and device data (verified: `src/features/profile/queries.ts`, `src/features/devices/queries.ts`) |
+| Data read from FastAPI                                           | TanStack Query cache                 | profile and device data (verified: `src/features/profile/queries.ts`, `src/features/devices/queries.ts`) |
 | Which item or filter a screen shows, and must survive a deep link | Route params, `useLocalSearchParams` | route parameters read in `src/app` |
-| Draft or toggle used by one component tree                        | `useState` / `useReducer`            | modal/sheet visibility and chat draft (verified: `src/screens/wappi/index.tsx`), or TanStack Form for form fields |
+| Draft or toggle used by one component tree                        | `useState` / `useReducer`            | Sheet visibility and chat draft (verified: `src/screens/wappi/workspace.tsx`) |
 | App-wide transient state shared across screens                    | Non-persisted Zustand store          | auth status, push prompt (verified: `src/stores/auth-store.ts`, `src/stores/push-prompt-store.ts`) |
 | Client preference that must survive app restarts, read by several screens | Zustand + MMKV              | `src/stores/preferences-store.ts` (theme, language, `watchPushPrompt`)        |
 | Secret or device token (refresh token, API key, FCM token)        | `expo-secure-store`                  | Keycloak refresh token, guest flag and Android FCM token (verified: `src/lib/auth-client.ts`, `src/lib/session.ts`) |

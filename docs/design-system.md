@@ -77,8 +77,8 @@ Rules:
   Do not add a token for one screen (opinion).
 - The navigation theme reads `--background`, `--foreground`, `--primary`, `--card`, `--border` through `useCSSVariable`
   (verified: `src/hooks/use-nav-theme.ts`), so header and tab chrome follow the tokens.
-- The app icon and splash use Expo template colours (`#E6F4FE`, `#208AEF` in `app.json`); they are placeholders, not tokens
-  (verified: `app.json`, `README.md` "Open items").
+- The app icon, splash and notification icon use the WattPrint logo. `scripts/brand-icons.py` generates the assets
+  referenced by `app.json`.
 
 ## 2. Contrast
 
@@ -361,7 +361,7 @@ the Skia canvas so they follow the font scale (opinion). Token colours are read 
 | `ConfirmDialog` | `title`, `body`, `confirmLabel`, `tone?: 'default' \| 'danger'`, `onConfirm`, `onCancel` | Short confirmation built on `Modal`; required before destructive actions. |
 | `SnackbarHost` / `showSnackbar` | `showSnackbar(text)` (`useSnackbarStore`), `SnackbarHost` (`aboveTabBar?`) | Polite live-region toast (`bg-foreground`, `text-background`, `rounded-xl`) auto-hiding after 4 s; mounted in `(app)` and `(auth)` layouts above the tab bar or bottom safe area. |
 
-### Mock dashboard components
+### Dashboard components
 
 A control that has a design-system part (segmented, switch, choice, list row, sheet header) must use it; hand-made look-alikes are removed.
 

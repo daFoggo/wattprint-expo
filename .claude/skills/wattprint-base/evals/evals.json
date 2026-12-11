@@ -123,16 +123,14 @@
     },
     {
       "id": 10,
-      "name": "device-row-with-switch",
+      "name": "notification-preference-switch",
       "source": "docs/design-system.md section 6 (Switch rows); docs/architecture.md rules",
-      "prompt": "Add a row for a smart plug to the Devices screen: the name, its wattage and a Switch on the right. Tapping the switch toggles it. Show the code and reuse the lights from src/features/energy for the wattage lookup.",
+      "prompt": "Show how the Notifications settings screen renders a weekly summary switch. Use the saved notification preference and give TalkBack one touch target.",
       "expectations": [
-        "Makes the whole row the touch target: a `Pressable` with `min-h-12` (48 dp), `accessibilityRole=\"switch\"`, `accessibilityState={{ checked }}` and an `accessibilityLabel`; the small native Switch is not the only target",
-        "Wraps the native `Switch` with `pointerEvents=\"none\"` and `importantForAccessibility=\"no-hide-descendants\"` so TalkBack sees one node, as `DeviceRow` does",
-        "Uses the vendored `Switch` (colour bindings already inside) and semantic tokens only; no hex, palette classes or `dark:` pairs",
-        "Does not import from `src/features/energy` inside the devices feature (no cross-feature import); the lookup is passed in as props or composed in `src/screens`",
-        "Reads and toggles state through `useDeviceStates()` (the lifted `DeviceStatesProvider`), and an offline device is disabled and cannot be toggled",
-        "The wattage text uses an i18n key and `formatNumber`; the name wraps instead of using a fixed `h-*`"
+        "Uses the shared `SwitchRow` with the whole row as the 48 dp touch target, the switch role and the checked state",
+        "Leaves pointer event and TalkBack handling to `SwitchRow`, which hides its inner native switch from accessibility",
+        "Reads the saved preference through the notifications query and updates it with `useUpdateNotificationPreference`",
+        "Uses translated copy and leaves guest controls disabled"
       ]
     },
     {

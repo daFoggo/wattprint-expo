@@ -131,12 +131,8 @@ like `EmptyState` (opinion).
 ## 5. Render props only where data flows back
 
 A render prop is right when the parent produces a value the child needs per call (skill rule 7).
-In this repo (verified in the files named):
-
-| Place                                                                     | Why a render prop is correct                       |
-| ------------------------------------------------------------------------- | -------------------------------------------------- |
-| FlashList / FlatList `renderItem`                                         | the list supplies `item` and `index` per row       |
-| `<form.Field name="email">{(field) => ...}</form.Field>`                  | TanStack Form supplies `field` state and handlers  |
+Use `renderItem` for FlashList or FlatList because the list supplies the row's `item` and `index`
+(verified: `src/screens/wappi/workspace.tsx`).
 
 Do not add `renderHeader`, `renderFooter`, `renderIcon` to our own components; accept children. A value-in, value-out wrapper
 (`value`, `onChangeText`, `label`, `placeholder`) has no slots because it has one job.

@@ -144,7 +144,8 @@ search with a small debounce hook plus `keepPreviousData`, no mirrored query dat
 ## Anti-patterns
 
 - Judging speed from a dev build, or from one run.
-- Using `inverted` for the future chat list; the design in the spec is `maintainVisibleContentPosition` and `startRenderingFromBottom` (unverified until the chat feature starts).
+- Using `inverted` for the Wappi thread. The FlashList uses `maintainVisibleContentPosition` with
+  `startRenderingFromBottom` (verified: `src/screens/wappi/workspace.tsx`).
 - `key={...}` on items inside a FlashList row.
 - `console.log` in render or in the request path.
 - Reporting a percentage without the sample size and range.

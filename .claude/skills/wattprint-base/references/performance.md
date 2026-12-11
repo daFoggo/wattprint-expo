@@ -20,7 +20,8 @@ Use for lists, images, startup, re-renders, bundle size, or any claim that somet
 ## Never do
 
 - Judge speed from a dev build or one run; quote a percentage without n and range.
-- Put `key` props on FlashList row children, or use `inverted` for the future chat list.
+- Put `key` props on FlashList row children, or use `inverted` for the Wappi thread. The thread uses
+  `maintainVisibleContentPosition` with `startRenderingFromBottom`.
 - Persist the whole query cache without measuring hydration.
 - Commit `.expo/atlas.jsonl` or the `expo-atlas` dependency from a measurement run.
 

@@ -30,5 +30,6 @@ No barrel files. File names are kebab-case; component files are feature-prefixed
 
 Every feature calls FastAPI through its `api.ts` (Zod schema, `apiClient`). Test fixtures live in
 `src/features/<name>/fixtures.ts` and are imported only by tests.
+Screens that need more data may show a labeled sample through `PreviewState`.
 
 Guards: `eslint.boundaries.js`, `scripts/boundaries.test.ts` (per-feature rules are generated from the folders in `src/features`).

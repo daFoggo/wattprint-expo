@@ -6,6 +6,9 @@ Backend: external FastAPI (no Expo `+api` routes). Every feature calls it throug
 
 - All HTTP goes through `createApiClient` (`src/lib/http.ts`): Zod `schema` per call, timeout via AbortController linked to TanStack's `signal`, single-flight 401 refresh (retry once, re-read the token so a late 401 does not refresh twice), `onSessionExpired` when a refresh yields no token (once per refresh) or the retried request still gets 401. `auth: false` requests (login, the refresh call itself) send no token and never refresh. Never put tokens in URLs (the `onRequest` hook logs paths).
 - Two things skip the schema, both through the same client (same 401 refresh): `rawBody` sends bytes or a Blob as they are (voice upload; give a slow one its own `timeoutMs`), and `stream()` returns the raw response with no total timeout, so the caller aborts it. SSE goes through `readSseEvents` (`src/lib/sse.ts`) with a Zod parser per event; bytes are read raw only for audio. JSON answers use `request` with a schema.
+- Wappi's `streamChat` opens an SSE response. `useChat` renders events as they arrive and aborts the request when the thread
+  changes. After a reply completes, the hook invalidates the thread and conversation queries. Voice requests share the API
+  client (verified: `src/features/copilot/api.ts`, `src/features/copilot/hooks/use-chat.ts`).
 - Auth: Keycloak issues the tokens (`src/lib/auth-service.ts`: authorization code + PKCE, the browser step is injected from
   `src/lib/auth-client.ts` with `expo-auth-session`; realm URL `EXPO_PUBLIC_KEYCLOAK_URL`, default
   `https://auth-wattprint.ript.vn/realms/wattprint` (the API's issuer); redirect `<scheme>://auth`, one scheme per build
@@ -28,11 +31,12 @@ Backend: external FastAPI (no Expo `+api` routes). Every feature calls it throug
 - Detail screens use the cached list row as `placeholderData` (opinion: first content shows at once while the real request runs; an earlier emulator measurement was removed and not repeated).
 - Search inputs: debounce 300 ms with a small in-repo hook (no Pacer; none is needed yet) plus `keepPreviousData`.
 - Connectivity: `initOnlineManager` (expo-network); focus: `useAppStateFocus`; gate screen polling with `subscribed: useIsFocused()` when needed.
-- Every data screen renders loading, empty, error and paused states (`components/states`; paused uses `OfflineState`, built on `EmptyState`); a failed refresh keeps showing cached data with a banner.
+- Use the shared loading, empty, error and offline states in `src/components/states`. A failed refresh keeps cached data visible
+  with a banner. When a successful response has too little data to draw the screen, use `PreviewState` for labeled samples.
+  Keep the sample out of the query cache (verified: `src/screens/stats/index.tsx`).
 - Long lists (a few hundred rows or more): FlashList v2. FlatList is acceptable around ~100 rows. (opinion: an earlier text-only emulator comparison favoured FlashList at 500 and 1000 rows; that data was removed and not repeated. Measure with image rows on a device.)
 - Images in recycled lists: `expo-image` with `recyclingKey`.
 
 ## Not decided yet
 
 - **Query persistence** (MMKV + `@tanstack/react-query-persist-client` with `@tanstack/query-async-storage-persister`): deferred. The benefit (skipping a cold refetch) and the hydration cost are both unmeasured. Spike only when a real read-mostly screen (dashboard summary) exists: measure hydration, set `maxAge` (`gcTime >= maxAge`), `buster` = app version, persist only small summaries, never chat or large lists.
-- **Chat streaming**: `stream()` + `readSseEvents`, abort via AbortController, final message via `setQueryData`; confirm on the phone when the chat feature starts.
