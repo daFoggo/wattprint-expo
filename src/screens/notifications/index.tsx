@@ -17,7 +17,6 @@ import { OfflineState } from '@/components/states/offline-state';
 import { Button, ButtonText } from '@/components/ui/button';
 import {
   AlertCircleIcon,
-  BellIcon,
   CalendarDaysIcon,
   Icon,
   SettingsIcon,
@@ -140,9 +139,6 @@ export function NotificationsScreen({ initialExpandedId }: NotificationsScreenPr
     if (guest) {
       return (
         <View className="flex-1 items-center justify-center gap-3 px-6">
-          <View className="bg-muted h-14 w-14 items-center justify-center rounded-full">
-            <Icon as={BellIcon} size="xl" className="text-muted-foreground" />
-          </View>
           <EmptyState
             className="flex-none p-2"
             title={t('notifications.inbox.guestEmptyTitle')}
@@ -204,9 +200,6 @@ export function NotificationsScreen({ initialExpandedId }: NotificationsScreenPr
 
         {rows.length === 0 ? (
           <View className="flex-1 items-center justify-center gap-3 py-8">
-            <View className="bg-muted h-14 w-14 items-center justify-center rounded-full">
-              <Icon as={BellIcon} size="xl" className="text-muted-foreground" />
-            </View>
             <EmptyState
               className="flex-none p-2"
               title={t('notifications.inbox.emptyTitle')}
