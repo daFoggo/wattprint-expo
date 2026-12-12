@@ -196,28 +196,15 @@ export function LineChart({
           {reference.label}
         </Text>
       ) : null}
-      <View className="flex-row items-stretch">
-        {formatY ? (
-          // Placement is approximate: the labels name the scale's ends, not exact pixel rows.
-          <View className="mr-2 justify-between pt-1" style={{ height }}>
-            {[maxY, minY].map((value, index) => (
-              <Text
-                key={getMappingKey(value, index)}
-                size="xs"
-                className="text-muted-foreground text-right"
-              >
-                {formatY(value)}
-              </Text>
-            ))}
-          </View>
-        ) : null}
-        <View className="flex-1" style={{ height }}>
+      {/* The plot takes the full width so it starts where the first x label does; scale labels sit inside it. */}
+      <View>
+        <View style={{ height }}>
           <CartesianChart
             data={data}
             xKey="x"
             yKeys={Y_KEYS}
             domain={{ x: [0, Math.max(1, count - 1)], y: [minY, maxY] }}
-            domainPadding={{ top: 12, bottom: 4, left: 6, right: 6 }}
+            domainPadding={{ top: formatY ? 22 : 12, bottom: 4, left: 6, right: 6 }}
           >
             {({ points, chartBounds, yScale }) => {
               const bandSegments = hasBand
@@ -306,6 +293,27 @@ export function LineChart({
             }}
           </CartesianChart>
         </View>
+        {formatY ? (
+          // The top label sits in the padding above the highest point; a zero floor needs no label.
+          <>
+            <Text
+              size="xs"
+              className="text-muted-foreground absolute top-0 left-0"
+              pointerEvents="none"
+            >
+              {formatY(maxY)}
+            </Text>
+            {minY !== 0 ? (
+              <Text
+                size="xs"
+                className="text-muted-foreground absolute bottom-1 left-0"
+                pointerEvents="none"
+              >
+                {formatY(minY)}
+              </Text>
+            ) : null}
+          </>
+        ) : null}
       </View>
       {xLabels && xLabels.length > 0 ? (
         <View className="mt-2 flex-row justify-between gap-2">

@@ -30,7 +30,7 @@ test('renders CartesianChart with primary series, accessible summary and outside
   expect(screen.getByText('12:00')).toBeOnTheScreen();
   expect(screen.getByText('23:00')).toBeOnTheScreen();
   expect(screen.getByText('150 W')).toBeOnTheScreen();
-  expect(screen.getByText('0 W')).toBeOnTheScreen();
+  expect(screen.queryByText('0 W')).toBeNull(); // the zero floor is the baseline itself
 
   // Primary series renders a solid line and subtle area fill in the primary token, no dashes.
   const lines = screen.getAllByTestId('victory-line');
