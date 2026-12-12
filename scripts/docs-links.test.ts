@@ -80,6 +80,9 @@ const HISTORICAL = [
   'docs/work/2026-12-05-mobile-full-mock/',
   'docs/work/2026-12-05-mobile-native-auth/',
   'docs/work/2026-12-06-mobile-auth-stage2-3/',
+  // Audit snapshots and worker briefs: cite the web repo (`W/`) and the app (`A/`) by shorthand at a fixed commit.
+  'docs/work/2026-12-12-fe-logic-audit/report-',
+  'docs/work/2026-12-12-fe-logic-audit/brief-',
 ];
 export const isHistorical = (file: string) => HISTORICAL.some((h) => file.startsWith(h));
 

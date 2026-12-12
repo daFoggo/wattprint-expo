@@ -47,7 +47,7 @@ Hai bàn giao bổ sung MON-03 và MON-21 đã sửa. ENR-16 và ENR-18 thuộc 
 
 - Worker thay thế lần 2 kiểm lại: test vùng F2 chạy 14 suite, 92 test, tất cả đạt. ESLint (zero warning) và Prettier các tệp F2 đạt.
   `tsc --noEmit` không còn lỗi ở `features/{energy,household,weather}`, `screens/{now,no-home,settings/home*}`; còn lỗi ở vùng khác
-  (`copilot/widget-view.test.tsx`, `screens/wappi/chat-thread.tsx`, `screens/wappi/workspace.tsx`) thuộc F4.
+  (`src/features/copilot/components/widget-view.test.tsx`, `screens/wappi/chat-thread.tsx`, `screens/wappi/workspace.tsx`) thuộc F4.
 - Sửa test lỗi dây chuyền: test «suggests setting a province» tạo hai lần render trong cùng một test (unmount rồi mount lại), làm 19 test
   sau nó trong `now.test.tsx` thất bại khi chạy cả file (từng test chạy riêng thì đạt). Tách thành hai test, và test viewer dùng
   `viewerHome` (`dailyHome` có role owner nên vẫn thấy lối vào Cài đặt).

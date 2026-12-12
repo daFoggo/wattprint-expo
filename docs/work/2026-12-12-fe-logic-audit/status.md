@@ -18,9 +18,31 @@ Worker (Orca run `run_b4554780600a`, codex gpt-6.2-sol high, chỉ đọc):
 | energy | ctx_02adb64ba3a9 | xong: 6 MUST, 12 SHOULD, 2 MINOR |
 | insight | ctx_bea19db9a66f | xong: 3 MUST, 20 SHOULD, 5 MINOR |
 | platform | ctx_ba38a7582ce7 | xong: 2 MUST, 10 SHOULD, 5 MINOR |
-| perf | ctx_c71a88b3a60c | đang chạy |
-| anim | ctx_d13cde2417b6 | đang chạy |
-| ui (claude opus) | ctx_5712bd441a9e | đang chạy |
+| perf | ctx_c71a88b3a60c | xong: report-perf.md (PERF-01..07) |
+| anim | ctx_d13cde2417b6 | xong: report-anim.md |
+| ui (claude opus) | ctx_5712bd441a9e | xong: report-ui.md, header khuyến nghị C; gradient P3 trái DESIGN.md (loại) |
+| chat UI (brief-chat.md, claude opus) | ctx_36e0ddcb17e6 | đang chạy; chủ project nhấn mạnh: chat app rất kém (UI, streaming, animation, tối ưu) |
+| F1 money fix | done | commit expo `9934ce4` + fix R1 `7cacbe1`, web `4b0a837`; R1 xong (review.md), R2 ship |
+| F2 energy fix | done (claude ctx_0e0eb2963bc7) | commit `f02901d`; R1 Opus đang chạy |
+| F3 insight fix | done | commit `e6ac8e9`, web `5980506`; R1 xong (0 must, 1 should, 3 minor), sửa `28d988d` (kèm DEV-02/03); R2 scoped chờ |
+| F5 platform fix | done (claude ctx_62d6e4f8a301) | commit `9dfab8c`; R1 Opus đang chạy |
+| F4 Wappi + chat UI (brief-F4.md) | claude-opus ctx_10e71dc64b74 | đang chạy; có OF-01 (câu hỏi lặp) đã sửa + test `use-chat.test.tsx`; còn lỗi tsc ở chat-thread/composer/workspace |
+| chat research | ctx_36e0ddcb17e6 | xong: report-chat.md (CHAT-01..13); để lại 4 hội thoại thử trong nhà mẫu |
 
 Tiếp theo: đủ báo cáo -> tự kiểm MUST bằng code -> spec.md + plan.md (chia task không chồng file) -> worker sửa (test trước)
--> R1 Opus (sdlc:reviewer) -> sửa -> R2/R3 -> kiểm trên Pixel 8a -> commit theo giai đoạn. Base expo: `21a00b7`.
+-> R1 Opus (sdlc:reviewer) -> sửa -> R2/R3 -> kiểm trên Pixel 8a -> commit theo giai đoạn. Base expo: `6515f36` (commit audit docs).
+
+Cách review mỗi task: commit riêng các file của task (worktree chung), package `review-package.mjs <base> <commit>`, R1 `sdlc:reviewer`; ghi `review.md`.
+Giai đoạn 2 sau F1-F5: baseline release (PERF-01), rồi perf + anim + UI (header C...) theo report-perf/anim/ui.md.
+
+Codex hết credit 2026-12-12 ~10:10 UTC (hồi 10:50 UTC): 4 worker chuyển sang antigravity `gemini-4-neon-high` (agent id `antigravity`). Bẫy: worker khác có thể `git add`; trước khi commit task, `git diff --cached --name-only` và chỉ stage file của task.
+
+## Cập nhật 2026-12-12 chiều
+
+- codex hết credit (hồi 10:50 UTC 12/12), antigravity hết quota đến 2026-12-14 18:24 UTC: worker chạy Claude.
+- Phản hồi của chủ project trên emulator: [owner-feedback.md](owner-feedback.md) (OF-01..07). Làm sau F4, trước phase 2.
+- `scripts/docs-links.test.ts` bỏ qua `report-*`, `brief-*` của thư mục này (bản chụp audit, đường dẫn viết tắt W/ A/).
+- Test `account.test.tsx` "session warning" từng fail một lần khi máy quá tải (findBy 1 s); chạy lại 3 lần đều pass.
+  Theo dõi ở lần chạy full suite cuối.
+- Tiếp theo: R1 F2/F5 → sửa → R2; R2 scoped F3 (`review-package.mjs e6ac8e9 28d988d`); chờ F4 xong → commit + R1;
+  OF-01..07; rồi phase 2 (perf, anim, UI).
