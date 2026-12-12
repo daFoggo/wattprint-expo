@@ -251,3 +251,9 @@ test('shows offline state when offline without cached bill', async () => {
   await renderMoney({ seedBill: false });
   expect(screen.getByText(i18n.t('states.pausedTitle'))).toBeOnTheScreen();
 });
+
+test('the bill lists only the tiers this cycle has used', async () => {
+  await renderMoney();
+  expect(await screen.findByTestId('tier-row-4')).toBeOnTheScreen();
+  expect(screen.queryByTestId('tier-row-5')).toBeNull();
+});

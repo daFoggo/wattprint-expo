@@ -250,7 +250,7 @@ export function ConversationSheet({
             />
           </View>
         )}
-        {conversations?.length ? (
+        {conversations?.some((row) => !deleting.has(row.id)) ? (
           <Button variant="ghost" isDisabled={busy} onPress={() => edit.remove('all')}>
             <ButtonText>{t('wappi.history.deleteAll')}</ButtonText>
           </Button>

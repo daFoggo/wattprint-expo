@@ -283,27 +283,28 @@ function MoneyContent() {
           </Text>
         ) : null}
         <ListGroup>
-          {running.tiers.map((tier) => (
-            <ListRow
-              key={tier.index}
-              testID={`tier-row-${tier.index}`}
-              className={tier.kwh > 0 ? undefined : 'opacity-50'}
-              leading={
-                <View
-                  className={`size-3 shrink-0 rounded-full ${TIER_DOTS[(tier.index - 1) % TIER_DOTS.length]}`}
-                />
-              }
-              title={t('money.tierDetail', {
-                tier: tier.index,
-                range:
-                  tier.toKwh === null
-                    ? t('money.tierAbove', { from: kwh(tier.fromKwh) })
-                    : t('money.tierBetween', { from: kwh(tier.fromKwh), to: kwh(tier.toKwh) }),
-              })}
-              subtitle={t('money.tierUse', { kwh: kwh(tier.kwh), rate: vnd(tier.price) })}
-              value={vnd(tier.amount)}
-            />
-          ))}
+          {running.tiers
+            .filter((tier) => tier.kwh > 0)
+            .map((tier) => (
+              <ListRow
+                key={tier.index}
+                testID={`tier-row-${tier.index}`}
+                leading={
+                  <View
+                    className={`size-3 shrink-0 rounded-full ${TIER_DOTS[(tier.index - 1) % TIER_DOTS.length]}`}
+                  />
+                }
+                title={t('money.tierDetail', {
+                  tier: tier.index,
+                  range:
+                    tier.toKwh === null
+                      ? t('money.tierAbove', { from: kwh(tier.fromKwh) })
+                      : t('money.tierBetween', { from: kwh(tier.fromKwh), to: kwh(tier.toKwh) }),
+                })}
+                subtitle={t('money.tierUse', { kwh: kwh(tier.kwh), rate: vnd(tier.price) })}
+                value={vnd(tier.amount)}
+              />
+            ))}
           <ListRow title={t('money.how.subtotal')} value={vnd(running.amountBeforeVat)} />
           <ListRow
             title={
