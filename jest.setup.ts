@@ -20,11 +20,23 @@ jest.mock('react-native-reanimated', () => {
       createAnimatedComponent: <T>(component: T) => component,
       View: jest.requireActual('react-native').View,
     },
+    // Stable across renders like the real hook: an effect that lists it as a dependency must not rerun.
     useSharedValue: <T>(initial: T) => {
-      const ref = { value: initial, get: () => ref.value, set: (v: T) => (ref.value = v) };
-      return ref;
+      const held = jest.requireActual('react').useRef(null);
+      held.current ??= {
+        value: initial,
+        get: () => held.current.value,
+        set: (v: T) => (held.current.value = v),
+      };
+      return held.current;
     },
     useAnimatedStyle: (factory: () => object) => factory(),
+    useDerivedValue: <T>(factory: () => T) => ({
+      get: factory,
+      get value() {
+        return factory();
+      },
+    }),
     interpolate: (x: number, input: number[], output: number[]) =>
       Math.min(
         Math.max(
@@ -162,6 +174,15 @@ jest.mock('@shopify/react-native-skia', () => {
   return {
     DashPathEffect: (props: Record<string, unknown>) =>
       createElement(View, { testID: 'skia-dash', intervals: props.intervals }),
+    // The avatar's canvas: the picture is drawn natively, so a test only sees the host view.
+    Canvas: (props: Record<string, unknown>) =>
+      createElement(View, { testID: props.testID, style: props.style }),
+    Picture: () => null,
+    Skia: {},
+    ClipOp: {},
+    PaintStyle: {},
+    StrokeCap: {},
+    StrokeJoin: {},
   };
 });
 

@@ -20,11 +20,13 @@ test('stops asking for frames once an avatar that is not live has settled', asyn
   const avatar = await render(<WappiAvatar state="idle" size={32} />);
   expect(screen.getByTestId('wappi-avatar', { includeHiddenElements: true })).toBeTruthy();
   await avatar.rerender(<WappiAvatar state="happy" size={32} />);
-  await advance(8000);
+  await advance(4500);
   const asked = frames.mock.calls.length;
   expect(asked).toBeGreaterThan(30);
   await advance(2000);
   expect(frames.mock.calls.length).toBe(asked);
+  // Settled: back to the still SVG, no canvas left to keep alive.
+  expect(screen.queryByTestId('wappi-avatar-skia', { includeHiddenElements: true })).toBeNull();
 });
 
 test('keeps moving while live', async () => {
@@ -35,6 +37,8 @@ test('keeps moving while live', async () => {
   const asked = frames.mock.calls.length;
   await advance(1000);
   expect(frames.mock.calls.length).toBeGreaterThan(asked);
+  // Moving: Skia draws it on the UI thread and the still SVG is out of the way.
+  expect(screen.getByTestId('wappi-avatar-skia', { includeHiddenElements: true })).toBeTruthy();
 });
 
 test('an unchanged resting avatar schedules no animation frames', async () => {
