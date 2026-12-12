@@ -58,7 +58,7 @@ export function PlanPage({
       >
         {children}
       </ScrollView>
-      {footer}
+      {footer ? <View className="pt-3">{footer}</View> : null}
     </View>
   );
 }
