@@ -1,5 +1,4 @@
 {
-  "today": "Hôm nay",
   "todayMoney": "Hôm nay đã dùng\n<em>~{{money}}</em>",
   "todayEnergy": "Hôm nay đã dùng\n<em>{{kwh}}</em>",
   "daily": "Theo ngày",

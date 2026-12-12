@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { orNoHome } from '@/lib/errors';
+import { ContractError, orNoHome } from '@/lib/errors';
 import { apiClient } from '@/lib/session';
 
 import {
@@ -27,14 +27,19 @@ export const fetchCurrentHome = async (signal?: AbortSignal): Promise<Home | nul
   return read && toHome(read);
 };
 
-export const updateHome = async (patch: HomePatch): Promise<Home> =>
-  toHome(
+export const updateHome = async (patch: HomePatch): Promise<Home> => {
+  // Same error type as a bad response, so the sheet's error copy handles it.
+  const body = homePatchSchema.safeParse(patch);
+  if (!body.success)
+    throw new ContractError('Home patch does not match the schema', body.error.issues);
+  return toHome(
     await apiClient.request('/homes/current', {
       method: 'PATCH',
-      body: homePatchSchema.parse(patch),
+      body: body.data,
       schema: homeReadSchema,
     }),
   );
+};
 
 export const fetchProvinces = (signal?: AbortSignal) =>
   apiClient.request('/homes/provinces', {

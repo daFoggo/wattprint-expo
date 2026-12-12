@@ -21,6 +21,7 @@ import { useVietnamDay } from '@/features/billing/hooks/use-billing-day';
 import { billingKeys, runningBillQuery } from '@/features/billing/queries';
 import { devicesKeys, devicesQuery } from '@/features/devices/queries';
 import { activityQuery, overviewQuery, todayUsualQuery } from '@/features/energy/queries';
+import { usualDelta } from '@/features/energy/usual';
 import { isHomeStillLoading } from '@/features/household/home-loading';
 import { homeQuery } from '@/features/household/queries';
 import { planQuery } from '@/features/plan/queries';
@@ -121,12 +122,7 @@ function NowContent() {
 
   const cost = usage === null ? null : (runningBill?.todayAmount ?? null);
   const withCost = cost !== null;
-  const comparison = daily || usual.isError ? null : usual.data;
-  const delta =
-    comparison && comparison.expected > 0
-      ? (comparison.actual - comparison.expected) / comparison.expected
-      : null;
-  const vndPerKwh = cyclePrice(runningBill);
+  const delta = usualDelta(daily || usual.isError ? null : usual.data, cyclePrice(runningBill));
   const latest = alerts.data?.recent[0];
   const latestCopy = latest ? alertCopy(latest, t, locale, daily, runningBill) : null;
   const readingsReady = usage !== null;
@@ -176,21 +172,17 @@ function NowContent() {
               <View className="-mt-2">{weatherPill}</View>
             </View>
             <View className="flex-row flex-wrap items-center gap-2">
-              {delta !== null && comparison ? (
-                <Badge variant={delta >= 0.05 ? 'warning' : 'success'}>
+              {delta ? (
+                <Badge variant={delta.kind === 'higher' ? 'warning' : 'success'}>
                   <BadgeText>
-                    {Math.abs(delta) < 0.05
+                    {delta.kind === 'asUsual'
                       ? t('now.asUsual')
-                      : t(vndPerKwh !== null ? 'now.usualCost' : 'now.usual', {
-                          value: formatNumber(delta, locale, {
+                      : t(delta.money !== null ? 'now.usualCost' : 'now.usual', {
+                          value: formatNumber(delta.ratio, locale, {
                             style: 'percent',
                             signDisplay: 'exceptZero',
                           }),
-                          money: formatCurrency(
-                            Math.abs(comparison.actual - comparison.expected) * (vndPerKwh ?? 0),
-                            locale,
-                            'VND',
-                          ),
+                          money: formatCurrency(delta.money ?? 0, locale, 'VND'),
                         })}
                   </BadgeText>
                 </Badge>

@@ -1,4 +1,4 @@
-import { ApiError, NetworkError } from '@/lib/errors';
+import { ApiError, ContractError, NetworkError } from '@/lib/errors';
 import { apiClient } from '@/lib/session';
 
 import {
@@ -75,6 +75,12 @@ test('renaming the home patches the name and returns the home', async () => {
     '/homes/current',
     expect.objectContaining({ method: 'PATCH', body: { name: 'Mới' } }),
   );
+});
+
+test('a patch the API would reject throws a ContractError before any request', async () => {
+  request.mockClear();
+  await expect(updateHome({ name: '   ' })).rejects.toBeInstanceOf(ContractError);
+  expect(request).not.toHaveBeenCalled();
 });
 
 test('posts the invite code and the demo view', async () => {

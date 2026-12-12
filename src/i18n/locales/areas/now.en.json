@@ -1,5 +1,4 @@
 {
-  "today": "Today",
   "todayMoney": "Today’s use\n<em>~{{money}}</em>",
   "todayEnergy": "Today’s use\n<em>{{kwh}}</em>",
   "daily": "Daily data",

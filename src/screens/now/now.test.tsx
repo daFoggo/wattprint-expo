@@ -1,5 +1,5 @@
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
@@ -70,6 +70,7 @@ function mount({
   cold = false,
   weatherUnset = false,
   usualReading = { actual: 11.2, expected: 10 },
+  seededAt,
 }: {
   selected?: typeof home;
   empty?: boolean;
@@ -83,6 +84,8 @@ function mount({
   cold?: boolean;
   weatherUnset?: boolean;
   usualReading?: { actual: number; expected: number };
+  /** When the bill and device rows were cached; another Vietnam day means they are yesterday's. */
+  seededAt?: number;
 } = {}) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
@@ -98,6 +101,7 @@ function mount({
     client.setQueryData(
       billingKeys.current,
       empty ? { ...bill, todayKwh: 0, kwh: 0 } : currentBill,
+      { updatedAt: seededAt },
     );
   if (!missing && !live) {
     client.setQueryData(overviewQuery(selected.id, daily).queryKey, {
@@ -109,6 +113,7 @@ function mount({
   client.setQueryData(
     devicesKeys.list,
     share ?? (empty || missing ? [] : daily ? dailyDevices : devices),
+    { updatedAt: seededAt },
   );
   if (plan !== undefined) client.setQueryData(planQuery(selected.id).queryKey, plan);
   client.setQueryData(alertsKeys.recent(selected.id, daily), {
@@ -418,5 +423,26 @@ test('a failed plan request leaves no plan card and no error on Now', async () =
     expect(screen.queryByRole('button', { name: i18n.t('errors.retry') })).toBeNull();
   } finally {
     request.mockReset();
+  }
+});
+
+test('a bill cached yesterday does not price today', async () => {
+  await mount({ seededAt: Date.now() - 86_400_000 });
+  expect(screen.getByRole('header', { name: /Today’s use/ })).not.toHaveTextContent(/35,000/);
+  expect(screen.getByRole('header', { name: /Today’s use/ })).toHaveTextContent(/12 kWh/);
+});
+
+test('crossing midnight in Vietnam refetches the bill and the devices', async () => {
+  jest.useFakeTimers({ now: Date.parse('2026-12-12T23:59:58+07:00') });
+  const invalidate = jest.spyOn(QueryClient.prototype, 'invalidateQueries');
+  try {
+    await mount();
+    expect(invalidate).not.toHaveBeenCalledWith({ queryKey: billingKeys.current });
+    await act(() => jest.advanceTimersByTimeAsync(3_000));
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: billingKeys.current });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: devicesKeys.list });
+  } finally {
+    invalidate.mockRestore();
+    jest.useRealTimers();
   }
 });

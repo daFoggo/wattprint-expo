@@ -39,6 +39,19 @@ mục đã giải quyết. `AddWatchSheet` coi thiết bị `on === null` là th
 Bỏ qua, như reviewer ghi: web cũng xoá rồi mới tạo lại sự kiện thiết bị (ALT-06, việc của backend); bất thường nằm ngoài
 5 dòng đầu bị ẩn trên cả web và app (DEV-03).
 
+R2 (scoped) trên `28d988d`: bốn mục đều đã xử lý, không có lỗi mới, verdict ship (must 0, should 0, minor 0).
+
+## F2 energy
+
+R1 (Opus, full) trên `f02901d`: must 0, should 2, minor 2.
+
+| # | Mức | Xử lý |
+| --- | --- | --- |
+| 1 | should | Logic nửa đêm ở Now chưa có test. Thêm hai test `now.test.tsx`: bill lưu từ hôm qua không định giá hôm nay; qua 0 giờ VN thì invalidate bill và devices (fake timer). Cả hai đỏ khi gỡ logic. |
+| 2 | should | Phép so với mức thường ngày nằm trong màn hình. Tách thành `usualDelta` (`features/energy/usual.ts`) có test: ngưỡng 5 %, tiền chênh, không có giá, expected 0. |
+| 3 | minor | Key `now.today` không còn dùng: xoá ở en và vi. |
+| 4 | minor | `updateHome` ném `ZodError` thô. Đổi sang `safeParse` và ném `ContractError`, không gọi API; test. |
+
 ## F5 platform
 
 Base expo `f02901d`. R1 (Opus, full) trên `9dfab8c`: must 1, should 1, minor 2.
