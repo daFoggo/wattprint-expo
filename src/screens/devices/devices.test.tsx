@@ -199,9 +199,9 @@ describe('DevicesScreen (5.10)', () => {
 
     const rows = screen.getAllByTestId(/^device-row-/);
     expect(rows.map((node) => node.props.testID)).toEqual([
-      'device-row-other-id',
       'device-row-ac-id',
       'device-row-fridge-id',
+      'device-row-other-id',
     ]);
     expect(screen.getByText('820 W · đang bật')).toBeTruthy();
     expect(screen.getByText('820 W · đang bật').props.className.split(/\s+/)).toContain(

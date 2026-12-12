@@ -10,6 +10,9 @@ export function isUnmatchedDevice(device: Pick<Device, 'type' | 'catalogType'>):
 
 export function sortDevicesForList(devices: readonly Device[]): Device[] {
   return [...devices].sort((a, b) => {
+    // The unmatched bucket is not a device the user can act on: it goes last however large it is.
+    const unmatched = Number(isUnmatchedDevice(a)) - Number(isUnmatchedDevice(b));
+    if (unmatched !== 0) return unmatched;
     if (b.periodKwh !== a.periodKwh) return b.periodKwh - a.periodKwh;
     return a.name.localeCompare(b.name);
   });

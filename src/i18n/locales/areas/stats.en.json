@@ -34,7 +34,6 @@
     "peers": "Similar homes",
     "standby": "Standby power",
     "rooms": "Cost by device",
-    "billForecast": "Bill forecast",
     "peersLess": "less than {{pct}} of homes",
     "peersMore": "more than {{pct}} of homes"
   },

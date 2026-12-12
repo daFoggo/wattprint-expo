@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { CalendarDaysIcon } from '@/components/ui/icon';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
@@ -374,6 +373,27 @@ function StatsContent() {
           onPress={() => router.push('/stats/usage' as Href)}
         />
         <ListRow
+          testID="stats-row-rooms"
+          icon={RoomsIcon}
+          title={t('stats.links.rooms')}
+          onPress={() => router.push('/stats/rooms' as Href)}
+        />
+        {!daily ? (
+          <ListRow
+            testID="stats-row-standby"
+            icon={StandbyIcon}
+            title={t('stats.links.standby')}
+            value={
+              standbyWatts !== null ? (
+                <Text size="sm" className="text-muted-foreground tabular-nums">
+                  {`${formatNumber(Math.round(standbyWatts), locale)} W`}
+                </Text>
+              ) : undefined
+            }
+            onPress={() => router.push('/stats/standby' as Href)}
+          />
+        ) : null}
+        <ListRow
           testID="stats-row-peers"
           icon={PeersIcon}
           title={t('stats.links.peers')}
@@ -392,32 +412,6 @@ function StatsContent() {
             ) : undefined
           }
           onPress={() => router.push('/stats/peers' as Href)}
-        />
-        {!daily ? (
-          <ListRow
-            testID="stats-row-standby"
-            icon={StandbyIcon}
-            title={t('stats.links.standby')}
-            value={
-              standbyWatts !== null ? (
-                <Text size="sm" className="text-muted-foreground tabular-nums">
-                  {`${formatNumber(Math.round(standbyWatts), locale)} W`}
-                </Text>
-              ) : undefined
-            }
-            onPress={() => router.push('/stats/standby' as Href)}
-          />
-        ) : null}
-        <ListRow
-          testID="stats-row-rooms"
-          icon={RoomsIcon}
-          title={t('stats.links.rooms')}
-          onPress={() => router.push('/stats/rooms' as Href)}
-        />
-        <ListRow
-          icon={CalendarDaysIcon}
-          title={t('stats.links.billForecast')}
-          onPress={() => router.push('/money/forecast')}
         />
       </ListGroup>
 

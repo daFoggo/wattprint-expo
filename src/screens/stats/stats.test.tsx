@@ -193,8 +193,14 @@ describe('StatsScreen', () => {
 
     await fireEvent.press(screen.getByTestId('stats-row-rooms'));
     expect(router.push).toHaveBeenCalledWith('/stats/rooms');
-    await fireEvent.press(screen.getByText('Dự báo hóa đơn'));
-    expect(router.push).toHaveBeenCalledWith('/money/forecast');
+    // Most useful first; the bill forecast lives on the money tab.
+    expect(screen.getAllByTestId(/^stats-row-/).map((row) => row.props.testID)).toEqual([
+      'stats-row-usage',
+      'stats-row-rooms',
+      'stats-row-standby',
+      'stats-row-peers',
+    ]);
+    expect(screen.queryByText('Dự báo hóa đơn')).toBeNull();
   });
 
   test('in daily mode shows daily kWh chart and hides range segmented control and standby', async () => {

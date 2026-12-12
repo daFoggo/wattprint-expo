@@ -45,10 +45,10 @@ function StandbyCard({ days, watts, price, locale }: StandbyCardProps) {
     price !== null
       ? t('stats.standby.per30Days', { money: formatCurrency(thirtyDayKwh * price, locale, 'VND') })
       : null,
-    t('stats.standby.perYear', { kwh: formatNumber(Math.round(yearKwh), locale) }),
+    // One yearly figure: money when there is a price, energy otherwise.
     price !== null
       ? t('stats.standby.costPerYear', { money: formatCurrency(yearKwh * price, locale, 'VND') })
-      : null,
+      : t('stats.standby.perYear', { kwh: formatNumber(Math.round(yearKwh), locale) }),
   ].filter(Boolean);
 
   return (

@@ -63,10 +63,10 @@ describe('isUnmatchedDevice and sortDevicesForList', () => {
     });
 
     expect(sortDevicesForList([other, small, large, kettle]).map((d) => d.id)).toEqual([
-      'other',
       'large',
       'kettle',
       'small',
+      'other',
     ]);
   });
 });

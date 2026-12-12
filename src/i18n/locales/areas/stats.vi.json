@@ -34,7 +34,6 @@
     "peers": "Nhà tương tự",
     "standby": "Điện chờ",
     "rooms": "Tiền điện theo thiết bị",
-    "billForecast": "Dự báo hóa đơn",
     "peersLess": "ít hơn {{pct}} số nhà",
     "peersMore": "nhiều hơn {{pct}} số nhà"
   },
