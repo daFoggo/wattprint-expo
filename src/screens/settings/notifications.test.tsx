@@ -137,7 +137,7 @@ test('guests see hint and disabled notification switches', async () => {
   await renderScreen();
 
   expect(await screen.findByText(/Guest accounts|Tài khoản khách/i)).toBeOnTheScreen();
-  const anomalySwitch = screen.getByRole('switch', { name: /Anomalies|Bất thường/i });
+  const anomalySwitch = await screen.findByRole('switch', { name: /Anomalies|Bất thường/i });
   expect(anomalySwitch.props.accessibilityState).toMatchObject({ disabled: true });
 });
 
