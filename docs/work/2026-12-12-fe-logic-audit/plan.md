@@ -26,3 +26,9 @@ Mỗi task:
 
 Kiểm cuối (coordinator): verify đầy đủ một lần, mở các màn đã đổi trên emulator-5554 (sáng, tối), log JS không có `E`.
 Sau đó giai đoạn 2: hiệu năng, animation, UI theo `report-perf|anim|ui.md` (plan riêng khi có báo cáo).
+
+## Thay đổi thứ tự (2026-12-12)
+
+Chủ project nhấn mạnh chat Wappi trên app kém cả UI, streaming, animation và tối ưu. F4 (copilot) chờ `report-chat.md`
+(brief-chat.md) rồi gộp: sửa logic theo report-copilot.md cùng lúc làm lại UI chat theo thiết kế được chọn, một task, một
+phạm vi file, để không sửa hai lần. Thứ tự chạy: F1 (đang chạy), F2, F3, F5, rồi nghiên cứu chat, rồi F4+chat.

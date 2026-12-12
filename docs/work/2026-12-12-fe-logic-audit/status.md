@@ -65,3 +65,13 @@ Codex hết credit 2026-12-12 ~10:10 UTC (hồi 10:50 UTC): 4 worker chuyển sa
   algorithmic-art`, `canvas-design`) để dựng artifact trang trí cho UI app, kèm audit để app trông hiện đại hơn.
   report-ui.md §1 đã đánh giá skill: algorithmic-art/canvas-design dùng được gián tiếp (hoạ tiết tĩnh SVG, mỗi theme một
   bản, cho onboarding, trạng thái rỗng, nền đầu màn); mẫu HTML ở ui-research/ (header-options, improvements).
+
+## Cập nhật 2026-12-12 đêm (đóng đợt)
+
+- OF-01..08 xong ([owner-feedback.md](owner-feedback.md)); Laws of UX: bảng kết quả trong
+  [plan-lawsofux-audit.md](plan-lawsofux-audit.md).
+- Review, kiểm tra, đo release và PERF: [review.md](../2026-12-12-release-audit/review.md).
+- Bỏ: yêu cầu trang trí SVG (chủ project bỏ sau ba bản mẫu).
+- Chờ chủ project: gradient đầu màn Đang dùng; thu gọn header ba tab; chạy
+  `keycloak/scripts/google-picture.sh` trên Keycloak production.
+- Ảnh chụp và tài liệu tham khảo trong thư mục này giữ ở máy, không đưa lên repo công khai.

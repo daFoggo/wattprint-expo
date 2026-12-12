@@ -60,3 +60,16 @@ Phụ: `activity`, `alerts`, `notifications`, `plan`, `settings`, `auth`, `no-ho
 ## Kiểm chứng
 
 Chụp trước và sau cho mỗi nhóm, test màn đó xanh, `pnpm format:check && pnpm check` một lần ở cuối. Báo cáo cuối: một dòng mỗi phát hiện (màn, luật, đã bỏ gì, commit).
+
+## Kết quả (2026-12-12)
+
+| Màn | Đã làm | Luật | Commit |
+| --- | --- | --- | --- |
+| Tiền | Gộp thẻ kỳ này và dự kiến, bỏ dòng lặp, bảng bậc một dòng | [Cognitive Load](https://lawsofux.com/cognitive-load/), [Law of Proximity](https://lawsofux.com/law-of-proximity/) | `7e72ad0`, `b20cf3e`, `c1817d0` |
+| Đang dùng | Một màu số chính, ô đặc cho thiết bị đang chạy, gộp cảnh báo vào danh sách, bớt mô tả | [Von Restorff](https://lawsofux.com/von-restorff-effect/), [Occam's Razor](https://lawsofux.com/occams-razor/) | `5554bfa`, `283df62`, `a4467cf`, `0a04a37` |
+| Thống kê | Bỏ chú thích khoảng đo dang dở (đã có nét đứt), sắp lại liên kết | [Occam's Razor](https://lawsofux.com/occams-razor/), [Serial Position](https://lawsofux.com/serial-position-effect/) | `758762b`, `7579e49` |
+| Thiết bị | Sắp theo việc người dùng làm được, chú thích biểu đồ còn một cụm | [Serial Position](https://lawsofux.com/serial-position-effect/), [Cognitive Load](https://lawsofux.com/cognitive-load/) | `758762b`, `7579e49` |
+| Lập kế hoạch | Ẩn dòng tổng "0 kWh" khi chưa chọn gì | [Cognitive Load](https://lawsofux.com/cognitive-load/) | `7579e49` |
+| Trạng thái rỗng | Một hình, một câu | [Occam's Razor](https://lawsofux.com/occams-razor/) | `2af5364`, `178ffb2` |
+
+Giữ nguyên: gradient đầu màn Đang dùng và header ba tab (chờ chủ project quyết).
