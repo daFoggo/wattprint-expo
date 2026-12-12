@@ -6,10 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { withUniwind } from 'uniwind';
 
 import { Banner } from '@/components/banner';
-import { FormField } from '@/components/form-field';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Heading } from '@/components/ui/heading';
-import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
@@ -18,8 +16,9 @@ import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
 import { useViewDemoHome } from '@/features/household/hooks/use-view-demo-home';
 import { DemoHomesSheet } from '@/screens/auth/demo-homes-sheet';
 
+import { InviteForm } from './invite-form';
+
 const SafeArea = withUniwind(SafeAreaView);
-const MAX_INVITE_LENGTH = 32;
 
 export function NoHome() {
   const { t } = useTranslation();
@@ -29,8 +28,7 @@ export function NoHome() {
   const signOut = useSignOut();
   const homeErrorText = useHomeErrorText();
 
-  const [code, setCode] = useState('');
-  const [codeError, setCodeError] = useState<string | null>(null);
+  const [inviteFormVersion, setInviteFormVersion] = useState(0);
   const [demoError, setDemoError] = useState<string | null>(null);
   const [demoOpen, setDemoOpen] = useState(false);
 
@@ -40,30 +38,10 @@ export function NoHome() {
     router.replace('/');
   };
 
-  const handleJoin = async () => {
-    const trimmed = code.trim();
-    if (trimmed.length === 0) {
-      setCodeError(t('noHome.codeRequired'));
-      return;
-    }
-    if (trimmed.length > MAX_INVITE_LENGTH) {
-      setCodeError(t('noHome.codeTooLong'));
-      return;
-    }
-    setCodeError(null);
-    setDemoError(null);
-    try {
-      await acceptInvite.mutateAsync(trimmed);
-      finishJoin();
-    } catch (error) {
-      setCodeError(homeErrorText(error));
-    }
-  };
-
   const handleSelectDemo = async (homeKey: string) => {
     setDemoOpen(false);
     setDemoError(null);
-    setCodeError(null);
+    setInviteFormVersion((version) => version + 1);
     try {
       await viewDemoHome.mutateAsync(homeKey);
       finishJoin();
@@ -95,37 +73,13 @@ export function NoHome() {
 
           {demoError !== null ? <Banner tone="error">{demoError}</Banner> : null}
 
-          <FormField label={t('noHome.codeLabel')} error={codeError ?? undefined}>
-            <Input isInvalid={codeError !== null} isDisabled={isPending}>
-              <InputField
-                value={code}
-                onChangeText={(value) => {
-                  setCode(value);
-                  if (codeError !== null) setCodeError(null);
-                }}
-                placeholder={t('noHome.codePlaceholder')}
-                aria-label={t('noHome.codeLabel')}
-                accessibilityLabel={t('noHome.codeLabel')}
-                autoCapitalize="characters"
-                autoCorrect={false}
-                returnKeyType="go"
-                onSubmitEditing={() => void handleJoin()}
-              />
-            </Input>
-          </FormField>
-
-          <Button
-            size="lg"
-            isDisabled={isPending}
-            accessibilityLabel={t('noHome.join')}
-            accessibilityState={{ busy: acceptInvite.isPending, disabled: isPending }}
-            onPress={() => void handleJoin()}
-          >
-            {acceptInvite.isPending ? (
-              <ButtonSpinner importantForAccessibility="no-hide-descendants" />
-            ) : null}
-            <ButtonText>{t('noHome.join')}</ButtonText>
-          </Button>
+          <InviteForm
+            key={inviteFormVersion}
+            acceptInvite={acceptInvite}
+            pending={isPending}
+            onAttempt={() => setDemoError(null)}
+            onJoined={finishJoin}
+          />
 
           <Button
             variant="secondary"

@@ -12,9 +12,9 @@ import type { Device } from '@/features/devices/schemas';
 import { formatNumber } from '@/lib/format';
 import { toCssColor } from '@/lib/nav-theme';
 
+import { buildDeviceMix } from './device-mix-data';
 import { sliceAt } from './donut';
 
-const TOP = 3;
 const SIZE = 200;
 const STROKE = 22;
 const GROW = 6;
@@ -49,13 +49,11 @@ function useDrawIn() {
   return progress;
 }
 
-// "By device" card, as the design system draws a card: one idea, one sentence, one picture. Four slices for the four
-// chart colours: the three biggest devices and everything else, including what no device explains. Touching a slice puts
-// it in the centre; a legend row takes its slice out and the shares are summed again.
-export function DeviceMix({ devices, daily }: { devices: Device[]; daily: boolean }) {
+// Touching a slice puts it in the centre; toggling a row recomputes the visible shares.
+export function DeviceMix({ devices }: { devices: Device[] }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
-  const [view, setView] = useState<'today' | 'week'>('today');
+  const [view, setView] = useState<'today' | 'week'>('week');
   const [hidden, setHidden] = useState<string[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const progress = useDrawIn();
@@ -63,45 +61,24 @@ export function DeviceMix({ devices, daily }: { devices: Device[]; daily: boolea
     '--primary-strong',
     '--primary',
     '--grid',
+    '--warning',
+    '--destructive',
     '--neutral',
-    '--muted',
   ]).map((value) => (typeof value === 'string' ? toCssColor(value) : undefined));
 
-  const kwh = (d: Device) => (view === 'week' ? (d.weekKwh ?? 0) : d.todayKwh);
-  const total = (list: Device[]) => list.reduce((sum, d) => sum + kwh(d), 0);
-  const unknown = (d: Device) => (d.catalogType ?? d.type) === 'other';
-  const ranked = devices.filter((d) => !unknown(d) && kwh(d) > 0).sort((a, b) => kwh(b) - kwh(a));
-  const unmatched = total(devices.filter(unknown));
-  // A single leftover device keeps its name.
-  const named = ranked.slice(0, ranked.length === TOP + 1 && !unmatched ? TOP + 1 : TOP);
-  const rest = total(ranked.slice(named.length)) + unmatched;
-  const slices = named.map((d, i) => ({
-    id: d.id,
-    label: d.name,
-    type: d.catalogType ?? d.type,
-    value: kwh(d),
+  const track = useCSSVariable('--muted');
+  const trackColor = typeof track === 'string' ? toCssColor(track) : undefined;
+  const { unmatched, confidence, slices: ranked } = buildDeviceMix(devices, view);
+  const slices = ranked.map((slice, i) => ({
+    ...slice,
+    label: slice.id === 'rest' ? t('now.mix.rest') : slice.label,
     color: colors[i],
   }));
-  if (rest > 0) {
-    slices.push({
-      id: 'rest',
-      label: t('now.mix.rest'),
-      type: 'other',
-      value: rest,
-      color: colors[3],
-    });
-  }
   const shownTotal = slices.reduce((sum, s) => sum + (hidden.includes(s.id) ? 0 : s.value), 0);
   const shares = slices.map((s) =>
     hidden.includes(s.id) || !shownTotal ? 0 : s.value / shownTotal,
   );
   const current = slices.find((s) => s.id === active && !hidden.includes(s.id));
-  const sentence = !slices.length
-    ? t('now.noDevices')
-    : unmatched * 2 >= total(devices) || !named.length
-      ? t('now.mix.mostlyUnknown')
-      : t('now.mix.top', { name: named[0]!.name });
-
   const number = (value: number) =>
     t('plan.kwh', { kwh: formatNumber(value, locale, { maximumFractionDigits: 1 }) });
   const percent = (value: number) =>
@@ -118,17 +95,29 @@ export function DeviceMix({ devices, daily }: { devices: Device[]; daily: boolea
 
   return (
     <EyebrowCard eyebrow={t('now.mix.title')} href="/stats">
-      <Text size="lg" bold>
-        {sentence}
-      </Text>
+      {slices.length ? (
+        <View className="gap-1">
+          <Text size="sm" bold>
+            {t(`now.mix.confidence.${confidence}`)}
+          </Text>
+          <Text size="sm" className="text-muted-foreground">
+            {t('now.mix.unmatched', { percent: percent(unmatched) })}
+          </Text>
+        </View>
+      ) : (
+        <Text size="lg" bold>
+          {t('now.noDevices')}
+        </Text>
+      )}
       <SegmentedControl
         value={view}
         onChange={(next) => {
           setView(next);
           setActive(null);
+          setHidden([]);
         }}
         options={[
-          { value: 'today', label: t(daily ? 'now.mix.yesterday' : 'now.mix.today') },
+          { value: 'today', label: t('now.mix.today') },
           { value: 'week', label: t('now.mix.week') },
         ]}
       />
@@ -152,7 +141,7 @@ export function DeviceMix({ devices, daily }: { devices: Device[]; daily: boolea
                   cy={SIZE / 2}
                   r={R}
                   fill="none"
-                  stroke={colors[4]}
+                  stroke={trackColor}
                   strokeWidth={STROKE}
                 />
                 {slices.map((slice, i) => {
@@ -191,19 +180,31 @@ export function DeviceMix({ devices, daily }: { devices: Device[]; daily: boolea
           <View>
             {slices.map((slice) => {
               const off = hidden.includes(slice.id);
+              const estimate = slice.confidence
+                ? t(`now.mix.confidence.${slice.confidence}`)
+                : null;
               return (
                 <Pressable
                   key={slice.id}
                   accessibilityRole="switch"
                   accessibilityState={{ checked: !off }}
-                  accessibilityLabel={`${slice.label}, ${number(slice.value)}`}
+                  accessibilityLabel={[slice.label, number(slice.value), estimate]
+                    .filter(Boolean)
+                    .join(', ')}
                   onPress={() => toggle(slice.id)}
                   className={`min-h-12 flex-row items-center gap-3 ${off ? 'opacity-40' : ''}`}
                 >
                   <DeviceIcon type={slice.type} size="sm" color={slice.color} />
-                  <Text size="sm" bold numberOfLines={1} className="flex-1">
-                    {slice.label}
-                  </Text>
+                  <View className="flex-1">
+                    <Text size="sm" bold numberOfLines={1}>
+                      {slice.label}
+                    </Text>
+                    {estimate ? (
+                      <Text size="xs" className="text-muted-foreground">
+                        {estimate}
+                      </Text>
+                    ) : null}
+                  </View>
                   <Text size="sm" className="font-mono">
                     {number(slice.value)}
                   </Text>

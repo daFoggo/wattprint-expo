@@ -21,7 +21,7 @@ export function ActivityList({ activity, devices }: { activity: Activity[]; devi
   const types = new Map(devices.map((d) => [d.id, d.catalogType ?? d.type]));
   return (
     <View className="gap-2">
-      <SectionLabel>{t('now.today')}</SectionLabel>
+      <SectionLabel>{t('now.activity24')}</SectionLabel>
       {activity.length ? (
         <ListGroup>
           {(expanded ? activity : activity.slice(0, PREVIEW)).map((run) => (

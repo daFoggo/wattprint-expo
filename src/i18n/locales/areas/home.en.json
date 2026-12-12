@@ -10,7 +10,7 @@
   "inviteShare": "Share code",
   "inviteShareMessage": "Join {{home}} on WattPrint with code {{code}}",
   "inviteShareFailed": "Could not share the invite code. Try again.",
-  "inviteHint": "Anyone with this code can view your home energy",
+  "inviteHint": "One person can use this code once.",
   "inviteRotate": "New code",
   "inviteRotated": "Created a new invite code.",
   "membersSection": "Members",
@@ -58,19 +58,24 @@
       "other": "Villa"
     },
     "occupants": "People",
-    "occupantsBands": {
-      "1-2": "1–2",
-      "3-4": "3–4",
-      "5+": "5+"
-    },
     "billingDay": "Billing day",
     "billingDayValue": "Day {{day}}",
     "billingDayTitle": "Choose billing day",
     "province": "Province",
     "provinceUnset": "Not set",
     "provinceTitle": "Choose province",
-    "saved": "Saved home details."
+    "saved": "Saved home details.",
+    "area": "Floor area (m²)",
+    "areaInvalid": "Enter 1 to 10,000 m² with up to two decimal places.",
+    "occupantsInvalid": "Enter a whole number from 1 to 30.",
+    "unknownProvince": "This province is not in the list. Choose another province."
   },
   "membersSearch": "Search members",
-  "membersSearchEmpty": "No member matches"
+  "membersSearchEmpty": "No member matches",
+  "inviteExpiry": "Expires {{date}} (Vietnam time)",
+  "downgradeDialog": {
+    "title": "Switch to daily access?",
+    "body": "This deletes the member’s conversations, detailed alerts and custom alerts for this home.",
+    "confirm": "Switch to daily access"
+  }
 }

@@ -16,7 +16,12 @@ export const weatherReadSchema = z.object({
   next: z.array(z.object({ dt: z.number().int(), temp: z.number(), pop: z.number(), sky })),
 });
 
-export const toWeather = ({ now, next }: z.infer<typeof weatherReadSchema>) => ({
+export const toWeather = ({ province, source, now, next }: z.infer<typeof weatherReadSchema>) => ({
+  province,
+  source,
+  feelsLike: now.feels_like,
+  humidity: now.humidity,
+  windSpeed: now.wind_speed,
   observedAt: now.dt * 1000,
   temperature: now.temp,
   description: now.sky.description,

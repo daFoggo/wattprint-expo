@@ -31,6 +31,8 @@ import { EditIcon, Icon, ShareIcon, TrashIcon } from '@/components/ui/icon';
 import { Pressable } from '@/components/ui/pressable';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
+import { isGuestEmail } from '@/features/auth/guest';
+import { useAcceptInvite } from '@/features/household/hooks/use-accept-invite';
 import { useMe } from '@/features/profile/hooks/use-me';
 import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
 import {
@@ -43,19 +45,24 @@ import { filterMembers, SEARCH_MEMBERS_FROM } from '@/features/household/members
 import { homeQuery, membersQuery } from '@/features/household/queries';
 import type { Member } from '@/features/household/schemas';
 import { errorCode } from '@/lib/errors';
+import { formatVnDayLabel } from '@/lib/format';
 import { initialsOf } from '@/lib/initials';
 import { useAuthStore } from '@/stores/auth-store';
 import { showSnackbar } from '@/stores/snackbar-store';
 
+import { InviteForm } from '@/screens/no-home/invite-form';
+
 import { HomeEditSheet } from './home-edit-sheet';
 
 export function HomeSettingsScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? i18n.language;
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
   const authUser = useAuthStore((s) => s.user);
   const me = useMe();
   const myId = me.data?.id ?? authUser?.id;
+  const email = me.data?.email ?? authUser?.email;
   const homeErrorText = useHomeErrorText();
 
   const home = useQuery(homeQuery());
@@ -66,15 +73,17 @@ export function HomeSettingsScreen() {
   });
 
   const [editOpen, setEditOpen] = useState(false);
-  const [inviteCode, setInviteCode] = useState<string | null>(null);
+  const [invite, setInvite] = useState<{ code: string; expires_at: string } | null>(null);
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [search, setSearch] = useState('');
   const deferredSearch = useDeferredValue(search);
+  const [downgradeTarget, setDowngradeTarget] = useState<Member | null>(null);
   const [removeTarget, setRemoveTarget] = useState<Member | null>(null);
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
   const [inlineError, setInlineError] = useState<string | null>(null);
 
   const createInvite = useCreateInvite();
+  const acceptInvite = useAcceptInvite();
   const setMemberDetail = useSetMemberDetail(home.data?.id ?? '');
   const removeMember = useRemoveMember(home.data?.id ?? '');
   const leaveHome = useLeaveHome();
@@ -126,7 +135,7 @@ export function HomeSettingsScreen() {
     setInlineError(null);
     try {
       const created = await createInvite.mutateAsync();
-      setInviteCode(created.code);
+      setInvite(created);
       if (rotated) showSnackbar(t('home.inviteRotated'));
     } catch (error) {
       setInlineError(homeErrorText(error));
@@ -134,10 +143,10 @@ export function HomeSettingsScreen() {
   };
 
   const handleShareInvite = async () => {
-    if (!inviteCode) return;
+    if (!invite) return;
     try {
       await Share.share({
-        message: t('home.inviteShareMessage', { home: currentHome.name, code: inviteCode }),
+        message: t('home.inviteShareMessage', { home: currentHome.name, code: invite.code }),
       });
     } catch {
       showSnackbar(t('home.inviteShareFailed'));
@@ -153,9 +162,11 @@ export function HomeSettingsScreen() {
     try {
       await setMemberDetail.mutateAsync({ userId: member.id, detail });
       setSelectedMember(null);
+      setDowngradeTarget(null);
       showSnackbar(t('home.memberSheet.updated'));
     } catch (error) {
       setSelectedMember(null);
+      setDowngradeTarget(null);
       setInlineError(homeErrorText(error));
     }
   };
@@ -217,10 +228,17 @@ export function HomeSettingsScreen() {
       <ScrollView
         contentContainerClassName="gap-4 px-4 pt-2"
         contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) }}
+        keyboardShouldPersistTaps="handled"
       >
         {inlineError ? <Banner tone="error">{inlineError}</Banner> : null}
 
         {currentHome.isDemo ? <Banner tone="info">{t('home.demoReadOnly')}</Banner> : null}
+
+        {currentHome.role === 'viewer' && email && !isGuestEmail(email) ? (
+          <Card className="gap-3">
+            <InviteForm acceptInvite={acceptInvite} onJoined={() => router.replace('/')} />
+          </Card>
+        ) : null}
 
         {isOwner ? (
           <View className="gap-2">
@@ -228,7 +246,7 @@ export function HomeSettingsScreen() {
               {t('home.inviteSection')}
             </Text>
             <Card className="items-center gap-3">
-              {inviteCode ? (
+              {invite ? (
                 <>
                   <Text
                     selectable
@@ -236,7 +254,15 @@ export function HomeSettingsScreen() {
                     bold
                     className="text-foreground text-center font-mono tracking-widest tabular-nums"
                   >
-                    {inviteCode}
+                    {invite.code}
+                  </Text>
+                  <Text size="sm" className="text-muted-foreground text-center">
+                    {t('home.inviteExpiry', {
+                      date: formatVnDayLabel(invite.expires_at, locale, {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      }),
+                    })}
                   </Text>
                   <Button className="w-full" onPress={() => void handleShareInvite()}>
                     <ButtonIcon as={ShareIcon} />
@@ -334,7 +360,14 @@ export function HomeSettingsScreen() {
                             />
                           }
                           title={displayName}
-                          subtitle={isMe ? t('home.you') : undefined}
+                          subtitle={
+                            [
+                              isMe ? t('home.you') : null,
+                              member.email !== displayName ? member.email : null,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ') || undefined
+                          }
                           value={roleLabel(member)}
                           onPress={canManage ? () => setSelectedMember(member) : undefined}
                           trailing={canManage ? 'chevron' : 'none'}
@@ -393,7 +426,10 @@ export function HomeSettingsScreen() {
                   title={t('home.memberSheet.daily')}
                   subtitle={t('home.memberSheet.dailyDesc')}
                   selected={selectedMember.detail === 'daily'}
-                  onPress={() => void handleChangeDetail(selectedMember, 'daily')}
+                  onPress={() => {
+                    if (selectedMember.detail === 'hourly') setDowngradeTarget(selectedMember);
+                    setSelectedMember(null);
+                  }}
                 />
                 <Divider />
                 <ListRow
@@ -412,6 +448,20 @@ export function HomeSettingsScreen() {
           ) : null}
         </ActionsheetContent>
       </Actionsheet>
+
+      <ConfirmDialog
+        open={downgradeTarget !== null}
+        title={t('home.downgradeDialog.title')}
+        body={t('home.downgradeDialog.body')}
+        confirmLabel={t('home.downgradeDialog.confirm')}
+        cancelLabel={t('home.cancel')}
+        tone="danger"
+        busy={setMemberDetail.isPending}
+        onConfirm={() => {
+          if (downgradeTarget) void handleChangeDetail(downgradeTarget, 'daily');
+        }}
+        onCancel={() => setDowngradeTarget(null)}
+      />
 
       <ConfirmDialog
         open={removeTarget !== null}

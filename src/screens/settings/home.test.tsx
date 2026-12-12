@@ -4,6 +4,7 @@ import { Share } from 'react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import {
+  acceptInvite,
   createInvite,
   fetchCurrentHome,
   fetchMembers,
@@ -22,6 +23,8 @@ import { useSnackbarStore } from '@/stores/snackbar-store';
 
 import { HomeSettingsScreen } from './home';
 
+jest.mock('@/features/weather/api', () => ({ fetchWeather: jest.fn() }));
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: jest.fn(), replace: jest.fn() }),
 }));
@@ -29,6 +32,7 @@ jest.mock('expo-router', () => ({
 jest.mock('@/features/profile/api', () => ({ fetchMe: jest.fn() }));
 
 jest.mock('@/features/household/api', () => ({
+  acceptInvite: jest.fn(),
   createInvite: jest.fn(),
   fetchCurrentHome: jest.fn(),
   fetchMembers: jest.fn(),
@@ -148,6 +152,7 @@ test('owner creates and shares an invite code via Share.share', async () => {
   await fireEvent.press(createBtn);
 
   expect(await screen.findByText('K7Q4ZP1234')).toBeOnTheScreen();
+  expect(screen.getByText(/Expires|Hết hạn/i)).toHaveTextContent(/2026/);
 
   const shareBtn = screen.getByRole('button', { name: /Share code|Chia sẻ mã/i });
   await fireEvent.press(shareBtn);
@@ -189,6 +194,19 @@ test('owner does not see the Leave home row', async () => {
 
   expect(await screen.findByText('Nhà Cầu Giấy')).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: /Leave home|Rời nhà/i })).toBeNull();
+});
+
+test('owner must confirm the loss of detailed history before downgrading access', async () => {
+  fetchCurrentHomeMock.mockResolvedValue(ownerHome);
+  await renderScreen();
+  await fireEvent.press(await screen.findByRole('button', { name: /Nguyễn Mai/ }));
+  await fireEvent.press(screen.getByRole('radio', { name: /Daily only|Chỉ (xem )?theo ngày/i }));
+  expect(setMemberDetailMock).not.toHaveBeenCalled();
+  expect(screen.getByText(i18n.t('home.downgradeDialog.body'))).toBeOnTheScreen();
+  await fireEvent.press(
+    screen.getByRole('button', { name: i18n.t('home.downgradeDialog.confirm') }),
+  );
+  await waitFor(() => expect(setMemberDetailMock).toHaveBeenCalledWith('u2', 'daily'));
 });
 
 test('member sees Leave home row and calls leaveHome after confirming', async () => {
@@ -311,6 +329,7 @@ test('a large household gets a member search by name or email', async () => {
   const search = await screen.findByLabelText(i18n.t('home.membersSearch'));
   await fireEvent.changeText(search, 'LAN@');
   expect(await screen.findByText('Khách 0')).toBeOnTheScreen();
+  expect(screen.getByText('lan@example.test')).toBeOnTheScreen();
   expect(screen.queryByText('Nguyễn Mai')).toBeNull();
   await fireEvent.changeText(search, 'zzz');
   expect(await screen.findByText(i18n.t('home.membersSearchEmpty'))).toBeOnTheScreen();
@@ -321,4 +340,29 @@ test('a small household has no member search', async () => {
   await renderScreen();
   expect(await screen.findByText('Nguyễn Mai')).toBeOnTheScreen();
   expect(screen.queryByLabelText(i18n.t('home.membersSearch'))).toBeNull();
+});
+
+test('a regular demo viewer can join a home using an invite', async () => {
+  fetchCurrentHomeMock.mockResolvedValue({ ...ownerHome, role: 'viewer', isDemo: true });
+  jest.mocked(acceptInvite).mockResolvedValue(memberHome);
+  await renderScreen();
+  await fireEvent.changeText(await screen.findByLabelText(i18n.t('noHome.codeLabel')), ' ABC ');
+  await fireEvent.press(screen.getByRole('button', { name: i18n.t('noHome.join') }));
+  await waitFor(() => expect(acceptInvite).toHaveBeenCalledWith('ABC'));
+});
+
+test('a guest demo viewer does not get an invite form', async () => {
+  const guest = {
+    id: 'g1',
+    email: 'demo@guest.wattprint.local',
+    full_name: 'Guest',
+    is_active: true,
+    roles: [],
+  };
+  useAuthStore.getState().setSignedIn(guest);
+  fetchMeMock.mockResolvedValue(guest);
+  fetchCurrentHomeMock.mockResolvedValue({ ...ownerHome, role: 'viewer', isDemo: true });
+  await renderScreen();
+  expect(await screen.findByText(i18n.t('home.demoReadOnly'))).toBeOnTheScreen();
+  expect(screen.queryByLabelText(i18n.t('noHome.codeLabel'))).toBeNull();
 });

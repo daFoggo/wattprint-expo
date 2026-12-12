@@ -1,27 +1,23 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import { fetchActivity, fetchOverview, fetchUsualDelta, fetchYesterday } from './api';
+import { vnDayKey } from '@/lib/format';
 
-export const overviewQuery = (homeId: string) =>
+import { fetchActivity, fetchOverview, fetchTodayUsual } from './api';
+
+export const overviewQuery = (homeId: string, daily = false, day = vnDayKey(Date.now())) =>
   queryOptions({
-    queryKey: ['energy', homeId, 'overview'] as const,
+    queryKey: ['energy', homeId, 'overview', daily, day] as const,
     queryFn: ({ signal }) => fetchOverview(signal),
   });
 
-export const usualDeltaQuery = (homeId: string) =>
+export const todayUsualQuery = (homeId: string, day = vnDayKey(Date.now())) =>
   queryOptions({
-    queryKey: ['energy', homeId, 'usual-delta'] as const,
-    queryFn: ({ signal }) => fetchUsualDelta(Date.now(), signal),
-  });
-
-export const yesterdayQuery = (homeId: string) =>
-  queryOptions({
-    queryKey: ['energy', homeId, 'yesterday'] as const,
-    queryFn: ({ signal }) => fetchYesterday(Date.now(), signal),
+    queryKey: ['energy', homeId, 'usual', day] as const,
+    queryFn: ({ signal }) => fetchTodayUsual(Date.now(), signal),
   });
 
 export const activityQuery = (homeId: string) =>
   queryOptions({
     queryKey: ['energy', homeId, 'activity'] as const,
-    queryFn: ({ signal }) => fetchActivity(Date.now(), signal),
+    queryFn: ({ signal }) => fetchActivity(signal),
   });

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -8,7 +8,6 @@ import { ChoiceGroup, ChoiceItem } from '@/components/choice';
 import { FormField } from '@/components/form-field';
 import { ListRow } from '@/components/list-group';
 import { RadioRow } from '@/components/radio-row';
-import { SegmentedControl } from '@/components/segmented-control';
 import { SheetHeader } from '@/components/sheet-header';
 import {
   Actionsheet,
@@ -25,27 +24,12 @@ import type { HomePatch } from '@/features/household/api';
 import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
 import { useUpdateHome } from '@/features/household/hooks/use-household-actions';
 import { provincesQuery } from '@/features/household/queries';
-import type { Home, HomeProfile } from '@/features/household/schemas';
+import { homePatchSchema, type Home, type HomeProfile } from '@/features/household/schemas';
+import { weatherKeys } from '@/features/weather/queries';
 import { showSnackbar } from '@/stores/snackbar-store';
-
-type OccupantsBand = '1-2' | '3-4' | '5+';
 
 const BILLING_DAYS = Array.from({ length: 28 }, (_, i) => i + 1);
 const HOME_TYPES: readonly NonNullable<HomeProfile['type']>[] = ['apartment', 'house', 'other'];
-const OCCUPANT_BANDS: readonly OccupantsBand[] = ['1-2', '3-4', '5+'];
-
-function occupantsToBand(occupants: number | null): OccupantsBand | null {
-  if (occupants === null) return null;
-  if (occupants <= 2) return '1-2';
-  if (occupants <= 4) return '3-4';
-  return '5+';
-}
-
-function bandToOccupants(band: OccupantsBand): number {
-  if (band === '1-2') return 2;
-  if (band === '3-4') return 4;
-  return 5;
-}
 
 export type HomeEditSheetProps = {
   open: boolean;
@@ -64,10 +48,11 @@ function HomeEditSheetBody({ home, onClose }: { home: Home; onClose: () => void 
   const provinces = useQuery(provincesQuery());
   const update = useUpdateHome();
 
-  const initialBand = occupantsToBand(home.profile.occupants);
+  const client = useQueryClient();
   const [name, setName] = useState(home.name);
   const [homeType, setHomeType] = useState<HomeProfile['type']>(home.profile.type);
-  const [band, setBand] = useState<OccupantsBand | null>(initialBand);
+  const [occupants, setOccupants] = useState(home.profile.occupants?.toString() ?? '');
+  const [area, setArea] = useState(home.profile.area?.toString() ?? '');
   const [billingDay, setBillingDay] = useState(home.profile.billingDay);
   const [provinceCode, setProvinceCode] = useState<string | null>(home.province);
   const [picker, setPicker] = useState<'day' | 'province' | null>(null);
@@ -76,18 +61,23 @@ function HomeEditSheetBody({ home, onClose }: { home: Home; onClose: () => void 
   const trimmedName = name.trim();
   const nameValid = trimmedName.length >= 1 && trimmedName.length <= 255;
 
-  const patch = useMemo<HomePatch>(() => {
-    const next: HomePatch = {};
-    if (trimmedName !== home.name) next.name = trimmedName;
-    if (homeType !== home.profile.type) next.home_type = homeType;
-    if (band !== initialBand && band !== null) next.occupants = bandToOccupants(band);
-    if (billingDay !== home.profile.billingDay) next.billing_cycle_day = billingDay;
-    if (provinceCode !== home.province) next.province_code = provinceCode;
-    return next;
-  }, [trimmedName, home, homeType, band, initialBand, billingDay, provinceCode]);
+  const occupantsText = occupants.trim();
+  const occupantCount =
+    occupantsText === '' ? null : /^\d+$/.test(occupantsText) ? Number(occupantsText) : NaN;
+  const areaDecimal = area.trim().replace(',', '.') || null;
+  const occupantsValid = homePatchSchema.shape.occupants.safeParse(occupantCount).success;
+  const areaValid = homePatchSchema.shape.floor_area_m2.safeParse(areaDecimal).success;
 
-  const isDirty = Object.keys(patch).length > 0;
-  const canSave = isDirty && nameValid && !update.isPending;
+  const patch: HomePatch = {};
+  if (trimmedName !== home.name) patch.name = trimmedName;
+  if (homeType !== home.profile.type) patch.home_type = homeType;
+  if (occupantCount !== home.profile.occupants) patch.occupants = occupantCount;
+  if ((areaDecimal === null ? null : Number(areaDecimal)) !== home.profile.area)
+    patch.floor_area_m2 = areaDecimal;
+  if (billingDay !== home.profile.billingDay) patch.billing_cycle_day = billingDay;
+  if (provinceCode !== home.province) patch.province_code = provinceCode;
+  const canSave =
+    Object.keys(patch).length > 0 && nameValid && occupantsValid && areaValid && !update.isPending;
 
   const provinceName = useMemo(() => {
     if (!provinceCode) return t('home.edit.provinceUnset');
@@ -100,6 +90,9 @@ function HomeEditSheetBody({ home, onClose }: { home: Home; onClose: () => void 
     setSaveError(null);
     try {
       await update.mutateAsync(patch);
+      if (patch.province_code !== undefined) {
+        void client.invalidateQueries({ queryKey: weatherKeys.home(home.id) });
+      }
       showSnackbar(t('home.edit.saved'));
       onClose();
     } catch (error) {
@@ -153,19 +146,32 @@ function HomeEditSheetBody({ home, onClose }: { home: Home; onClose: () => void 
                 </ChoiceGroup>
               </View>
 
-              <View className="gap-2">
-                <Text size="sm" className="text-foreground font-semibold">
-                  {t('home.edit.occupants')}
-                </Text>
-                <SegmentedControl
-                  value={band ?? ('' as OccupantsBand)}
-                  options={OCCUPANT_BANDS.map((b) => ({
-                    value: b,
-                    label: t(`home.edit.occupantsBands.${b}`),
-                  }))}
-                  onChange={setBand}
-                />
-              </View>
+              <FormField
+                label={t('home.edit.occupants')}
+                error={occupantsValid ? undefined : t('home.edit.occupantsInvalid')}
+              >
+                <Input isInvalid={!occupantsValid}>
+                  <InputField
+                    accessibilityLabel={t('home.edit.occupants')}
+                    inputMode="numeric"
+                    value={occupants}
+                    onChangeText={setOccupants}
+                  />
+                </Input>
+              </FormField>
+              <FormField
+                label={t('home.edit.area')}
+                error={areaValid ? undefined : t('home.edit.areaInvalid')}
+              >
+                <Input isInvalid={!areaValid}>
+                  <InputField
+                    accessibilityLabel={t('home.edit.area')}
+                    inputMode="decimal"
+                    value={area}
+                    onChangeText={setArea}
+                  />
+                </Input>
+              </FormField>
             </View>
 
             <Divider />

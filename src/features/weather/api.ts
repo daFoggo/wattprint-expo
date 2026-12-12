@@ -11,12 +11,10 @@ export async function fetchWeather(lang: 'en' | 'vi', signal?: AbortSignal) {
     });
     return toWeather(weather);
   } catch (error) {
-    if (
-      error instanceof ApiError &&
-      error.status === 404 &&
-      errorCode(error) === 'home_location_unset'
-    ) {
-      return null;
+    if (error instanceof ApiError && error.status === 404) {
+      const code = errorCode(error);
+      if (code === 'home_location_unset') return 'unset' as const;
+      if (code === 'home_not_found') return null;
     }
     throw error;
   }

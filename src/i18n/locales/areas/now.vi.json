@@ -1,22 +1,19 @@
 {
   "today": "Hôm nay",
   "todayMoney": "Hôm nay đã dùng\n<em>~{{money}}</em>",
-  "yesterdayMoney": "Hôm qua đã dùng\n<em>~{{money}}</em>",
   "todayEnergy": "Hôm nay đã dùng\n<em>{{kwh}}</em>",
-  "yesterdayEnergy": "Hôm qua đã dùng\n<em>{{kwh}}</em>",
   "daily": "Theo ngày",
   "noReadings": "Chưa có số đo hôm nay",
-  "noDailyReadings": "Chưa có số đo hôm qua",
   "watts": "{{value}} W",
   "usual": "{{value}} so với thường lệ",
   "noDevices": "Chưa có ước tính thiết bị",
-  "noActivity": "Hôm nay chưa có hoạt động",
-  "allDay": "Xem cả ngày",
+  "noActivity": "24 giờ qua chưa có hoạt động",
+  "allDay": "Xem đủ 24 giờ",
   "showLess": "Xem hoạt động gần đây",
   "activeRun": "Đang chạy",
   "minuteRun": "{{minutes}} phút · {{kwh}}",
   "weather": "Thời tiết",
-  "weatherNow": "{{temp}}° · {{description}}",
+  "weatherNow": "{{temp}}°C · {{description}}",
   "temperature": "{{temp}}°C",
   "rain": "{{percent}} mưa",
   "rainAt": "{{percent}} mưa lúc {{time}}",
@@ -25,11 +22,14 @@
   "mix": {
     "title": "Theo thiết bị",
     "today": "Hôm nay",
-    "yesterday": "Hôm qua",
     "week": "7 ngày qua",
     "rest": "Còn lại",
-    "top": "{{name}} dùng nhiều nhất",
-    "mostlyUnknown": "Phần lớn chưa rõ của thiết bị nào"
+    "unmatched": "{{percent}} chưa xác định thiết bị",
+    "confidence": {
+      "high": "Độ tin cậy cao",
+      "medium": "Độ tin cậy vừa",
+      "low": "Độ tin cậy thấp"
+    }
   },
   "otherDevices_one": "{{count}} thiết bị khác",
   "otherDevices_other": "{{count}} thiết bị khác",
@@ -38,5 +38,12 @@
     "saved": "Đã tiết kiệm {{saved}} / {{target}} kWh",
     "pitch": "Chọn vài thay đổi nhỏ, Wappi sẽ theo dõi xem tiết kiệm được bao nhiêu.",
     "create": "Lập kế hoạch"
-  }
+  },
+  "activity24": "24 giờ qua",
+  "asUsual": "Như thường lệ",
+  "usualCost": "{{value}} so với thường lệ (~{{money}})",
+  "weatherConditions": "Cảm nhận {{feels}}°C · Độ ẩm {{humidity}} · Gió {{wind}} m/s",
+  "weatherSource": "{{place}} · {{source}} · {{time}} (giờ Việt Nam)",
+  "next24": "24 giờ tới",
+  "setWeatherProvince": "Chọn tỉnh để xem thời tiết"
 }

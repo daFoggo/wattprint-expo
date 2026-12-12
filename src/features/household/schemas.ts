@@ -14,6 +14,22 @@ export const homeProfileSchema = z.object({
 });
 export type HomeProfile = z.infer<typeof homeProfileSchema>;
 
+export const homePatchSchema = z
+  .object({
+    name: z.string().trim().min(1).max(255),
+    home_type: homeProfileSchema.shape.type,
+    floor_area_m2: z
+      .string()
+      .regex(/^\d+(?:\.\d{1,2})?$/)
+      .refine((value) => homeProfileSchema.shape.area.safeParse(Number(value)).success)
+      .nullable(),
+    occupants: homeProfileSchema.shape.occupants,
+    billing_cycle_day: homeProfileSchema.shape.billingDay,
+    province_code: z.string().max(16).nullable(),
+  })
+  .partial()
+  .strict();
+
 export const homeSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -84,7 +100,10 @@ export const memberReadSchema = z.object({
   role: z.enum(['owner', 'member']),
   detail: z.enum(['full', 'daily']),
 });
-export const inviteSchema = z.object({ code: z.string(), expires_at: z.string() });
+export const inviteSchema = z.object({
+  code: z.string(),
+  expires_at: z.iso.datetime({ offset: true }),
+});
 
 export const provinceSchema = z.object({ code: z.string(), name: z.string() });
 export type Province = z.infer<typeof provinceSchema>;

@@ -15,13 +15,6 @@ export const expectedReadSchema = z.array(
   }),
 );
 
-export const yesterdayReadSchema = z.array(
-  z.object({
-    ts: timestamp,
-    energy_wh: z.number(),
-  }),
-);
-
 export const activityReadSchema = z.array(
   z.object({
     start: z.number().int(),

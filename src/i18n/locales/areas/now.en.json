@@ -1,22 +1,19 @@
 {
   "today": "Today",
   "todayMoney": "Today’s use\n<em>~{{money}}</em>",
-  "yesterdayMoney": "Yesterday’s use\n<em>~{{money}}</em>",
   "todayEnergy": "Today’s use\n<em>{{kwh}}</em>",
-  "yesterdayEnergy": "Yesterday’s use\n<em>{{kwh}}</em>",
   "daily": "Daily data",
   "noReadings": "No readings today",
-  "noDailyReadings": "No readings yesterday",
   "watts": "{{value}} W",
   "usual": "{{value}} vs usual",
   "noDevices": "No device estimates yet",
-  "noActivity": "No activity today",
-  "allDay": "Show all day",
+  "noActivity": "No activity in the last 24 hours",
+  "allDay": "Show all 24 hours",
   "showLess": "Show recent activity",
   "activeRun": "Running",
   "minuteRun": "{{minutes}} min · {{kwh}}",
   "weather": "Weather",
-  "weatherNow": "{{temp}}° · {{description}}",
+  "weatherNow": "{{temp}}°C · {{description}}",
   "temperature": "{{temp}}°C",
   "rain": "{{percent}} rain",
   "rainAt": "{{percent}} rain at {{time}}",
@@ -25,11 +22,14 @@
   "mix": {
     "title": "By device",
     "today": "Today",
-    "yesterday": "Yesterday",
     "week": "Last 7 days",
     "rest": "Everything else",
-    "top": "{{name}} used the most",
-    "mostlyUnknown": "Mostly not matched to a device"
+    "unmatched": "{{percent}} not matched to a device",
+    "confidence": {
+      "high": "High confidence",
+      "medium": "Medium confidence",
+      "low": "Low confidence"
+    }
   },
   "otherDevices_one": "{{count}} other device",
   "otherDevices_other": "{{count}} other devices",
@@ -38,5 +38,12 @@
     "saved": "Saved {{saved}} of {{target}} kWh",
     "pitch": "Pick a few small changes and Wappi tracks what they save.",
     "create": "Create a plan"
-  }
+  },
+  "activity24": "Last 24 hours",
+  "asUsual": "As usual",
+  "usualCost": "{{value}} vs usual (~{{money}})",
+  "weatherConditions": "Feels like {{feels}}°C · Humidity {{humidity}} · Wind {{wind}} m/s",
+  "weatherSource": "{{place}} · {{source}} · {{time}} (Vietnam time)",
+  "next24": "Next 24 hours",
+  "setWeatherProvince": "Set province for weather"
 }

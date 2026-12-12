@@ -10,7 +10,7 @@
   "inviteShare": "Chia sẻ mã",
   "inviteShareMessage": "Vào {{home}} trên WattPrint bằng mã {{code}}",
   "inviteShareFailed": "Không chia sẻ được mã mời. Thử lại nhé.",
-  "inviteHint": "Ai có mã sẽ xem được điện nhà mình",
+  "inviteHint": "Mã chỉ dùng một lần cho một người.",
   "inviteRotate": "Đổi mã",
   "inviteRotated": "Đã tạo mã mời mới.",
   "membersSection": "Thành viên",
@@ -58,19 +58,24 @@
       "other": "Biệt thự"
     },
     "occupants": "Số người",
-    "occupantsBands": {
-      "1-2": "1–2",
-      "3-4": "3–4",
-      "5+": "5+"
-    },
     "billingDay": "Ngày chốt số",
     "billingDayValue": "Ngày {{day}}",
     "billingDayTitle": "Chọn ngày chốt số",
     "province": "Tỉnh",
     "provinceUnset": "Chưa chọn",
     "provinceTitle": "Chọn tỉnh",
-    "saved": "Đã lưu thông tin nhà."
+    "saved": "Đã lưu thông tin nhà.",
+    "area": "Diện tích (m²)",
+    "areaInvalid": "Nhập từ 1 đến 10.000 m², tối đa hai chữ số thập phân.",
+    "occupantsInvalid": "Nhập số nguyên từ 1 đến 30.",
+    "unknownProvince": "Tỉnh này không còn trong danh mục. Hãy chọn tỉnh khác."
   },
   "membersSearch": "Tìm thành viên",
-  "membersSearchEmpty": "Không có thành viên nào khớp"
+  "membersSearchEmpty": "Không có thành viên nào khớp",
+  "inviteExpiry": "Hết hạn {{date}} (giờ Việt Nam)",
+  "downgradeDialog": {
+    "title": "Chuyển sang chỉ xem theo ngày?",
+    "body": "Trò chuyện tại nhà này, cảnh báo theo từng lúc và cảnh báo tùy chỉnh của thành viên sẽ bị xóa.",
+    "confirm": "Chuyển sang theo ngày"
+  }
 }

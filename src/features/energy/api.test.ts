@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/session';
-import { fetchActivity, fetchOverview, fetchUsualDelta, fetchYesterday } from './api';
+import { fetchActivity, fetchOverview, fetchTodayUsual } from './api';
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 const request = jest.mocked(apiClient.request);
@@ -25,27 +25,14 @@ test('compares completed hours of the same ICT day', async () => {
       { ts: '2026-12-10T18:00:00Z', p50: 10, kwh: null },
     ]),
   );
-  expect(await fetchUsualDelta(now)).toBe(0.25);
+  expect(await fetchTodayUsual(now)).toEqual({ actual: 5, expected: 4 });
   expect(request).toHaveBeenCalledWith(
-    expect.stringContaining('from=2026-12-10T17%3A00'),
+    expect.stringMatching(/from=2026-12-10T17%3A00.*to=2026-12-10T18%3A00/),
     expect.anything(),
   );
 });
 
-test('uses the yesterday ICT bucket in daily mode and preserves missing data', async () => {
-  request.mockImplementation(async (_path, options) =>
-    options.schema.parse([{ ts: '2026-12-09T17:00:00Z', energy_wh: 8200 }]),
-  );
-  expect(await fetchYesterday(now)).toBe(8.2);
-  expect(request).toHaveBeenCalledWith(
-    expect.stringContaining('until=2026-12-10T17%3A00'),
-    expect.anything(),
-  );
-  request.mockResolvedValue([]);
-  expect(await fetchYesterday(now)).toBeNull();
-});
-
-test('returns today’s activity newest first using a completed run’s end', async () => {
+test('keeps activity from the previous day inside the API’s 24-hour window', async () => {
   request.mockImplementation(async (_path, options) =>
     options.schema.parse([
       {
@@ -77,5 +64,5 @@ test('returns today’s activity newest first using a completed run’s end', as
       },
     ]),
   );
-  expect((await fetchActivity(now)).map(({ at }) => at)).toEqual([now - 1, now - 50]);
+  expect((await fetchActivity()).map(({ at }) => at)).toEqual([now - 1, now - 50, now - 6_000_000]);
 });

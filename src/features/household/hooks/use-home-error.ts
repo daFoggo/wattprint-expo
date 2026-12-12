@@ -12,6 +12,7 @@ const KEYS = {
   demo_not_for_members: 'noHome.demoNotForMembers',
   demo_home_not_found: 'noHome.demoNotFound',
   home_owner_required: 'noHome.ownerOnly',
+  unknown_province: 'home.edit.unknownProvince',
   home_read_only: 'noHome.readOnly',
   demo_home_read_only: 'noHome.readOnly',
 } as const;

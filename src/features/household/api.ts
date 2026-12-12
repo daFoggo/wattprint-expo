@@ -5,6 +5,7 @@ import { apiClient } from '@/lib/session';
 
 import {
   demoHomeOptionSchema,
+  homePatchSchema,
   homeReadSchema,
   provinceSchema,
   inviteSchema,
@@ -12,19 +13,11 @@ import {
   toDetail,
   toHome,
   type Home,
-  type HomeProfile,
   type Member,
 } from './schemas';
 
 // Backend HomeUpdate: fields left out are kept, null clears an optional one.
-export type HomePatch = Partial<{
-  name: string;
-  home_type: HomeProfile['type'];
-  floor_area_m2: string | null;
-  occupants: number | null;
-  billing_cycle_day: number;
-  province_code: string | null;
-}>;
+export type HomePatch = z.infer<typeof homePatchSchema>;
 
 // 404 `home_not_found` means the user has no home yet: that is data (null), not a failure.
 export const fetchCurrentHome = async (signal?: AbortSignal): Promise<Home | null> => {
@@ -38,7 +31,7 @@ export const updateHome = async (patch: HomePatch): Promise<Home> =>
   toHome(
     await apiClient.request('/homes/current', {
       method: 'PATCH',
-      body: patch,
+      body: homePatchSchema.parse(patch),
       schema: homeReadSchema,
     }),
   );

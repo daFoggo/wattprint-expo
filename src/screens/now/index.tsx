@@ -1,5 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
@@ -16,23 +17,19 @@ import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { alertCopy } from '@/features/alerts/presentation';
 import { recentAlertsQuery } from '@/features/alerts/queries';
-import { runningBillQuery } from '@/features/billing/queries';
-import { devicesQuery } from '@/features/devices/queries';
-import {
-  activityQuery,
-  overviewQuery,
-  usualDeltaQuery,
-  yesterdayQuery,
-} from '@/features/energy/queries';
+import { useVietnamDay } from '@/features/billing/hooks/use-billing-day';
+import { billingKeys, runningBillQuery } from '@/features/billing/queries';
+import { devicesKeys, devicesQuery } from '@/features/devices/queries';
+import { activityQuery, overviewQuery, todayUsualQuery } from '@/features/energy/queries';
 import { isHomeStillLoading } from '@/features/household/home-loading';
 import { homeQuery } from '@/features/household/queries';
-import { saving } from '@/features/plan/math';
 import { planQuery } from '@/features/plan/queries';
 import { weatherQuery } from '@/features/weather/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
-import { ApiError, errorMessage } from '@/lib/errors';
+import { errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, vnDayKey } from '@/lib/format';
+import { cyclePrice } from '@/lib/pricing';
 import { AppHeader } from '@/screens/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
 
@@ -49,23 +46,40 @@ function NowContent() {
   const id = home.data?.id ?? '';
   const enabled = Boolean(id);
   const daily = home.data?.detail === 'daily';
+  const day = useVietnamDay();
+  const queryClient = useQueryClient();
+  const { refetch: refetchHome } = home;
+  useFocusEffect(
+    useCallback(() => {
+      void refetchHome({ cancelRefetch: false });
+    }, [refetchHome]),
+  );
+
+  const lastDay = useRef(day);
+  useEffect(() => {
+    if (lastDay.current === day) return;
+    lastDay.current = day;
+    void queryClient.invalidateQueries({ queryKey: billingKeys.current });
+    void queryClient.invalidateQueries({ queryKey: devicesKeys.list });
+  }, [day, queryClient]);
+
   const bill = useQuery({ ...runningBillQuery(), enabled });
   const devices = useQuery({ ...devicesQuery(), enabled });
-  const overview = useQuery({ ...overviewQuery(id), enabled: enabled && !daily });
-  const usual = useQuery({ ...usualDeltaQuery(id), enabled: enabled && !daily });
-  const yesterday = useQuery({ ...yesterdayQuery(id), enabled: enabled && daily });
+  const overview = useQuery({ ...overviewQuery(id, daily, day), enabled });
+  const usual = useQuery({ ...todayUsualQuery(id, day), enabled: enabled && !daily });
   const activity = useQuery({ ...activityQuery(id), enabled: enabled && !daily });
   const alerts = useQuery({ ...recentAlertsQuery(id, daily), enabled });
   const plan = useQuery({ ...planQuery(id), enabled });
-  const weather = useQuery({ ...weatherQuery(id, locale.startsWith('vi') ? 'vi' : 'en'), enabled });
-  const core = [home, bill, devices, daily ? yesterday : overview];
-  const queries = [...core, alerts, ...(daily ? [] : [activity, usual])];
-  const reported = queries.filter((query) => query !== usual);
-  const usualUnavailable = usual.error instanceof ApiError && usual.error.status >= 500;
+  const weather = useQuery({
+    ...weatherQuery(id, locale.startsWith('vi') ? 'vi' : 'en', home.data?.province),
+    enabled,
+  });
+  const core = [home, bill, devices, overview];
+  const queries = [...core, alerts, ...(daily ? [] : [activity])];
   const refresh = usePullRefresh(
     enabled
       ? [
-          ...reported.map((query) => query.refetch),
+          ...queries.map((query) => query.refetch),
           // Weather, the plan and the usual-usage model are extras: their failure is not a failed refresh.
           async () => {
             await Promise.all([
@@ -78,15 +92,16 @@ function NowContent() {
       : [home.refetch],
     { onError: () => showSnackbar(t('money.refreshFailed')) },
   );
-  const rawError = queries.find(
-    (query) => query.isError && !(query === usual && usualUnavailable),
-  )?.error;
-  const loadingHome = queries.some((query) => query !== usual && isHomeStillLoading(query.error));
+  const rawError = queries.find((query) => query.isError)?.error;
+  const loadingHome = queries.some((query) => isHomeStillLoading(query.error));
   const blocking = core.find((query) => query.data === undefined && query.isError);
-  const dayData = daily ? yesterday.data : overview.data?.todayKwh;
-  const usage = dayData ?? (daily ? null : bill.data?.todayKwh || null);
+  const runningBill = vnDayKey(bill.dataUpdatedAt) === day ? bill.data : undefined;
+  const deviceRows = vnDayKey(devices.dataUpdatedAt) === day ? devices.data : undefined;
+  const usage = daily
+    ? (runningBill?.todayKwh ?? overview.data?.todayKwh ?? null)
+    : (overview.data?.todayKwh ?? (runningBill?.todayKwh || null));
   const hasUsableData =
-    usage !== null || (devices.data?.some((device) => device.todayKwh > 0) ?? false);
+    usage !== null || (deviceRows?.some((device) => device.todayKwh > 0) ?? false);
   const canShowMeasurements = hasUsableData || (!daily && overview.data?.watts != null);
   const reportedUsage = usage ?? 0;
 
@@ -104,39 +119,33 @@ function NowContent() {
     return <LoadingState />;
   }
 
-  const runningBill = bill.data;
-  const yesterdayDate = vnDayKey(yesterday.dataUpdatedAt - 86_400_000);
-  const cost =
-    runningBill && usage !== null
-      ? daily
-        ? yesterdayDate >= runningBill.periodStart
-          ? saving(
-              runningBill.kwh - runningBill.todayKwh,
-              reportedUsage,
-              runningBill.tiers.map((tier) => ({
-                from_kwh: tier.fromKwh,
-                to_kwh: tier.toKwh,
-                price_per_kwh: tier.price,
-              })),
-              runningBill.vatRate,
-            )
-          : null
-        : runningBill.todayAmount
-      : null;
+  const cost = usage === null ? null : (runningBill?.todayAmount ?? null);
   const withCost = cost !== null;
-  const titleKey = daily
-    ? withCost
-      ? 'now.yesterdayMoney'
-      : 'now.yesterdayEnergy'
-    : withCost
-      ? 'now.todayMoney'
-      : 'now.todayEnergy';
-  const delta = daily || usualUnavailable ? null : (usual.data ?? null);
+  const comparison = daily || usual.isError ? null : usual.data;
+  const delta =
+    comparison && comparison.expected > 0
+      ? (comparison.actual - comparison.expected) / comparison.expected
+      : null;
+  const vndPerKwh = cyclePrice(runningBill);
   const latest = alerts.data?.recent[0];
-  const latestCopy = latest ? alertCopy(latest, t, locale, daily) : null;
+  const latestCopy = latest ? alertCopy(latest, t, locale, daily, runningBill) : null;
   const readingsReady = usage !== null;
   const weatherPill =
-    weather.data && !weather.isError ? <WeatherPill weather={weather.data} /> : null;
+    weather.isError || !weather.data ? null : weather.data === 'unset' ? (
+      home.data?.role === 'owner' ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/settings/home')}
+          className="min-h-12 justify-center px-2"
+        >
+          <Text size="sm" className="text-primary-strong">
+            {t('now.setWeatherProvince')}
+          </Text>
+        </Pressable>
+      ) : null
+    ) : (
+      <WeatherPill weather={weather.data} />
+    );
 
   return (
     <ScrollView refreshControl={<RefreshControl {...refresh} />}>
@@ -153,7 +162,7 @@ function NowContent() {
               <View className="flex-1">
                 <Headline>
                   <Trans
-                    i18nKey={titleKey}
+                    i18nKey={withCost ? 'now.todayMoney' : 'now.todayEnergy'}
                     components={{ em: <HeadlineEm large /> }}
                     values={{
                       money: withCost ? formatCurrency(cost, locale, 'VND') : '',
@@ -167,15 +176,22 @@ function NowContent() {
               <View className="-mt-2">{weatherPill}</View>
             </View>
             <View className="flex-row flex-wrap items-center gap-2">
-              {delta !== null ? (
-                <Badge variant={delta > 0 ? 'warning' : 'success'}>
+              {delta !== null && comparison ? (
+                <Badge variant={delta >= 0.05 ? 'warning' : 'success'}>
                   <BadgeText>
-                    {t('now.usual', {
-                      value: formatNumber(delta, locale, {
-                        style: 'percent',
-                        signDisplay: 'exceptZero',
-                      }),
-                    })}
+                    {Math.abs(delta) < 0.05
+                      ? t('now.asUsual')
+                      : t(vndPerKwh !== null ? 'now.usualCost' : 'now.usual', {
+                          value: formatNumber(delta, locale, {
+                            style: 'percent',
+                            signDisplay: 'exceptZero',
+                          }),
+                          money: formatCurrency(
+                            Math.abs(comparison.actual - comparison.expected) * (vndPerKwh ?? 0),
+                            locale,
+                            'VND',
+                          ),
+                        })}
                   </BadgeText>
                 </Badge>
               ) : null}
@@ -187,10 +203,7 @@ function NowContent() {
             </View>
           </View>
         ) : !loadingHome ? (
-          <EmptyState
-            className="flex-none"
-            title={t(daily ? 'now.noDailyReadings' : 'now.noReadings')}
-          >
+          <EmptyState className="flex-none" title={t('now.noReadings')}>
             {weatherPill}
           </EmptyState>
         ) : null}
@@ -211,9 +224,9 @@ function NowContent() {
           </Pressable>
         ) : null}
         {/* The plan is an extra like the weather: shown once loaded, never an error on Now. */}
-        {plan.data !== undefined ? <PlanCard plan={plan.data} /> : null}
-        {devices.data && (readingsReady || devices.data.length > 0) ? (
-          <DeviceMix key={`mix-${id}`} devices={devices.data} daily={daily} />
+        {plan.data !== undefined ? <PlanCard plan={plan.data} bill={runningBill} /> : null}
+        {deviceRows && (readingsReady || deviceRows.length > 0) ? (
+          <DeviceMix key={`mix-${id}`} devices={deviceRows} />
         ) : null}
         {/* One way into the alerts: the banner, or this row when there is nothing to announce. */}
         {latestCopy ? null : (
@@ -221,8 +234,8 @@ function NowContent() {
             <ListRow title={t('alerts.title')} onPress={() => router.push('/alerts')} />
           </ListGroup>
         )}
-        {!daily && activity.data ? (
-          <ActivityList key={id} activity={activity.data} devices={devices.data ?? []} />
+        {!daily && overview.data?.watts != null && activity.data ? (
+          <ActivityList key={id} activity={activity.data} devices={deviceRows ?? []} />
         ) : null}
       </View>
       <View style={{ height: tabBarInset }} />
