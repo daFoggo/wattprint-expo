@@ -46,3 +46,18 @@ Codex hết credit 2026-12-12 ~10:10 UTC (hồi 10:50 UTC): 4 worker chuyển sa
   Theo dõi ở lần chạy full suite cuối.
 - Tiếp theo: R1 F2/F5 → sửa → R2; R2 scoped F3 (`review-package.mjs e6ac8e9 28d988d`); chờ F4 xong → commit + R1;
   OF-01..07; rồi phase 2 (perf, anim, UI).
+
+## Cập nhật 2026-12-12 tối (bàn giao sang session có Mobbin)
+
+- Xong và commit: F1, F2 (`165552b`), F3 (`28d988d`), F5 (`68fceb6`), test bổ sung sau R2 (`667801d`). R2 của F2, F3, F5
+  đều ship (review.md). OF-05 xong (`a1fbfd4`).
+- F4 (worker Orca `ctx_10e71dc64b74`, dispatch còn mở): code chưa commit trên đĩa (copilot, wappi, `src/app/_layout.tsx`
+  thêm KeyboardProvider, package.json, jest.setup.ts). Đã nhắn worker làm nốt: kiểm emulator, KeyboardProvider ở các màn có
+  ô nhập, fix-F4.md, worker_done. Phần đối chiếu Mobbin (Grok) cho chat chờ session mới. Test OF-01 của tôi:
+  `src/features/copilot/hooks/use-chat.test.tsx` (phải giữ).
+- OF-02 đang làm dở, chưa commit:
+  - đã có `src/features/energy/activity.ts` + test (xanh), `src/screens/now/activity-list.tsx` (5 dòng + hàng "Xem cả 24 giờ
+    (N)"), màn `src/screens/activity/index.tsx` (FlashList, nhóm theo giờ), route `src/app/(app)/activity.tsx`, key i18n now.
+  - còn thiếu: sửa test `now.test.tsx` "opens weather and expands the initially five-row activity list" (giờ là điều hướng
+    `/activity`), test cho màn activity, prettier/eslint/tsc, review R1, kiểm emulator.
+- Chủ project đổi ý 2026-12-12: dùng Mobbin (MCP) cho toàn bộ phần audit/cải thiện UI-UX và chat Wappi kiểu Grok.
