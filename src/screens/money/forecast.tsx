@@ -151,6 +151,8 @@ export default function MoneyForecast() {
     }
 
     if (!matchedForecast) {
+      // A rollover refetch is in flight: wait for it rather than say there is no forecast.
+      if (forecast.isFetching || bill.isFetching) return <LoadingState />;
       return (
         <ScrollView
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}

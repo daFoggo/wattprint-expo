@@ -42,6 +42,16 @@ export function alwaysOnSteps(watts: number | null) {
   return { min: 5, max: floor5(watts), value: Math.max(floor5(watts / 4), 5) };
 }
 
+type CutSteps = { min: number; max: number; value: number };
+
+/** The standby cut in watts: the picked value (or the default) held inside the steps. */
+export const standbyCut = (steps: CutSteps, picked?: number) =>
+  Math.max(steps.min, Math.min(picked ?? steps.value, steps.max));
+
+/** The stepper counts from 0; it maps to watts from the steps' minimum, held under the maximum. */
+export const stepperToCut = (steps: CutSteps, value: number) =>
+  Math.min(value + steps.min, steps.max);
+
 /** Quick picks for the standby cut (a share of the load is easier to judge than watts), on the 5 W steps. */
 export function alwaysOnPresets(watts: number) {
   const seen = new Set<number>();

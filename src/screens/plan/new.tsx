@@ -39,6 +39,8 @@ import {
   alwaysOnKwh,
   alwaysOnPresets,
   alwaysOnSteps,
+  standbyCut,
+  stepperToCut,
   billFor,
   detectable,
   preselected,
@@ -242,7 +244,7 @@ function PlanBuilder({
   const [start, setStart] = useState<string>();
   const steps = alwaysOnSteps(load);
   const [cut, setCut] = useState<number>();
-  const watts = steps ? Math.max(steps.min, Math.min(cut ?? steps.value, steps.max)) : 0;
+  const watts = steps ? standbyCut(steps, cut) : 0;
   const dates = planStartOptions(
     basis.earliestStart,
     basis.periodEnd,
@@ -433,7 +435,7 @@ function PlanBuilder({
                     value={watts - steps.min}
                     label={t('now.watts', { value: number(watts) })}
                     step={5}
-                    onChange={(value) => setCut(Math.min(value + steps.min, steps.max))}
+                    onChange={(value) => setCut(stepperToCut(steps, value))}
                   />
                   <SegmentedControl
                     value={String(watts)}

@@ -36,7 +36,12 @@ export function useBillingCycleRefresh(today: string, periodEnd?: string) {
   useEffect(() => {
     if (periodEnd && today > periodEnd) {
       void Promise.all(
-        [billingKeys.current, billingKeys.forecast, billingKeys.deviceForecasts].map((queryKey) =>
+        [
+          billingKeys.current,
+          billingKeys.forecast,
+          billingKeys.deviceForecasts,
+          billingKeys.past,
+        ].map((queryKey) =>
           client.invalidateQueries({ queryKey, exact: true }, { cancelRefetch: false }),
         ),
       );

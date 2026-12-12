@@ -3,6 +3,8 @@ import {
   alwaysOnKwh,
   alwaysOnPresets,
   alwaysOnSteps,
+  standbyCut,
+  stepperToCut,
   billFor,
   detectable,
   deviceVs,
@@ -321,5 +323,21 @@ describe('plannedDevices', () => {
       { device_id: 'h', key: 'heater_earlier_off' },
     ];
     expect(plannedDevices(acts).map((a) => a.key)).toEqual(['heater_earlier_off', 'kettle_fill']);
+  });
+});
+
+describe('standby cut', () => {
+  const steps = { min: 5, max: 60, value: 15 };
+
+  test('uses the default until picked, and holds a pick inside the steps', () => {
+    expect(standbyCut(steps)).toBe(15);
+    expect(standbyCut(steps, 0)).toBe(5);
+    expect(standbyCut(steps, 200)).toBe(60);
+  });
+
+  test('round-trips the stepper value to watts from the minimum', () => {
+    expect(stepperToCut(steps, standbyCut(steps, 40) - steps.min)).toBe(40);
+    expect(stepperToCut(steps, 0)).toBe(5);
+    expect(stepperToCut(steps, 500)).toBe(60);
   });
 });
