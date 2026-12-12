@@ -20,7 +20,7 @@ import {
   ActionsheetDragIndicator,
   ActionsheetDragIndicatorWrapper,
 } from '@/components/ui/actionsheet';
-import { BellIcon, MailIcon } from '@/components/ui/icon';
+import { InboxIcon, MailIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { isGuestEmail } from '@/features/auth/guest';
 import { usePushPermission } from '@/features/notifications/hooks/use-push-permission';
@@ -129,7 +129,7 @@ export function NotificationsSettingsScreen() {
           <ListGroup>
             {showDeviceRow ? (
               <ListRow
-                icon={BellIcon}
+                icon={InboxIcon}
                 title={t('notifications.device.title')}
                 value={
                   !isGuest && permission === 'on'

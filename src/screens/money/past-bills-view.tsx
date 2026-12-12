@@ -151,7 +151,7 @@ export function PastBillsView({
                     <Text
                       size="xs"
                       className={`font-semibold tabular-nums ${
-                        row.change > 0 ? 'text-warning' : 'text-primary-strong'
+                        row.change > 0 ? 'text-warning-strong' : 'text-primary-strong'
                       }`}
                     >
                       {formatSignedPercent(row.change, locale)}

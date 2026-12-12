@@ -28,49 +28,23 @@
           "android": {
             "fonts": [
               {
-                "fontFamily": "Geist",
+                "fontFamily": "Allo",
                 "fontDefinitions": [
                   {
-                    "path": "./assets/fonts/Geist-Regular.ttf",
+                    "path": "./assets/fonts/Allo-Regular.ttf",
                     "weight": 400
                   },
                   {
-                    "path": "./assets/fonts/Geist-Medium.ttf",
+                    "path": "./assets/fonts/Allo-Medium.ttf",
                     "weight": 500
                   },
                   {
-                    "path": "./assets/fonts/Geist-SemiBold.ttf",
+                    "path": "./assets/fonts/Allo-SemiBold.ttf",
                     "weight": 600
                   },
                   {
-                    "path": "./assets/fonts/Geist-Bold.ttf",
+                    "path": "./assets/fonts/Allo-Bold.ttf",
                     "weight": 700
-                  }
-                ]
-              },
-              {
-                "fontFamily": "Geist Mono",
-                "fontDefinitions": [
-                  {
-                    "path": "./assets/fonts/GeistMono-Regular.ttf",
-                    "weight": 400
-                  },
-                  {
-                    "path": "./assets/fonts/GeistMono-Medium.ttf",
-                    "weight": 500
-                  },
-                  {
-                    "path": "./assets/fonts/GeistMono-SemiBold.ttf",
-                    "weight": 600
-                  }
-                ]
-              },
-              {
-                "fontFamily": "Geist Serif",
-                "fontDefinitions": [
-                  {
-                    "path": "./assets/fonts/GeistSerif-Regular.ttf",
-                    "weight": 400
                   }
                 ]
               }
@@ -78,14 +52,10 @@
           },
           "ios": {
             "fonts": [
-              "./assets/fonts/Geist-Regular.ttf",
-              "./assets/fonts/Geist-Medium.ttf",
-              "./assets/fonts/Geist-SemiBold.ttf",
-              "./assets/fonts/Geist-Bold.ttf",
-              "./assets/fonts/GeistMono-Regular.ttf",
-              "./assets/fonts/GeistMono-Medium.ttf",
-              "./assets/fonts/GeistMono-SemiBold.ttf",
-              "./assets/fonts/GeistSerif-Regular.ttf"
+              "./assets/fonts/Allo-Regular.ttf",
+              "./assets/fonts/Allo-Medium.ttf",
+              "./assets/fonts/Allo-SemiBold.ttf",
+              "./assets/fonts/Allo-Bold.ttf"
             ]
           }
         }

@@ -39,3 +39,7 @@ export function toParagraphs(segments: AnswerSegment[]) {
   }
   return paragraphs.filter((paragraph) => paragraph.length > 0);
 }
+
+/** A citation number as raised digits: it sits in the line like the mark in a printed text. */
+export const superscript = (n: number) =>
+  String(n).replace(/\d/g, (digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(Number(digit)));

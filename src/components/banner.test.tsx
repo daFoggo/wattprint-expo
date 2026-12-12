@@ -37,7 +37,7 @@ test('renders success and warning tones with their respective tokens and polite 
   const warning = screen.getByTestId('banner-warning');
   expect(warning.props.className).toContain('bg-warning/15');
   expect(warning.props.accessibilityLiveRegion).toBe('polite');
-  expect(screen.getByText('Approaching tier 5.').props.className).toContain('text-warning');
+  expect(screen.getByText('Approaching tier 5.').props.className).toContain('text-warning-strong');
 });
 
 test('renders error banner with solid destructive fill, alert role, and selectable text', async () => {

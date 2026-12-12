@@ -51,8 +51,8 @@ and `bg-overlay/50` all exist (verified: `src/global.css`). `Uniwind.setTheme` s
 
 Surface rule (opinion, from the Sense app measured on 2026-10-24): depth comes from the step from `background` to `card`,
 never from a border or shadow. Non-colour radius tokens (`--radius-s: 8px`, `--radius-m: 12px`, `--radius-l: 16px`,
-`--radius-xl: 24px`) are defined in `src/global.css` `@theme`, mirroring `docs/design-system/tokens.css` (Geist, Geist Mono and
-Geist Serif are bundled by the `expo-font` plugin in `app.json`; the `--font-*` tokens name them). Cards are `rounded-3xl` (24 dp), Buttons are pill (`rounded-full`,
+`--radius-xl: 24px`) are defined in `src/global.css` `@theme`, mirroring `docs/design-system/tokens.css` (Allo only
+are bundled by the `expo-font` plugin in `app.json`; the `--font-*` tokens name them). Cards are `rounded-3xl` (24 dp), Buttons are pill (`rounded-full`,
 40 dp visible with 4 dp vertical `hitSlop` for a 48 dp target; `lg` 48 dp), and Inputs are `rounded-2xl` (16 dp).
 
 Rules:

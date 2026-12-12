@@ -14,7 +14,7 @@ import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { Button, ButtonText } from '@/components/ui/button';
-import { BellIcon, InfoIcon, MoonIcon } from '@/components/ui/icon';
+import { InboxIcon, InfoIcon, MoonIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { isGuestEmail } from '@/features/auth/guest';
 import { useSignOut } from '@/features/auth/hooks/use-sign-out';
@@ -117,7 +117,7 @@ export default function SettingsScreen() {
           <ListGroup>
             <ListRow
               testID="settings-notifications-row"
-              icon={BellIcon}
+              icon={InboxIcon}
               title={t('settings.notifications')}
               subtitle={guest ? t('settings.guest.notificationsHint') : undefined}
               disabled={guest}

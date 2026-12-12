@@ -52,8 +52,8 @@ test('warning Badge uses tinted warning surface and warning text and icon', asyn
   expect((screen.getByTestId('badge').props.className as string).split(' ')).toContain(
     'bg-warning/15',
   );
-  expect(classTokens()).toContain('text-warning');
+  expect(classTokens()).toContain('text-warning-strong');
   expect((screen.getByTestId('icon').props.className as string).split(' ')).toContain(
-    'text-warning',
+    'text-warning-strong',
   );
 });

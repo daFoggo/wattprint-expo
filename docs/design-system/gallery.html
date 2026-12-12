@@ -7,12 +7,16 @@
 <script>try { const t = localStorage.getItem('ds-theme'); if (t) document.documentElement.className = t; else if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.className = 'dark'; } catch {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: "Allo"; src: url("../../assets/fonts/Allo-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Allo"; src: url("../../assets/fonts/Allo-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "Allo"; src: url("../../assets/fonts/Allo-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Allo"; src: url("../../assets/fonts/Allo-Bold.ttf"); font-weight: 700; }
+</style>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block" rel="stylesheet">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 <style>
-@font-face { font-family: "Geist Serif"; src: url("https://cdn.jsdelivr.net/gh/vercel/geist-font@main/packages/next/dist/fonts/geist-serif/GeistSerifVF.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 /* ── Document chrome (the Figma canvas). Everything inside a sample reads tokens only. ── */
 .light { color-scheme: light; --canvas: #e5e5e5; --rail: #2c2c2c; --tag: #5c5c5c; }
 .dark  { color-scheme: dark;  --canvas: #050706; --rail: #1e1e1e; --tag: #9a9a9a; }
@@ -193,25 +197,9 @@ table.t { border-collapse: collapse; width: 100%; font: var(--body-2); }
       <div class="typeface">
         <span class="aa">Aa</span>
         <div class="col">
-          <b style="font: var(--heading-3);">Geist</b>
+          <b style="font: var(--heading-3);">Allo</b>
           <span class="sub">Mọi chữ của giao diện · 400 · 500 · 600 · 700</span>
           <span style="font: var(--subtitle-1);">Ăă Ââ Đđ Êê Ôô Ơơ Ưư · ạ ẫ ệ ổ ừ</span>
-        </div>
-      </div>
-      <div class="typeface">
-        <span class="aa" style="font-family: var(--font-mono); letter-spacing: -0.06em;">09</span>
-        <div class="col">
-          <b style="font: var(--heading-3);">Geist Mono</b>
-          <span class="sub">Mọi con số: tiền, kWh, %, giờ, giá trị chart · 500 · 600</span>
-          <span class="num" style="font-size: 18px;">1.284.000 · 12,6 · 48% · 10:42</span>
-        </div>
-      </div>
-      <div class="typeface">
-        <span class="aa" style="font-family: var(--font-serif); font-weight: 400;">Aa</span>
-        <div class="col">
-          <b style="font: var(--heading-3);">Geist Serif</b>
-          <span class="sub">Chỉ lời chào của Wappi, một dòng mỗi màn · 400</span>
-          <span style="font: 400 20px/28px var(--font-serif);">Ăă Ââ Đđ Êê Ôô Ơơ Ưư · ạ ẫ ệ ổ ừ</span>
         </div>
       </div>
     </div>
@@ -219,9 +207,9 @@ table.t { border-collapse: collapse; width: 100%; font: var(--body-2); }
       <h3>Text styles</h3><span class="spec">Mobile 360–430 dp · size/line-height theo thang Tailwind v4</span>
       <table class="t">
         <tr><th style="width: 140px;">Style</th><th>Mẫu</th><th>Size / line</th><th>Weight</th><th>Class</th><th>Dùng cho</th></tr>
-        <tr><td>Heading 1</td><td style="font: var(--heading-1); letter-spacing: var(--tracking-tight);">Chào mừng về nhà</td><td>36 / 40</td><td>700</td><td><code>text-4xl font-bold</code></td><td>onboarding, trạng thái trống lớn</td></tr>
-        <tr><td>Heading 2</td><td style="font: var(--heading-2); letter-spacing: var(--tracking-tight);">Tiền điện</td><td>30 / 36</td><td>700</td><td><code>text-3xl font-bold</code></td><td>tiêu đề màn</td></tr>
-        <tr><td>Heading 3</td><td style="font: var(--heading-3); letter-spacing: var(--tracking-tight);">Tháng này tốn hơn 12%</td><td>24 / 32</td><td>700</td><td><code>text-2xl font-bold</code></td><td>headline của card</td></tr>
+        <tr><td>Heading 1</td><td style="font: var(--heading-1); letter-spacing: var(--tracking-tight);">Chào mừng về nhà</td><td>36 / 50</td><td>700</td><td><code>text-4xl font-bold</code></td><td>onboarding, trạng thái trống lớn</td></tr>
+        <tr><td>Heading 2</td><td style="font: var(--heading-2); letter-spacing: var(--tracking-tight);">Tiền điện</td><td>30 / 42</td><td>700</td><td><code>text-3xl font-bold</code></td><td>tiêu đề màn</td></tr>
+        <tr><td>Heading 3</td><td style="font: var(--heading-3); letter-spacing: var(--tracking-tight);">Tháng này tốn hơn 12%</td><td>24 / 34</td><td>700</td><td><code>text-2xl font-bold</code></td><td>headline của card</td></tr>
         <tr><td>Subtitle 1</td><td style="font: var(--subtitle-1);">Điều hoà phòng ngủ</td><td>18 / 28</td><td>600</td><td><code>text-lg font-semibold</code></td><td>tiêu đề card, sheet</td></tr>
         <tr><td>Subtitle 2</td><td style="font: var(--subtitle-2);">Xem chi tiết</td><td>16 / 24</td><td>600</td><td><code>text-base font-semibold</code></td><td>tên dòng, nút</td></tr>
         <tr><td>Body 1</td><td style="font: var(--body-1);">Wappi tìm thấy 3 thiết bị mới.</td><td>16 / 24</td><td>400</td><td><code>text-base</code></td><td>đoạn văn, ô nhập</td></tr>
@@ -229,11 +217,11 @@ table.t { border-collapse: collapse; width: 100%; font: var(--body-2); }
         <tr><td>Body 2 strong</td><td style="font: var(--body-2-strong);">Bậc 4 · 2.927 đ/kWh</td><td>14 / 20</td><td>600</td><td><code>text-sm font-semibold</code></td><td>chip, nhãn tab, giá trị</td></tr>
         <tr><td>Card title</td><td style="font-size: 18px; line-height: 28px; font-weight: 600; color: rgb(var(--primary-strong));">Hôm nay</td><td>18 / 28</td><td>600</td><td><code>text-lg font-semibold</code></td><td>tiêu đề card (EyebrowCard), chữ thường</td></tr>
         <tr><td>Caption</td><td style="font: var(--caption); color: rgb(var(--muted-foreground));">T2 · T3 · T4 · T5</td><td>12 / 16</td><td>500</td><td><code>text-xs font-medium</code></td><td>nhãn ngày, chú thích chart</td></tr>
-        <tr><td>Greeting</td><td class="greet">Chào buổi tối, hôm nay nhà mình dùng ít điện hơn.</td><td>32 / 40</td><td>400 serif</td><td><code>font-serif text-[32px]</code></td><td>lời chào của Wappi</td></tr>
-        <tr><td>Number XL</td><td class="big">1.284.000 <span class="pc">đ</span></td><td>36 / 40</td><td>600 mono</td><td><code>font-mono text-4xl</code></td><td>số lớn đầu màn</td></tr>
-        <tr><td>Number L</td><td class="h3 tnum">12,6 <span class="pc">kWh</span></td><td>24 / 32</td><td>600 mono</td><td><code>font-mono text-2xl</code></td><td>stat card, giá trị trong card</td></tr>
-        <tr><td>Number M</td><td class="val">48%</td><td>16 / 24</td><td>500 mono</td><td><code>font-mono text-base</code></td><td>giá trị cuối dòng</td></tr>
-        <tr><td>Number S</td><td class="num" style="font-size: 12px; line-height: 16px;">10:42 · 2.459 đ/kWh</td><td>12 / 16</td><td>500 mono</td><td><code>font-mono text-xs</code></td><td>tooltip, giá trị trên chart</td></tr>
+        <tr><td>Greeting</td><td class="greet">Chào buổi tối, hôm nay nhà mình dùng ít điện hơn.</td><td>30 / 42</td><td>700</td><td><code>text-3xl font-bold</code></td><td>lời chào của Wappi</td></tr>
+        <tr><td>Number XL</td><td class="big">1.284.000 <span class="pc">đ</span></td><td>36 / 50</td><td>600 tnum</td><td><code>tabular-nums text-4xl</code></td><td>số lớn đầu màn</td></tr>
+        <tr><td>Number L</td><td class="h3 tnum">12,6 <span class="pc">kWh</span></td><td>24 / 34</td><td>600 tnum</td><td><code>tabular-nums text-2xl</code></td><td>stat card, giá trị trong card</td></tr>
+        <tr><td>Number M</td><td class="val">48%</td><td>16 / 24</td><td>500 tnum</td><td><code>tabular-nums text-base</code></td><td>giá trị cuối dòng</td></tr>
+        <tr><td>Number S</td><td class="num" style="font-size: 12px; line-height: 16px;">10:42 · 2.459 đ/kWh</td><td>12 / 16</td><td>500 tnum</td><td><code>tabular-nums text-xs</code></td><td>tooltip, giá trị trên chart</td></tr>
       </table>
     </div>
   </div>
@@ -404,7 +392,7 @@ table.t { border-collapse: collapse; width: 100%; font: var(--body-2); }
         <div class="li tall"><div class="main"><span class="t1">Chi tiết</span><span class="sub">Từng lần đo</span></div><span class="radio"></span></div>
       </div></div>
     </div>
-    <div class="sec"><h3>Pick card</h3><span class="spec">Chọn nhiều · check tròn 24 · chip số bằng Geist Mono</span>
+    <div class="sec"><h3>Pick card</h3><span class="spec">Chọn nhiều · check tròn 24 · chip số tabular</span>
       <div class="pick sel" style="width: 340px;"><span class="check on"><span class="ms">check</span></span><div class="body"><span class="t1">Điều hoà <span class="num">26°</span> thay vì <span class="num">24°</span></span><div class="inline"><span class="chip">8–12 kWh</span></div></div></div>
     </div>
     <div class="sec"><h3>Slider</h3><span class="spec">Thumb primary-strong viền popover · vạch = mức thường</span>
@@ -583,7 +571,7 @@ table.t { border-collapse: collapse; width: 100%; font: var(--body-2); }
       <div class="sec"><h3>Snackbar</h3><span class="spec">Đáy màn, trên tab bar · tự ẩn sau 4 s</span>
         <div class="snack"><p>Đã đánh dấu đã xem.</p><b>Hoàn tác</b></div>
         <h3 style="margin-top: 16px; font: 700 14px/20px var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase;">Wappi chat</h3><span class="spec">Bạn: phải, primary · Wappi: trái, card</span>
-        <h3 style="margin-top: 16px; font: 700 14px/20px var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase;">Wappi greeting</h3><span class="spec">Geist Serif 32/40 · một dòng, đầu màn Wappi</span>
+        <h3 style="margin-top: 16px; font: 700 14px/20px var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase;">Wappi greeting</h3><span class="spec">Allo Bold 30/42 · một dòng, đầu màn Wappi</span>
         <p class="greet" style="max-width: 390px;">Chào buổi tối. Hôm nay nhà mình dùng ít điện hơn hôm qua.</p>
         <div class="bubbles">
           <div class="bub me">Sao tháng này đắt?</div>

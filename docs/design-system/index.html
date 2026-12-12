@@ -6,12 +6,16 @@
 <title>WattPrint mobile v2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: "Allo"; src: url("../../assets/fonts/Allo-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Allo"; src: url("../../assets/fonts/Allo-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "Allo"; src: url("../../assets/fonts/Allo-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Allo"; src: url("../../assets/fonts/Allo-Bold.ttf"); font-weight: 700; }
+</style>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block" rel="stylesheet">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 <style>
-@font-face { font-family: "Geist Serif"; src: url("https://cdn.jsdelivr.net/gh/vercel/geist-font@main/packages/next/dist/fonts/geist-serif/GeistSerifVF.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 /* ── Canvas chrome (same as the design system sheet) ── */
 .light { color-scheme: light; --canvas: #e5e5e5; --rail: #2c2c2c; --tag: #5c5c5c; }
 .dark  { color-scheme: dark;  --canvas: #050706; --rail: #1e1e1e; --tag: #9a9a9a; }
@@ -42,7 +46,7 @@ main { padding: 32px 40px 80px; display: flex; flex-direction: column; gap: 56px
 .hdr.detail .bar { justify-content: flex-start; }
 .hero { display: flex; flex-direction: column; gap: 8px; padding: 4px 4px 8px; }
 .hero .say { font: var(--heading-2); letter-spacing: var(--tracking-tight); }
-.hero .say .num { font: 600 30px/36px var(--font-mono); letter-spacing: var(--tracking-number); color: rgb(var(--primary-strong)); }
+.hero .say .num { font: 600 30px/36px var(--font-sans); letter-spacing: var(--tracking-number); color: rgb(var(--primary-strong)); }
 .hero.center { align-items: center; }
 .hero.center .live { align-self: center; }
 .live { align-self: flex-start; height: 32px; padding: 0 12px; border-radius: 999px; background: rgb(var(--primary) / var(--alpha-tint)); color: rgb(var(--primary-strong)); display: inline-flex; align-items: center; gap: 8px; font: var(--number-m); }
@@ -56,9 +60,9 @@ main { padding: 32px 40px 80px; display: flex; flex-direction: column; gap: 56px
 .tile.sm { width: 40px; height: 40px; border-radius: var(--radius-m); }
 .tile.sm .ms { font-size: 20px; }
 .tile.ok { background: rgb(var(--primary) / var(--alpha-tint)); color: rgb(var(--primary-strong)); }
-.tile.warn { background: rgb(var(--warning) / var(--alpha-tint)); color: rgb(var(--warning)); }
+.tile.warn { background: rgb(var(--warning) / var(--alpha-tint)); color: rgb(var(--warning-strong)); }
 .warn-b, .mute-b { font: var(--caption); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-.warn-b { background: rgb(var(--warning) / var(--alpha-tint)); color: rgb(var(--warning)); }
+.warn-b { background: rgb(var(--warning) / var(--alpha-tint)); color: rgb(var(--warning-strong)); }
 .mute-b.lock { display: inline-flex; align-items: center; gap: 4px; }
 .mute-b.lock .ms { font-size: 14px; }
 .mute-b { background: rgb(var(--muted)); color: rgb(var(--muted-foreground)); }
@@ -91,10 +95,10 @@ main { padding: 32px 40px 80px; display: flex; flex-direction: column; gap: 56px
 .sheet .shead .round.go { background: rgb(var(--primary-strong)); color: rgb(var(--primary-foreground)); }
 .sheet .pad { padding: 8px 24px; display: flex; flex-direction: column; gap: 12px; }
 .sheet .sep { height: 1px; background: rgb(var(--border)); margin: 4px 24px; }
-.sheet .bignum { font: 600 48px/56px var(--font-mono); letter-spacing: var(--tracking-number); text-align: center; }
+.sheet .bignum { font: 600 48px/56px var(--font-sans); letter-spacing: var(--tracking-number); text-align: center; }
 .sheet .bignum .pc { font-size: 20px; }
 .homebar { z-index: 6; }
-.code { background: rgb(var(--muted)); border-radius: var(--radius-l); padding: 20px; text-align: center; font: 600 32px/40px var(--font-mono); letter-spacing: 0.12em; }
+.code { background: rgb(var(--muted)); border-radius: var(--radius-l); padding: 20px; text-align: center; font: 600 32px/40px var(--font-sans); letter-spacing: 0.12em; }
 .av { width: 40px; height: 40px; border-radius: 50%; background: rgb(var(--muted)); color: rgb(var(--foreground)); display: inline-flex; align-items: center; justify-content: center; font: var(--body-2-strong); flex-shrink: 0; }
 .av.me { background: rgb(var(--primary-strong)); color: rgb(var(--primary-foreground)); }
 .ident { display: flex; align-items: center; gap: 12px; }

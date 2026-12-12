@@ -15,7 +15,7 @@ export function Headline({ children }: Props) {
 
 export function HeadlineEm({ children, large }: Props & { large?: boolean }) {
   return (
-    <InlineText className={`font-mono text-primary-strong ${large ? 'text-4xl font-bold' : ''}`}>
+    <InlineText className={`text-primary-strong tabular-nums ${large ? 'text-4xl font-bold' : ''}`}>
       {children}
     </InlineText>
   );

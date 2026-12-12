@@ -143,10 +143,10 @@ describe('skin layer', () => {
     expect(warning).toContain('bg-warning/15');
     expect(warning.some((t) => t.startsWith('dark:'))).toBe(false);
     expect(tokens(badgeTextStyle({ parentVariants: { variant: 'warning' } }))).toContain(
-      'text-warning',
+      'text-warning-strong',
     );
     expect(tokens(badgeIconStyle({ parentVariants: { variant: 'warning' } }))).toContain(
-      'text-warning',
+      'text-warning-strong',
     );
   });
 

@@ -23,7 +23,7 @@ export const badgeTextStyle = tva({
       destructive: 'text-destructive-foreground',
       outline: 'text-foreground',
       success: 'text-primary-strong',
-      warning: 'text-warning',
+      warning: 'text-warning-strong',
     },
   },
 });
@@ -37,7 +37,7 @@ export const badgeIconStyle = tva({
       destructive: 'text-destructive-foreground',
       outline: 'text-foreground',
       success: 'text-primary-strong',
-      warning: 'text-warning',
+      warning: 'text-warning-strong',
     },
   },
 });

@@ -30,7 +30,8 @@
     --accent: 232 235 233;
     --accent-foreground: 14 32 25;
     --switch-thumb: 255 255 255;
-    --warning: 150 88 0;
+    --warning: 234 88 12;
+    --warning-strong: 185 58 5;
     --grid: 101 142 208;
     --neutral: 134 141 137;
     /* Weather moods (the web weather card palette): text-strength ink per theme, tinted at /15 for the card. */
@@ -66,7 +67,8 @@
     --accent-foreground: 242 245 243;
     --ring: 43 212 125;
     --switch-thumb: 255 255 255;
-    --warning: 246 196 104;
+    --warning: 251 146 60;
+    --warning-strong: 251 146 60;
     --grid: 139 170 224;
     --neutral: 110 117 113;
     --weather-clear: 251 191 36;
@@ -106,6 +108,7 @@
   --color-accent-foreground: rgb(var(--accent-foreground));
   --color-switch-thumb: rgb(var(--switch-thumb));
   --color-warning: rgb(var(--warning));
+  --color-warning-strong: rgb(var(--warning-strong));
   --color-grid: rgb(var(--grid));
   --color-neutral: rgb(var(--neutral));
   --color-weather-clear: rgb(var(--weather-clear));
@@ -120,9 +123,13 @@
 /* ─── Non-colour design tokens (mirroring docs/design-system/tokens.css) ───
    Font names are the families the expo-font plugin embeds (app.json), one single name each as React Native needs. */
 @theme {
-  --font-sans: 'Geist';
-  --font-mono: 'Geist Mono';
-  --font-serif: 'Geist Serif';
+  --font-sans: 'Allo';
+  /* Vietnamese stacks marks above and below a letter: under about 1.35 times the size, Android cuts them off. */
+  --text-2xl--line-height: 34px;
+  --text-3xl--line-height: 42px;
+  --text-4xl--line-height: 50px;
+  --text-5xl--line-height: 66px;
+  --text-6xl--line-height: 82px;
   --radius-s: 8px;
   --radius-m: 12px;
   --radius-l: 16px;

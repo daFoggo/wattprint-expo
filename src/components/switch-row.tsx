@@ -30,7 +30,7 @@ export function SwitchRow({
       accessibilityRole="switch"
       accessibilityState={{ checked: value, disabled: Boolean(disabled) }}
       accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
-      className="min-h-16 flex-row items-center gap-3 px-4 py-2 data-[active=true]:bg-accent"
+      className="min-h-16 flex-row items-center gap-3 rounded-2xl px-4 py-2 data-[active=true]:bg-accent"
     >
       <View className="min-w-0 flex-1 gap-1">
         <Text size="md" className="text-foreground font-semibold">

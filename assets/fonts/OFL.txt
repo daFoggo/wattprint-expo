@@ -1,4 +1,5 @@
-Copyright (c) 2023 Vercel, in collaboration with basement.studio
+Allo (static instances): Copyright 2026 Josh Puckett (https://joshpuckett.me). Portions Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter). SIL Open Font License 1.1, text below. Source: https://allo.joshpuckett.me
+
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

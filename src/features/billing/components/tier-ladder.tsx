@@ -136,7 +136,7 @@ export function TierLadder({
                 fill={foreground}
                 textAnchor="middle"
                 fontSize={12}
-                fontFamily="Geist Mono"
+                fontFamily="Allo"
                 fontWeight="bold"
               >
                 {label}
@@ -150,7 +150,7 @@ export function TierLadder({
           <Text
             key={fromKwh}
             testID={`tier-number-${index + 1}`}
-            className={`text-center font-mono text-xs ${index === markers[0].index ? 'font-bold text-foreground' : 'text-muted-foreground'}`}
+            className={`text-center text-xs ${index === markers[0].index ? 'font-bold text-foreground' : 'text-muted-foreground'}`}
             style={{ flexBasis: 0, flexGrow: endKwh - fromKwh }}
           >
             {index + 1}

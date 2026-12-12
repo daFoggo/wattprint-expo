@@ -12,7 +12,7 @@ import { i18n } from '@/i18n';
 import { apiClient } from '@/lib/session';
 import { useAuthStore } from '@/stores/auth-store';
 
-import { AppHeader, BellButton, SettingsAvatarButton } from './index';
+import { AppHeader, InboxButton, SettingsAvatarButton } from './index';
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
@@ -113,7 +113,7 @@ describe('AppHeader', () => {
     expect(router.push).toHaveBeenCalledWith('/settings');
   });
 
-  it('shows the bell button with an unread dot when unread notifications exist and opens /notifications', async () => {
+  it('shows the inbox button with an unread dot when unread notifications exist and opens /notifications', async () => {
     const unreadRow: InboxNotification = {
       id: '2d04044a-24e0-4c66-a2ef-8ba865680343',
       kind: 'alert',
@@ -135,7 +135,7 @@ describe('AppHeader', () => {
       </QueryClientProvider>,
     );
 
-    expect(screen.getByTestId('bell-unread-dot')).toBeOnTheScreen();
+    expect(screen.getByTestId('inbox-unread-dot')).toBeOnTheScreen();
     await fireEvent.press(
       screen.getByRole('button', { name: i18n.t('header.notificationsUnread') }),
     );
@@ -159,12 +159,12 @@ describe('AppHeader', () => {
     await render(
       <QueryClientProvider client={client}>
         <GluestackUIProvider>
-          <BellButton />
+          <InboxButton />
         </GluestackUIProvider>
       </QueryClientProvider>,
     );
 
-    expect(screen.queryByTestId('bell-unread-dot')).toBeNull();
+    expect(screen.queryByTestId('inbox-unread-dot')).toBeNull();
     expect(screen.getByRole('button', { name: i18n.t('header.notifications') })).toBeOnTheScreen();
   });
 
@@ -186,12 +186,12 @@ describe('AppHeader', () => {
     await render(
       <QueryClientProvider client={guestClient}>
         <GluestackUIProvider>
-          <BellButton />
+          <InboxButton />
         </GluestackUIProvider>
       </QueryClientProvider>,
     );
 
-    expect(screen.queryByTestId('bell-unread-dot')).toBeNull();
+    expect(screen.queryByTestId('inbox-unread-dot')).toBeNull();
     expect(apiClient.request).not.toHaveBeenCalled();
   });
 });

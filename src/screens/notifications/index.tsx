@@ -17,7 +17,7 @@ import { OfflineState } from '@/components/states/offline-state';
 import { Button, ButtonText } from '@/components/ui/button';
 import {
   AlertCircleIcon,
-  BellIcon,
+  InboxIcon,
   CalendarDaysIcon,
   Icon,
   SettingsIcon,
@@ -72,12 +72,12 @@ function NotificationTile({ item }: { item: InboxNotification }) {
   if (isTierWarningNotification(item)) {
     return (
       <View className="bg-warning/15 h-10 w-10 items-center justify-center rounded-2xl">
-        <Icon as={AlertCircleIcon} size="md" className="text-warning" />
+        <Icon as={AlertCircleIcon} size="md" className="text-warning-strong" />
       </View>
     );
   }
   const icon =
-    item.kind === 'weekly' ? CalendarDaysIcon : item.kind === 'alert' ? AlertCircleIcon : BellIcon;
+    item.kind === 'weekly' ? CalendarDaysIcon : item.kind === 'alert' ? AlertCircleIcon : InboxIcon;
   return (
     <View className="bg-muted h-10 w-10 items-center justify-center rounded-2xl">
       <Icon as={icon} size="md" className="text-muted-foreground" />

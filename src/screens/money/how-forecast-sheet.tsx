@@ -101,7 +101,7 @@ export function HowForecastSheet({ isOpen, onClose, bill, forecast }: HowForecas
                       <Text
                         size="sm"
                         className={`text-right font-semibold tabular-nums ${
-                          amount > 0 ? 'text-warning' : 'text-primary-strong'
+                          amount > 0 ? 'text-warning-strong' : 'text-primary-strong'
                         }`}
                       >
                         {formatSignedCurrency(amount, locale)}

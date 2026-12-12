@@ -252,7 +252,7 @@ export function HomeSettingsScreen() {
                     selectable
                     size="2xl"
                     bold
-                    className="text-foreground text-center font-mono tracking-widest tabular-nums"
+                    className="text-foreground text-center tracking-widest tabular-nums"
                   >
                     {invite.code}
                   </Text>

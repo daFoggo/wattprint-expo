@@ -191,7 +191,7 @@ export function LineChart({
       {reference?.label ? (
         <Text
           size="xs"
-          className={`mb-1 ${reference.tone === 'neutral' ? 'text-muted-foreground' : 'text-warning'}`}
+          className={`mb-1 ${reference.tone === 'neutral' ? 'text-muted-foreground' : 'text-warning-strong'}`}
         >
           {reference.label}
         </Text>

@@ -35,4 +35,6 @@ export const textStyle = tva({
       true: 'italic',
     },
   },
+  // 700 belongs to headings and hero figures; emphasis in small text is 600.
+  compoundVariants: [{ bold: true, size: ['2xs', 'xs', 'sm', 'md'], class: 'font-semibold' }],
 });

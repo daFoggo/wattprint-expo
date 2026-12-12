@@ -152,7 +152,7 @@ function NowContent() {
           <Banner tone="error">{errorMessage(rawError, t)}</Banner>
         ) : null}
         {readingsReady ? (
-          <View className="gap-2 px-1 py-2">
+          <View className="gap-2 py-2">
             {/* The weather sits beside the first line of the headline, out of the badge row. */}
             <View className="flex-row items-start gap-2">
               <View className="flex-1">

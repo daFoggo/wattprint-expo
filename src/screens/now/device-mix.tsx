@@ -2,23 +2,39 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { DeviceIcon } from '@/components/device-icon';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import type { Device } from '@/features/devices/schemas';
 import { formatNumber } from '@/lib/format';
+import { treemapRects } from '@/lib/share-geometry';
 
 import { buildDeviceMix } from './device-mix-data';
 
-/** Today's devices, biggest first; the fill behind each row is its size against the biggest. */
+// Smaller than this a device joins the rest.
+const MIN_SHARE = 0.06;
+// The area a tile is laid out with at least, so its labels fit; the figures stay the true ones.
+const MIN_AREA = 0.1;
+// Only the largest is solid; the others are light enough for dark text in both themes.
+const TONES = [
+  { box: 'bg-primary-strong', text: 'text-primary-foreground' },
+  { box: 'bg-primary/30', text: 'text-foreground' },
+  { box: 'bg-primary/20', text: 'text-foreground' },
+  { box: 'bg-primary/10', text: 'text-foreground' },
+  { box: 'bg-muted', text: 'text-foreground' },
+];
+
+/**
+ * Today's devices as tiles as big as their share. Plain views placed in percent: no drawing
+ * library, no measuring, nothing per frame.
+ */
 export function DeviceMix({ devices }: { devices: Device[] }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
 
   const today = buildDeviceMix(devices, 'today');
-  // Early in the day nothing has run yet: show the week instead of an empty list.
+  // Early in the day nothing has run yet: show the week instead of an empty box.
   const week = today.slices.length ? null : buildDeviceMix(devices, 'week');
-  const slices = [...(week ?? today).slices].sort((a, b) => b.value - a.value);
+  const { slices } = week ?? today;
 
   if (!slices.length) {
     return (
@@ -28,40 +44,74 @@ export function DeviceMix({ devices }: { devices: Device[] }) {
     );
   }
 
+  const total = slices.reduce((sum, slice) => sum + slice.value, 0);
+  const named = slices.filter((slice) => slice.id !== 'rest');
+  const large = named.filter((slice) => slice.value / total >= MIN_SHARE);
+  // With many small devices none reaches the bar: name the biggest rather than one "rest" tile.
+  const big = large.length ? large : named.slice(0, 3);
+  const rest = total - big.reduce((sum, slice) => sum + slice.value, 0);
+  const tiles = [
+    ...big.map(({ id, label, value }) => ({ id, name: label, value })),
+    ...(rest / total >= 0.005 ? [{ id: 'rest', name: t('now.mix.rest'), value: rest }] : []),
+  ].sort((a, b) => b.value - a.value);
+  const rects = treemapRects(
+    tiles.map((tile) => Math.max(tile.value, total * MIN_AREA)),
+    1.5,
+  );
+
   return (
     <View className="gap-2">
-      {slices.map((slice) => {
-        const name = slice.id === 'rest' ? t('now.mix.rest') : slice.label;
-        const kwh = formatNumber(slice.value, locale, {
-          maximumFractionDigits: slice.value < 0.1 ? 2 : 1,
-        });
-        const device = devices.find((d) => d.id === slice.id);
-        return (
-          <Pressable
-            key={slice.id}
-            disabled={!device}
-            accessibilityRole={device ? 'button' : undefined}
-            accessibilityLabel={`${name}, ${t('plan.kwh', { kwh })}`}
-            onPress={() => router.push({ pathname: '/devices/[id]', params: { id: slice.id } })}
-            className="min-h-12 flex-row items-center gap-2"
-          >
-            <DeviceIcon type={slice.type} on={device?.on ?? false} />
-            {/* The share fill stays off the icon tile, so the two colours never mix. */}
-            <View className="bg-card h-12 flex-1 flex-row items-center gap-3 overflow-hidden rounded-2xl px-3">
-              <View
-                className="bg-primary/20 absolute inset-y-0 left-0"
-                style={{ width: `${(slice.value / slices[0]!.value) * 100}%` }}
-              />
-              <Text size="md" numberOfLines={1} className="text-foreground flex-1">
-                {name}
-              </Text>
-              <Text size="md" bold className="text-foreground tabular-nums">
-                {t('plan.kwh', { kwh })}
-              </Text>
+      <View className="-m-1 h-64">
+        {tiles.map(({ id, name, value }, i) => {
+          const kwh = formatNumber(value, locale, {
+            maximumFractionDigits: value < 0.1 ? 2 : 1,
+          });
+          const share = formatNumber(value / total, locale, {
+            style: 'percent',
+            maximumFractionDigits: 0,
+          });
+          const { x, y, width, height } = rects[i]!;
+          // A short tile drops the energy line and tightens up.
+          const tall = height >= 40;
+          const tone = TONES[Math.min(i, TONES.length - 1)]!;
+          const opens = id !== 'rest';
+          return (
+            <View
+              key={id}
+              className="absolute p-1"
+              style={{ left: `${x}%`, top: `${y}%`, width: `${width}%`, height: `${height}%` }}
+            >
+              <Pressable
+                accessibilityRole={opens ? 'button' : 'text'}
+                accessibilityLabel={`${name}, ${share}, ${t('plan.kwh', { kwh })}`}
+                onPress={
+                  opens
+                    ? () => router.push({ pathname: '/devices/[id]', params: { id } })
+                    : undefined
+                }
+                className={`flex-1 justify-end overflow-hidden rounded-2xl px-3 ${tall ? 'py-3' : 'py-1'} ${tone.box}`}
+              >
+                <Text
+                  size={tall ? '2xl' : 'md'}
+                  bold
+                  numberOfLines={1}
+                  className={`tabular-nums ${tone.text}`}
+                >
+                  {share}
+                </Text>
+                <Text size={tall ? 'sm' : 'xs'} numberOfLines={1} className={tone.text}>
+                  {name}
+                </Text>
+                {tall ? (
+                  <Text size="xs" numberOfLines={1} className={`tabular-nums ${tone.text}`}>
+                    {t('plan.kwh', { kwh })}
+                  </Text>
+                ) : null}
+              </Pressable>
             </View>
-          </Pressable>
-        );
-      })}
+          );
+        })}
+      </View>
       {/* Only the stand-in period needs naming: otherwise these are today's, like the headline. */}
       {week ? (
         <Text size="sm" className="text-muted-foreground px-2">

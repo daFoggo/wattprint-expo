@@ -125,7 +125,7 @@ test('renders forecast projected dashed line, warning reference line with outsid
 
   expect(screen.getByTestId('cartesian-chart').props.domain).toEqual({ x: [0, 3], y: [0, 500] });
   expect(screen.getByText('bậc 6')).toBeOnTheScreen();
-  expect(screen.getByText('bậc 6').props.className).toContain('text-warning');
+  expect(screen.getByText('bậc 6').props.className).toContain('text-warning-strong');
   // 3 lines: reference (warning dashed), actual (primary solid), projected (primary dashed)
   const lines = screen.getAllByTestId('victory-line');
   expect(lines).toHaveLength(3);

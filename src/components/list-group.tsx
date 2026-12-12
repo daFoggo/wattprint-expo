@@ -12,7 +12,7 @@ const listGroupStyle = tva({
 });
 
 const listRowStyle = tva({
-  base: 'flex-row items-center gap-3 px-4 py-2',
+  base: 'flex-row items-center gap-3 rounded-2xl px-4 py-2',
   variants: {
     size: {
       default: 'min-h-14',
@@ -160,7 +160,7 @@ export function ListRow({
         ) : null}
       </View>
       {typeof value === 'string' || typeof value === 'number' ? (
-        <Text size="md" className="text-foreground text-right font-mono font-medium">
+        <Text size="md" className="text-foreground text-right font-medium tabular-nums">
           {value}
         </Text>
       ) : value !== undefined && value !== null ? (

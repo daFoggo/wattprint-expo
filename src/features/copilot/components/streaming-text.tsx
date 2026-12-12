@@ -4,7 +4,7 @@ import { Text as NativeText, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 
 import { Text } from '@/components/ui/text';
-import { type AnswerSegment, toParagraphs } from '@/features/copilot/text';
+import { type AnswerSegment, superscript, toParagraphs } from '@/features/copilot/text';
 
 const AnimatedText = Animated.createAnimatedComponent(NativeText);
 const appear = FadeIn.duration(340).reduceMotion(ReduceMotion.System);
@@ -39,11 +39,10 @@ const Paragraph = memo(
           ) : (
             <Text
               key={i}
-              className="bg-muted font-mono text-xs text-primary-strong"
+              className="font-semibold text-primary-strong"
               accessibilityLabel={t('wappi.source.citation', { count: segment.label })}
             >
-              {' '}
-              {segment.label}{' '}
+              {superscript(segment.label)}
             </Text>
           ),
         )}

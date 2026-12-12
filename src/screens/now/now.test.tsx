@@ -286,14 +286,14 @@ const weekly = devices.map((device, i) => ({ ...device, todayKwh: 0, weekKwh: 8 
 test('falls back to the week and keeps the five biggest devices plus the rest', async () => {
   await mount({ share: weekly });
   expect(screen.getByText('Last 7 days')).toBeTruthy();
-  expect(screen.getByRole('button', { name: `${devices[0].name}, 8 kWh` })).toBeTruthy();
-  expect(screen.getByLabelText('Everything else, 6 kWh')).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Everything else, 6 kWh' })).toBeNull();
+  expect(screen.getByRole('button', { name: `${devices[0].name}, 22%, 8 kWh` })).toBeTruthy();
+  expect(screen.getByLabelText('Everything else, 17%, 6 kWh')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Everything else, 17%, 6 kWh' })).toBeNull();
 });
 
 test('a device row opens the device', async () => {
   await mount({ share: weekly });
-  await fireEvent.press(screen.getByRole('button', { name: `${devices[0].name}, 8 kWh` }));
+  await fireEvent.press(screen.getByRole('button', { name: `${devices[0].name}, 22%, 8 kWh` }));
   expect(router.push).toHaveBeenCalledWith({
     pathname: '/devices/[id]',
     params: { id: devices[0].id },

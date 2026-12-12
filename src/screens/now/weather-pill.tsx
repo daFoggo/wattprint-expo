@@ -67,7 +67,7 @@ export function WeatherPill({ weather }: { weather: Weather }) {
         <View className="bg-card h-9 flex-row items-center gap-2 overflow-hidden rounded-full pr-3 pl-3">
           <View className={`absolute inset-0 ${mood.tint}`} />
           <StyledSymbol name={{ android: mood.symbol }} size={20} tintColorClassName={mood.ink} />
-          <Text size="sm" className="text-foreground font-mono font-semibold tabular-nums">
+          <Text size="sm" className="text-foreground font-semibold tabular-nums">
             {`${temp(weather.temperature)}°C`}
           </Text>
         </View>

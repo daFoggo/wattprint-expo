@@ -355,7 +355,7 @@ function MoneyContent() {
                     <Text
                       size="xs"
                       className={`font-semibold tabular-nums ${
-                        latestPastChange > 0 ? 'text-warning' : 'text-primary-strong'
+                        latestPastChange > 0 ? 'text-warning-strong' : 'text-primary-strong'
                       }`}
                     >
                       {formatSignedPercent(latestPastChange, locale)}

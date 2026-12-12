@@ -32,7 +32,7 @@ Năm dải màu, bước 100 → 900. Mỗi bước giữ một việc ở cả 
 - **Emerald đậm** {colors.light.primary-700} (`primary-strong`) dùng cho chữ thương hiệu và nút Primary. Đây là màu duy nhất của nút chính.
 - **Xám ánh xanh** (`neutral`) làm mọi thứ còn lại: nền trang {colors.light.neutral-200}, card trắng {colors.light.neutral-100}, chữ {colors.light.neutral-900}.
 - **Xanh lưới** {colors.light.blue-500} chỉ điện lấy từ lưới. Tile thiết bị dùng màu trung tính, thiết bị đang chạy tô đặc `primary-strong`. Số chính của mỗi màn (`number-xl`) dùng `primary-strong`.
-- **Hổ phách** {colors.light.amber-700} chỉ dùng cho cảnh báo sắp sang bậc giá cao.
+- **Cam** chỉ dùng cho cảnh báo: {colors.light.orange-600} cho nền và cột, {colors.light.orange-700} cho chữ.
 - **Đỏ** {colors.light.red-500} chỉ dùng cho lỗi và hành động xoá. Trong danh sách mà dòng nào cũng xoá được thì icon xoá và nút "xoá tất cả" để màu trung tính; đỏ chỉ ở nút xác nhận trong hộp thoại hỏi lại, để màn không ngập đỏ.
 
 Component chỉ đọc role (`card`, `primary-strong`, `muted-foreground`), không bao giờ đọc thẳng một bước palette. Role của theme tối có cùng tên dưới `colors.dark`.
@@ -68,15 +68,15 @@ colors:
     blue-700: "#4E6B98"
     blue-800: "#344764"
     blue-900: "#1A222F"
-    amber-100: "#FFFDFB"
-    amber-200: "#FFFAF4"
-    amber-300: "#FFF5E7"
-    amber-400: "#FFE1BA"
-    amber-500: "#E8A020"
-    amber-600: "#CA890D"
-    amber-700: "#965800"
-    amber-800: "#633B06"
-    amber-900: "#2F1D0C"
+    orange-100: "#FFF7ED"
+    orange-200: "#FFEDD5"
+    orange-300: "#FED7AA"
+    orange-400: "#FDBA74"
+    orange-500: "#FB923C"
+    orange-600: "#EA580C"
+    orange-700: "#B93A05"
+    orange-800: "#7C2D12"
+    orange-900: "#431407"
     red-100: "#FFFBFA"
     red-200: "#FFF5F3"
     red-300: "#FFE8E4"
@@ -112,7 +112,8 @@ colors:
     primary-foreground: "{colors.light.on-primary}"
     destructive: "{colors.light.red-500}"
     destructive-foreground: "{colors.light.white}"
-    warning: "{colors.light.amber-700}"
+    warning: "{colors.light.orange-600}"
+    warning-strong: "{colors.light.orange-700}"
     grid: "{colors.light.blue-500}"
     chart-1: "{colors.light.primary-700}"
     chart-2: "{colors.light.primary-500}"
@@ -146,15 +147,15 @@ colors:
     blue-700: "#8BAAE0"
     blue-800: "#B6CBF0"
     blue-900: "#E1ECFF"
-    amber-100: "#20190E"
-    amber-200: "#291F12"
-    amber-300: "#392C19"
-    amber-400: "#664C27"
-    amber-500: "#E2A030"
-    amber-600: "#E8A841"
-    amber-700: "#F6C468"
-    amber-800: "#FBDBA2"
-    amber-900: "#FFF2DC"
+    orange-100: "#21120A"
+    orange-200: "#2B170B"
+    orange-300: "#3D200E"
+    orange-400: "#6B3411"
+    orange-500: "#EA7A2A"
+    orange-600: "#FB923C"
+    orange-700: "#FB923C"
+    orange-800: "#FDC79A"
+    orange-900: "#FFF0E2"
     red-100: "#160C0B"
     red-200: "#1D100F"
     red-300: "#2B1817"
@@ -190,7 +191,8 @@ colors:
     primary-foreground: "{colors.dark.on-primary}"
     destructive: "{colors.dark.red-700}"
     destructive-foreground: "{colors.dark.white}"
-    warning: "{colors.dark.amber-700}"
+    warning: "{colors.dark.orange-600}"
+    warning-strong: "{colors.dark.orange-700}"
     grid: "{colors.dark.blue-700}"
     chart-1: "{colors.dark.primary-700}"
     chart-2: "{colors.dark.primary-500}"
@@ -200,97 +202,98 @@ colors:
 
 ## Typography
 
-Ba họ chữ, mỗi họ một việc. Cả ba đều có đủ dấu tiếng Việt.
+Một họ chữ cho toàn app: Allo, đủ dấu tiếng Việt.
 
-- **Geist** cho mọi chữ của giao diện. Tiêu đề Bold, siết khoảng cách chữ -0.025em; thân bài Regular 16/24.
-- **Geist Mono** cho mọi con số: tiền, kWh, %, giờ, giá trị trên chart và trong dòng danh sách. Chữ số cùng bề rộng nên cột số thẳng hàng và số đang chạy không nhảy. Đơn vị đứng sau số (kWh, đ, %) vẫn để Geist, nhỏ hơn và màu phụ.
-- **Geist Serif** chỉ cho lời chào của Wappi, mỗi màn tối đa một dòng. Ở nơi khác thì không dùng.
+- **Allo** cho mọi chữ và số của giao diện (opsz 14, roundness 50, đóng gói 400–700). Số cần thẳng cột dùng `tabular-nums`. Tiêu đề Bold, siết khoảng cách chữ -0.025em; thân bài Regular 16/24. Chữ nhỏ cần nhấn dùng 600; 700 chỉ cho tiêu đề và số lớn (`src/skin/text.ts` tự hạ `bold` cỡ ≤16 xuống 600).
+- Chiều cao dòng của cỡ 24 trở lên ít nhất 1,35 lần cỡ chữ: tiếng Việt chồng dấu trên và dưới, thấp hơn là Android cắt mất (`src/global.css`).
+- Không dùng font mono: cùng một loại số thì cùng một kiểu chữ ở mọi nơi.
+- Không dùng font serif. Lời chào của Wappi là Allo Bold cỡ 30.
 
 Thang cỡ là các bước Tailwind v4 mà app đang dùng: 12, 14, 16, 18, 24, 30, 36. Chỉ có một breakpoint là điện thoại 360–430 dp.
 
 ```yaml
 typography:
   heading-1:
-    fontFamily: Geist
+    fontFamily: Allo
     fontSize: 36px
     fontWeight: 700
-    lineHeight: 40px
+    lineHeight: 50px
     letterSpacing: -0.025em
   heading-2:
-    fontFamily: Geist
+    fontFamily: Allo
     fontSize: 30px
     fontWeight: 700
-    lineHeight: 36px
+    lineHeight: 42px
     letterSpacing: -0.025em
   heading-3:
-    fontFamily: Geist
+    fontFamily: Allo
     fontSize: 24px
     fontWeight: 700
-    lineHeight: 32px
+    lineHeight: 34px
     letterSpacing: -0.025em
   subtitle-1:
-    fontFamily: Geist
+    fontFamily: Allo
     fontSize: 18px
     fontWeight: 600
     lineHeight: 28px
   subtitle-2:
-    fontFamily: Geist
+    fontFamily: Allo
     fontSize: 16px
     fontWeight: 600
     lineHeight: 24px
   body-1:
-    fontFamily: Geist
+    fontFamily: Allo
     fontSize: 16px
     fontWeight: 400
     lineHeight: 24px
   body-2:
-    fontFamily: Geist
+    fontFamily: Allo
     fontSize: 14px
     fontWeight: 400
     lineHeight: 20px
   body-2-strong:
-    fontFamily: Geist
+    fontFamily: Allo
     fontSize: 14px
     fontWeight: 600
     lineHeight: 20px
   overline:
-    fontFamily: Geist
+    fontFamily: Allo
     fontSize: 12px
     fontWeight: 700
     lineHeight: 16px
     letterSpacing: 0.05em
   caption:
-    fontFamily: Geist
+    fontFamily: Allo
     fontSize: 12px
     fontWeight: 500
     lineHeight: 16px
   greeting:
-    fontFamily: Geist Serif
-    fontSize: 32px
-    fontWeight: 400
-    lineHeight: 40px
+    fontFamily: Allo
+    fontSize: 30px
+    fontWeight: 700
+    lineHeight: 42px
   number-xl:
-    fontFamily: Geist Mono
+    fontFamily: Allo
     fontSize: 36px
     fontWeight: 600
-    lineHeight: 40px
+    lineHeight: 50px
     letterSpacing: -0.02em
     fontFeature: '"tnum" 1'
   number-l:
-    fontFamily: Geist Mono
+    fontFamily: Allo
     fontSize: 24px
     fontWeight: 600
-    lineHeight: 32px
+    lineHeight: 34px
     letterSpacing: -0.02em
     fontFeature: '"tnum" 1'
   number-m:
-    fontFamily: Geist Mono
+    fontFamily: Allo
     fontSize: 16px
     fontWeight: 500
     lineHeight: 24px
     fontFeature: '"tnum" 1'
   number-s:
-    fontFamily: Geist Mono
+    fontFamily: Allo
     fontSize: 12px
     fontWeight: 500
     lineHeight: 16px
@@ -393,8 +396,8 @@ Mọi component được vẽ với đủ trạng thái (Default, Pressed, Focus
 - **Lists** → `@gallery.html#lists`: `list-row`, `list-row-tall`, `device-tile`. Danh sách thay cho bảng trên mobile.
 - **Sheets & dialogs** → `@gallery.html#sheets`: `sheet`, `dialog`, `tooltip`. Sheet cho lựa chọn ngắn, dialog chỉ để hỏi lại việc không hoàn tác được.
 - **Banners & messaging** → `@gallery.html#banners`: `banner-info`, `banner-success`, `banner-warning`, `banner-error`, `snackbar`, `bubble-user`, `bubble-wappi`, `wappi-greeting`.
-- **Charts** → `@gallery.html#charts`: `chart-bar`, `chart-bar-selected`, `chart-over-target`, `chart-callout`, `chart-forecast`, `chart-axis`. Cột pill xám nhạt, cột đang chọn primary kèm nhãn số đảo màu, cột vượt mục tiêu amber, mục tiêu là nét đứt. Đường thực tế liền, có vùng gradient bên dưới và chấm halo ở "hôm nay"; dự kiến nét đứt 5/5, quạt tint 14% là khoảng sai số, xám là kỳ trước. Lưới chấm, trục Geist Mono 11. Vẽ cột bằng `barChart()` trong `charts.js`. Con số lớn luôn đứng trên chart.
-- **Đang dùng** → số lớn trên đầu ("Hôm nay đã dùng" + `number-xl`), danh sách thiết bị, card kế hoạch, một lối vào cảnh báo (không có nút sang Thống kê: đã có tab), rồi "24 giờ qua". Danh sách thiết bị: mỗi dòng gồm tile icon đứng riêng và một thanh bo góc; nền `primary/20` dài theo kWh so với thiết bị lớn nhất, trong thanh có tên và số "kWh". Không card bao ngoài, không biểu đồ tròn hay bong bóng, không dòng chú thích; chỉ khi hôm nay chưa có số mới ghi "7 ngày qua" (`src/screens/now/device-mix.tsx`).
+- **Charts** → `@gallery.html#charts`: `chart-bar`, `chart-bar-selected`, `chart-over-target`, `chart-callout`, `chart-forecast`, `chart-axis`. Cột pill xám nhạt, cột đang chọn primary kèm nhãn số đảo màu, cột vượt mục tiêu amber, mục tiêu là nét đứt. Đường thực tế liền, có vùng gradient bên dưới và chấm halo ở "hôm nay"; dự kiến nét đứt 5/5, quạt tint 14% là khoảng sai số, xám là kỳ trước. Lưới chấm, trục Allo 11. Vẽ cột bằng `barChart()` trong `charts.js`. Con số lớn luôn đứng trên chart.
+- **Đang dùng** → số lớn trên đầu ("Hôm nay đã dùng" + `number-xl`), khối thiết bị, card kế hoạch, một lối vào cảnh báo (không có nút sang Thống kê: đã có tab), rồi "24 giờ qua". Khối thiết bị là các ô vuông chữ nhật to đúng theo phần chiếm (treemap bằng `View` định vị theo %, `src/lib/share-geometry.ts`): ô ghi phần trăm, tên, kWh; thiết bị dưới 6% gộp vào "Còn lại", mỗi lát cắt ít nhất một phần tư để ô luôn đọc được; ô nhỏ nhất vẫn được dàn ít nhất 10% diện tích để còn đọc được tên (số ghi là số thật), ô thấp bỏ dòng kWh; độ đậm xanh giảm theo thứ hạng; không icon, không dòng chú thích; chỉ khi hôm nay chưa có số mới ghi "7 ngày qua" (`src/screens/now/device-mix.tsx`).
 - **Wappi** động ở mọi nơi trừ tab bar: cùng file nhân vật và engine với web, `live` thì cử động liên tục, còn lại đứng yên sau 3 giây; giảm chuyển động thì một mặt tĩnh.
 - **Devices** → `@gallery.html#devices`: khung Pixel 9 (màn 376 × 844, CSS riêng `.device.pixel9`) và iPhone 14 Pro (390 × 830) từ devices.css (MIT, `vendor/devices-css`). Màn hoàn chỉnh dựng trong khung này, Pixel trước. Trong khung: status bar, header, nội dung, tab bar chừa 24 px cho thanh cử chỉ.
 
@@ -553,7 +556,7 @@ components:
     textColor: "{colors.light.primary-strong}"
     rounded: "{rounded.l}"
   banner-warning:
-    textColor: "{colors.light.warning}"
+    textColor: "{colors.light.warning-strong}"
     rounded: "{rounded.l}"
   banner-error:
     backgroundColor: "{colors.light.destructive}"
@@ -600,9 +603,9 @@ components:
 ## Do's and Don'ts
 
 - **Do** đặt một con số lớn (`number-xl`) lên đầu màn, rồi mới tới chart.
-- **Do** viết mọi con số bằng Geist Mono, kể cả số trong câu ngắn như "còn 64 kWh".
+- **Do** dùng Allo cho mọi số; cột số thêm `tabular-nums`.
 - **Do** dùng nét đứt và dấu "~" cho mọi giá trị ước tính hoặc dự kiến.
-- **Don't** dùng Geist Serif ngoài lời chào của Wappi. Hiếm thì mới thành giọng riêng.
+- **Don't** thêm font thứ ba; serif đã bỏ.
 - **Don't** thêm viền hoặc bóng cho card. Nền xám đã tách card ra.
 - **Don't** tô chữ bằng `primary` {colors.light.primary-500}; chữ thương hiệu là `primary-strong`.
 - **Don't** đặt hai nút Primary trên một màn, hoặc nút xoá ở giữa các hành động khác.

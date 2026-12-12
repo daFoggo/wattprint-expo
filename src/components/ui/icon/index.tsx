@@ -180,19 +180,19 @@ AtSignIcon.displayName = 'AtSignIcon';
 
 export { AtSignIcon };
 
-const BellIcon = createIcon({
+const InboxIcon = createIcon({
   Root: Svg,
   viewBox: '0 0 24 24',
   path: (
     <>
       <Path
-        d="M18 8C18 6.4087 17.3679 4.88258 16.2426 3.75736C15.1174 2.63214 13.5913 2 12 2C10.4087 2 8.88258 2.63214 7.75736 3.75736C6.63214 4.88258 6 6.4087 6 8C6 15 3 17 3 17H21C21 17 18 15 18 8Z"
+        d="M22 12H16L14 15H10L8 12H2"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <Path
-        d="M13.73 21C13.5542 21.3031 13.3018 21.5547 12.9982 21.7295C12.6946 21.9044 12.3504 21.9965 12 21.9965C11.6496 21.9965 11.3054 21.9044 11.0018 21.7295C10.6982 21.5547 10.4458 21.3031 10.27 21"
+        d="M5.45 5.11L2 12V18C2 19.1046 2.89543 20 4 20H20C21.1046 20 22 19.1046 22 18V12L18.55 5.11C18.2121 4.43124 17.5187 4.00188 16.76 4H7.24C6.48127 4.00188 5.78786 4.43124 5.45 5.11Z"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -201,9 +201,9 @@ const BellIcon = createIcon({
   ),
 });
 
-BellIcon.displayName = 'BellIcon';
+InboxIcon.displayName = 'InboxIcon';
 
-export { BellIcon };
+export { InboxIcon };
 
 const CalendarDaysIcon = createIcon({
   Root: Svg,

@@ -464,7 +464,7 @@ export function WappiWorkspace({ home }: { home: Home }) {
     ) : messages.length === 0 ? (
       <View className="flex-1 items-center justify-center gap-2 px-4">
         <WappiAvatar state="playful" size={144} />
-        <Text accessibilityRole="header" className="text-center font-serif text-3xl">
+        <Text accessibilityRole="header" className="text-center text-3xl font-bold">
           {t('wappi.greeting')}
         </Text>
       </View>
@@ -512,21 +512,23 @@ export function WappiWorkspace({ home }: { home: Home }) {
           className="flex-row items-center justify-between gap-2 pb-2"
           style={{ paddingTop: top }}
         >
-          <RoundIconButton
-            accessibilityLabel={t('wappi.history.title')}
-            disabled={chat.isReplying || consent !== 'granted'}
-            onPress={() => {
-              actions.edit.reset();
-              actions.remove.reset();
-              show({ kind: 'history' });
-            }}
-          >
-            <Icon as={ClockIcon} size="lg" />
-          </RoundIconButton>
+          <View className="flex-1 items-start">
+            <RoundIconButton
+              accessibilityLabel={t('wappi.history.title')}
+              disabled={chat.isReplying || consent !== 'granted'}
+              onPress={() => {
+                actions.edit.reset();
+                actions.remove.reset();
+                show({ kind: 'history' });
+              }}
+            >
+              <Icon as={ClockIcon} size="lg" />
+            </RoundIconButton>
+          </View>
           <Heading size="lg" accessibilityRole="header">
             {t('tabs.wappi')}
           </Heading>
-          <View className="flex-row gap-2">
+          <View className="flex-1 flex-row justify-end gap-2">
             <RoundIconButton
               accessibilityLabel={t('wappi.voice.title')}
               onPress={() => {
@@ -782,11 +784,7 @@ function AnswerDetails({
           })
         : null}
       {failed ? <Banner tone="error">{t('wappi.errors.link')}</Banner> : null}
-      {kind === 'sql' ? (
-        <Text className="font-mono" selectable>
-          {reply?.sql}
-        </Text>
-      ) : null}
+      {kind === 'sql' ? <Text selectable>{reply?.sql}</Text> : null}
       {kind === 'sent' && reply?.sent ? (
         <>
           {reply.sent.parties.length ? (

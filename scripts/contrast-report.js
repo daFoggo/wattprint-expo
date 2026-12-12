@@ -49,7 +49,10 @@ const PAIRS = [
   ['primary-strong', 'card', 'text'],
   // Tinted success/warning Badge and Banner text over a Card surface.
   ['primary-strong', 'primary/15@card', 'text'],
-  ['warning', 'warning/15@card', 'text'],
+  ['warning-strong', 'warning/15@card', 'text'],
+  ['warning-strong', 'card', 'text'],
+  ['warning-strong', 'background', 'text'],
+  ['warning', 'card', 'ui'],
   ['secondary-foreground', 'secondary', 'text'],
   ['accent-foreground', 'accent', 'text'],
   // Solid destructive is never rendered in dark (the Button uses `dark:bg-destructive/60`), so only light is checked.

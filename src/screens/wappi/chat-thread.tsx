@@ -17,7 +17,7 @@ import { StreamingText } from '@/features/copilot/components/streaming-text';
 import type { LiveAnswer } from '@/features/copilot/live-answer';
 import { answerState } from '@/features/copilot/moods';
 import type { AssistantMessage, UserMessage } from '@/features/copilot/schemas';
-import { citedSegments, plainText } from '@/features/copilot/text';
+import { citedSegments, plainText, superscript } from '@/features/copilot/text';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 export type AnswerSheet = 'steps' | 'source' | 'sent' | 'sql' | 'feedback';
@@ -151,23 +151,27 @@ export const AnswerCard = memo(function AnswerCard({
             </Text>
           ) : null}
           {showTimer ? (
-            <Text className="font-mono text-xs text-muted-foreground">{duration}</Text>
+            <Text className="text-xs text-muted-foreground tabular-nums">{duration}</Text>
           ) : null}
         </View>
       ) : null}
       {phase === 'stopped' ? <Text size="sm">{t('wappi.stopped')}</Text> : null}
       {cited.length || reply?.sql ? (
         <View className="flex-row flex-wrap gap-2">
-          {cited.length ? (
+          {cited.map(({ n, title }) => (
             <Button
+              key={n}
               size="sm"
-              variant="ghost"
-              accessibilityLabel={t('wappi.source.title')}
+              variant="secondary"
+              className="max-w-full"
+              accessibilityLabel={`${t('wappi.source.title')}: ${title}`}
               onPress={openSources}
             >
-              <ButtonText>{cited.map(({ n, title }) => `${n} ${title}`).join(' · ')}</ButtonText>
+              <ButtonText numberOfLines={1} className="shrink">
+                {superscript(n)} {title}
+              </ButtonText>
             </Button>
-          ) : null}
+          ))}
           {reply?.sql ? (
             <Button size="sm" variant="outline" onPress={() => open('sql', message)}>
               <ButtonText>{t('wappi.sql')}</ButtonText>

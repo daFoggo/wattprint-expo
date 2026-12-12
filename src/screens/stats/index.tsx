@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
 import { useState, type ReactNode } from 'react';
+import { CalendarDaysIcon } from '@/components/ui/icon';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
@@ -415,6 +416,7 @@ function StatsContent() {
           onPress={() => router.push('/stats/rooms' as Href)}
         />
         <ListRow
+          icon={CalendarDaysIcon}
           title={t('stats.links.billForecast')}
           onPress={() => router.push('/money/forecast')}
         />

@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/avatar';
 import { RoundIconButton } from '@/components/round-icon-button';
 import { Heading } from '@/components/ui/heading';
-import { BellIcon, Icon } from '@/components/ui/icon';
+import { InboxIcon, Icon } from '@/components/ui/icon';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { isGuestEmail } from '@/features/auth/guest';
@@ -19,7 +19,7 @@ import { useAuthStore } from '@/stores/auth-store';
 
 import { useNotificationAccount } from './use-notification-account';
 
-export function BellButton() {
+export function InboxButton() {
   const { t } = useTranslation();
   const { id } = useNotificationAccount();
   const inbox = useQuery(inboxQuery(Boolean(id)));
@@ -32,10 +32,10 @@ export function BellButton() {
       onPress={() => router.push('/notifications')}
     >
       <View className="relative items-center justify-center">
-        <Icon as={BellIcon} size="lg" />
+        <Icon as={InboxIcon} size="lg" />
         {hasUnread ? (
           <View
-            testID="bell-unread-dot"
+            testID="inbox-unread-dot"
             className="bg-primary absolute -top-0.5 -right-0.5 size-2 rounded-full"
           />
         ) : null}
@@ -82,7 +82,7 @@ export function AppHeader({ title }: AppHeaderProps) {
           {home.data?.name ?? ''}
         </Text>
         <View className="flex-row items-center gap-2">
-          <BellButton />
+          <InboxButton />
           <SettingsAvatarButton />
         </View>
       </View>

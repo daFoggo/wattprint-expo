@@ -22,9 +22,9 @@
   --blue-400: 202 220 250; --blue-500: 101 142 208; --blue-600: 93 130 189;
   --blue-700: 78 107 152;  --blue-800: 52 71 100;   --blue-900: 26 34 47;
 
-  --amber-100: 255 253 251; --amber-200: 255 250 244; --amber-300: 255 245 231;
-  --amber-400: 255 225 186; --amber-500: 232 160 32;  --amber-600: 202 137 13;
-  --amber-700: 150 88 0;    --amber-800: 99 59 6;     --amber-900: 47 29 12;
+  --orange-100: 255 247 237; --orange-200: 255 237 213; --orange-300: 254 215 170;
+  --orange-400: 253 186 116; --orange-500: 251 146 60;  --orange-600: 234 88 12;
+  --orange-700: 185 58 5;    --orange-800: 124 45 18;     --orange-900: 67 20 7;
 
   --red-100: 255 251 250; --red-200: 255 245 243; --red-300: 255 232 228;
   --red-400: 255 190 180; --red-500: 200 40 30;   --red-600: 181 41 31;
@@ -46,9 +46,9 @@
   --blue-400: 48 56 70;    --blue-500: 103 124 160; --blue-600: 112 135 176;
   --blue-700: 139 170 224; --blue-800: 182 203 240; --blue-900: 225 236 255;
 
-  --amber-100: 32 25 14;    --amber-200: 41 31 18;    --amber-300: 57 44 25;
-  --amber-400: 102 76 39;   --amber-500: 226 160 48;  --amber-600: 232 168 65;
-  --amber-700: 246 196 104; --amber-800: 251 219 162; --amber-900: 255 242 220;
+  --orange-100: 33 18 10;    --orange-200: 43 23 11;    --orange-300: 61 32 14;
+  --orange-400: 107 52 17;   --orange-500: 234 122 42;  --orange-600: 251 146 60;
+  --orange-700: 251 146 60; --orange-800: 253 199 154; --orange-900: 255 240 226;
 
   --red-100: 22 12 11;    --red-200: 29 16 15;    --red-300: 43 24 23;
   --red-400: 79 45 41;    --red-500: 182 93 86;   --red-600: 199 100 92;
@@ -83,7 +83,8 @@
   --primary-foreground: var(--on-primary);
   --destructive: var(--red-500);
   --destructive-foreground: var(--white);
-  --warning: var(--amber-700);
+  --warning: var(--orange-600);         /* fills and bars */
+  --warning-strong: var(--orange-700);  /* warning text (4.5:1) */
   --grid: var(--blue-500);              /* power from the grid, device tiles */
   --chart-1: var(--primary-700);
   --chart-2: var(--primary-500);
@@ -100,20 +101,16 @@
 }
 
 /* ─── Typography ──────────────────────────────────────────────────
-   Three families, one breakpoint (phones 360-430 dp), 1 rem = 16 px. Sizes are Tailwind v4 steps.
-     Geist          every word of the UI
-     Geist Mono     every number: charts, stats, money, kWh, percent, time on an axis
-     Geist Serif    only Wappi's greeting, one line per screen
+   One family, one breakpoint (phones 360-430 dp), 1 rem = 16 px. Sizes are Tailwind v4 steps.
+     Allo           every word of the UI, figures included
    Spec and rationale: DESIGN.md. */
 :root {
-  --font-sans: "Geist", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
-  --font-serif: "Geist Serif", Georgia, serif;
+  --font-sans: "Allo", system-ui, sans-serif;
   --font-icon: "Material Symbols Outlined";
 
-  --heading-1: 700 36px/40px var(--font-sans);    /* text-4xl  onboarding, empty hero */
-  --heading-2: 700 30px/36px var(--font-sans);    /* text-3xl  screen title */
-  --heading-3: 700 24px/32px var(--font-sans);    /* text-2xl  card headline */
+  --heading-1: 700 36px/50px var(--font-sans);    /* text-4xl  onboarding, empty hero */
+  --heading-2: 700 30px/42px var(--font-sans);    /* text-3xl  screen title */
+  --heading-3: 700 24px/34px var(--font-sans);    /* text-2xl  card headline */
   --subtitle-1: 600 18px/28px var(--font-sans);   /* text-lg   card title, sheet title */
   --subtitle-2: 600 16px/24px var(--font-sans);   /* text-base row title, button */
   --body-1: 400 16px/24px var(--font-sans);       /* text-base body, input */
@@ -121,13 +118,13 @@
   --body-2-strong: 600 14px/20px var(--font-sans);/* text-sm   chip, tab label, value */
   --overline: 700 12px/16px var(--font-sans);     /* text-xs   eyebrow, uppercase, +0.05em */
   --caption: 500 12px/16px var(--font-sans);      /* text-xs   day labels, legend */
-  --greeting: 400 32px/40px var(--font-serif);    /* Wappi greeting, sentence case */
+  --greeting: 700 30px/42px var(--font-sans);    /* Wappi greeting, sentence case */
 
-  /* numbers: Geist Mono, units after the number stay in Geist */
-  --number-xl: 600 36px/40px var(--font-mono);    /* hero number */
-  --number-l: 600 24px/32px var(--font-mono);     /* stat card, big value in a card */
-  --number-m: 500 16px/24px var(--font-mono);     /* value at the end of a row */
-  --number-s: 500 12px/16px var(--font-mono);     /* chart axis, tooltip, legend value */
+  /* number columns: tabular figures */
+  --number-xl: 600 36px/50px var(--font-sans);    /* hero number */
+  --number-l: 600 24px/34px var(--font-sans);     /* stat card, big value in a card */
+  --number-m: 500 16px/24px var(--font-sans);     /* value at the end of a row */
+  --number-s: 500 12px/16px var(--font-sans);     /* chart axis, tooltip, legend value */
   --tracking-tight: -0.025em;                     /* headings 1-3 */
   --tracking-number: -0.02em;                     /* number xl and l */
   --tracking-overline: 0.05em;

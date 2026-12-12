@@ -39,7 +39,7 @@ const bannerTextStyle = tva({
     tone: {
       info: 'text-foreground',
       success: 'text-primary-strong',
-      warning: 'text-warning',
+      warning: 'text-warning-strong',
       error: 'text-destructive-foreground',
     },
   },
@@ -51,7 +51,7 @@ const bannerIconStyle = tva({
     tone: {
       info: 'text-foreground',
       success: 'text-primary-strong',
-      warning: 'text-warning',
+      warning: 'text-warning-strong',
       error: 'text-destructive-foreground',
     },
   },

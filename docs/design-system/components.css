@@ -110,7 +110,7 @@
 .banner .ms { font-size: var(--icon-s); }
 .banner.info { background: rgb(var(--muted)); color: rgb(var(--foreground)); }
 .banner.ok { background: rgb(var(--primary) / var(--alpha-tint)); color: rgb(var(--primary-strong)); }
-.banner.warn { background: rgb(var(--warning) / var(--alpha-tint)); color: rgb(var(--warning)); }
+.banner.warn { background: rgb(var(--warning) / var(--alpha-tint)); color: rgb(var(--warning-strong)); }
 .banner.err { background: rgb(var(--destructive)); color: rgb(var(--destructive-foreground)); }
 .snack { width: 360px; max-width: 100%; background: rgb(var(--foreground)); color: rgb(var(--background)); border-radius: var(--radius-m); padding: 14px 16px; display: flex; align-items: center; gap: 12px; font: var(--body-2); box-shadow: var(--shadow-1); }
 .snack p { flex: 1; }
@@ -142,13 +142,13 @@ svg.chart text { font: var(--caption); fill: rgb(var(--muted-foreground)); }
 .tiers-l span { flex: 1; text-align: center; }
 .tiers-l .now { color: rgb(var(--foreground)); font-weight: 600; }
 /* value callout: inverted pill, used over charts and tier columns */
-.vtag { background: rgb(var(--foreground)); color: rgb(var(--background)); border-radius: 999px; padding: 3px 9px; font: 600 12px/16px var(--font-mono); white-space: nowrap; }
+.vtag { background: rgb(var(--foreground)); color: rgb(var(--background)); border-radius: 999px; padding: 3px 9px; font: 600 12px/16px var(--font-sans); white-space: nowrap; }
 /* chart ink */
 svg.chart .gl { stroke: rgb(var(--foreground) / 0.12); stroke-dasharray: 1 4; stroke-linecap: round; }
-svg.chart text.ax { font: 500 11px/1 var(--font-mono); }
+svg.chart text.ax { font: 500 11px/1 var(--font-sans); }
 svg.chart text.on { fill: rgb(var(--foreground)); font-weight: 600; }
 svg.chart .co rect { fill: rgb(var(--foreground)); }
-svg.chart .co text { font: 600 12px/1 var(--font-mono); fill: rgb(var(--background)); }
+svg.chart .co text { font: 600 12px/1 var(--font-sans); fill: rgb(var(--background)); }
 
 /* Selection. One rule everywhere: chosen = primary tint fill + check, never a border. */
 .choice { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 8px; }
@@ -183,8 +183,8 @@ svg.chart .co text { font: 600 12px/1 var(--font-mono); fill: rgb(var(--backgrou
 .big { font: var(--heading-1); letter-spacing: var(--tracking-tight); }
 .pc { font: var(--body-2-strong); color: rgb(var(--muted-foreground)); }
 
-/* numbers: Geist Mono everywhere, unit after the number back in Geist */
-:is(.tnum, .big, .val, .tip, .num) { font-family: var(--font-mono); font-feature-settings: "tnum" 1; }
+/* number columns: tabular figures */
+:is(.tnum, .big, .val, .tip, .num) { font-family: var(--font-sans); font-feature-settings: "tnum" 1; }
 :is(.tnum, .big, .val, .num) .pc { font-family: var(--font-sans); font-weight: 600; }
 .big { font: var(--number-xl); letter-spacing: var(--tracking-number); }
 .h3.tnum { font: var(--number-l); letter-spacing: var(--tracking-number); }

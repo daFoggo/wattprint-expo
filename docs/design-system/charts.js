@@ -10,7 +10,7 @@ function callout(x, y, text, w) {
 }
 
 /* Pill bars. The selected bar is the only solid one and carries a callout.
-   target: dashed line (bars over it turn amber). grid: values drawn as dotted lines with labels on the right. */
+   target: dashed line (bars over it turn orange). grid: values drawn as dotted lines with labels on the right. */
 function barChart(svg, { values, labels, max, sel = values.length - 1, target, grid = [], unit = '', fmt = vn }) {
   const W = svg.viewBox.baseVal.width, H = svg.viewBox.baseVal.height;
   const top = 34, base = H - 22, right = grid.length ? 30 : 0, plot = W - right, step = plot / values.length;

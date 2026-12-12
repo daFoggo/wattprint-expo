@@ -169,7 +169,7 @@ export function DeviceForecastSheet({ device, periodEnd, onClose }: DeviceForeca
                         <Text
                           size="sm"
                           className={`text-right font-semibold tabular-nums ${
-                            factor.kwhDay >= 0 ? 'text-warning' : 'text-primary-strong'
+                            factor.kwhDay >= 0 ? 'text-warning-strong' : 'text-primary-strong'
                           }`}
                         >
                           {formatSignedCurrency(factor.amount, locale)}
