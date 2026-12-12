@@ -39,14 +39,6 @@ export function ForecastOverview({
           components={{ em: <HeadlineEm /> }}
         />
       </Headline>
-      {forecast.method === 'context' && forecast.amountP90 > forecast.amountP10 ? (
-        <Text size="sm" className="text-muted-foreground tabular-nums">
-          {t('money.rangeShort', {
-            low: formatMoneyShort(forecast.amountP10, locale),
-            high: formatMoneyShort(forecast.amountP90, locale),
-          })}
-        </Text>
-      ) : null}
       <View className="flex-row flex-wrap items-center gap-2">
         {vsLast !== null ? (
           Math.abs(vsLast) < 0.005 ? (

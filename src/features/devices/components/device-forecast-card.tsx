@@ -168,17 +168,17 @@ export function DeviceForecastCard({ forecast, periodEnd }: DeviceForecastCardPr
               <View className="relative h-24 w-full justify-end">
                 {band ? (
                   <>
+                    {/* Likely range: a pale capsule behind the bar, so only its ends show. */}
                     <View
-                      className="bg-primary-strong w-full rounded-lg"
-                      style={{ height: `${Math.max(4, band.mid)}%` }}
-                    />
-                    {/* Thin whisker for the likely range, centred on the column. */}
-                    <View
-                      className="bg-foreground absolute w-0.5 self-center rounded-full"
+                      className="bg-primary/30 absolute w-1.5 self-center rounded-full"
                       style={{
                         bottom: `${band.low}%`,
                         height: `${Math.max(0, band.high - band.low)}%`,
                       }}
+                    />
+                    <View
+                      className="bg-primary-strong w-6 self-center rounded-lg"
+                      style={{ height: `${Math.max(8, band.mid)}%` }}
                     />
                   </>
                 ) : null}
@@ -199,7 +199,7 @@ export function DeviceForecastCard({ forecast, periodEnd }: DeviceForecastCardPr
           </Text>
         </View>
         <View className="flex-row items-center gap-1.5">
-          <View className="bg-foreground h-3 w-0.5 rounded-full" />
+          <View className="bg-primary/30 h-3 w-2.5 rounded-full" />
           <Text size="xs" className="text-muted-foreground">
             {t('devices.forecast.keyRange')}
           </Text>

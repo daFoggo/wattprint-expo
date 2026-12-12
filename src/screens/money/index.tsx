@@ -22,7 +22,6 @@ import { TierLadder } from '@/features/billing/components/tier-ladder';
 import {
   cycleDay,
   cycleForecast,
-  dailyAverageCost,
   percentChange,
   remainingToNextTier,
 } from '@/features/billing/forecast';
@@ -121,8 +120,6 @@ function MoneyContent() {
     running.periodEnd,
     Date.parse(today + 'T00:00:00+07:00'),
   );
-  const snapshotDay = cycleDay(running.periodStart, running.periodEnd, bill.dataUpdatedAt).day;
-  const dailyAvg = dailyAverageCost(running, snapshotDay);
   const remaining = remainingToNextTier(running);
   const topTier = running.tiers[running.tiers.length - 1];
   const vnd = (amount: number) => formatCurrency(amount, locale, 'VND');
@@ -180,10 +177,9 @@ function MoneyContent() {
         href={forecastData ? '/money/forecast' : undefined}
       >
         <Text size="sm" className="text-muted-foreground tabular-nums">
-          {t('money.cycleProgress', { day: cycle.day, total: cycle.total })}
-        </Text>
-        <Text size="sm" className="text-muted-foreground tabular-nums">
-          {t('money.cycleDates', {
+          {t('money.cycleLine', {
+            day: cycle.day,
+            total: cycle.total,
             from: formatVnDayLabel(running.periodStart, locale),
             to: formatVnDayLabel(running.periodEnd, locale),
           })}
@@ -198,13 +194,7 @@ function MoneyContent() {
           <ProgressFilledTrack />
         </Progress>
         <Text size="sm" className="text-muted-foreground tabular-nums">
-          {t('money.usedAndDaily', {
-            kwh: usedLabel,
-            daily: formatCurrency(Math.round(dailyAvg), locale, 'VND'),
-          })}
-        </Text>
-        <Text size="sm" className="text-muted-foreground tabular-nums">
-          {t('money.todayBill', { kwh: kwh(running.todayKwh), money: vnd(running.todayAmount) })}
+          {t('money.usedToday', { kwh: usedLabel, money: vnd(running.todayAmount) })}
         </Text>
         <Divider />
         {forecastData === undefined && forecast.isError ? (
