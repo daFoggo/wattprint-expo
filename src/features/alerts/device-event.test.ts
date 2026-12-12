@@ -23,10 +23,22 @@ const event = {
 
 beforeEach(() => request.mockReset());
 
-it('keeps one existing active watch when turning an already enabled event on', async () => {
-  request.mockImplementationOnce(async (_path, opts) => opts.schema.parse([event]));
+it('replaces all active rules for the same device and event when enabling again', async () => {
+  const duplicateId = '01234567-89ab-4def-a123-456789abcdee';
+  request.mockImplementationOnce(async (_path, opts) =>
+    opts.schema.parse([event, { ...event, id: duplicateId }, { ...event, metric: 'device_off' }]),
+  );
+  request.mockResolvedValueOnce(undefined).mockResolvedValueOnce(undefined);
+  request.mockImplementationOnce(async (_path, opts) =>
+    opts.schema.parse({ ...event, value_now: null }),
+  );
   await setDeviceEvent({ deviceId: id, metric: 'device_on', enabled: true, label: 'Washer' });
-  expect(request).toHaveBeenCalledTimes(1);
+  expect(request.mock.calls.map(([path, opts]) => [path, opts.method])).toEqual([
+    ['/insights/watches', undefined],
+    [`/insights/watches/${id}`, 'DELETE'],
+    [`/insights/watches/${duplicateId}`, 'DELETE'],
+    ['/insights/watches', 'POST'],
+  ]);
 });
 
 it('cancels the matching watches when turning an event off', async () => {

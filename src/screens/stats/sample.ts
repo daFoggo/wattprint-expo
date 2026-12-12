@@ -1,12 +1,12 @@
 import type { PowerSeriesData } from '@/features/stats/api';
 import {
+  buildDailyTrend,
+  comparePeriods,
   dateStart,
   DAY,
   HOUR,
   type BaselineDay,
   type CycleComparison,
-  type DailyTrendData,
-  type PeriodPair,
 } from '@/features/stats/days';
 import type { PowerPoint, PowerRange } from '@/features/stats/expected';
 import type { RoomCategory } from '@/features/stats/rooms';
@@ -54,23 +54,13 @@ const DAILY_KWH_PATTERN = [
   7.9, 8.6, 9.2, 8.4, 10.1, 11.0, 9.5, 8.2, 8.9, 9.3, 8.7,
 ] as const;
 
-const sampleTrendDays = DAILY_KWH_PATTERN.map((value, index) => ({
-  date: dayOffset(index - (DAILY_KWH_PATTERN.length - 1)),
-  value,
-}));
+const sampleTrendDays = [...DAILY_KWH_PATTERN.slice(-7), ...DAILY_KWH_PATTERN, 0].map(
+  (value, index, days) => ({ date: dayOffset(index - days.length + 1), value }),
+);
 
-export const SAMPLE_USAGE_TREND: DailyTrendData = {
-  days: sampleTrendDays,
-  total: sampleTrendDays.reduce((sum, d) => sum + d.value, 0),
-  previousTotal: 288,
-};
+export const SAMPLE_USAGE_TREND = buildDailyTrend(sampleTrendDays)!;
 
-export const SAMPLE_USAGE_WEEKS: readonly PeriodPair[] = [
-  { first: dayOffset(-27), last: dayOffset(-21), current: 62.4, previous: 66.0 },
-  { first: dayOffset(-20), last: dayOffset(-14), current: 64.8, previous: 67.5 },
-  { first: dayOffset(-13), last: dayOffset(-7), current: 60.2, previous: 64.2 },
-  { first: dayOffset(-6), last: dayOffset(0), current: 63.1, previous: 66.8 },
-];
+export const SAMPLE_USAGE_WEEK = comparePeriods(sampleTrendDays.slice(0, -1), 1, 7)!;
 
 const CYCLE_CURRENT_DAILY = [
   8.5, 9.2, 8.1, 8.8, 9.6, 10.1, 8.4, 8.9, 9.3, 8.6, 9.4, 8.2, 9.0, 9.5, 8.7,

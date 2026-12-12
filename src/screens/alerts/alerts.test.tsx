@@ -3,9 +3,12 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { router } from 'expo-router';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { DeviceAnomalyAlerts } from '@/features/alerts/components/device-anomaly-alerts';
 import { alertsKeys } from '@/features/alerts/queries';
 import { toWatch, watchReadSchema, type Alert } from '@/features/alerts/schemas';
 import { billingKeys } from '@/features/billing/queries';
+import { devicesKeys } from '@/features/devices/queries';
+import { overviewQuery } from '@/features/energy/queries';
 import { devices } from '@/features/devices/fixtures';
 import { dailyHome, home, viewerHome } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
@@ -41,7 +44,7 @@ async function openAlerts(home: Home, total = 1) {
     defaultOptions: { queries: { staleTime: Infinity, retry: false, gcTime: Infinity } },
   });
   client.setQueryData(householdKeys.home, home);
-  client.setQueryData(alertsKeys.inbox(home.id), {
+  client.setQueryData(alertsKeys.list(home.id, home.detail === 'daily'), {
     pageParams: [0],
     pages: [{ alerts: [alert], rowCount: 1, total }],
   });
@@ -70,6 +73,8 @@ it('lets a demo guest open an alert device without issuing a write', async () =>
   expect(screen.queryByRole('button', { name: 'Add alert' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Useful' })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: /Washer used more/ }));
+  expect(router.push).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'View device' }));
   expect(router.push).toHaveBeenCalledWith({ pathname: '/devices/[id]', params: { id: 'washer' } });
   expect(apiClient.request).not.toHaveBeenCalled();
 });
@@ -101,14 +106,16 @@ const watchRow = {
   ends_at: '2027-12-10T18:00:00+00:00',
 };
 
-async function openSheet(sheet: React.ReactElement) {
+async function openSheet(sheet: React.ReactElement, seed?: (client: QueryClient) => void) {
   await i18n.changeLanguage('en');
   const client = new QueryClient({
     defaultOptions: {
-      queries: { retry: false, gcTime: Infinity },
+      queries: { retry: false, gcTime: Infinity, staleTime: Infinity },
       mutations: { gcTime: Infinity },
     },
   });
+  client.setQueryData(billingKeys.current, null);
+  seed?.(client);
   await render(
     <QueryClientProvider client={client}>
       <GluestackUIProvider>{sheet}</GluestackUIProvider>
@@ -116,11 +123,78 @@ async function openSheet(sheet: React.ReactElement) {
   );
 }
 
+it('keeps daily device watches available to daily members and omits the default expiry', async () => {
+  request.mockImplementationOnce(async (_path, options) =>
+    options.schema.parse({ ...watchRow, metric: 'device_kwh_today', value_now: null }),
+  );
+  const close = jest.fn();
+  await openSheet(
+    <AddWatchSheet home={dailyHome} initialDevice={device} onClose={close} />,
+    (client) => {
+      client.setQueryData(billingKeys.current, { amountTotal: 300_000, kwh: 100 });
+      client.setQueryData(devicesKeys.detail(device.id), {
+        days: [
+          { kwh: 2, longestMin: 15, peakW: 500 },
+          { kwh: 4, longestMin: 20, peakW: 800 },
+          { kwh: 0.5, longestMin: 10, peakW: 500 },
+        ],
+      });
+    },
+  );
+  expect(screen.queryByText('A device draws too much power')).toBeNull();
+  expect(screen.queryByText('A device turns on')).toBeNull();
+  await fireEvent.press(screen.getByText('A device’s daily usage goes over'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Save alert' }));
+  await waitFor(() => expect(close).toHaveBeenCalled());
+  expect(request.mock.calls[0]?.[1].body).toEqual({
+    metric: 'device_kwh_today',
+    device_id: device.id,
+    op: 'gt',
+    label: `${device.name} daily usage`,
+    threshold: 2,
+    repeat: true,
+  });
+});
+
+it('suggests live watts when the week has only one averaged reading', async () => {
+  await openSheet(<AddWatchSheet home={home} onClose={jest.fn()} />, (client) => {
+    client.setQueryData(statsKeys.daily(false), { days: [] });
+    client.setQueryData(statsKeys.power(home.id, 'week'), { points: [{ watts: 300 }] });
+    client.setQueryData(overviewQuery(home.id).queryKey, { watts: 900, todayKwh: null });
+    client.setQueryData(billingKeys.past, []);
+    client.setQueryData(devicesKeys.list, []);
+  });
+  await fireEvent.press(screen.getByText('Whole-home power goes over'));
+  expect(screen.getByText('900 W')).toBeOnTheScreen();
+});
+
+it('shows all device anomalies and only marks one seen from its explicit action', async () => {
+  request.mockResolvedValueOnce(undefined);
+  await openSheet(
+    <DeviceAnomalyAlerts
+      alerts={[alert, { ...alert, id: 'cleared', status: 'resolved' }]}
+      homeId={home.id}
+      daily={false}
+      canWrite
+    />,
+  );
+  expect(screen.getAllByText('Washer used more than usual today')).toHaveLength(2);
+  expect(screen.getByText('Cleared')).toBeOnTheScreen();
+  expect(request).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Mark as seen' }));
+  expect(request).toHaveBeenCalledWith(
+    '/insights/alerts/alert',
+    expect.objectContaining({ method: 'PATCH' }),
+  );
+});
+
 it.each(['on', 'off'])(
-  'uses the existing enabled device event from the add sheet (%s)',
+  'replaces the existing enabled device event from the add sheet (%s)',
   async (event) => {
     const row = { ...watchRow, metric: `device_${event}` };
-    request.mockImplementation(async (_path, options) => {
+    request.mockImplementation(async (path, options) => {
+      if (path.includes('/energy/devices/')) throw new ApiError(404, undefined, undefined);
+      if (options.method === 'DELETE') return undefined;
       if (options.method === 'POST') return options.schema.parse({ ...row, value_now: null });
       return options.schema.parse([row]);
     });
@@ -130,8 +204,14 @@ it.each(['on', 'off'])(
     await fireEvent.press(screen.getByRole('button', { name: 'Save alert' }));
     await waitFor(() => expect(close).toHaveBeenCalled());
     expect(usePushPromptStore.getState().pending).toBe(true);
-    expect(request.mock.calls.map(([path, options]) => [path, options.method])).toEqual([
+    expect(
+      request.mock.calls
+        .filter(([path]) => path.startsWith('/insights/watches'))
+        .map(([path, options]) => [path, options.method]),
+    ).toEqual([
       ['/insights/watches', undefined],
+      [`/insights/watches/${device.id}`, 'DELETE'],
+      ['/insights/watches', 'POST'],
     ]);
   },
 );
@@ -191,4 +271,51 @@ it('only offers bill templates for an owner with daily access', async () => {
   expect(screen.queryByText('A device turns on')).toBeNull();
   expect(screen.queryByText('Whole-home power goes over')).toBeNull();
   expect(apiClient.request).not.toHaveBeenCalled();
+});
+
+it('shows the linked watch action once watches load for an expanded watch alert', async () => {
+  request.mockImplementationOnce(async (_path, options) =>
+    options.schema.parse([{ ...watchRow, label: 'Daily cap', metric: 'today_kwh', unit: 'kwh' }]),
+  );
+  await i18n.changeLanguage('en');
+  const client = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity, retry: false, gcTime: Infinity } },
+  });
+  client.setQueryData(householdKeys.home, home);
+  client.setQueryData(alertsKeys.list(home.id, false), {
+    pageParams: [0],
+    pages: [
+      {
+        alerts: [
+          {
+            ...alert,
+            id: 'hit-1',
+            kind: 'watch_hit',
+            device: null,
+            payload: {
+              label: 'Daily cap',
+              op: 'gt',
+              unit: 'kwh',
+              threshold: 4,
+              value: 5,
+              repeat: true,
+              watch_id: watchRow.id,
+            },
+          },
+        ],
+        rowCount: 1,
+        total: 1,
+      },
+    ],
+  });
+  client.setQueryData(billingKeys.current, null);
+  await render(
+    <QueryClientProvider client={client}>
+      <GluestackUIProvider>
+        <AlertsScreen />
+      </GluestackUIProvider>
+    </QueryClientProvider>,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: /Daily cap/ }));
+  expect(await screen.findByRole('button', { name: 'View watch' })).toBeOnTheScreen();
 });

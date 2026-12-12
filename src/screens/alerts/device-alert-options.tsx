@@ -49,39 +49,46 @@ export function DeviceAlertOptions({
         />
         <View className="w-full px-4 pb-6">
           <ListGroup>
-            {events.map((metric) => (
-              <SwitchRow
-                key={metric}
-                title={t(metric === 'device_on' ? 'alerts.device.on' : 'alerts.device.off')}
-                value={Boolean(
-                  watches?.some(
-                    (watch) =>
-                      watch.metric === metric &&
-                      watch.deviceId === device.id &&
-                      watch.status === 'active',
-                  ),
-                )}
-                disabled={!watches || toggle.isPending}
-                onValueChange={(enabled) =>
-                  toggle.mutate(
-                    {
-                      metric,
-                      deviceId: device.id,
-                      enabled,
-                      label: t(`alerts.add.templates.${metric}.label`, { device: device.name }),
-                    },
-                    {
-                      onError: (error) =>
-                        showSnackbar(
-                          enabled
-                            ? saveError(error, metric, t, i18n.resolvedLanguage ?? i18n.language)
-                            : cancelError(error, t),
-                        ),
-                    },
-                  )
-                }
-              />
-            ))}
+            {home.detail !== 'daily'
+              ? events.map((metric) => (
+                  <SwitchRow
+                    key={metric}
+                    title={t(metric === 'device_on' ? 'alerts.device.on' : 'alerts.device.off')}
+                    value={Boolean(
+                      watches?.some(
+                        (watch) =>
+                          watch.metric === metric &&
+                          watch.deviceId === device.id &&
+                          watch.status === 'active',
+                      ),
+                    )}
+                    disabled={!watches || toggle.isPending}
+                    onValueChange={(enabled) =>
+                      toggle.mutate(
+                        {
+                          metric,
+                          deviceId: device.id,
+                          enabled,
+                          label: t(`alerts.add.templates.${metric}.label`, { device: device.name }),
+                        },
+                        {
+                          onError: (error) =>
+                            showSnackbar(
+                              enabled
+                                ? saveError(
+                                    error,
+                                    metric,
+                                    t,
+                                    i18n.resolvedLanguage ?? i18n.language,
+                                  )
+                                : cancelError(error, t),
+                            ),
+                        },
+                      )
+                    }
+                  />
+                ))
+              : null}
             <ListRow title={t('alerts.add.title')} disabled={toggle.isPending} onPress={onAdd} />
           </ListGroup>
         </View>

@@ -1,8 +1,14 @@
-import type { WatchMetric, WatchOp } from './schemas';
+import type { WatchMetric } from './schemas';
 import { lineScale, toKwh, type AlertSource } from './sources';
 
-export type TemplateKey =
-  'daily' | 'cycle' | 'power' | 'device_run_min' | 'device_on' | 'device_off';
+export type TemplateKey = 'daily' | 'cycle' | 'power' | DeviceLevel | 'device_on' | 'device_off';
+
+export const RUN_MINUTES = [15, 30, 60, 120, 240] as const;
+const DEVICE_LEVELS = ['device_run_min', 'device_power_w', 'device_kwh_today'] as const;
+export type DeviceLevel = (typeof DEVICE_LEVELS)[number];
+
+export const deviceLevels = (daily: boolean): readonly DeviceLevel[] =>
+  daily ? ['device_kwh_today'] : DEVICE_LEVELS;
 
 /** One choice in the add panel: what it watches, the unit it is set in, and its default from the home's history. */
 export type Template = {
@@ -76,14 +82,32 @@ export function templatesFor(sources: AlertSource[], hasDevices: boolean): Templ
 }
 
 /** How many past points pass the threshold ("would have alerted N times"); null with too little history to say. */
-export function previewCount(
-  history: number[],
-  threshold: number,
-  op: WatchOp = 'gt',
-): number | null {
-  return history.length < 2
-    ? null
-    : history.filter((v) => (op === 'gt' ? v > threshold : v < threshold)).length;
+export function previewCount(history: number[], threshold: number): number | null {
+  return history.length < 2 ? null : history.filter((v) => v > threshold).length;
+}
+
+export function activeDeviceDays(
+  days: readonly { date: string; kwh: number }[],
+  first: string,
+  today: string,
+) {
+  return days.filter(({ date, kwh }) => date >= first && date <= today && kwh > 0).length;
+}
+
+export function deviceLevelTemplate(
+  metric: DeviceLevel,
+  days: readonly { kwh: number; peakW: number; longestMin: number }[],
+  price: number | null,
+): Template {
+  const whole = days.slice(0, -1);
+  const unit =
+    metric === 'device_run_min' ? 'min' : metric === 'device_power_w' ? 'w' : price ? 'vnd' : 'kwh';
+  const history = whole.map((day) => {
+    if (metric === 'device_run_min') return day.longestMin;
+    if (metric === 'device_power_w') return Math.round(day.peakW);
+    return price ? Math.round(day.kwh * price) : day.kwh;
+  });
+  return { key: metric, group: 'device', metric, unit, history, ...lineScale(history) };
 }
 
 /** What a level or run-limit template saves (POST /insights/watches); a daily amount set in ₫ is saved as the kWh it buys. */
@@ -94,7 +118,6 @@ export function watchInput({
   repeat,
   deviceId,
   label,
-  op = 'gt',
 }: {
   template: Template;
   value: number;
@@ -102,14 +125,17 @@ export function watchInput({
   repeat: boolean;
   deviceId: string;
   label: string;
-  op?: WatchOp;
 }) {
   const isDevice = template.group === 'device';
   return {
     metric: template.metric,
-    op: isDevice ? ('gt' as const) : op,
+    op: 'gt' as const,
     threshold:
-      template.key === 'daily' && template.unit === 'vnd' && price ? toKwh(value, price) : value,
+      (template.key === 'daily' || template.key === 'device_kwh_today') &&
+      template.unit === 'vnd' &&
+      price
+        ? toKwh(value, price)
+        : value,
     label,
     ...(isDevice ? { device_id: deviceId } : {}),
     // A device rule fires on each run; once would end it at the first long run.

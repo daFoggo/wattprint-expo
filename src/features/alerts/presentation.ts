@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import { ApiError, NetworkError, errorCode } from '@/lib/errors';
 import { formatNumber, formatVnDayLabel, vnDayKey } from '@/lib/format';
 
-import { formatFigure, metricUnit, type Alert, type WatchMetric } from './schemas';
+import { formatFigure, metricUnit, type Alert, type Watch, type WatchMetric } from './schemas';
 
 const DEVICE_SIGNALS = ['daily', 'long_run', 'odd_hour', 'denser'] as const;
 const SAVE_CODES = [
@@ -23,40 +23,24 @@ export const alertTime = (date: number, locale: string) =>
 export const isModelAlert = (alert: Alert) =>
   alert.kind === 'usage_anomaly' || alert.kind === 'device_anomaly';
 
-export function isVisibleAlert(alert: Alert, daily: boolean) {
-  return (
-    !daily ||
-    (alert.kind !== 'standby_high' &&
-      alert.kind !== 'unexplained_load' &&
-      alert.kind !== 'device_high_power' &&
-      alert.payload.unit !== 'w')
-  );
-}
-
 function alertFigure(key: string, value: unknown, alert: Alert, locale: string) {
   const number =
     typeof value === 'string' && value.trim() !== '' && key !== 'label' ? Number(value) : value;
   if (typeof number !== 'number' || !Number.isFinite(number)) return value;
-  const reading = key === 'value' || key === 'threshold';
-  const whole =
-    key.endsWith('_w') ||
-    key === 'watts' ||
-    key === 'price_per_kwh' ||
-    key === 'excess_vnd' ||
-    (reading &&
-      (alert.kind === 'device_high_power' ||
-        (alert.kind === 'watch_hit' && ['w', 'vnd'].includes(String(alert.payload.unit)))));
   const share =
     alert.kind === 'device_anomaly' &&
     alert.payload.signal === 'denser' &&
     (key === 'value' || key === 'usual');
-  return formatNumber(number, locale, {
-    style: share ? 'percent' : 'decimal',
-    maximumFractionDigits: whole ? 0 : 2,
-  });
+  return formatNumber(number, locale, { style: share ? 'percent' : 'decimal' });
 }
 
-export function alertCopy(alert: Alert, t: TFunction, locale: string, daily: boolean) {
+export function alertCopy(
+  alert: Alert,
+  t: TFunction,
+  locale: string,
+  daily: boolean,
+  bill?: { tier: number; periodStart: string } | null,
+) {
   const { kind, payload, device } = alert;
   const signal = DEVICE_SIGNALS.find((item) => item === payload.signal) ?? 'daily';
   const key =
@@ -65,9 +49,14 @@ export function alertCopy(alert: Alert, t: TFunction, locale: string, daily: boo
     !daily && typeof payload.at === 'string' && Number.isFinite(Date.parse(payload.at));
   const timedStart =
     !daily && typeof payload.start === 'string' && Number.isFinite(Date.parse(payload.start));
+  const currentCycle = bill && vnDayKey(alert.ts) >= bill.periodStart;
   const titleKey =
     kind === 'tier_near' && Number(payload.days) === 0
-      ? 'titleZero'
+      ? currentCycle
+        ? bill.tier >= Number(payload.tier_no)
+          ? 'titleReached'
+          : 'titleToday'
+        : 'titleZero'
       : kind === 'tier_near' && Number(payload.days) === 1
         ? 'titleOne'
         : (kind === 'device_on' || kind === 'device_off') && timedAt
@@ -115,24 +104,51 @@ export function alertCopy(alert: Alert, t: TFunction, locale: string, daily: boo
 }
 
 export function groupAlerts(alerts: readonly Alert[]) {
-  const days = new Map<string, Alert[]>();
+  const days = new Map<string, { key: string; title: string; data: Alert[]; resolved: boolean }>();
   const ids = new Set<string>();
   for (const alert of alerts) {
     if (ids.has(alert.id)) continue;
     ids.add(alert.id);
-    const day = vnDayKey(alert.ts);
-    const group = days.get(day) ?? [];
-    group.push(alert);
-    days.set(day, group);
+    const title = vnDayKey(alert.ts);
+    const resolved = alert.status === 'resolved';
+    const key = `${title}-${resolved}`;
+    const group = days.get(key) ?? { key, title, data: [], resolved };
+    group.data.push(alert);
+    days.set(key, group);
   }
-  return [...days]
-    .sort(([a], [b]) => b.localeCompare(a))
-    .map(([title, data]) => ({ title, data: data.sort((a, b) => b.ts - a.ts) }));
+  return [...days.values()]
+    .sort((a, b) => Number(a.resolved) - Number(b.resolved) || b.title.localeCompare(a.title))
+    .map(({ key, title, data }) => ({ key, title, data: data.sort((a, b) => b.ts - a.ts) }));
 }
 
-export type WatchEnd = 'cycle' | 'week' | 'month';
+export type WatchEnd = 'default' | 'cycle' | 'week' | 'month';
+
+export function watchReading(watch: Watch, locale: string, price: number | null) {
+  const figure = (value: number) => {
+    const amount = formatFigure(value, watch.unit, locale);
+    return watch.unit === 'kwh' && price !== null
+      ? `${formatFigure(value * price, 'vnd', locale)} (≈ ${amount})`
+      : amount;
+  };
+  const run = watch.metric.startsWith('device_') && watch.metric !== 'device_kwh_today';
+  const reading = watch.lastValue;
+  return {
+    threshold: figure(watch.threshold),
+    value: reading === null ? null : figure(reading),
+    checkedAt: watch.lastCheckedAt ?? (reading === null ? null : (watch.createdAt ?? null)),
+    progress:
+      !run &&
+      watch.status === 'active' &&
+      watch.op === 'gt' &&
+      watch.threshold > 0 &&
+      reading !== null
+        ? Math.max(0, Math.min(100, (reading / watch.threshold) * 100))
+        : null,
+  };
+}
 
 export function watchEndDate(end: WatchEnd, billingDay?: number, now = Date.now()) {
+  if (end === 'default') return undefined;
   if (end !== 'cycle') return vnDayKey(now + (end === 'week' ? 7 : 30) * 86_400_000);
   if (billingDay === undefined) return undefined;
   const [year, month, day] = vnDayKey(now).split('-').map(Number);

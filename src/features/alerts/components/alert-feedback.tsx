@@ -21,10 +21,11 @@ export function AlertFeedback({
 }) {
   const { t } = useTranslation();
   const feedback = useAlertFeedback(homeId);
-  if (alert.feedback || feedback.isSuccess) {
+  const given = alert.feedback ?? (feedback.isSuccess ? feedback.variables.verdict : null);
+  if (given) {
     return (
       <Text size="sm" className="text-muted-foreground">
-        {t('alerts.feedback.recorded')}
+        {t(given === 'useful' ? 'alerts.feedback.thanks' : 'alerts.feedback.noted')}
       </Text>
     );
   }

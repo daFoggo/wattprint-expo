@@ -20,13 +20,13 @@ import { backgroundLoad, dayLabel, type BaselineDay } from '@/features/stats/day
 import { dailyStatsQuery } from '@/features/stats/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
-import { formatMoneyShort, formatNumber, vnDayKey } from '@/lib/format';
+import { formatCurrency, formatNumber, vnDayKey } from '@/lib/format';
 import { cyclePrice } from '@/lib/pricing';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { SAMPLE_STANDBY } from './sample';
 
-const HOURS_PER_CYCLE = 24 * 30;
+const HOURS_IN_30_DAYS = 24 * 30;
 const HOURS_PER_YEAR = 8_760;
 
 type StandbyCardProps = {
@@ -38,16 +38,16 @@ type StandbyCardProps = {
 
 function StandbyCard({ days, watts, price, locale }: StandbyCardProps) {
   const { t } = useTranslation();
-  const cycleKwh = (watts * HOURS_PER_CYCLE) / 1000;
+  const thirtyDayKwh = (watts * HOURS_IN_30_DAYS) / 1000;
   const yearKwh = (watts * HOURS_PER_YEAR) / 1000;
   const roundedWatts = formatNumber(Math.round(watts), locale);
   const subtitleParts = [
     price !== null
-      ? t('stats.standby.perCycle', { money: formatMoneyShort(cycleKwh * price, locale) })
+      ? t('stats.standby.per30Days', { money: formatCurrency(thirtyDayKwh * price, locale, 'VND') })
       : null,
     t('stats.standby.perYear', { kwh: formatNumber(Math.round(yearKwh), locale) }),
     price !== null
-      ? t('stats.standby.costPerYear', { money: formatMoneyShort(yearKwh * price, locale) })
+      ? t('stats.standby.costPerYear', { money: formatCurrency(yearKwh * price, locale, 'VND') })
       : null,
   ].filter(Boolean);
 

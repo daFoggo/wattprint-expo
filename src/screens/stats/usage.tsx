@@ -6,7 +6,6 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/banner';
-import { BarChart } from '@/components/bar-chart';
 import { DetailHeader } from '@/components/detail-header';
 import { LineChart } from '@/components/line-chart';
 import { ListGroup, ListRow } from '@/components/list-group';
@@ -36,7 +35,7 @@ import { errorMessage } from '@/lib/errors';
 import { formatNumber, vnDayKey } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
 
-import { SAMPLE_USAGE_CYCLE, SAMPLE_USAGE_TREND, SAMPLE_USAGE_WEEKS } from './sample';
+import { SAMPLE_USAGE_CYCLE, SAMPLE_USAGE_TREND, SAMPLE_USAGE_WEEK } from './sample';
 
 type UsageMode = 'day' | 'week' | 'cycle';
 const MODES: readonly UsageMode[] = ['day', 'week', 'cycle'];
@@ -74,21 +73,20 @@ function UsageDayCard({ trend, locale }: { trend: DailyTrendData; locale: string
           </Badge>
         ) : null}
       </View>
-      <BarChart
-        bars={trend.days.map((d, index) => ({
-          key: d.date,
-          value: d.value,
-          label:
-            index === 0 || index === trend.days.length - 1
-              ? dayLabel(d.date, locale, { day: 'numeric', month: 'numeric' })
-              : '',
-        }))}
-        target={avg}
+      <LineChart
+        series={trend.days.map((d) => d.value)}
+        comparison={{ values: trend.rollingAverage, style: 'dashed' }}
+        xLabels={[trend.days[0], trend.days[trend.days.length - 1]].map(({ date }) =>
+          dayLabel(date, locale, { day: 'numeric', month: 'numeric' }),
+        )}
         accessibilityLabel={t('stats.usage.dayChartSummary', {
           count: trend.days.length,
           avg: formatNumber(avg, locale, { maximumFractionDigits: 1 }),
         })}
       />
+      <Text size="xs" className="text-muted-foreground">
+        {t('stats.usage.rollingAverage')}
+      </Text>
     </Card>
   );
 }
@@ -125,17 +123,19 @@ function UsageWeekCard({
           </Badge>
         ) : null}
       </View>
-      <BarChart
-        bars={pairs.map((p, index) => ({
-          key: `${p.first}-${index}`,
-          value: p.current,
-          current: index === pairs.length - 1,
-          label: weekly
+      <LineChart
+        series={pairs.map((p) => p.current)}
+        comparison={{ values: pairs.map((p) => p.previous), style: 'dashed' }}
+        xLabels={pairs.map((p) =>
+          weekly
             ? dayLabel(p.first, locale, { day: 'numeric', month: 'numeric' })
             : dayLabel(p.first, locale, { weekday: 'short' }),
-        }))}
+        )}
         accessibilityLabel={t('stats.usage.weekChartSummary', { count: pairs.length })}
       />
+      <Text size="xs" className="text-muted-foreground">
+        {t('stats.usage.previousSeries')}
+      </Text>
     </Card>
   );
 }
@@ -212,6 +212,7 @@ export function StatsUsageScreen() {
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
   const [mode, setMode] = useState<UsageMode>('day');
+  const [compare, setCompare] = useState<'week' | 'fourWeeks'>('week');
 
   const home = useQuery(homeQuery());
   const hasHome = Boolean(home.data);
@@ -250,7 +251,10 @@ export function StatsUsageScreen() {
         const trend = buildDailyTrend(days);
         if (!trend || trend.days.length === 0) {
           return (
-            <PreviewState title={t('stats.usage.emptyTitle')}>
+            <PreviewState
+              title={t('stats.usage.emptyTitle')}
+              description={t('stats.usage.emptyTrend')}
+            >
               <UsageDayCard trend={SAMPLE_USAGE_TREND} locale={locale} />
             </PreviewState>
           );
@@ -280,23 +284,33 @@ export function StatsUsageScreen() {
       }
 
       if (mode === 'week') {
-        const weekly = comparePeriods(whole, 7, 4);
-        const dailyPairs = weekly ? null : comparePeriods(whole, 1, 7);
-        const pairs = weekly ?? dailyPairs;
+        const fourWeeks = comparePeriods(whole, 7, 4);
+        const weekly = compare === 'fourWeeks' && fourWeeks !== null;
+        const pairs = weekly ? fourWeeks : comparePeriods(whole, 1, 7);
         if (!pairs) {
           return (
             <PreviewState
               title={t('stats.usage.emptyTitle')}
               description={t('stats.usage.emptyWeek')}
             >
-              <UsageWeekCard pairs={SAMPLE_USAGE_WEEKS} weekly locale={locale} />
+              <UsageWeekCard pairs={SAMPLE_USAGE_WEEK} weekly={false} locale={locale} />
             </PreviewState>
           );
         }
 
         return (
           <>
-            <UsageWeekCard pairs={pairs} weekly={Boolean(weekly)} locale={locale} />
+            {fourWeeks ? (
+              <SegmentedControl
+                value={weekly ? 'fourWeeks' : 'week'}
+                options={[
+                  { value: 'week', label: t('stats.usage.last7Days') },
+                  { value: 'fourWeeks', label: t('stats.usage.last4Weeks') },
+                ]}
+                onChange={setCompare}
+              />
+            ) : null}
+            <UsageWeekCard pairs={pairs} weekly={weekly} locale={locale} />
 
             <View className="gap-2">
               <Text size="sm" className="text-muted-foreground px-2 font-semibold">
@@ -327,7 +341,15 @@ export function StatsUsageScreen() {
         );
       }
 
-      const cycleStart = bill.data?.periodStart ?? `${vnDayKey(now).slice(0, 8)}01`;
+      if (bill.data === undefined) {
+        if (bill.isError)
+          return <ErrorState error={bill.error} onRetry={() => void bill.refetch()} />;
+        if (bill.fetchStatus === 'paused') return <OfflineState />;
+        return <LoadingState />;
+      }
+
+      const cycleStart =
+        bill.data === null ? `${vnDayKey(now).slice(0, 8)}01` : bill.data.periodStart;
       const cycle = buildCycleComparison(days, cycleStart);
       if (!cycle) {
         return (
@@ -337,7 +359,12 @@ export function StatsUsageScreen() {
         );
       }
 
-      return <UsageCycleCard cycle={cycle} locale={locale} />;
+      return (
+        <>
+          {bill.isError ? <Banner tone="error">{errorMessage(bill.error, t)}</Banner> : null}
+          <UsageCycleCard cycle={cycle} locale={locale} />
+        </>
+      );
     };
 
     return (

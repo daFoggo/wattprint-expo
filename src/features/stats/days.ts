@@ -162,29 +162,32 @@ export function buildCycleComparison(days: readonly Day[], start: string): Cycle
 }
 
 const TREND_SPAN = 30;
+const TREND_ROLL = 7;
 
 export type DailyTrendData = {
   days: Day[];
   total: number;
   previousTotal: number | null;
+  rollingAverage: number[];
 };
 
 /**
- * Last 30 whole days and previous 30-day total when available.
+ * Last 30 whole days, with each day's trailing 7-day average.
  * Matches web `DailyTrend`.
  */
 export function buildDailyTrend(days: readonly Day[]): DailyTrendData | null {
   const whole = days.slice(0, -1);
-  if (whole.length === 0) return null;
-  const span = Math.min(TREND_SPAN, whole.length);
-  const start = whole.length - span;
+  if (whole.length < TREND_SPAN + TREND_ROLL) return null;
+  const start = whole.length - TREND_SPAN;
   const slice = whole.slice(start);
   const total = slice.reduce((s, d) => s + d.value, 0);
   const before = whole.slice(Math.max(0, start - TREND_SPAN), start);
   const previousTotal =
-    span === TREND_SPAN && before.length === TREND_SPAN
-      ? before.reduce((s, d) => s + d.value, 0)
-      : null;
+    before.length === TREND_SPAN ? before.reduce((s, d) => s + d.value, 0) : null;
 
-  return { days: slice, total, previousTotal };
+  const rollingAverage = slice.map((_, i) => {
+    const end = start + i + 1;
+    return whole.slice(end - TREND_ROLL, end).reduce((sum, day) => sum + day.value, 0) / TREND_ROLL;
+  });
+  return { days: slice, total, previousTotal, rollingAverage };
 }

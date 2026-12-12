@@ -1,7 +1,7 @@
 import { i18n } from '@/i18n';
 import { ApiError, NetworkError } from '@/lib/errors';
-import { alertCopy, groupAlerts, isVisibleAlert, saveError, watchEndDate } from './presentation';
-import { alertKinds, type Alert } from './schemas';
+import { alertCopy, groupAlerts, saveError, watchEndDate, watchReading } from './presentation';
+import { alertKinds, toWatch, watchReadSchema, type Alert } from './schemas';
 
 const title = {
   id: 'test',
@@ -20,7 +20,7 @@ it('renders the web timed copy and masks the time for daily access', () => {
   expect(alertCopy(title, t, 'en', true).title).toBe('Washer turned on');
 });
 
-it('keeps Vietnam days together across UTC midnight and deduplicates overlapping pages', () => {
+it('keeps unresolved alerts first, groups Vietnam days and deduplicates pages', () => {
   const sameDay = {
     ...title,
     id: 'second',
@@ -29,11 +29,47 @@ it('keeps Vietnam days together across UTC midnight and deduplicates overlapping
   } satisfies Alert;
   const olderDay = { ...title, id: 'older', ts: Date.parse('2026-12-10T16:00:00Z') };
   expect(groupAlerts([olderDay, title, sameDay, title])).toEqual([
-    { title: '2026-12-11', data: [sameDay, title] },
-    { title: '2026-12-10', data: [olderDay] },
+    expect.objectContaining({ title: '2026-12-11', data: [title] }),
+    expect.objectContaining({ title: '2026-12-10', data: [olderDay] }),
+    expect.objectContaining({ title: '2026-12-11', data: [sameDay] }),
   ]);
+  expect(watchEndDate('default', undefined, title.ts)).toBeUndefined();
   expect(watchEndDate('week', undefined, title.ts)).toBe('2026-12-18');
   expect(watchEndDate('cycle', 15, title.ts)).toBe('2026-12-14');
+});
+
+it('distinguishes a projected tier today from a tier the bill has reached', () => {
+  const t = i18n.getFixedT('en');
+  const alert: Alert = {
+    ...title,
+    kind: 'tier_near',
+    device: null,
+    payload: { tier_no: 3, from_kwh: 200, price_per_kwh: 2380, days: 0 },
+  };
+  const copy = (tier?: number) =>
+    alertCopy(
+      alert,
+      t,
+      'en',
+      false,
+      tier === undefined ? undefined : { tier, periodStart: '2026-12-01' },
+    ).title;
+  expect(copy(2)).toBe('Tier 3 expected today');
+  expect(copy(3)).toBe('This cycle has reached tier 3');
+  expect(copy(4)).toBe('This cycle has reached tier 3');
+  expect(copy()).toBe('Tier 3 threshold');
+});
+
+it.each([
+  ['en', '812.4'],
+  ['vi', '812,4'],
+])('keeps decimal W in %s watch copy', (locale, threshold) => {
+  const alert: Alert = {
+    ...title,
+    kind: 'watch_hit',
+    payload: { label: 'Washer', op: 'gt', unit: 'w', threshold: 812.4, value: 900, repeat: true },
+  };
+  expect(alertCopy(alert, i18n.getFixedT(locale), locale, false).title).toContain(threshold);
 });
 
 it('reads the stable save error and returns its backend reading', () => {
@@ -82,13 +118,13 @@ describe.each(['en', 'vi'])('alert copy (%s)', (locale) => {
   });
 });
 
-it('formats Vietnamese decimals, shares, money, and whole watts from API payloads', () => {
+it('formats Vietnamese decimals, shares, money, and watts from API payloads', () => {
   const t = i18n.getFixedT('vi');
   const copy = (kind: Alert['kind'], payload: Alert['payload'] = payloads[kind]) =>
     alertCopy({ ...title, kind, payload }, t, 'vi', false);
   expect(copy('usage_anomaly').title).toContain('1,7 kWh');
   expect(copy('tier_near').body).toContain('2.732 đ');
-  expect(copy('device_high_power').body).toContain('2.425 W');
+  expect(copy('device_high_power').body).toContain('2.424,986 W');
   expect(
     copy('device_anomaly', { signal: 'odd_hour', at: title.payload.at, usual: '1.7' }).body,
   ).toContain('1,7%');
@@ -97,13 +133,30 @@ it('formats Vietnamese decimals, shares, money, and whole watts from API payload
   ).toContain('17%');
 });
 
-it('keeps power readings out of the daily inbox', () => {
-  const powerAlert = {
-    ...title,
-    kind: 'watch_hit',
-    payload: { unit: 'w', threshold: 1200 },
-  } as const;
-  expect(isVisibleAlert(powerAlert, true)).toBe(false);
-  expect(isVisibleAlert(powerAlert, false)).toBe(true);
-  expect(isVisibleAlert(title, true)).toBe(true);
+it('shows cost, progress and the creation date for a watch with no check time', () => {
+  const created = '2026-12-10T17:30:00Z';
+  const watch = toWatch(
+    watchReadSchema.parse({
+      id: '01234567-89ab-4def-a123-456789abcdef',
+      label: 'Daily',
+      metric: 'today_kwh',
+      device_id: null,
+      op: 'gt',
+      threshold: '4',
+      unit: 'kwh',
+      status: 'active',
+      repeat: true,
+      last_value: '2',
+      last_checked_at: null,
+      fired_at: null,
+      ends_at: created,
+      created_at: created,
+    }),
+  );
+  const reading = watchReading(watch, 'vi', 3_000);
+  expect(reading.threshold).toMatch(/12\.000.*4 kWh/);
+  expect(reading.value).toMatch(/6\.000.*2 kWh/);
+  expect(reading.progress).toBe(50);
+  expect(reading.checkedAt).toBe(Date.parse(created));
+  expect(watchReading({ ...watch, op: 'lt' }, 'vi', null).progress).toBeNull();
 });

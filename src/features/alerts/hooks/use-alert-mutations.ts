@@ -49,6 +49,7 @@ export function useSetDeviceEvent(homeId: string) {
   const client = useQueryClient();
   return useMutation({
     networkMode: 'always',
+    scope: { id: `device-event-${homeId}` },
     mutationFn: setDeviceEvent,
     onSettled: () => client.invalidateQueries({ queryKey: alertsKeys.watches(homeId) }),
   });

@@ -5,6 +5,10 @@
   "inbox": "Đã báo",
   "watching": "Đang theo dõi",
   "unread": "Chưa xem",
+  "resolved": "Đã tự hết",
+  "markSeen": "Đánh dấu đã xem",
+  "viewDevice": "Xem thiết bị",
+  "viewWatch": "Xem mục theo dõi",
   "emptyInbox": "Không có gì cần xem",
   "emptyWatches": "Chưa có cảnh báo nào",
   "askWappi": "Nhờ Wappi",
@@ -51,7 +55,9 @@
       "body": "Bạn nhờ Wappi báo mỗi lần thiết bị này tắt."
     },
     "tier_near": {
-      "titleZero": "Kỳ này đã sang bậc {{tier_no}}",
+      "titleZero": "Ngưỡng bậc {{tier_no}}",
+      "titleReached": "Kỳ này đã sang bậc {{tier_no}}",
+      "titleToday": "Dự kiến sang bậc {{tier_no}} hôm nay",
       "titleOne": "Khoảng {{days}} ngày nữa sang bậc {{tier_no}}",
       "title": "Khoảng {{days}} ngày nữa sang bậc {{tier_no}}",
       "body": "Từ {{from_kwh}} kWh, mỗi kWh giá {{price_per_kwh}} đ chưa VAT."
@@ -98,7 +104,8 @@
   "feedback": {
     "useful": "Hữu ích",
     "not_anomaly": "Không bất thường",
-    "recorded": "Đã ghi nhận"
+    "thanks": "Cảm ơn bạn đã xác nhận.",
+    "noted": "WattPrint sẽ ít báo kiểu này hơn cho nhà bạn."
   },
   "watch": {
     "condition": {
@@ -121,6 +128,7 @@
     "cancelled": "Đã huỷ",
     "readOnly": "Nhà này chỉ để xem. Bạn không thể huỷ cảnh báo.",
     "lastValue": "Giá trị gần nhất · {{value}}",
+    "progress": "Mức tiến tới ngưỡng {{threshold}}",
     "checked": "Kiểm tra gần nhất · {{at}}",
     "lastFired": "Lần báo gần nhất: {{at}}.",
     "ends": "Hết hạn · {{at}}",
@@ -160,6 +168,16 @@
         "hint": "Quên tắt bếp, bàn là, bình nóng lạnh",
         "label": "{{device}} chạy quá lâu"
       },
+      "device_power_w": {
+        "title": "Thiết bị dùng công suất quá cao",
+        "hint": "Theo dõi đỉnh công suất mỗi lần chạy",
+        "label": "Công suất của {{device}}"
+      },
+      "device_kwh_today": {
+        "title": "Thiết bị dùng quá mức trong ngày",
+        "hint": "Theo dõi tiền điện hoặc điện năng theo ngày",
+        "label": "Điện dùng mỗi ngày của {{device}}"
+      },
       "device_on": {
         "title": "Thiết bị bật lên",
         "hint": "Biết khi máy giặt, điều hòa bắt đầu chạy",
@@ -185,6 +203,9 @@
     "decrease": "Giảm ngưỡng",
     "repeat": "Lặp lại",
     "ends": "Đến ngày",
+    "default": "Thời hạn mặc định",
+    "minutes": "Thời lượng chạy",
+    "ran": "{{device}} đã chạy {{count}} ngày trong 7 ngày qua.",
     "cycle": "Cuối kỳ",
     "week": "7 ngày",
     "month": "30 ngày",
@@ -194,7 +215,9 @@
       "daily": "30 ngày qua",
       "cycle": "Các kỳ trước",
       "power": "7 ngày qua",
-      "device_run_min": "Tháng này"
+      "device_run_min": "Tháng này",
+      "device_power_w": "Tháng này",
+      "device_kwh_today": "Tháng này"
     },
     "chart": "Lịch sử và ngưỡng {{value}}"
   },

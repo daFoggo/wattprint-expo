@@ -5,6 +5,10 @@
   "inbox": "Reported",
   "watching": "Watching",
   "unread": "Unread",
+  "resolved": "Cleared",
+  "markSeen": "Mark as seen",
+  "viewDevice": "View device",
+  "viewWatch": "View watch",
   "emptyInbox": "Nothing to look at",
   "emptyWatches": "No alerts yet",
   "askWappi": "Ask Wappi",
@@ -51,7 +55,9 @@
       "body": "You asked Wappi to tell you each time it turns off."
     },
     "tier_near": {
-      "titleZero": "This cycle is now in tier {{tier_no}}",
+      "titleZero": "Tier {{tier_no}} threshold",
+      "titleReached": "This cycle has reached tier {{tier_no}}",
+      "titleToday": "Tier {{tier_no}} expected today",
       "titleOne": "Tier {{tier_no}} in about a day",
       "title": "Tier {{tier_no}} in about {{days}} days",
       "body": "From {{from_kwh}} kWh, each kWh costs {{price_per_kwh}} ₫ before VAT."
@@ -98,7 +104,8 @@
   "feedback": {
     "useful": "Useful",
     "not_anomaly": "Not unusual",
-    "recorded": "Feedback recorded"
+    "thanks": "Thanks for confirming.",
+    "noted": "WattPrint will show fewer alerts like this for your home."
   },
   "watch": {
     "condition": {
@@ -121,6 +128,7 @@
     "cancelled": "Cancelled",
     "readOnly": "This home is read-only. You can’t cancel alerts.",
     "lastValue": "Last reading · {{value}}",
+    "progress": "Progress toward {{threshold}}",
     "checked": "Last checked · {{at}}",
     "lastFired": "Last told: {{at}}.",
     "ends": "Ends · {{at}}",
@@ -160,6 +168,16 @@
         "hint": "A stove, iron or water heater left on",
         "label": "{{device}} runs too long"
       },
+      "device_power_w": {
+        "title": "A device draws too much power",
+        "hint": "Watch the peak power of a run",
+        "label": "{{device}} power"
+      },
+      "device_kwh_today": {
+        "title": "A device’s daily usage goes over",
+        "hint": "Watch its daily cost or energy use",
+        "label": "{{device}} daily usage"
+      },
       "device_on": {
         "title": "A device turns on",
         "hint": "Know when the washer or AC starts",
@@ -185,6 +203,9 @@
     "decrease": "Decrease threshold",
     "repeat": "Repeat",
     "ends": "Until",
+    "default": "Default duration",
+    "minutes": "Run duration",
+    "ran": "{{device}} ran on {{count}} of the last 7 days.",
     "cycle": "End of cycle",
     "week": "7 days",
     "month": "30 days",
@@ -194,7 +215,9 @@
       "daily": "Over the last 30 days",
       "cycle": "Over past cycles",
       "power": "Over the last 7 days",
-      "device_run_min": "This month"
+      "device_run_min": "This month",
+      "device_power_w": "This month",
+      "device_kwh_today": "This month"
     },
     "chart": "History and threshold {{value}}"
   },

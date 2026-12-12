@@ -1,4 +1,18 @@
-import { startRange, todaySoFar, usualBand, usualWatts } from './expected';
+import {
+  hasUnfinishedPowerBucket,
+  startRange,
+  todaySoFar,
+  usualBand,
+  usualWatts,
+} from './expected';
+
+test('marks only the last bucket whose end is more than one minute away', () => {
+  const ts = Date.parse('2026-12-12T03:00:00Z');
+  expect(hasUnfinishedPowerBucket('week', [{ ts, watts: 140 }], ts + 30 * 60_000)).toBe(true);
+  expect(hasUnfinishedPowerBucket('week', [{ ts, watts: 140 }], ts + 59 * 60_000)).toBe(false);
+  expect(hasUnfinishedPowerBucket('month', [{ ts, watts: 140 }], ts + 23 * 3_600_000)).toBe(true);
+  expect(hasUnfinishedPowerBucket('day', [], ts)).toBe(false);
+});
 
 const H = (iso: string) => Date.parse(iso);
 

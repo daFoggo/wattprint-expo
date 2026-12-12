@@ -1,4 +1,4 @@
-import { HOUR, localMidnight } from './days';
+import { DAY, HOUR, localMidnight } from './days';
 
 export type PowerRange = 'day' | 'week' | 'month' | 'quarter';
 export type PowerPoint = { ts: number; watts: number };
@@ -25,6 +25,16 @@ export type ExpectedHour = {
 export function startRange(ranges: Partial<Record<PowerRange, readonly PowerPoint[]>>): PowerRange {
   const keys = Object.keys(ranges) as PowerRange[];
   return keys.find((k) => (ranges[k]?.length ?? 0) > 0) ?? keys[0] ?? 'day';
+}
+
+export function hasUnfinishedPowerBucket(
+  range: PowerRange,
+  points: readonly PowerPoint[],
+  now: number,
+) {
+  const last = points.at(-1);
+  const interval = range === 'day' || range === 'week' ? HOUR : DAY;
+  return last !== undefined && last.ts + interval > now + 60_000;
 }
 
 /** The usual draw (W) under each chart step: its hour's expected kWh; null when any step's hour is missing. */

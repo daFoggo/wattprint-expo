@@ -16,10 +16,15 @@ import {
 const ALERT_PAGE_SIZE = 20;
 const watchCreatedSchema = watchReadSchema.extend({ value_now: z.string().nullable() });
 
-export async function fetchAlerts(offset: number, signal?: AbortSignal, status?: 'open') {
+export async function fetchAlerts(
+  offset: number,
+  signal?: AbortSignal,
+  status?: 'open',
+  limit = ALERT_PAGE_SIZE,
+) {
   let header: string | null = null;
   const rows = await apiClient.request(
-    `/insights/alerts?limit=${ALERT_PAGE_SIZE}&offset=${offset}${status ? `&status=${status}` : ''}`,
+    `/insights/alerts?limit=${limit}&offset=${offset}${status ? `&status=${status}` : ''}`,
     {
       schema: z.array(alertReadSchema),
       signal,
@@ -38,7 +43,6 @@ export async function fetchAlerts(offset: number, signal?: AbortSignal, status?:
     throw new ContractError('Invalid X-Total-Count on /insights/alerts', total.error.issues);
   return {
     alerts: rows.map(toAlert).filter((alert) => alert !== null),
-    hasResolved: rows.some((row) => row.status === 'resolved'),
     rowCount: rows.length,
     total: total.data,
   };
@@ -102,17 +106,15 @@ export async function setDeviceEvent({
   const active = watches.filter(
     (watch) => watch.status === 'active' && watch.metric === metric && watch.deviceId === deviceId,
   );
+  for (const watch of active) await cancelWatch(watch.id);
   if (enabled) {
-    if (active.length === 0)
-      await createWatch({
-        metric,
-        op: 'gt',
-        threshold: 0,
-        label,
-        device_id: deviceId,
-        repeat: true,
-      });
-  } else {
-    for (const watch of active) await cancelWatch(watch.id);
+    await createWatch({
+      metric,
+      op: 'gt',
+      threshold: 0,
+      label,
+      device_id: deviceId,
+      repeat: true,
+    });
   }
 }

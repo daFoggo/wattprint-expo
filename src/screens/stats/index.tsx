@@ -26,8 +26,13 @@ import {
   dayLabel,
   type DailyTrendData,
 } from '@/features/stats/days';
-import type { PowerPoint, PowerRange } from '@/features/stats/expected';
-import { cohortQuery, dailyStatsQuery, powerSeriesQuery } from '@/features/stats/queries';
+import {
+  hasUnfinishedPowerBucket,
+  startRange,
+  type PowerPoint,
+  type PowerRange,
+} from '@/features/stats/expected';
+import { cohortQuery, dailyStatsQuery, powerRangesQuery } from '@/features/stats/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { errorMessage } from '@/lib/errors';
@@ -81,6 +86,9 @@ type PowerChartCardProps = {
 
 function PowerChartCard({ data, range, locale, status }: PowerChartCardProps) {
   const { t } = useTranslation();
+  const unfinished = hasUnfinishedPowerBucket(range, data.points, data.now);
+  const values = data.points.map((point) => point.watts);
+  const dashedTail = unfinished && values.length > 1;
 
   return (
     <Card>
@@ -104,7 +112,12 @@ function PowerChartCard({ data, range, locale, status }: PowerChartCardProps) {
       </View>
 
       <LineChart
-        series={data.points.map((p) => p.watts)}
+        series={dashedTail ? values.slice(0, -1) : values}
+        projected={
+          dashedTail
+            ? values.map((value, index) => (index >= values.length - 2 ? value : null))
+            : undefined
+        }
         comparison={data.usual ? { values: data.usual, style: 'dashed' } : undefined}
         band={data.band ? { points: data.band, tone: 'neutral' } : undefined}
         formatY={(v) => `${formatNumber(Math.round(v), locale)} W`}
@@ -132,6 +145,11 @@ function PowerChartCard({ data, range, locale, status }: PowerChartCardProps) {
           </View>
         ) : null}
       </View>
+      {unfinished ? (
+        <Text size="xs" className="text-muted-foreground">
+          {t('stats.power.unfinished')}
+        </Text>
+      ) : null}
 
       {data.coarsened && range === 'day' ? (
         <Text size="xs" className="text-muted-foreground">
@@ -187,13 +205,13 @@ function StatsContent() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const tabBarInset = useTabBarInset();
-  const [range, setRange] = useState<PowerRange>('day');
+  const [selectedRange, setRange] = useState<PowerRange>();
 
   const home = useQuery(homeQuery());
   const hasHome = Boolean(home.data);
   const daily = home.data?.detail === 'daily';
 
-  const power = useQuery({ ...powerSeriesQuery(range), enabled: hasHome && !daily });
+  const power = useQuery({ ...powerRangesQuery(home.data?.id ?? ''), enabled: hasHome && !daily });
   const dailyStats = useQuery({ ...dailyStatsQuery(daily), enabled: hasHome });
   const cohort = useQuery({ ...cohortQuery(), enabled: hasHome });
 
@@ -233,7 +251,7 @@ function StatsContent() {
       if (primary.fetchStatus === 'paused') {
         return <Banner tone="info">{t('states.pausedTitle')}</Banner>;
       }
-      return primary.isPlaceholderData ? <LoadingState className="flex-none p-2" /> : null;
+      return null;
     }
     if (primary.isError) {
       return (
@@ -247,7 +265,18 @@ function StatsContent() {
     if (primary.fetchStatus === 'paused') return <OfflineState className="flex-none p-2" />;
     return <LoadingState className="flex-none p-2" />;
   };
-  const powerRange = power.data?.range ?? range;
+  const powerRange =
+    selectedRange ??
+    startRange(
+      (power.data && {
+        day: power.data.day.points,
+        week: power.data.week.points,
+        month: power.data.month.points,
+        quarter: power.data.quarter.points,
+      }) ||
+        {},
+    );
+  const powerData = power.data?.[powerRange];
 
   const standbyWatts =
     !daily && dailyStats.data
@@ -280,21 +309,21 @@ function StatsContent() {
       {!daily ? (
         <>
           <SegmentedControl
-            value={range}
+            value={powerRange}
             options={RANGE_OPTIONS.map((value) => ({
               value,
               label: t(`stats.ranges.${value}`),
             }))}
             onChange={setRange}
           />
-          {power.data && power.data.points.length > 0 ? (
+          {powerData && powerData.points.length > 0 ? (
             <PowerChartCard
-              data={power.data}
+              data={powerData}
               range={powerRange}
               locale={locale}
               status={renderPrimaryState()}
             />
-          ) : power.data ? (
+          ) : powerData ? (
             <>
               {renderPrimaryState()}
               <PreviewState
@@ -346,6 +375,13 @@ function StatsContent() {
           testID="stats-row-peers"
           icon={PeersIcon}
           title={t('stats.links.peers')}
+          subtitle={
+            cohort.data === null
+              ? t('stats.peers.tooSmallTitle')
+              : cohort.data?.kwh === null
+                ? t('stats.peers.missingMeterTitle')
+                : undefined
+          }
           value={
             peerValue ? (
               <Text size="sm" className="text-muted-foreground">
@@ -375,6 +411,10 @@ function StatsContent() {
           icon={RoomsIcon}
           title={t('stats.links.rooms')}
           onPress={() => router.push('/stats/rooms' as Href)}
+        />
+        <ListRow
+          title={t('stats.links.billForecast')}
+          onPress={() => router.push('/money/forecast')}
         />
       </ListGroup>
 

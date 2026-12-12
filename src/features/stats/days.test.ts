@@ -152,5 +152,9 @@ describe('buildDailyTrend', () => {
     expect(trend!.days).toHaveLength(30);
     expect(trend!.total).toBe(600);
     expect(trend!.previousTotal).toBe(300);
+    expect(trend!.rollingAverage[0]).toBeCloseTo(80 / 7);
+    expect(trend!.rollingAverage.at(-1)).toBe(20);
+    expect(buildDailyTrend(manyDays.slice(0, 37))).toBeNull();
+    expect(buildDailyTrend(manyDays.slice(0, 38))?.days).toHaveLength(30);
   });
 });

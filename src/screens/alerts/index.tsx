@@ -25,14 +25,16 @@ import {
   alertTime,
   groupAlerts,
   isModelAlert,
-  isVisibleAlert,
+  watchReading,
 } from '@/features/alerts/presentation';
 import { alertsQuery, watchesQuery } from '@/features/alerts/queries';
-import { formatFigure, isWatched, type Alert, type Watch } from '@/features/alerts/schemas';
+import { isWatched, type Watch } from '@/features/alerts/schemas';
+import { currentBillQuery } from '@/features/billing/queries';
 import { homeQuery } from '@/features/household/queries';
 import type { Home } from '@/features/household/schemas';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { formatVnDayLabel } from '@/lib/format';
+import { cyclePrice } from '@/lib/pricing';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { AddWatchSheet } from './add-watch-sheet';
@@ -63,8 +65,19 @@ function AlertsInbox({ home }: { home: Home }) {
   const [adding, setAdding] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [watchId, setWatchId] = useState<string | null>(null);
-  const inbox = useInfiniteQuery(alertsQuery(home.id));
-  const watches = useQuery({ ...watchesQuery(home.id), enabled: tab === 'watching' });
+  const inbox = useInfiniteQuery(alertsQuery(home.id, daily));
+  const expandedWatchId = inbox.data?.pages
+    .flatMap((page) => page.alerts)
+    .find(
+      (alert) =>
+        alert.id === expanded && (alert.kind === 'watch_hit' || alert.kind === 'watch_broken'),
+    )?.payload.watch_id;
+  const watches = useQuery({
+    ...watchesQuery(home.id),
+    enabled: tab === 'watching' || typeof expandedWatchId === 'string',
+  });
+  const bill = useQuery(currentBillQuery());
+  const price = cyclePrice(bill.data);
   const seen = useMarkSeen(home.id);
   const query = tab === 'inbox' ? inbox : watches;
   const refresh = usePullRefresh(() => query.refetch(), {
@@ -73,19 +86,10 @@ function AlertsInbox({ home }: { home: Home }) {
   const refreshControl = (
     <RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />
   );
-  const visibleWatches = (watches.data ?? []).filter(
-    (watch) => isWatched(watch) && (!daily || watch.unit !== 'w'),
-  );
+  const visibleWatches = (watches.data ?? []).filter(isWatched);
   const watch = visibleWatches.find((item) => item.id === watchId);
   const loadMore = () => {
     if (inbox.hasNextPage && !inbox.isFetching) void inbox.fetchNextPage();
-  };
-  const openAlert = (alert: Alert) => {
-    if (canWrite && alert.status === 'open') {
-      seen.mutate(alert.id, { onError: () => showSnackbar(t('alerts.writeFailed')) });
-    }
-    if (alert.device) router.push({ pathname: '/devices/[id]', params: { id: alert.device.id } });
-    else setExpanded((current) => (current === alert.id ? null : alert.id));
   };
   const addButton = canWrite ? (
     <Button onPress={() => setAdding(true)}>
@@ -100,7 +104,7 @@ function AlertsInbox({ home }: { home: Home }) {
     </Banner>
   ) : null;
   const watchSubtitle = (item: Watch) => {
-    const value = formatFigure(item.threshold, item.unit, locale);
+    const value = watchReading(item, locale, price).threshold;
     const event = item.metric === 'device_on' || item.metric === 'device_off';
     return [
       event
@@ -152,11 +156,8 @@ function AlertsInbox({ home }: { home: Home }) {
       ) : tab === 'inbox' ? (
         <SectionList
           key="inbox"
-          sections={groupAlerts(
-            inbox.data?.pages.flatMap((page) =>
-              page.alerts.filter((alert) => isVisibleAlert(alert, daily)),
-            ) ?? [],
-          )}
+          sections={groupAlerts(inbox.data?.pages.flatMap((page) => page.alerts) ?? [])}
+          extraData={`${expanded ?? ''}:${watches.dataUpdatedAt}:${bill.dataUpdatedAt}:${seen.isPending}`}
           keyExtractor={(item) => item.id}
           stickySectionHeadersEnabled={false}
           contentContainerClassName="gap-2 px-4 pb-8"
@@ -193,10 +194,16 @@ function AlertsInbox({ home }: { home: Home }) {
             </Text>
           )}
           renderItem={({ item }) => {
-            const copy = alertCopy(item, t, locale, daily);
+            const copy = alertCopy(item, t, locale, daily, bill.data);
             const model = isModelAlert(item);
             const time = daily ? undefined : alertTime(item.ts, locale);
             const unread = item.status === 'open';
+            const resolved = item.status === 'resolved';
+            const isExpanded = expanded === item.id;
+            const device = item.device;
+            const linkedWatch =
+              (item.kind === 'watch_hit' || item.kind === 'watch_broken') &&
+              visibleWatches.find(({ id }) => id === item.payload.watch_id);
             const warning = item.severity !== 'info';
             const iconType =
               item.device?.type ?? (homeAlertIcons.includes(item.kind) ? item.kind : 'alert');
@@ -206,9 +213,10 @@ function AlertsInbox({ home }: { home: Home }) {
                   title={copy.title}
                   subtitle={time}
                   accessibilityLabel={[copy.title, time, unread && t('alerts.unread')]
+                    .concat(resolved ? t('alerts.resolved') : '')
                     .filter(Boolean)
                     .join(', ')}
-                  onPress={() => openAlert(item)}
+                  onPress={() => setExpanded(isExpanded ? null : item.id)}
                   leading={
                     <View className={warning ? 'border-warning rounded-2xl border' : 'rounded-2xl'}>
                       <DeviceIcon type={iconType} />
@@ -217,20 +225,60 @@ function AlertsInbox({ home }: { home: Home }) {
                   trailing={
                     unread ? (
                       <View className="bg-primary size-2 rounded-full" />
-                    ) : item.device ? (
-                      'chevron'
+                    ) : resolved ? (
+                      <Badge>
+                        <BadgeText>{t('alerts.resolved')}</BadgeText>
+                      </Badge>
                     ) : (
-                      'none'
+                      'chevron'
                     )
                   }
                 />
-                {model || expanded === item.id ? (
+                {model || isExpanded ? (
                   <View className="gap-2 px-4 pb-3">
                     <Text size="sm" className="text-muted-foreground">
                       {copy.body}
                     </Text>
                     {model ? (
                       <AlertFeedback alert={item} homeId={home.id} canWrite={canWrite} />
+                    ) : null}
+                    {isExpanded ? (
+                      <View className="flex-row flex-wrap gap-2">
+                        {canWrite && unread ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            isDisabled={seen.isPending}
+                            onPress={() =>
+                              seen.mutate(item.id, {
+                                onError: () => showSnackbar(t('alerts.writeFailed')),
+                              })
+                            }
+                          >
+                            <ButtonText>{t('alerts.markSeen')}</ButtonText>
+                          </Button>
+                        ) : null}
+                        {device ? (
+                          <Button
+                            size="sm"
+                            variant="link"
+                            onPress={() =>
+                              router.push({ pathname: '/devices/[id]', params: { id: device.id } })
+                            }
+                          >
+                            <ButtonText>{t('alerts.viewDevice')}</ButtonText>
+                          </Button>
+                        ) : null}
+                        {linkedWatch ? (
+                          <Button
+                            size="sm"
+                            variant="link"
+                            onPress={() => setWatchId(linkedWatch.id)}
+                          >
+                            <ButtonText>{t('alerts.viewWatch')}</ButtonText>
+                          </Button>
+                        ) : null}
+                      </View>
                     ) : null}
                   </View>
                 ) : null}
@@ -281,6 +329,7 @@ function AlertsInbox({ home }: { home: Home }) {
           watch={watch}
           homeId={home.id}
           daily={daily}
+          price={price}
           canWrite={canWrite}
           onClose={() => setWatchId(null)}
         />

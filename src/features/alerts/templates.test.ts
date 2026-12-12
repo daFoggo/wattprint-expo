@@ -1,5 +1,36 @@
 import type { AlertSource } from './sources';
-import { previewCount, templatesFor, watchInput } from './templates';
+import {
+  deviceLevelTemplate,
+  deviceLevels,
+  previewCount,
+  templatesFor,
+  watchInput,
+} from './templates';
+
+it('offers daily device energy alone at daily access and computes from whole days', () => {
+  const days = [
+    { kwh: 2, peakW: 801.2, longestMin: 24 },
+    { kwh: 4, peakW: 999.6, longestMin: 48 },
+    { kwh: 9, peakW: 2450, longestMin: 96 },
+  ];
+  expect(deviceLevels(true)).toEqual(['device_kwh_today']);
+  expect(deviceLevels(false)).toEqual(['device_run_min', 'device_power_w', 'device_kwh_today']);
+  expect(deviceLevelTemplate('device_run_min', days, null).history).toEqual([24, 48]);
+  expect(deviceLevelTemplate('device_power_w', days, null).history).toEqual([801, 1000]);
+  expect(deviceLevelTemplate('device_kwh_today', days, null).history).toEqual([2, 4]);
+  const daily = deviceLevelTemplate('device_kwh_today', days, 3000);
+  expect(daily).toMatchObject({ unit: 'vnd', history: [6000, 12000] });
+  expect(
+    watchInput({
+      template: daily,
+      value: 6600,
+      price: 3000,
+      repeat: false,
+      deviceId: 'd1',
+      label: 'x',
+    }),
+  ).toMatchObject({ metric: 'device_kwh_today', threshold: 2.2, device_id: 'd1', repeat: true });
+});
 
 const source = (
   key: AlertSource['key'],

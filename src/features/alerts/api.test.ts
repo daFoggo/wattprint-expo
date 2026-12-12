@@ -1,9 +1,9 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import type { z } from 'zod';
 import { ContractError } from '@/lib/errors';
 import { apiClient } from '@/lib/session';
 import { cancelWatch, createWatch, fetchAlerts, fetchWatches, markSeen, sendFeedback } from './api';
-import { deviceAlertQuery, nextAlertOffset } from './queries';
+import { deviceAlertQuery, deviceAlertsQuery, nextAlertOffset } from './queries';
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 const request = jest.mocked(apiClient.request);
@@ -77,30 +77,25 @@ function deviceAlert() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: Infinity } },
   });
-  return client.query(deviceAlertQuery('home', id));
+  const observer = new QueryObserver(client, deviceAlertQuery('home', id));
+  return observer.refetch().then(({ data }) => data);
 }
 
-it('finds an acknowledged device anomaly on page two', async () => {
-  reply([alert], '3');
-  reply([anomaly, { ...anomaly, status: 'resolved', resolved_at: ts }], '3');
-  await expect(deviceAlert()).resolves.toMatchObject({ id, status: 'acknowledged' });
-  expect(request.mock.calls.map(([path]) => path)).toEqual([
-    '/insights/alerts?limit=20&offset=0',
-    '/insights/alerts?limit=20&offset=1',
+it('returns every matching device anomaly on the first inbox page, including cleared ones', async () => {
+  reply([alert, anomaly, { ...anomaly, status: 'resolved' }, { ...anomaly, device: null }], '20');
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+  });
+  await expect(client.query(deviceAlertsQuery('home', id))).resolves.toMatchObject([
+    { status: 'acknowledged' },
+    { status: 'resolved' },
   ]);
+  expect(request.mock.calls.map(([path]) => path)).toEqual(['/insights/alerts?limit=5&offset=0']);
 });
 
-it('stops at a resolved row even when its alert kind is unknown', async () => {
-  reply([alert, { ...alert, status: 'resolved', kind: 'future_kind', resolved_at: ts }], '10');
-  await expect(deviceAlert()).resolves.toBeNull();
-  expect(request).toHaveBeenCalledTimes(1);
-});
-
-it('terminates at the total when there is no match and no resolved row', async () => {
-  reply([alert], '2');
-  reply([alert], '2');
-  await expect(deviceAlert()).resolves.toBeNull();
-  expect(request).toHaveBeenCalledTimes(2);
+it('still supports an existing device screen that reads a single alert', async () => {
+  reply([anomaly, { ...anomaly, status: 'resolved' }], '2');
+  await expect(deviceAlert()).resolves.toMatchObject({ status: 'acknowledged' });
 });
 
 it('uses the write methods and accepts the documented empty responses', async () => {

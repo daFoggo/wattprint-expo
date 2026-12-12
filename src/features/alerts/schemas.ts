@@ -77,6 +77,7 @@ export const watchReadSchema = z.object({
   last_checked_at: timestamp.nullable(),
   fired_at: timestamp.nullable(),
   ends_at: timestamp,
+  created_at: timestamp.optional(),
 });
 
 export function toWatch({
@@ -85,6 +86,7 @@ export function toWatch({
   last_checked_at,
   fired_at,
   ends_at,
+  created_at,
   ...read
 }: z.infer<typeof watchReadSchema>) {
   return {
@@ -94,6 +96,7 @@ export function toWatch({
     lastCheckedAt: last_checked_at,
     firedAt: fired_at,
     endsAt: ends_at,
+    createdAt: created_at,
   };
 }
 export type Watch = ReturnType<typeof toWatch>;

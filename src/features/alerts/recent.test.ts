@@ -1,11 +1,17 @@
 import { QueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/session';
-import { recentAlertsQuery } from './queries';
+import { alertsKeys, alertsQuery, recentAlertsQuery } from './queries';
+
+test('scopes the alert inbox cache by home and detail permission', () => {
+  expect(alertsQuery('home', true).queryKey.slice(0, 3)).toEqual(alertsKeys.inbox('home'));
+  expect(alertsQuery('home', true).queryKey).not.toEqual(alertsQuery('home', false).queryKey);
+  expect(alertsQuery('home', true).queryKey).not.toEqual(alertsQuery('other', true).queryKey);
+});
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 const id = 'd456fac8-48dc-4b71-ac23-dae3f7971280';
 
-test('loads open alerts, skipping unrecognized types and daily-restricted power alerts', async () => {
+test('reads only the first five open rows, keeps the API total and shows known daily alerts', async () => {
   const row = {
     id,
     status: 'open',
@@ -16,7 +22,7 @@ test('loads open alerts, skipping unrecognized types and daily-restricted power 
   };
   const request = jest.mocked(apiClient.request);
   request.mockImplementation(async (_path, options) => {
-    options.onResponse?.(new Headers({ 'X-Total-Count': '3' }));
+    options.onResponse?.(new Headers({ 'X-Total-Count': '42' }));
     return options.schema.parse([
       { ...row, kind: 'future_kind' },
       { ...row, kind: 'standby_high' },
@@ -26,7 +32,11 @@ test('loads open alerts, skipping unrecognized types and daily-restricted power 
   const query = recentAlertsQuery('home', true);
   const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
   const result = await client.query(query);
-  expect(request).toHaveBeenCalledWith(expect.stringContaining('status=open'), expect.anything());
-  expect(result.count).toBe(1);
-  expect(result.recent.map(({ kind }) => kind)).toEqual(['usage_anomaly']);
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(request).toHaveBeenCalledWith(
+    '/insights/alerts?limit=5&offset=0&status=open',
+    expect.anything(),
+  );
+  expect(result.count).toBe(42);
+  expect(result.recent.map(({ kind }) => kind)).toEqual(['standby_high', 'usage_anomaly']);
 });

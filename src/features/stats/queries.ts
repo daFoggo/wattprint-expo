@@ -1,21 +1,36 @@
-import { keepPreviousData, queryOptions } from '@tanstack/react-query';
+import { queryOptions } from '@tanstack/react-query';
 
 import { fetchCohort, fetchDailyStats, fetchPowerSeries, fetchRoomDevices } from './api';
 import type { PowerRange } from './expected';
 
 export const statsKeys = {
   all: ['stats'] as const,
-  power: (range: PowerRange) => ['stats', 'power', range] as const,
+  power: (homeId: string, range: PowerRange) => ['stats', 'power', homeId, range] as const,
+  powerRanges: (homeId: string) => ['stats', 'power-ranges', homeId] as const,
   daily: (byDay: boolean) => ['stats', 'daily', byDay] as const,
   cohort: ['stats', 'cohort'] as const,
   roomDevices: ['stats', 'room-devices'] as const,
 };
 
-export const powerSeriesQuery = (range: PowerRange) =>
+export const powerSeriesQuery = (homeId: string, range: PowerRange) =>
   queryOptions({
-    queryKey: statsKeys.power(range),
+    queryKey: statsKeys.power(homeId, range),
     queryFn: ({ signal }) => fetchPowerSeries(range, Date.now(), signal),
-    placeholderData: keepPreviousData,
+  });
+
+export const powerRangesQuery = (homeId: string) =>
+  queryOptions({
+    queryKey: statsKeys.powerRanges(homeId),
+    queryFn: async ({ signal }) => {
+      const now = Date.now();
+      const [day, week, month, quarter] = await Promise.all([
+        fetchPowerSeries('day', now, signal),
+        fetchPowerSeries('week', now, signal),
+        fetchPowerSeries('month', now, signal),
+        fetchPowerSeries('quarter', now, signal),
+      ]);
+      return { day, week, month, quarter };
+    },
   });
 
 export const dailyStatsQuery = (byDay: boolean) =>

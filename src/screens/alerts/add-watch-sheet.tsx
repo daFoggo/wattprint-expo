@@ -7,7 +7,6 @@ import { Banner } from '@/components/banner';
 import { BarChart } from '@/components/bar-chart';
 import { ListGroup, ListRow } from '@/components/list-group';
 import { RadioRow } from '@/components/radio-row';
-import { SegmentedControl } from '@/components/segmented-control';
 import { SheetHeader } from '@/components/sheet-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
@@ -25,21 +24,33 @@ import { Text } from '@/components/ui/text';
 import { NumberStepper } from '@/features/alerts/components/number-stepper';
 import { useAddWatch, useSetDeviceEvent } from '@/features/alerts/hooks/use-alert-mutations';
 import { saveError, watchEndDate, type WatchEnd } from '@/features/alerts/presentation';
-import { formatFigure, type WatchOp } from '@/features/alerts/schemas';
+import { formatFigure } from '@/features/alerts/schemas';
 import { alertSources } from '@/features/alerts/sources';
-import { previewCount, templatesFor, watchInput, type Template } from '@/features/alerts/templates';
+import {
+  activeDeviceDays,
+  deviceLevels,
+  deviceLevelTemplate,
+  previewCount,
+  RUN_MINUTES,
+  templatesFor,
+  watchInput,
+  type Template,
+} from '@/features/alerts/templates';
 import { currentBillQuery, pastBillsQuery } from '@/features/billing/queries';
 import { isUnmatchedDevice } from '@/features/devices/pricing';
 import { deviceQuery, devicesQuery } from '@/features/devices/queries';
 import type { Device } from '@/features/devices/schemas';
 import type { Home } from '@/features/household/schemas';
+import { overviewQuery } from '@/features/energy/queries';
+import { DAY } from '@/features/stats/days';
 import { dailyStatsQuery, powerSeriesQuery } from '@/features/stats/queries';
 import { cyclePrice } from '@/lib/pricing';
+import { vnDayKey } from '@/lib/format';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 const groups = ['money', 'device', 'home'] as const;
-const endChoices = ['cycle', 'week', 'month'] as const;
+const endChoices = ['default', 'cycle', 'week', 'month'] as const;
 
 export function AddWatchSheet({
   home,
@@ -54,38 +65,48 @@ export function AddWatchSheet({
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const daily = home.detail === 'daily';
   const forHome = !initialDevice;
-  const [template, setTemplate] = useState<Template | null>(null);
-  const [chooser, setChooser] = useState<'device' | 'ends' | null>(null);
-  const [value, setValue] = useState(0);
+  const [choice, setTemplate] = useState<Template | null>(null);
+  const [chooser, setChooser] = useState<'device' | 'ends' | 'minutes' | null>(null);
+  const [adjustedValue, setValue] = useState<number | null>(null);
   const [deviceId, setDeviceId] = useState(initialDevice?.id ?? '');
-  const [op, setOp] = useState<WatchOp>('gt');
   const [repeat, setRepeat] = useState(true);
-  const [ends, setEnds] = useState<WatchEnd>('cycle');
+  const [ends, setEnds] = useState<WatchEnd>('default');
+  const [openedAt] = useState(() => Date.now());
   const addWatch = useAddWatch(home.id);
   const setDeviceEvent = useSetDeviceEvent(home.id);
-  const event =
-    template?.key === 'device_on' || template?.key === 'device_off' ? template.key : null;
+  const event = choice?.key === 'device_on' || choice?.key === 'device_off' ? choice.key : null;
   const save = event ? setDeviceEvent : addWatch;
   const days = useQuery({ ...dailyStatsQuery(daily), enabled: forHome });
   const bills = useQuery({ ...pastBillsQuery(), enabled: forHome });
-  const bill = useQuery({ ...currentBillQuery(), enabled: forHome });
-  const power = useQuery({ ...powerSeriesQuery('week'), enabled: forHome && !daily });
+  const bill = useQuery(currentBillQuery());
+  const power = useQuery({ ...powerSeriesQuery(home.id, 'week'), enabled: forHome && !daily });
+  const needsLiveWatts =
+    forHome && !daily && power.data !== undefined && power.data.points.length < 2;
+  const overview = useQuery({
+    ...overviewQuery(home.id),
+    enabled: needsLiveWatts,
+  });
   const devices = useQuery({ ...devicesQuery(), enabled: forHome && !daily });
-  const choices = daily
-    ? []
-    : initialDevice
-      ? [initialDevice]
+  const choices = initialDevice
+    ? [initialDevice]
+    : daily
+      ? []
       : (devices.data ?? []).filter((item) => !isUnmatchedDevice(item));
   const selectedDevice = choices.find((item) => item.id === deviceId) ?? choices[0];
-  const run = template?.key === 'device_run_min';
-  const runDetail = useQuery({
+  const level = initialDevice
+    ? deviceLevels(daily).find((metric) => metric === choice?.key)
+    : undefined;
+  const run = choice?.key === 'device_run_min' && !level;
+  const deviceDetail = useQuery({
     ...deviceQuery(selectedDevice?.id ?? ''),
-    enabled: run && Boolean(selectedDevice),
+    enabled: Boolean((run || level || event) && selectedDevice),
   });
   const reads = forHome ? [days, bills, bill, ...(daily ? [] : [power, devices])] : [];
   const failed = reads.find((query) => query.isError && query.data === undefined);
-  const pending = reads.some((query) => query.isPending);
-  const paused = reads.some((query) => query.fetchStatus === 'paused' && query.data === undefined);
+  const pending = reads.some((query) => query.isPending) || (needsLiveWatts && overview.isPending);
+  const paused =
+    reads.some((query) => query.fetchStatus === 'paused' && query.data === undefined) ||
+    (needsLiveWatts && overview.fetchStatus === 'paused' && overview.data === undefined);
   const price = cyclePrice(bill.data);
   const points = power.data?.points ?? [];
   const sources = forHome
@@ -98,15 +119,29 @@ export function AddWatchSheet({
         price,
         locale,
         billNow: bill.data?.amountTotal,
-        powerNow: points.at(-1)?.watts,
+        powerNow: overview.data?.watts,
       }).filter((source) => !daily || source.key !== 'power')
     : [];
-  const templates = templatesFor(sources, choices.length > 0);
+  const templates = initialDevice
+    ? [
+        ...deviceLevels(daily).map((metric) => deviceLevelTemplate(metric, [], price)),
+        ...templatesFor([], !daily).filter((item) => item.unit === null),
+      ]
+    : templatesFor(sources, choices.length > 0);
+  const template = level
+    ? deviceLevelTemplate(level, deviceDetail.data?.days ?? [], price)
+    : choice;
+  const value = adjustedValue ?? template?.start ?? 0;
+  const canSave =
+    template &&
+    !chooser &&
+    (!daily || !initialDevice || level) &&
+    (!level || template.history.length >= 2) &&
+    (level !== 'device_kwh_today' || !bill.isPending);
 
   const pickTemplate = (item: Template) => {
     save.reset();
-    setValue(item.start);
-    setOp('gt');
+    setValue(null);
     setTemplate(item);
   };
   const close = () => {
@@ -118,7 +153,8 @@ export function AddWatchSheet({
     } else onClose();
   };
   const persist = () => {
-    if (!template || save.isPending || (template.group === 'device' && !selectedDevice)) return;
+    if (!canSave || !template || save.isPending || (template.group === 'device' && !selectedDevice))
+      return;
     const label = t(`alerts.add.templates.${template.key}.label`, { device: selectedDevice?.name });
     const onSuccess = () => {
       onClose();
@@ -137,24 +173,22 @@ export function AddWatchSheet({
       value,
       price,
       repeat,
-      op,
       deviceId: selectedDevice?.id ?? '',
       label,
     });
-    addWatch.mutate(
-      { ...input, ends_on: watchEndDate(ends, home.profile.billingDay) },
-      { onSuccess },
-    );
+    const endsOn = watchEndDate(ends, home.profile.billingDay);
+    addWatch.mutate(endsOn ? { ...input, ends_on: endsOn } : input, { onSuccess });
   };
   const history = run
-    ? (runDetail.data?.days.map((day) => day.longestMin) ?? [])
+    ? (deviceDetail.data?.days.map((day) => day.longestMin) ?? [])
     : (template?.history ?? []);
-  const hits = previewCount(history, value, op);
+  const hits = previewCount(history, value);
   const figure = formatFigure(value, template?.unit ?? '', locale);
   const bars = history.map((item, index) => ({ key: String(index), value: item }));
   const templateTitle = template
     ? t(`alerts.add.templates.${template.key}.title`)
     : t('alerts.add.title');
+  const devicePreview = Boolean(run || level || event);
   return (
     <Actionsheet
       isOpen
@@ -171,7 +205,7 @@ export function AddWatchSheet({
           title={chooser ? t(`alerts.add.${chooser}`) : templateTitle}
           onClose={close}
           closeLabel={t(template || chooser ? 'alerts.back' : 'alerts.close')}
-          onConfirm={template && !chooser ? persist : undefined}
+          onConfirm={canSave ? persist : undefined}
           confirmLabel={t('alerts.add.save')}
         />
         <ScrollView
@@ -188,6 +222,20 @@ export function AddWatchSheet({
                   selected={item.id === selectedDevice?.id}
                   onPress={() => {
                     setDeviceId(item.id);
+                    setChooser(null);
+                  }}
+                />
+              ))}
+            </ListGroup>
+          ) : chooser === 'minutes' ? (
+            <ListGroup>
+              {RUN_MINUTES.map((minutes) => (
+                <RadioRow
+                  key={minutes}
+                  title={formatFigure(minutes, 'min', locale)}
+                  selected={minutes === value}
+                  onPress={() => {
+                    setValue(minutes);
                     setChooser(null);
                   }}
                 />
@@ -213,33 +261,47 @@ export function AddWatchSheet({
                 <Banner tone="error">{saveError(save.error, template.metric, t, locale)}</Banner>
               ) : null}
               {save.isPending ? <LoadingState className="flex-none p-2" /> : null}
-              {template.group !== 'device' ? (
-                <SegmentedControl
-                  value={op}
-                  onChange={setOp}
-                  options={[
-                    { value: 'gt', label: t('alerts.add.above') },
-                    { value: 'lt', label: t('alerts.add.below') },
-                  ]}
-                />
+              {event && deviceDetail.data ? (
+                <Text size="sm" className="text-muted-foreground">
+                  {t('alerts.add.ran', {
+                    device: selectedDevice?.name,
+                    count: activeDeviceDays(
+                      deviceDetail.data.days,
+                      vnDayKey(openedAt - 6 * DAY),
+                      vnDayKey(openedAt),
+                    ),
+                  })}
+                </Text>
               ) : null}
               {template.unit ? (
                 <>
-                  <NumberStepper
-                    value={value}
-                    label={figure}
-                    step={template.step}
-                    onChange={setValue}
-                  />
-                  {run && runDetail.isError ? (
+                  {run ? (
+                    <ListGroup>
+                      <ListRow
+                        title={t('alerts.add.minutes')}
+                        value={figure}
+                        onPress={() => setChooser('minutes')}
+                      />
+                    </ListGroup>
+                  ) : (
+                    <NumberStepper
+                      value={value}
+                      label={figure}
+                      step={template.step}
+                      onChange={setValue}
+                    />
+                  )}
+                  {devicePreview && deviceDetail.isError && !deviceDetail.data ? (
                     <ErrorState
                       className="flex-none"
-                      error={runDetail.error}
-                      onRetry={() => void runDetail.refetch()}
+                      error={deviceDetail.error}
+                      onRetry={() => void deviceDetail.refetch()}
                     />
-                  ) : run && runDetail.fetchStatus === 'paused' && !runDetail.data ? (
+                  ) : devicePreview &&
+                    deviceDetail.fetchStatus === 'paused' &&
+                    !deviceDetail.data ? (
                     <OfflineState />
-                  ) : run && runDetail.isPending ? (
+                  ) : devicePreview && deviceDetail.isPending ? (
                     <LoadingState className="flex-none p-2" />
                   ) : (
                     <>
@@ -259,6 +321,9 @@ export function AddWatchSheet({
                     </>
                   )}
                 </>
+              ) : null}
+              {event && deviceDetail.isError && !deviceDetail.data ? (
+                <Banner tone="info">{t('alerts.add.noPreview')}</Banner>
               ) : null}
               <ListGroup>
                 {template.group === 'device' ? (
