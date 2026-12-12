@@ -291,12 +291,6 @@ test('falls back to the week and keeps the five biggest devices plus the rest', 
   expect(screen.queryByRole('button', { name: 'Everything else, 6 kWh' })).toBeNull();
 });
 
-test('the list leads to the statistics tab', async () => {
-  await mount({ share: weekly });
-  await fireEvent.press(screen.getByRole('button', { name: 'Statistics' }));
-  expect(router.push).toHaveBeenCalledWith('/stats');
-});
-
 test('a device row opens the device', async () => {
   await mount({ share: weekly });
   await fireEvent.press(screen.getByRole('button', { name: `${devices[0].name}, 8 kWh` }));

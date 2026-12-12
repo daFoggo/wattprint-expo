@@ -12,7 +12,7 @@ import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
-import { AlertCircleIcon, ChevronRightIcon, Icon } from '@/components/ui/icon';
+import { ChevronRightIcon, Icon } from '@/components/ui/icon';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { alertCopy } from '@/features/alerts/presentation';
@@ -37,7 +37,6 @@ import { showSnackbar } from '@/stores/snackbar-store';
 import { ActivityList } from './activity-list';
 import { DeviceMix } from './device-mix';
 import { PlanCard } from './plan-card';
-import { UsageIcon } from '@/screens/stats/stats-icons';
 import { WeatherPill } from './weather-pill';
 
 function NowContent() {
@@ -203,21 +202,6 @@ function NowContent() {
         {deviceRows && (readingsReady || deviceRows.length > 0) ? (
           <DeviceMix key={`mix-${id}`} devices={deviceRows} />
         ) : null}
-        {/* Where to go from today's figures, as one group. The alerts row gives way to the banner. */}
-        <ListGroup>
-          <ListRow
-            icon={UsageIcon}
-            title={t('now.mix.stats')}
-            onPress={() => router.push('/stats')}
-          />
-          {latestCopy ? null : (
-            <ListRow
-              icon={AlertCircleIcon}
-              title={t('alerts.title')}
-              onPress={() => router.push('/alerts')}
-            />
-          )}
-        </ListGroup>
         {latestCopy && latest ? (
           <Pressable
             accessibilityRole="button"
@@ -236,6 +220,12 @@ function NowContent() {
         ) : null}
         {/* The plan is an extra like the weather: shown once loaded, never an error on Now. */}
         {plan.data !== undefined ? <PlanCard plan={plan.data} bill={runningBill} /> : null}
+        {/* One way into the alerts: the banner, or this row when there is nothing to announce. */}
+        {latestCopy ? null : (
+          <ListGroup>
+            <ListRow title={t('alerts.title')} onPress={() => router.push('/alerts')} />
+          </ListGroup>
+        )}
         {!daily && overview.data?.watts != null && activity.data ? (
           <ActivityList key={id} activity={activity.data} devices={deviceRows ?? []} />
         ) : null}
