@@ -470,3 +470,11 @@ test('shows the microphone permission error when a demo guest refuses access', a
   ).toBeTruthy();
   expect(apiClient.request).not.toHaveBeenCalled();
 });
+
+test('an empty history says so, and only a search says nothing matched', async () => {
+  await openWappi({ granted: true, hasHistory: false });
+  await press(labels.history.title);
+  expect(await screen.findByText(labels.history.none)).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText(labels.history.search), 'x');
+  expect(screen.getByText(labels.history.empty)).toBeTruthy();
+});

@@ -26,6 +26,7 @@
     "title": "Conversation history",
     "search": "Search conversations",
     "empty": "No conversations found",
+    "none": "No conversations yet",
     "rename": "Rename conversation",
     "pin": "Pin conversation",
     "unpin": "Unpin conversation",

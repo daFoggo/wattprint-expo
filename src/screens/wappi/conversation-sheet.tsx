@@ -174,7 +174,12 @@ export function ConversationSheet({
               keyExtractor={rowKey}
               getItemType={rowType}
               keyboardShouldPersistTaps="handled"
-              ListEmptyComponent={<EmptyState title={t('wappi.history.empty')} />}
+              ListEmptyComponent={
+                <EmptyState
+                  className="bg-transparent"
+                  title={t(query ? 'wappi.history.empty' : 'wappi.history.none')}
+                />
+              }
               renderItem={({ item }) =>
                 'header' in item ? (
                   <Text size="xs" bold className="pt-3 pb-1 text-muted-foreground">
