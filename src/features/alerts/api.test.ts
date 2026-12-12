@@ -1,9 +1,9 @@
-import { QueryClient, QueryObserver } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
 import { ContractError } from '@/lib/errors';
 import { apiClient } from '@/lib/session';
 import { cancelWatch, createWatch, fetchAlerts, fetchWatches, markSeen, sendFeedback } from './api';
-import { deviceAlertQuery, deviceAlertsQuery, nextAlertOffset } from './queries';
+import { deviceAlertsQuery, nextAlertOffset } from './queries';
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 const request = jest.mocked(apiClient.request);
@@ -73,14 +73,6 @@ const anomaly = {
   payload: { signal: 'daily', value: 6, usual: 2, excess_vnd: 12000 },
 };
 
-function deviceAlert() {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
-  });
-  const observer = new QueryObserver(client, deviceAlertQuery('home', id));
-  return observer.refetch().then(({ data }) => data);
-}
-
 it('returns every matching device anomaly on the first inbox page, including cleared ones', async () => {
   reply([alert, anomaly, { ...anomaly, status: 'resolved' }, { ...anomaly, device: null }], '20');
   const client = new QueryClient({
@@ -91,11 +83,6 @@ it('returns every matching device anomaly on the first inbox page, including cle
     { status: 'resolved' },
   ]);
   expect(request.mock.calls.map(([path]) => path)).toEqual(['/insights/alerts?limit=5&offset=0']);
-});
-
-it('still supports an existing device screen that reads a single alert', async () => {
-  reply([anomaly, { ...anomaly, status: 'resolved' }], '2');
-  await expect(deviceAlert()).resolves.toMatchObject({ status: 'acknowledged' });
 });
 
 it('uses the write methods and accepts the documented empty responses', async () => {

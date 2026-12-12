@@ -1,3 +1,5 @@
+import { vnDayKey } from '@/lib/format';
+
 import type { WatchMetric } from './schemas';
 import { lineScale, toKwh, type AlertSource } from './sources';
 
@@ -86,11 +88,10 @@ export function previewCount(history: number[], threshold: number): number | nul
   return history.length < 2 ? null : history.filter((v) => v > threshold).length;
 }
 
-export function activeDeviceDays(
-  days: readonly { date: string; kwh: number }[],
-  first: string,
-  today: string,
-) {
+/** Days the device ran in the last 7 Vietnam days, today included (web device-alerts "ran"). */
+export function activeDeviceDays(days: readonly { date: string; kwh: number }[], now: number) {
+  const first = vnDayKey(now - 6 * 86_400_000);
+  const today = vnDayKey(now);
   return days.filter(({ date, kwh }) => date >= first && date <= today && kwh > 0).length;
 }
 

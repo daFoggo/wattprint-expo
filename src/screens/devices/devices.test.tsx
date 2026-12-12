@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { alertsKeys } from '@/features/alerts/queries';
 import { billingKeys } from '@/features/billing/queries';
 import type { DeviceForecasts } from '@/features/billing/schemas';
 import { devicesKeys } from '@/features/devices/queries';
@@ -373,6 +374,57 @@ describe('DeviceDetailScreen (5.11)', () => {
     expect(screen.queryByText('820 W')).toBeNull();
     expect(screen.queryByTestId('device-runs-row')).toBeNull();
     expect(screen.getByText('Cần ít nhất 7 ngày đủ số đo để dự báo.')).toBeTruthy();
+  });
+
+  test('lets a daily member set a daily watch but not on/off events', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, dailyHome);
+    client.setQueryData(devicesKeys.list, sampleDevices);
+    client.setQueryData(billingKeys.current, { amountTotal: 780_000, kwh: 260 });
+    client.setQueryData(devicesKeys.detail('ac-id'), { ...sampleDetail, on: null, watts: null });
+    client.setQueryData(alertsKeys.device(dailyHome.id, 'ac-id'), []);
+    client.setQueryData(alertsKeys.watches(dailyHome.id), []);
+    client.setQueryData(billingKeys.deviceForecasts, {
+      status: 'unavailable',
+      reason: 'forecast_unavailable',
+    });
+
+    await wrap(<DeviceDetailScreen deviceId="ac-id" />, client);
+
+    expect(screen.getByText(i18n.t('alerts.device.title'))).toBeTruthy();
+    expect(screen.queryByRole('button', { name: i18n.t('alerts.device.options') })).toBeNull();
+  });
+
+  test('lists every anomaly of this device, cleared ones included, with mark-seen on open ones', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(devicesKeys.list, sampleDevices);
+    client.setQueryData(billingKeys.current, { amountTotal: 780_000, kwh: 260 });
+    client.setQueryData(devicesKeys.detail('ac-id'), sampleDetail);
+    client.setQueryData(alertsKeys.watches(home.id), []);
+    const anomaly = {
+      id: '01234567-89ab-4def-a123-456789abcdef',
+      kind: 'device_anomaly' as const,
+      severity: 'warning' as const,
+      status: 'open' as const,
+      ts: Date.parse('2026-12-10T01:00:00Z'),
+      device: { id: 'ac-id', name: 'Điều hòa phòng ngủ', type: 'ac' },
+      payload: { signal: 'daily', value: 6, usual: 2, excess_vnd: 12000 },
+      feedback: null,
+    };
+    client.setQueryData(alertsKeys.device(home.id, 'ac-id'), [
+      anomaly,
+      { ...anomaly, id: '11234567-89ab-4def-a123-456789abcdef', status: 'resolved' as const },
+    ]);
+    client.setQueryData(billingKeys.deviceForecasts, {
+      status: 'unavailable',
+      reason: 'forecast_unavailable',
+    });
+
+    await wrap(<DeviceDetailScreen deviceId="ac-id" />, client);
+
+    expect(screen.getAllByText(i18n.t('alerts.markSeen'))).toHaveLength(1);
+    expect(screen.getByText(i18n.t('alerts.resolved'))).toBeTruthy();
   });
 
   test('shows tariff message for tariff_not_found instead of the 7-day readings message', async () => {

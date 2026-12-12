@@ -42,10 +42,8 @@ import { deviceQuery, devicesQuery } from '@/features/devices/queries';
 import type { Device } from '@/features/devices/schemas';
 import type { Home } from '@/features/household/schemas';
 import { overviewQuery } from '@/features/energy/queries';
-import { DAY } from '@/features/stats/days';
 import { dailyStatsQuery, powerSeriesQuery } from '@/features/stats/queries';
 import { cyclePrice } from '@/lib/pricing';
-import { vnDayKey } from '@/lib/format';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
 import { showSnackbar } from '@/stores/snackbar-store';
 
@@ -63,7 +61,8 @@ export function AddWatchSheet({
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
-  const daily = home.detail === 'daily';
+  // A device with no live reading (on === null) is watched by the day, like the web's byDay.
+  const daily = home.detail === 'daily' || initialDevice?.on === null;
   const forHome = !initialDevice;
   const [choice, setTemplate] = useState<Template | null>(null);
   const [chooser, setChooser] = useState<'device' | 'ends' | 'minutes' | null>(null);
@@ -265,11 +264,7 @@ export function AddWatchSheet({
                 <Text size="sm" className="text-muted-foreground">
                   {t('alerts.add.ran', {
                     device: selectedDevice?.name,
-                    count: activeDeviceDays(
-                      deviceDetail.data.days,
-                      vnDayKey(openedAt - 6 * DAY),
-                      vnDayKey(openedAt),
-                    ),
+                    count: activeDeviceDays(deviceDetail.data.days, openedAt),
                   })}
                 </Text>
               ) : null}

@@ -227,7 +227,10 @@ export function LineChart({
                 highlightIndex !== undefined &&
                 highlightIndex >= 0 &&
                 highlightIndex < points.y.length
-                  ? points.y[highlightIndex]
+                  ? // An unfinished last bucket lives only on the dashed tail.
+                    typeof points.y[highlightIndex]?.y === 'number'
+                    ? points.y[highlightIndex]
+                    : points.projected[highlightIndex]
                   : undefined;
 
               return (

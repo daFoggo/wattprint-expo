@@ -19,11 +19,9 @@ import { Button, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Heading } from '@/components/ui/heading';
 import { Icon, ThreeDotsIcon } from '@/components/ui/icon';
-import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
-import { AlertFeedback } from '@/features/alerts/components/alert-feedback';
-import { alertCopy } from '@/features/alerts/presentation';
-import { deviceAlertQuery, watchesQuery } from '@/features/alerts/queries';
+import { DeviceAnomalyAlerts } from '@/features/alerts/components/device-anomaly-alerts';
+import { deviceAlertsQuery, watchesQuery } from '@/features/alerts/queries';
 import { currentBillQuery, deviceForecastsQuery } from '@/features/billing/queries';
 import { DeviceForecastCard } from '@/features/devices/components/device-forecast-card';
 import { DeviceNotFound } from '@/features/devices/components/device-not-found';
@@ -60,14 +58,11 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
 
   const [alertSheet, setAlertSheet] = useState<'options' | 'add' | null>(null);
   const canWrite = Boolean(home.data && home.data.role !== 'viewer');
-  const canWatchDevice = Boolean(
-    canWrite &&
-    detail.data?.on != null &&
-    home.data?.detail !== 'daily' &&
-    !isUnmatchedDevice(detail.data),
-  );
+  // Daily-only access still gets daily kWh/cost watches; on/off events need live readings (web Watches tile).
+  const canWatchDevice = Boolean(canWrite && detail.data && !isUnmatchedDevice(detail.data));
+  const canSetEvents = canWatchDevice && detail.data?.on != null && home.data?.detail !== 'daily';
   const anomaly = useQuery({
-    ...deviceAlertQuery(home.data?.id ?? '', deviceId),
+    ...deviceAlertsQuery(home.data?.id ?? '', deviceId),
     enabled: enabled && Boolean(detail.data),
   });
   const watches = useQuery({ ...watchesQuery(home.data?.id ?? ''), enabled: canWatchDevice });
@@ -151,8 +146,6 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
   const activeWatches = watches.data?.filter(
     (watch) => watch.deviceId === device.id && watch.status === 'active',
   ).length;
-  const alert = anomaly.data;
-  const alertTitle = alert ? alertCopy(alert, t, locale, daily).title : undefined;
   const forecastData = forecasts.data?.status === 'available' ? forecasts.data.data : null;
   const forecastUnavailableReason =
     forecasts.data?.status === 'unavailable' ? forecasts.data.reason : null;
@@ -190,7 +183,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
           backLabel={t('devices.back')}
           onBack={() => router.back()}
           trailing={
-            canWatchDevice ? (
+            canSetEvents ? (
               <RoundIconButton
                 accessibilityLabel={t('alerts.device.options')}
                 onPress={() => setAlertSheet('options')}
@@ -251,19 +244,12 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
           </View>
         </Card>
 
-        {alert && alertTitle ? (
-          <View className="gap-2">
-            <Pressable
-              className="min-h-12"
-              accessibilityRole="button"
-              accessibilityLabel={alertTitle}
-              onPress={() => router.push('/alerts')}
-            >
-              <Banner tone="warning">{alertTitle}</Banner>
-            </Pressable>
-            <AlertFeedback key={alert.id} alert={alert} homeId={home.data.id} canWrite={canWrite} />
-          </View>
-        ) : null}
+        <DeviceAnomalyAlerts
+          alerts={anomaly.data ?? []}
+          homeId={home.data.id}
+          daily={daily}
+          canWrite={canWrite}
+        />
         {anomaly.isError ? <Banner tone="error">{t('alerts.loadFailed')}</Banner> : null}
         {daily ? <Banner tone="info">{t('devices.dailyNote')}</Banner> : null}
 
@@ -429,7 +415,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
           onClose={() => setAlertSheet(null)}
         />
       ) : null}
-      {canWatchDevice && alertSheet === 'options' ? (
+      {canSetEvents && alertSheet === 'options' ? (
         <DeviceAlertOptions
           home={home.data}
           device={device}

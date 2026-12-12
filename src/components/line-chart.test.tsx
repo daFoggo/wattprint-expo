@@ -150,3 +150,15 @@ test('omits highlight marker when highlightIndex points to a null or out-of-rang
   );
   expect(screen.queryByTestId('victory-scatter')).toBeNull();
 });
+
+test('marks the projected point when the highlighted slot is only on the dashed tail', async () => {
+  await render(
+    <LineChart
+      series={[100, 200]}
+      projected={[null, 200, 260]}
+      highlightIndex={2}
+      accessibilityLabel="Unfinished last bucket"
+    />,
+  );
+  expect(screen.getAllByTestId('victory-scatter')).toHaveLength(3);
+});

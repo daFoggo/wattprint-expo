@@ -1,9 +1,11 @@
+import { QueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
 
 import { ApiError } from '@/lib/errors';
 import { apiClient } from '@/lib/session';
 
 import { fetchCohort, fetchDailyStats, fetchPowerSeries, fetchRoomDevices } from './api';
+import { powerRangesQuery } from './queries';
 import { buildRoomSpending } from './rooms';
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
@@ -227,4 +229,16 @@ describe('room spending', () => {
     expect(data.totalAmount).toBe(27_000);
     expect(data.categories[0].forecastRemaining).toBeNull();
   });
+});
+
+test('powerRangesQuery loads all four ranges at one reading time', async () => {
+  jest.spyOn(Date, 'now').mockReturnValueOnce(Date.parse('2026-11-21T04:30:00Z'));
+  request.mockImplementation((path: string, options: { schema: z.ZodType }) => reply([], options));
+  const data = await new QueryClient().query(powerRangesQuery('h'));
+  expect(Object.keys(data)).toEqual(['day', 'week', 'month', 'quarter']);
+  const untils = request.mock.calls
+    .map(([path]: [string]) => path)
+    .filter((path) => path.startsWith('/energy/series?'))
+    .map((path) => new URLSearchParams(path.split('?')[1]).get('until'));
+  expect(untils).toEqual(Array(4).fill('2026-11-21T04:30:00.000Z'));
 });

@@ -36,12 +36,6 @@ export const deviceAlertsQuery = (homeId: string, deviceId: string) =>
     },
   });
 
-export const deviceAlertQuery = (homeId: string, deviceId: string) =>
-  queryOptions({
-    ...deviceAlertsQuery(homeId, deviceId),
-    select: (alerts) => alerts.find((alert) => alert.status !== 'resolved') ?? null,
-  });
-
 export const watchesQuery = (homeId: string) =>
   queryOptions({
     queryKey: alertsKeys.watches(homeId),

@@ -156,6 +156,14 @@ it('keeps daily device watches available to daily members and omits the default 
   });
 });
 
+it('offers only daily watches for a device with no live reading in a live home', async () => {
+  await openSheet(
+    <AddWatchSheet home={home} initialDevice={{ ...device, on: null }} onClose={jest.fn()} />,
+  );
+  expect(screen.getByText('A device’s daily usage goes over')).toBeOnTheScreen();
+  expect(screen.queryByText('A device turns on')).toBeNull();
+});
+
 it('suggests live watts when the week has only one averaged reading', async () => {
   await openSheet(<AddWatchSheet home={home} onClose={jest.fn()} />, (client) => {
     client.setQueryData(statsKeys.daily(false), { days: [] });

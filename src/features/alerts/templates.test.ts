@@ -1,5 +1,6 @@
 import type { AlertSource } from './sources';
 import {
+  activeDeviceDays,
   deviceLevelTemplate,
   deviceLevels,
   previewCount,
@@ -145,4 +146,16 @@ describe('watchInput', () => {
       }),
     ).toMatchObject({ device_id: 'd1', repeat: true, threshold: 60 });
   });
+});
+
+it('counts the days a device ran in the last 7 Vietnam days, today included', () => {
+  const now = Date.parse('2026-12-12T01:00:00Z'); // 08:00 on 12/12 in Vietnam
+  const days = [
+    { date: '2026-12-05', kwh: 1 }, // 8 days ago: outside
+    { date: '2026-12-06', kwh: 1 }, // first day of the window
+    { date: '2026-12-09', kwh: 0 }, // idle
+    { date: '2026-12-12', kwh: 0.2 }, // today
+    { date: '2026-12-13', kwh: 1 }, // tomorrow: outside
+  ];
+  expect(activeDeviceDays(days, now)).toBe(2);
 });
