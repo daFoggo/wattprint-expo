@@ -41,6 +41,7 @@
     "off": "Off",
     "sheetTitle": "Email notifications",
     "sheetDesc": "Allow WattPrint to send alerts and summaries to your email.",
+    "offHint": "Email is off. Alert and summary choices can still apply to push on this phone.",
     "allow": "Allow email notifications",
     "saved": "Updated email permission."
   },

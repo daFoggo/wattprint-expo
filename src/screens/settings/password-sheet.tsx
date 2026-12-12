@@ -26,6 +26,7 @@ export type PasswordSheetProps = {
   hasPassword: boolean;
   totp: boolean;
   onClose: () => void;
+  onSaved?: (sessionsRevoked: boolean) => void;
 };
 
 export function PasswordSheet(props: PasswordSheetProps) {
@@ -33,12 +34,11 @@ export function PasswordSheet(props: PasswordSheetProps) {
   return <PasswordSheetBody {...props} />;
 }
 
-function PasswordSheetBody({ hasPassword, totp, onClose }: PasswordSheetProps) {
+function PasswordSheetBody({ hasPassword, totp, onClose, onSaved }: PasswordSheetProps) {
   const { t } = useTranslation();
   const changePassword = useChangePassword();
 
   const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [stepUpToken, setStepUpToken] = useState<string | null>(null);
@@ -51,6 +51,7 @@ function PasswordSheetBody({ hasPassword, totp, onClose }: PasswordSheetProps) {
         password: nextPassword,
         stepUp: token ?? undefined,
       });
+      onSaved?.(result.sessions_revoked);
       showSnackbar(
         result.sessions_revoked
           ? t('account.passwordSheet.saved')
@@ -70,11 +71,9 @@ function PasswordSheetBody({ hasPassword, totp, onClose }: PasswordSheetProps) {
   const handleSubmit = () => {
     const parsed = passwordInputSchema.safeParse(password);
     if (!parsed.success) {
-      setFieldError(t('account.passwordSheet.required'));
-      return;
-    }
-    if (password !== confirm) {
-      setFieldError(t('account.passwordSheet.mismatch'));
+      setFieldError(
+        t(password.length ? 'account.passwordSheet.tooLong' : 'account.passwordSheet.required'),
+      );
       return;
     }
     setFieldError(null);
@@ -110,8 +109,11 @@ function PasswordSheetBody({ hasPassword, totp, onClose }: PasswordSheetProps) {
               keyboardShouldPersistTaps="handled"
             >
               {submitError ? <Banner tone="error">{submitError}</Banner> : null}
-              <FormField label={t('account.passwordSheet.newLabel')}>
-                <Input isDisabled={changePassword.isPending}>
+              <FormField
+                label={t('account.passwordSheet.newLabel')}
+                error={fieldError ?? undefined}
+              >
+                <Input isInvalid={fieldError !== null} isDisabled={changePassword.isPending}>
                   <InputField
                     value={password}
                     onChangeText={(value) => {
@@ -123,33 +125,9 @@ function PasswordSheetBody({ hasPassword, totp, onClose }: PasswordSheetProps) {
                     autoComplete="password-new"
                     autoCapitalize="none"
                     autoCorrect={false}
-                    maxLength={256}
                     placeholder={t('account.passwordSheet.newPlaceholder')}
                     aria-label={t('account.passwordSheet.newLabel')}
                     accessibilityLabel={t('account.passwordSheet.newLabel')}
-                  />
-                </Input>
-              </FormField>
-              <FormField
-                label={t('account.passwordSheet.confirmLabel')}
-                error={fieldError ?? undefined}
-              >
-                <Input isInvalid={fieldError !== null} isDisabled={changePassword.isPending}>
-                  <InputField
-                    value={confirm}
-                    onChangeText={(value) => {
-                      setConfirm(value);
-                      if (fieldError) setFieldError(null);
-                    }}
-                    secureTextEntry
-                    textContentType="newPassword"
-                    autoComplete="password-new"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    maxLength={256}
-                    placeholder={t('account.passwordSheet.confirmPlaceholder')}
-                    aria-label={t('account.passwordSheet.confirmLabel')}
-                    accessibilityLabel={t('account.passwordSheet.confirmLabel')}
                     returnKeyType="done"
                     onSubmitEditing={handleSubmit}
                   />

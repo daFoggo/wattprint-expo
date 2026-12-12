@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { deleteConversations } from '@/features/copilot/api';
 import { fetchCurrentHome } from '@/features/household/api';
 import type { Home } from '@/features/household/schemas';
 import {
@@ -14,8 +15,9 @@ import {
   putConsent,
 } from '@/features/privacy/api';
 import { exportMyData } from '@/features/privacy/export';
-import '@/i18n';
+import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
+import { formatVnDayLabel } from '@/lib/format';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 
 import { PrivacySettingsScreen } from './privacy';
@@ -23,6 +25,8 @@ import { PrivacySettingsScreen } from './privacy';
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: jest.fn() }),
 }));
+
+jest.mock('@/features/copilot/api', () => ({ deleteConversations: jest.fn() }));
 
 jest.mock('@/features/household/api', () => ({
   fetchCurrentHome: jest.fn(),
@@ -134,7 +138,7 @@ test('renders privacy banner, Wappi visibility radios, and single owner erase-hi
     await screen.findByText(/Meter readings only leave|Số liệu công tơ chỉ rời/i),
   ).toBeOnTheScreen();
   expect(
-    screen.getByRole('radio', { name: /Summary|Tóm tắt/i }).props.accessibilityState,
+    (await screen.findByRole('radio', { name: /Summary|Tóm tắt/i })).props.accessibilityState,
   ).toMatchObject({
     checked: true,
   });
@@ -158,7 +162,7 @@ test('non-owner does not see danger rows, sees owner-only note, and gets no save
   ).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: /Erase history|Xoá lịch sử/i })).toBeNull();
   expect(
-    screen.getByText(/Only the home owner can change|Chỉ chủ nhà mới đổi được/i),
+    await screen.findByText(/Only the home owner can change|Chỉ chủ nhà mới đổi được/i),
   ).toBeOnTheScreen();
 
   const detailedRadio = screen.getByRole('radio', { name: /Detailed|Chi tiết/i });
@@ -170,7 +174,22 @@ test('non-owner does not see danger rows, sees owner-only note, and gets no save
 });
 
 test('erase history all scope explains readings and bills and never fires without ConfirmDialog confirm', async () => {
-  await renderScreen();
+  const client = await renderScreen();
+  const deletedKeys = [
+    ['energy', 'h1', 'overview', true],
+    ['billing', 'current'],
+    ['billing', 'past'],
+    ['devices', 'list'],
+    ['stats', 'daily', true],
+    ['stats', 'power', 'h1', 'day'],
+  ];
+  for (const key of [
+    ...deletedKeys,
+    ['energy', 'h2', 'overview', true],
+    ['stats', 'power', 'h2', 'day'],
+  ]) {
+    client.setQueryData(key, 'before deletion');
+  }
 
   const eraseRow = await screen.findByRole('button', {
     name: /Erase history|Xoá lịch sử/i,
@@ -188,6 +207,9 @@ test('erase history all scope explains readings and bills and never fires withou
 
   await waitFor(() => {
     expect(deleteHistoryMock).toHaveBeenCalledWith(undefined);
+    for (const key of deletedKeys) expect(client.getQueryData(key)).toBeUndefined();
+    expect(client.getQueryData(['energy', 'h2', 'overview', true])).toBe('before deletion');
+    expect(client.getQueryData(['stats', 'power', 'h2', 'day'])).toBe('before deletion');
   });
 });
 
@@ -197,10 +219,96 @@ test('shows mapped snackbar message when a privacy mutation fails', async () => 
   );
 
   await renderScreen();
-  const offRadio = await screen.findByRole('radio', { name: /None|Không/i });
-  await fireEvent.press(offRadio);
+  await fireEvent.press(await screen.findByRole('switch', { name: 'Wappi' }));
 
   await waitFor(() => {
     expect(useSnackbarStore.getState().message).toMatch(/only view|chỉ xem/i);
   });
+});
+
+test('changing detail while off never grants consent, including on save failure', async () => {
+  fetchConsentsMock.mockResolvedValue([{ purpose: 'wappi', granted: false }]);
+  fetchAiHomeMock.mockResolvedValue({ ai_detail_effective: 'hourly' });
+  patchAiDetailMock.mockRejectedValueOnce(new Error('save failed'));
+  await renderScreen();
+
+  await fireEvent.press(await screen.findByRole('radio', { name: /Summary|Tóm tắt/i }));
+  await waitFor(() => expect(patchAiDetailMock).toHaveBeenCalledWith('daily'));
+  await waitFor(() => expect(useSnackbarStore.getState().message).toBeTruthy());
+  expect(putConsentMock).not.toHaveBeenCalled();
+  expect(
+    screen.getByRole('radio', { name: /Detailed|Chi tiết/i }).props.accessibilityState.checked,
+  ).toBe(true);
+  expect(screen.getByRole('switch', { name: 'Wappi' }).props.accessibilityState.checked).toBe(
+    false,
+  );
+});
+
+test('uses the Wappi invitation and only grants consent on acceptance', async () => {
+  fetchConsentsMock.mockResolvedValue([]);
+  putConsentMock.mockResolvedValue({ purpose: 'wappi', granted: true });
+  await renderScreen();
+
+  await fireEvent.press(await screen.findByRole('switch', { name: 'Wappi' }));
+  await fireEvent.press(
+    await screen.findByRole('button', { name: i18n.t('wappi.consent.decline') }),
+  );
+  expect(putConsentMock).not.toHaveBeenCalled();
+
+  await fireEvent.press(await screen.findByRole('switch', { name: 'Wappi' }));
+  await fireEvent.press(
+    await screen.findByRole('button', { name: i18n.t('wappi.consent.accept') }),
+  );
+  await waitFor(() => expect(putConsentMock).toHaveBeenCalledWith('wappi', true));
+  await waitFor(() =>
+    expect(screen.getByRole('switch', { name: 'Wappi' }).props.accessibilityState.checked).toBe(
+      true,
+    ),
+  );
+  expect(patchAiDetailMock).not.toHaveBeenCalled();
+});
+
+test('does not offer erasure or assume a detail level while privacy data is pending', async () => {
+  fetchHomePrivacyMock.mockImplementation(() => new Promise(() => {}));
+  fetchAiHomeMock.mockResolvedValue(null);
+  fetchCurrentHomeMock.mockResolvedValue(null);
+  fetchOutboundMock.mockImplementation(() => new Promise(() => {}));
+  await renderScreen();
+  await screen.findByText(i18n.t('privacy.statement'));
+  expect(screen.queryByRole('button', { name: /Erase history|Xoá lịch sử/i })).toBeNull();
+  expect(screen.queryByRole('radio', { name: /Summary|Tóm tắt/i })).toBeNull();
+  expect(screen.queryByText(i18n.t('privacy.outbound.places', { count: 0 }))).toBeNull();
+  expect(screen.queryByText(i18n.t('privacy.kept.none'))).toBeNull();
+});
+
+test('requires confirmation before deleting Wappi chats from Privacy', async () => {
+  await renderScreen();
+  await fireEvent.press(
+    await screen.findByRole('button', { name: i18n.t('wappi.history.deleteAll') }),
+  );
+  expect(deleteConversations).not.toHaveBeenCalled();
+  expect(await screen.findByText(/Copies already sent|Bản sao đã gửi/i)).toBeOnTheScreen();
+  await fireEvent.press(
+    screen.getByRole('button', { name: i18n.t('wappi.history.confirmDelete') }),
+  );
+  await waitFor(() => expect(deleteConversations).toHaveBeenCalledWith(undefined));
+});
+
+test('formats the erase-before date for display while sending ISO to the API', async () => {
+  await renderScreen();
+  await fireEvent.press(await screen.findByRole('button', { name: /Erase history|Xoá lịch sử/i }));
+  await fireEvent.changeText(
+    await screen.findByLabelText(i18n.t('privacy.eraseHistory.datePlaceholder')),
+    '2026-01-05',
+  );
+  await fireEvent.press(screen.getByRole('button', { name: /^(Continue|Tiếp tục)$/i }));
+
+  const formatted = formatVnDayLabel('2026-01-05', i18n.language, { dateStyle: 'medium' });
+  expect(
+    await screen.findByText(i18n.t('privacy.eraseHistory.dialogBodyBefore', { date: formatted })),
+  ).toBeOnTheScreen();
+
+  const confirmBtns = screen.getAllByRole('button', { name: /^(Erase history|Xoá lịch sử)$/i });
+  await fireEvent.press(confirmBtns[confirmBtns.length - 1]);
+  await waitFor(() => expect(deleteHistoryMock).toHaveBeenCalledWith('2026-01-05'));
 });

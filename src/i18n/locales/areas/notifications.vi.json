@@ -41,6 +41,7 @@
     "off": "Đang tắt",
     "sheetTitle": "Gửi thông báo qua email",
     "sheetDesc": "Cho phép WattPrint gửi cảnh báo và tổng kết về email của bạn.",
+    "offHint": "Email đang tắt. Các lựa chọn cảnh báo và tổng kết vẫn có thể áp dụng cho thông báo đẩy trên máy này.",
     "allow": "Cho phép gửi email",
     "saved": "Đã cập nhật quyền gửi email."
   },

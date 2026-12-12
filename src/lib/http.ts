@@ -9,7 +9,7 @@ export type ApiClientOptions = {
   // Returns a new access token, or null when the session cannot be refreshed.
   // Must call the client with `auth: false` (a 401 there must not trigger another refresh).
   refreshAccessToken?: () => Promise<string | null>;
-  onSessionExpired?: () => void;
+  onSessionExpired?: (rejectedToken?: string) => void;
   timeoutMs?: number;
   // Called once per HTTP attempt (a retry after a refresh is a second call), `status` 0 when no
   // response arrived. An exception from the hook is swallowed.
@@ -135,7 +135,7 @@ export function createApiClient(options: ApiClientOptions) {
       if (token) {
         discard?.(result);
         result = await attempt(token);
-        if (result.status === 401) onSessionExpired?.();
+        if (result.status === 401) onSessionExpired?.(token);
       }
     }
 

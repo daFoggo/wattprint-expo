@@ -6,9 +6,9 @@ import { usePreferencesStore } from '@/stores/preferences-store';
 import { i18n, resolveLanguage } from './index';
 
 describe('i18n', () => {
-  it('resolves the first supported language, else en', () => {
+  it('resolves the first supported language, else vi', () => {
     expect(resolveLanguage(['fr', 'vi'])).toBe('vi');
-    expect(resolveLanguage([null, 'de'])).toBe('en');
+    expect(resolveLanguage([null, 'de'])).toBe('vi');
   });
 
   it('follows the language chosen in preferences', () => {

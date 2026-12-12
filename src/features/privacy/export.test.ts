@@ -126,3 +126,11 @@ describe('exportMyData', () => {
     expect(File).not.toHaveBeenCalled();
   });
 });
+
+test('rejects export when a viewer loses the current home after the first read', async () => {
+  answers['/homes/current'] = { ...home, role: 'viewer' };
+  const error = new ApiError(404, 'gone', { code: 'home_not_found' });
+  failing = { path: '/homes/current/privacy', error };
+  await expect(exportMyData()).rejects.toBe(error);
+  expect(File).not.toHaveBeenCalled();
+});

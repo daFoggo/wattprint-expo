@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { onlineManager, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,8 +14,7 @@ import { RadioRow } from '@/components/radio-row';
 import { SegmentedControl } from '@/components/segmented-control';
 import { SheetHeader } from '@/components/sheet-header';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
-import { OfflineState } from '@/components/states/offline-state';
+import { SwitchRow } from '@/components/switch-row';
 import {
   Actionsheet,
   ActionsheetBackdrop,
@@ -24,9 +23,10 @@ import {
   ActionsheetDragIndicatorWrapper,
 } from '@/components/ui/actionsheet';
 import { Button, ButtonText } from '@/components/ui/button';
-import { ClockIcon, DownloadIcon, GlobeIcon } from '@/components/ui/icon';
+import { ClockIcon, DownloadIcon, GlobeIcon, TrashIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
+import { useConversationActions } from '@/features/copilot/hooks/use-conversation-actions';
 import { homeQuery } from '@/features/household/queries';
 import {
   useEraseHistory,
@@ -36,13 +36,19 @@ import {
 } from '@/features/privacy/hooks/use-privacy-actions';
 import { privacyErrorKey } from '@/features/privacy/privacy-error';
 import { aiHomeQuery, consentsQuery, keptQuery, outboundQuery } from '@/features/privacy/queries';
+import type { AiDetail } from '@/features/privacy/schemas';
+import { ConsentSheet } from '@/screens/wappi/consent-sheet';
 import { showSnackbar } from '@/stores/snackbar-store';
 
-import { vnDayKey } from '@/lib/format';
+import { formatVnDayLabel, vnDayKey } from '@/lib/format';
 
 import { OutboundDataSheet, RetentionSheet } from './privacy-data';
 
-type WappiLevel = 'off' | 'daily' | 'hourly';
+import { SettingsQueryState } from './settings-query-state';
+
+const subscribeOnline = (notify: () => void) => onlineManager.subscribe(notify);
+const isOnline = () => onlineManager.isOnline();
+const wappiDetails = ['daily', 'hourly'] as const;
 type EraseScope = 'before' | 'all';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -56,9 +62,10 @@ function isValidCutoffDate(value: string): boolean {
 }
 
 export function PrivacySettingsScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
+  const online = useSyncExternalStore(subscribeOnline, isOnline);
 
   const home = useQuery(homeQuery());
   const consents = useQuery(consentsQuery());
@@ -70,6 +77,10 @@ export function PrivacySettingsScreen() {
   const setAiDetail = useSetAiDetail();
   const eraseHistory = useEraseHistory();
   const exportData = useExportData();
+  const { remove: deleteChats } = useConversationActions(home.data?.id ?? '');
+
+  const [consentOpen, setConsentOpen] = useState(false);
+  const [deleteChatsOpen, setDeleteChatsOpen] = useState(false);
 
   const [outboundOpen, setOutboundOpen] = useState(false);
   const [retentionOpen, setRetentionOpen] = useState(false);
@@ -80,7 +91,7 @@ export function PrivacySettingsScreen() {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const queries = [home, consents, outbound, kept, aiHome];
-  const failed = queries.filter((q) => q.isError);
+  const failed = queries.filter((q) => q.isError && q.data !== undefined);
   const retry = () => {
     for (const q of failed) void q.refetch();
   };
@@ -98,57 +109,38 @@ export function PrivacySettingsScreen() {
     return t('privacy.kept.days', { days: maxDays });
   }, [kept.data, t]);
 
-  if (consents.data === undefined) {
-    return (
-      <View className="bg-background flex-1 px-4">
-        <DetailHeader
-          onBack={() => router.back()}
-          backLabel={t('privacy.back')}
-          title={t('privacy.title')}
-        />
-        {consents.isError ? (
-          <ErrorState error={consents.error} onRetry={retry} />
-        ) : consents.fetchStatus === 'paused' ? (
-          <OfflineState />
-        ) : (
-          <LoadingState />
-        )}
-      </View>
-    );
-  }
-
-  const wappiGranted = consents.data.find((c) => c.purpose === 'wappi')?.granted ?? false;
-  const aiDetail = aiHome.data?.ai_detail_effective ?? 'daily';
-  const currentWappiLevel: WappiLevel = !wappiGranted ? 'off' : aiDetail;
+  const wappiGranted = consents.data?.some((c) => c.purpose === 'wappi' && c.granted) ?? false;
+  const aiDetail = aiHome.data?.ai_detail_effective;
   const isOwner = home.data?.role === 'owner' && !home.data.isDemo;
-  const canErase = isOwner && kept.data?.can_erase !== false;
+  const canErase = isOwner && kept.data?.can_erase === true;
+  const wappiBusy = !online || consentOpen || setConsent.isPending || setAiDetail.isPending;
 
   const showMappedError = (error: unknown) => {
     showSnackbar(t(privacyErrorKey(error) as 'privacy.errors.failed'));
   };
 
-  const handleSelectWappi = async (next: WappiLevel) => {
-    if (next === currentWappiLevel) return;
-    let wrote = false;
+  const handleSelectWappi = async (next: AiDetail) => {
+    if (!isOwner || wappiBusy || next === aiDetail) return;
     try {
-      if (next === 'off') {
-        await setConsent.mutateAsync({ purpose: 'wappi', granted: false });
-        wrote = true;
-      } else {
-        if (!wappiGranted) {
-          await setConsent.mutateAsync({ purpose: 'wappi', granted: true });
-          wrote = true;
-        }
-        if (isOwner && aiDetail !== next) {
-          await setAiDetail.mutateAsync(next);
-          wrote = true;
-        }
-      }
-      if (wrote) {
-        showSnackbar(t('privacy.wappi.saved'));
-      }
+      await setAiDetail.mutateAsync(next);
+      showSnackbar(t('privacy.wappi.saved'));
     } catch (error) {
       showMappedError(error);
+    }
+  };
+
+  const handleToggleWappi = (granted: boolean) => {
+    if (wappiBusy) return;
+    if (granted) {
+      setConsentOpen(true);
+    } else {
+      setConsent.mutate(
+        { purpose: 'wappi', granted: false },
+        {
+          onSuccess: () => showSnackbar(t('privacy.wappi.saved')),
+          onError: showMappedError,
+        },
+      );
     }
   };
 
@@ -173,8 +165,9 @@ export function PrivacySettingsScreen() {
 
   const handleConfirmErase = async () => {
     const before = eraseScope === 'before' ? cutoffDate.trim() : undefined;
+    if (!canErase || !home.data || !online) return;
     try {
-      await eraseHistory.mutateAsync(before);
+      await eraseHistory.mutateAsync({ before, homeId: home.data.id });
       setConfirmOpen(false);
       setCutoffDate('');
       showSnackbar(t('privacy.eraseHistory.done'));
@@ -208,48 +201,71 @@ export function PrivacySettingsScreen() {
           <Text size="sm" className="text-muted-foreground px-2 font-semibold">
             {t('privacy.wappiSection')}
           </Text>
-          <ListGroup>
-            <RadioRow
-              title={t('privacy.wappi.off.title')}
-              subtitle={t('privacy.wappi.off.subtitle')}
-              selected={currentWappiLevel === 'off'}
-              onPress={() => void handleSelectWappi('off')}
-            />
-            <RadioRow
-              title={t('privacy.wappi.daily.title')}
-              subtitle={t('privacy.wappi.daily.subtitle')}
-              selected={currentWappiLevel === 'daily'}
-              disabled={!isOwner && (wappiGranted || aiDetail !== 'daily')}
-              onPress={() => void handleSelectWappi('daily')}
-            />
-            <RadioRow
-              title={t('privacy.wappi.hourly.title')}
-              subtitle={t('privacy.wappi.hourly.subtitle')}
-              selected={currentWappiLevel === 'hourly'}
-              disabled={!isOwner && (wappiGranted || aiDetail !== 'hourly')}
-              onPress={() => void handleSelectWappi('hourly')}
-            />
-          </ListGroup>
-          {!isOwner ? (
-            <Text size="xs" className="text-muted-foreground px-2">
-              {t('privacy.wappi.ownerOnly')}
-            </Text>
+          {consents.data === undefined ? (
+            <SettingsQueryState query={consents} />
+          ) : (
+            <ListGroup>
+              <SwitchRow
+                title={t('privacy.wappi.permission')}
+                value={wappiGranted}
+                disabled={wappiBusy || (!wappiGranted && aiHome.data === undefined)}
+                onValueChange={handleToggleWappi}
+              />
+            </ListGroup>
+          )}
+          {aiHome.data === undefined ? (
+            <SettingsQueryState query={aiHome} />
+          ) : aiDetail ? (
+            <>
+              {home.data === undefined ? <SettingsQueryState query={home} /> : null}
+              <ListGroup>
+                {wappiDetails.map((level) => (
+                  <RadioRow
+                    key={level}
+                    title={t(`privacy.wappi.${level}.title`)}
+                    subtitle={t(`privacy.wappi.${level}.subtitle`)}
+                    selected={aiDetail === level}
+                    disabled={!isOwner || wappiBusy}
+                    onPress={() => void handleSelectWappi(level)}
+                  />
+                ))}
+              </ListGroup>
+              {home.data !== undefined && !isOwner ? (
+                <Text size="xs" className="text-muted-foreground px-2">
+                  {t('privacy.wappi.ownerOnly')}
+                </Text>
+              ) : null}
+            </>
           ) : null}
         </View>
 
+        {outbound.data === undefined ? (
+          <SettingsQueryState query={outbound} />
+        ) : (
+          <ListGroup>
+            <ListRow
+              icon={GlobeIcon}
+              title={t('privacy.outbound.title')}
+              value={t('privacy.outbound.places', { count: distinctParties })}
+              onPress={() => setOutboundOpen(true)}
+            />
+          </ListGroup>
+        )}
+
+        {kept.data === undefined ? (
+          <SettingsQueryState query={kept} />
+        ) : kept.data ? (
+          <ListGroup>
+            <ListRow
+              icon={ClockIcon}
+              title={t('privacy.kept.title')}
+              value={retentionSummary}
+              onPress={() => setRetentionOpen(true)}
+            />
+          </ListGroup>
+        ) : null}
+
         <ListGroup>
-          <ListRow
-            icon={GlobeIcon}
-            title={t('privacy.outbound.title')}
-            value={t('privacy.outbound.places', { count: distinctParties })}
-            onPress={() => setOutboundOpen(true)}
-          />
-          <ListRow
-            icon={ClockIcon}
-            title={t('privacy.kept.title')}
-            value={retentionSummary}
-            onPress={() => setRetentionOpen(true)}
-          />
           <ListRow
             icon={DownloadIcon}
             title={t('privacy.export.title')}
@@ -267,14 +283,71 @@ export function PrivacySettingsScreen() {
               title={t('privacy.eraseHistory.title')}
               subtitle={t('privacy.eraseHistory.subtitle')}
               trailing="none"
+              disabled={!online}
               onPress={() => {
                 setDateError(null);
                 setEraseSheetOpen(true);
               }}
             />
           </ListGroup>
+        ) : kept.data?.can_erase === false ? (
+          <ListGroup>
+            <ListRow
+              icon={ClockIcon}
+              title={t('privacy.eraseHistory.title')}
+              subtitle={t('privacy.eraseHistory.cannot')}
+              size="tall"
+              trailing="none"
+            />
+          </ListGroup>
+        ) : null}
+        {home.data ? (
+          <ListGroup>
+            <ListRow
+              icon={TrashIcon}
+              tone="danger"
+              size="tall"
+              title={t('wappi.history.deleteAll')}
+              subtitle={t('privacy.deleteChats.subtitle')}
+              trailing="none"
+              disabled={!online}
+              onPress={() => setDeleteChatsOpen(true)}
+            />
+          </ListGroup>
         ) : null}
       </ScrollView>
+
+      {consentOpen ? (
+        <ConsentSheet
+          online={online}
+          close={() => setConsentOpen(false)}
+          accept={() => showSnackbar(t('privacy.wappi.saved'))}
+        />
+      ) : null}
+
+      <ConfirmDialog
+        open={deleteChatsOpen}
+        title={t('wappi.history.deleteAll')}
+        body={`${t('wappi.history.deleteAllBody')} ${t('privacy.deleteChats.sent')}`}
+        confirmLabel={t('wappi.history.confirmDelete')}
+        cancelLabel={t('privacy.cancel')}
+        tone="danger"
+        busy={deleteChats.isPending}
+        onConfirm={() => {
+          if (!home.data || !online) return;
+          deleteChats.mutate(undefined, {
+            onSuccess: () => {
+              setDeleteChatsOpen(false);
+              showSnackbar(t('privacy.deleteChats.done'));
+            },
+            onError: (error) => {
+              setDeleteChatsOpen(false);
+              showMappedError(error);
+            },
+          });
+        }}
+        onCancel={() => setDeleteChatsOpen(false)}
+      />
 
       <OutboundDataSheet
         open={outboundOpen}
@@ -322,6 +395,7 @@ export function PrivacySettingsScreen() {
                       setDateError(null);
                     }}
                     placeholder={t('privacy.eraseHistory.datePlaceholder')}
+                    aria-label={t('privacy.eraseHistory.datePlaceholder')}
                     accessibilityLabel={t('privacy.eraseHistory.datePlaceholder')}
                   />
                 </Input>
@@ -339,7 +413,11 @@ export function PrivacySettingsScreen() {
         title={t('privacy.eraseHistory.dialogTitle')}
         body={
           eraseScope === 'before'
-            ? t('privacy.eraseHistory.dialogBodyBefore', { date: cutoffDate.trim() })
+            ? t('privacy.eraseHistory.dialogBodyBefore', {
+                date: isValidCutoffDate(cutoffDate.trim())
+                  ? formatVnDayLabel(cutoffDate.trim(), i18n.language, { dateStyle: 'medium' })
+                  : cutoffDate.trim(),
+              })
             : t('privacy.eraseHistory.dialogBodyAll')
         }
         confirmLabel={t('privacy.eraseHistory.confirm')}

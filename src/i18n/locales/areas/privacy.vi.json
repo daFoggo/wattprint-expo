@@ -6,10 +6,7 @@
   "statement": "Số liệu công tơ chỉ rời máy chủ khi bạn hỏi Wappi.",
   "wappiSection": "Wappi được xem",
   "wappi": {
-    "off": {
-      "title": "Không",
-      "subtitle": "Wappi không đọc số liệu nhà"
-    },
+    "permission": "Wappi",
     "daily": {
       "title": "Tóm tắt",
       "subtitle": "Tổng theo ngày và theo thiết bị"
@@ -58,11 +55,17 @@
     "dateHint": "Ví dụ 2026-01-01 (không vượt quá hôm nay)",
     "dateInvalid": "Nhập ngày đúng định dạng YYYY-MM-DD và không sau hôm nay.",
     "continue": "Tiếp tục",
+    "cannot": "Chỉ chủ nhà thật mới có thể xoá lịch sử điện của nhà.",
     "dialogTitle": "Xoá lịch sử điện",
     "dialogBodyBefore": "Số đo điện và dữ liệu dẫn xuất trước {{date}} sẽ bị xoá. Hoá đơn của kỳ nằm trọn trước mốc này bị xoá, kỳ bị cắt ngang sẽ ghi là thiếu số liệu. Danh sách thiết bị vẫn giữ.",
     "dialogBodyAll": "Toàn bộ số đo điện và dữ liệu dẫn xuất của nhà sẽ bị xoá, hoá đơn được tính lại từ phần còn lại. Danh sách thiết bị vẫn giữ.",
     "confirm": "Xoá lịch sử",
     "done": "Đã xoá lịch sử điện."
+  },
+  "deleteChats": {
+    "subtitle": "Xoá hội thoại Wappi của bạn trong nhà này",
+    "sent": "Bản sao đã gửi cho dịch vụ bên ngoài không thể thu hồi.",
+    "done": "Đã xoá hội thoại Wappi."
   },
   "errors": {
     "forbidden": "Bạn chỉ xem được nhà này.",

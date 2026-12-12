@@ -43,7 +43,8 @@ export function resolveLanguage(codes: readonly (string | null)[]): SupportedLan
     const match = SUPPORTED_LANGUAGES.find((l) => l === code);
     if (match) return match;
   }
-  return 'en';
+  // The web defaults to Vietnamese; a device language we do not ship falls back to it too.
+  return 'vi';
 }
 
 const deviceLanguages = getLocales().map((l) => l.languageCode);

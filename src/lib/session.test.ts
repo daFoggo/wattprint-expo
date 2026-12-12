@@ -270,6 +270,23 @@ describe('apiClient', () => {
     expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe(`Bearer ${fresh}`);
   });
 
+  it('ends the session when FastAPI rejects the refreshed token', async () => {
+    useAuthStore.getState().setSignedIn();
+    signOut.mockClear();
+    mockFetchApiToken
+      .mockResolvedValueOnce(jwt(900))
+      .mockResolvedValueOnce(jwt(1800))
+      .mockResolvedValue(jwt(3600));
+    fetchMock.mockReturnValue(ok({ detail: 'Rejected' }, 401));
+
+    await expect(apiClient.request('/me', { schema })).rejects.toMatchObject({ status: 401 });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(mockFetchApiToken).toHaveBeenCalledTimes(2);
+    expect(useAuthStore.getState().status).toBe('signedOut');
+    expect(signOut).toHaveBeenCalledTimes(1);
+  });
+
   it('does not sign out when the refresh fails because the network is down', async () => {
     mockFetchApiToken
       .mockResolvedValueOnce(jwt(900))

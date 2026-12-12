@@ -57,7 +57,6 @@ describe('PasswordSheet', () => {
     await renderSheet(onClose);
 
     await fireEvent.changeText(screen.getByLabelText('Mật khẩu mới'), 'StrongPass!1234');
-    await fireEvent.changeText(screen.getByLabelText('Nhập lại mật khẩu'), 'StrongPass!1234');
     await fireEvent.press(screen.getByRole('button', { name: 'Cập nhật mật khẩu' }));
 
     await waitFor(() => expect(changePassword).toHaveBeenCalledWith('StrongPass!1234', undefined));
@@ -82,7 +81,6 @@ describe('PasswordSheet', () => {
     await renderSheet(onClose);
 
     await fireEvent.changeText(screen.getByLabelText('Mật khẩu mới'), 'StrongPass!1234');
-    await fireEvent.changeText(screen.getByLabelText('Nhập lại mật khẩu'), 'StrongPass!1234');
     await fireEvent.press(screen.getByRole('button', { name: 'Cập nhật mật khẩu' }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
@@ -90,4 +88,12 @@ describe('PasswordSheet', () => {
       'Đã cập nhật mật khẩu. Máy khác có thể vẫn đăng nhập, hãy đăng xuất ở mục Phiên đăng nhập.',
     );
   });
+});
+
+test('explains a password longer than 256 characters', async () => {
+  await renderSheet();
+  await fireEvent.changeText(screen.getByLabelText('Mật khẩu mới'), 'a'.repeat(257));
+  await fireEvent.press(screen.getByRole('button', { name: 'Cập nhật mật khẩu' }));
+  expect(await screen.findByText('Mật khẩu tối đa 256 ký tự.')).toBeOnTheScreen();
+  expect(changePassword).not.toHaveBeenCalled();
 });

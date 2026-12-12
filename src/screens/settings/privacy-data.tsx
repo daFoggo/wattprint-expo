@@ -15,6 +15,10 @@ import {
 import { Text } from '@/components/ui/text';
 import { groupOutbound, type Outbound, type Privacy } from '@/features/privacy/schemas';
 
+import { formatVnDayLabel } from '@/lib/format';
+
+const dateOptions = { dateStyle: 'medium' } as const;
+
 export type OutboundDataSheetProps = {
   open: boolean;
   onClose: () => void;
@@ -23,7 +27,12 @@ export type OutboundDataSheetProps = {
 };
 
 export function OutboundDataSheet({ open, onClose, rows, missing }: OutboundDataSheetProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const label = (group: 'parties' | 'kinds', id: string) => {
+    const key = `wappi.sent.${group}.${id.replace(/ (\w)/g, (_, letter: string) => letter.toUpperCase())}`;
+    if (i18n.exists(key)) return t(key);
+    return group === 'parties' ? t('wappi.sent.parties.former') : id;
+  };
   const grouped = groupOutbound(rows);
 
   return (
@@ -50,8 +59,16 @@ export function OutboundDataSheet({ open, onClose, rows, missing }: OutboundData
                 <ListRow
                   key={`${g.day}-${g.party}-${index}`}
                   size="tall"
-                  title={g.party}
-                  subtitle={`${g.day} · ${g.data.join(', ')}`}
+                  title={label('parties', g.party)}
+                  subtitle={[
+                    formatVnDayLabel(g.day, i18n.language, dateOptions),
+                    g.data.map((id) => label('kinds', id)).join(', '),
+                    g.detail === 'daily' || g.detail === 'hourly'
+                      ? t(`wappi.sent.levels.${g.detail}`)
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                   value={t('privacy.outbound.calls', { count: g.count })}
                   trailing="none"
                 />
@@ -71,7 +88,7 @@ export type RetentionSheetProps = {
 };
 
 export function RetentionSheet({ open, onClose, kept }: RetentionSheetProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <Actionsheet isOpen={open} onClose={onClose}>
@@ -95,7 +112,9 @@ export function RetentionSheet({ open, onClose, kept }: RetentionSheetProps) {
                   title={t(`privacy.kept.levels.${level.level}`)}
                   subtitle={
                     level.oldest
-                      ? t('privacy.kept.oldest', { date: level.oldest })
+                      ? t('privacy.kept.oldest', {
+                          date: formatVnDayLabel(level.oldest, i18n.language, dateOptions),
+                        })
                       : t('privacy.kept.none')
                   }
                   value={
@@ -112,7 +131,9 @@ export function RetentionSheet({ open, onClose, kept }: RetentionSheetProps) {
           )}
           {kept?.erased_before ? (
             <Text size="sm" className="text-muted-foreground px-2">
-              {t('privacy.kept.erased', { date: kept.erased_before })}
+              {t('privacy.kept.erased', {
+                date: formatVnDayLabel(kept.erased_before, i18n.language, dateOptions),
+              })}
             </Text>
           ) : null}
         </ScrollView>

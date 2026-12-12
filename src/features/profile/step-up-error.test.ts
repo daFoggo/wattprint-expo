@@ -1,6 +1,13 @@
+import type { TFunction } from 'i18next';
+
 import { ApiError, NetworkError } from '@/lib/errors';
 
-import { accountErrorKey, codeAttemptsLeft, isStepUpRequired } from './step-up-error';
+import {
+  accountErrorKey,
+  codeAttemptsLeft,
+  formatAccountError,
+  isStepUpRequired,
+} from './step-up-error';
 
 describe('isStepUpRequired', () => {
   it('recognises 403 step_up_required', () => {
@@ -57,4 +64,15 @@ describe('codeAttemptsLeft', () => {
     expect(codeAttemptsLeft(new ApiError(400, 'bad code', { code: 'code_invalid' }))).toBeNull();
     expect(codeAttemptsLeft(new Error('nope'))).toBeNull();
   });
+});
+
+test.each([
+  [2, 'account.errors.codeInvalidAttempts'],
+  [0, 'account.errors.codeLocked'],
+  [undefined, 'account.errors.codeInvalid'],
+])('formats code invalid with %s attempts left', (attempts_left, key) => {
+  const error = new ApiError(400, 'bad code', { code: 'code_invalid', attempts_left });
+  const t = jest.fn((value: string) => value);
+  expect(formatAccountError(error, t as unknown as TFunction)).toBe(key);
+  if (attempts_left === 2) expect(t).toHaveBeenCalledWith(key, { count: 2 });
 });

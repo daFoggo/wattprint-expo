@@ -126,3 +126,20 @@ describe('SessionsScreen', () => {
     }
   });
 });
+
+test('shows a date in the active locale at seven days, and relative time just before', async () => {
+  const now = jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-18T05:30:00Z'));
+  try {
+    jest
+      .mocked(fetchSessions)
+      .mockResolvedValue([
+        sampleSessions[0]!,
+        { ...sampleSessions[1]!, last_access: '2026-12-11T05:31:00Z' },
+      ]);
+    await renderSessions();
+    expect(await screen.findByText(/10\.0\.0\.1 · .*11.*12/)).toBeOnTheScreen();
+    expect(screen.getByText('10.0.0.2 · 6 ngày trước')).toBeOnTheScreen();
+  } finally {
+    now.mockRestore();
+  }
+});

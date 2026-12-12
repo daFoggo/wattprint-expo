@@ -30,6 +30,7 @@ export type EmailSheetProps = {
   currentEmail: string;
   totp: boolean;
   onClose: () => void;
+  onSaved?: (sessionsRevoked: boolean) => void;
 };
 
 export function EmailSheet(props: EmailSheetProps) {
@@ -37,7 +38,7 @@ export function EmailSheet(props: EmailSheetProps) {
   return <EmailSheetBody {...props} />;
 }
 
-function EmailSheetBody({ currentEmail, totp, onClose }: EmailSheetProps) {
+function EmailSheetBody({ currentEmail, totp, onClose, onSaved }: EmailSheetProps) {
   const { t } = useTranslation();
   const requestChange = useRequestEmailChange();
   const confirmChange = useConfirmEmailChange();
@@ -56,6 +57,8 @@ function EmailSheetBody({ currentEmail, totp, onClose }: EmailSheetProps) {
     try {
       await requestChange.mutateAsync({ email: nextEmail, stepUp: token ?? undefined });
       setPendingEmail(nextEmail);
+      setCode('');
+      setFieldError(null);
       setStep('code');
     } catch (error) {
       if (isStepUpRequired(error)) {
@@ -84,7 +87,7 @@ function EmailSheetBody({ currentEmail, totp, onClose }: EmailSheetProps) {
   const handleStepUpVerified = (token: string | null) => {
     setStepUpOpen(false);
     setStepUpToken(token);
-    const parsed = emailInputSchema.safeParse(email);
+    const parsed = emailInputSchema.safeParse(step === 'code' ? pendingEmail : email);
     if (parsed.success) void sendCodeWithToken(parsed.data, token);
   };
 
@@ -98,6 +101,7 @@ function EmailSheetBody({ currentEmail, totp, onClose }: EmailSheetProps) {
     setSubmitError(null);
     try {
       const result = await confirmChange.mutateAsync(parsed.data);
+      onSaved?.(result.sessions_revoked);
       showSnackbar(
         result.sessions_revoked ? t('account.email.saved') : t('account.email.savedSessionsLeft'),
       );
@@ -111,92 +115,102 @@ function EmailSheetBody({ currentEmail, totp, onClose }: EmailSheetProps) {
 
   return (
     <>
-      <Actionsheet isOpen={!stepUpOpen} onClose={onClose}>
-        <ActionsheetBackdrop />
-        <ActionsheetContent>
-          <ActionsheetDragIndicatorWrapper>
-            <ActionsheetDragIndicator />
-          </ActionsheetDragIndicatorWrapper>
-          <View className="w-full pb-6">
-            <SheetHeader
-              title={step === 'email' ? t('account.email.title') : t('account.email.codeTitle')}
-              closeLabel={t('settings.close')}
-              onClose={onClose}
-            />
-            <ScrollView
-              className="w-full"
-              contentContainerClassName="gap-4 px-4 pt-2"
-              keyboardShouldPersistTaps="handled"
-            >
-              {submitError ? <Banner tone="error">{submitError}</Banner> : null}
+      {!stepUpOpen ? (
+        <Actionsheet isOpen onClose={onClose}>
+          <ActionsheetBackdrop />
+          <ActionsheetContent>
+            <ActionsheetDragIndicatorWrapper>
+              <ActionsheetDragIndicator />
+            </ActionsheetDragIndicatorWrapper>
+            <View className="w-full pb-6">
+              <SheetHeader
+                title={step === 'email' ? t('account.email.title') : t('account.email.codeTitle')}
+                closeLabel={t('settings.close')}
+                onClose={onClose}
+              />
+              <ScrollView
+                className="w-full"
+                contentContainerClassName="gap-4 px-4 pt-2"
+                keyboardShouldPersistTaps="handled"
+              >
+                {submitError ? <Banner tone="error">{submitError}</Banner> : null}
 
-              {step === 'email' ? (
-                <>
-                  <FormField label={t('account.email.label')} error={fieldError ?? undefined}>
-                    <Input isInvalid={fieldError !== null} isDisabled={busy}>
-                      <InputField
-                        value={email}
-                        onChangeText={(value) => {
-                          setEmail(value);
-                          if (fieldError) setFieldError(null);
-                        }}
-                        keyboardType="email-address"
-                        autoComplete="email"
-                        textContentType="emailAddress"
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        placeholder={t('account.email.placeholder')}
-                        aria-label={t('account.email.label')}
-                        accessibilityLabel={t('account.email.label')}
-                        returnKeyType="done"
-                        onSubmitEditing={handleRequestEmail}
-                      />
-                    </Input>
-                  </FormField>
-                  <Button size="lg" isDisabled={busy} onPress={handleRequestEmail}>
-                    {requestChange.isPending ? <ButtonSpinner /> : null}
-                    <ButtonText>{t('account.email.sendCode')}</ButtonText>
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Text size="sm" className="text-muted-foreground">
-                    {t('account.email.codeHint', { email: pendingEmail })}
-                  </Text>
-                  <FormField label={t('account.email.codeLabel')} error={fieldError ?? undefined}>
-                    <Input isInvalid={fieldError !== null} isDisabled={busy}>
-                      <InputField
-                        value={code}
-                        onChangeText={(value) => {
-                          setCode(value.replace(/\D/g, '').slice(0, 6));
-                          if (fieldError) setFieldError(null);
-                        }}
-                        keyboardType="number-pad"
-                        textContentType="oneTimeCode"
-                        autoComplete="one-time-code"
-                        maxLength={6}
-                        placeholder={t('account.email.codePlaceholder')}
-                        aria-label={t('account.email.codeLabel')}
-                        accessibilityLabel={t('account.email.codeLabel')}
-                        returnKeyType="done"
-                        onSubmitEditing={() => void handleConfirmCode()}
-                      />
-                    </Input>
-                  </FormField>
-                  <Button
-                    size="lg"
-                    isDisabled={busy || code.trim().length !== 6}
-                    onPress={() => void handleConfirmCode()}
-                  >
-                    {confirmChange.isPending ? <ButtonSpinner /> : null}
-                    <ButtonText>{t('account.email.confirm')}</ButtonText>
-                  </Button>
-                </>
-              )}
-            </ScrollView>
-          </View>
-        </ActionsheetContent>
-      </Actionsheet>
+                {step === 'email' ? (
+                  <>
+                    <FormField label={t('account.email.label')} error={fieldError ?? undefined}>
+                      <Input isInvalid={fieldError !== null} isDisabled={busy}>
+                        <InputField
+                          value={email}
+                          onChangeText={(value) => {
+                            setEmail(value);
+                            if (fieldError) setFieldError(null);
+                          }}
+                          keyboardType="email-address"
+                          autoComplete="email"
+                          textContentType="emailAddress"
+                          autoCapitalize="none"
+                          autoCorrect={false}
+                          placeholder={t('account.email.placeholder')}
+                          aria-label={t('account.email.label')}
+                          accessibilityLabel={t('account.email.label')}
+                          returnKeyType="done"
+                          onSubmitEditing={handleRequestEmail}
+                        />
+                      </Input>
+                    </FormField>
+                    <Button size="lg" isDisabled={busy} onPress={handleRequestEmail}>
+                      {requestChange.isPending ? <ButtonSpinner /> : null}
+                      <ButtonText>{t('account.email.sendCode')}</ButtonText>
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Text size="sm" className="text-muted-foreground">
+                      {t('account.email.codeHint', { email: pendingEmail })}
+                    </Text>
+                    <FormField label={t('account.email.codeLabel')} error={fieldError ?? undefined}>
+                      <Input isInvalid={fieldError !== null} isDisabled={busy}>
+                        <InputField
+                          value={code}
+                          onChangeText={(value) => {
+                            setCode(value.replace(/\D/g, '').slice(0, 6));
+                            if (fieldError) setFieldError(null);
+                          }}
+                          keyboardType="number-pad"
+                          textContentType="oneTimeCode"
+                          autoComplete="one-time-code"
+                          maxLength={6}
+                          placeholder={t('account.email.codePlaceholder')}
+                          aria-label={t('account.email.codeLabel')}
+                          accessibilityLabel={t('account.email.codeLabel')}
+                          returnKeyType="done"
+                          onSubmitEditing={() => void handleConfirmCode()}
+                        />
+                      </Input>
+                    </FormField>
+                    <Button
+                      size="lg"
+                      isDisabled={busy || code.trim().length !== 6}
+                      onPress={() => void handleConfirmCode()}
+                    >
+                      {confirmChange.isPending ? <ButtonSpinner /> : null}
+                      <ButtonText>{t('account.email.confirm')}</ButtonText>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      isDisabled={busy}
+                      onPress={() => void sendCodeWithToken(pendingEmail, stepUpToken)}
+                    >
+                      {requestChange.isPending ? <ButtonSpinner /> : null}
+                      <ButtonText>{t('account.email.resend')}</ButtonText>
+                    </Button>
+                  </>
+                )}
+              </ScrollView>
+            </View>
+          </ActionsheetContent>
+        </Actionsheet>
+      ) : null}
 
       <StepUpSheet
         purpose="email"

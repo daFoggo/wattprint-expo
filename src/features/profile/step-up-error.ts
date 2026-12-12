@@ -39,7 +39,8 @@ export function formatAccountError(error: unknown, t: TFunction): string {
   }
   if (code === 'code_invalid') {
     const left = codeAttemptsLeft(error);
-    if (left !== null) return t('account.errors.codeInvalidAttempts', { count: left });
+    if (left === 0) return t('account.errors.codeLocked');
+    if (left !== null && left > 0) return t('account.errors.codeInvalidAttempts', { count: left });
   }
   const key = accountErrorKey(error);
   return key ? t(key) : errorMessage(error, t);

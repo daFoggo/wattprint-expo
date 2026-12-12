@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useIsMutating, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +25,7 @@ import { Text } from '@/components/ui/text';
 import { isGuestEmail } from '@/features/auth/guest';
 import { usePushPermission } from '@/features/notifications/hooks/use-push-permission';
 import { useUpdateNotificationPreference } from '@/features/notifications/hooks/use-update-notification-preference';
-import { notificationQuery } from '@/features/notifications/queries';
+import { notificationKeys, notificationQuery } from '@/features/notifications/queries';
 import type { NotificationPreferencesPatch } from '@/features/notifications/schemas';
 import { useSetConsent } from '@/features/privacy/hooks/use-privacy-actions';
 import { privacyErrorKey } from '@/features/privacy/privacy-error';
@@ -33,6 +33,10 @@ import { consentsQuery } from '@/features/privacy/queries';
 import { useMe } from '@/features/profile/hooks/use-me';
 import { useAuthStore } from '@/stores/auth-store';
 import { showSnackbar } from '@/stores/snackbar-store';
+
+import { SettingsQueryState } from './settings-query-state';
+
+const preferenceMutation = { mutationKey: notificationKeys.preferences(), exact: true };
 
 export function NotificationsSettingsScreen() {
   const { t } = useTranslation();
@@ -48,12 +52,15 @@ export function NotificationsSettingsScreen() {
   const prefs = useQuery(notificationQuery());
   const consents = useQuery(consentsQuery());
   const updatePref = useUpdateNotificationPreference();
+  const client = useQueryClient();
+  const mutatingPrefs = useIsMutating(preferenceMutation) > 0;
+  const savingPrefs = updatePref.isPending || mutatingPrefs;
+  const prefsDisabled = isGuest || savingPrefs;
   const setConsent = useSetConsent();
 
   const [emailSheetOpen, setEmailSheetOpen] = useState(false);
 
-  const queries = [prefs, consents];
-  const failed = queries.filter((q) => q.isError);
+  const failed = [prefs, consents].filter((q) => q.isError && q.data !== undefined);
   const retry = () => {
     for (const q of failed) void q.refetch();
   };
@@ -67,7 +74,7 @@ export function NotificationsSettingsScreen() {
           title={t('notifications.title')}
         />
         {prefs.isError ? (
-          <ErrorState error={prefs.error} onRetry={retry} />
+          <ErrorState error={prefs.error} onRetry={() => void prefs.refetch()} />
         ) : prefs.fetchStatus === 'paused' ? (
           <OfflineState />
         ) : (
@@ -77,10 +84,10 @@ export function NotificationsSettingsScreen() {
     );
   }
 
-  const emailGranted = consents.data?.find((c) => c.purpose === 'email')?.granted ?? false;
+  const emailGranted = consents.data?.some((c) => c.purpose === 'email' && c.granted) ?? false;
 
   const handleToggle = (patch: NotificationPreferencesPatch) => {
-    if (isGuest) return;
+    if (isGuest || client.isMutating(preferenceMutation)) return;
     if (Object.values(patch).some(Boolean)) requestOnToggle();
     updatePref.mutate(patch, {
       onError: () => showSnackbar(t('notifications.saveFailed')),
@@ -88,7 +95,7 @@ export function NotificationsSettingsScreen() {
   };
 
   const handleToggleEmail = (granted: boolean) => {
-    if (isGuest) return;
+    if (isGuest || consents.data === undefined || setConsent.isPending) return;
     setConsent.mutate(
       { purpose: 'email', granted },
       {
@@ -118,34 +125,46 @@ export function NotificationsSettingsScreen() {
 
         {isGuest ? <Banner tone="info">{t('notifications.guestHint')}</Banner> : null}
 
-        <ListGroup>
-          {showDeviceRow ? (
-            <ListRow
-              icon={BellIcon}
-              title={t('notifications.device.title')}
-              value={
-                !isGuest && permission === 'on'
-                  ? t('notifications.device.on')
-                  : t('notifications.device.off')
-              }
-              disabled={isGuest || permission === undefined}
-              onPress={
-                isGuest || permission === undefined || permission === 'on' ? undefined : enable
-              }
-              trailing={
-                isGuest || permission === undefined || permission === 'on' ? 'none' : 'chevron'
-              }
-            />
-          ) : null}
-          <ListRow
-            icon={MailIcon}
-            title={t('notifications.email.title')}
-            value={emailGranted ? t('notifications.email.allowed') : t('notifications.email.off')}
-            disabled={isGuest}
-            onPress={isGuest ? undefined : () => setEmailSheetOpen(true)}
-            trailing={isGuest ? 'none' : 'chevron'}
-          />
-        </ListGroup>
+        {showDeviceRow || consents.data !== undefined ? (
+          <ListGroup>
+            {showDeviceRow ? (
+              <ListRow
+                icon={BellIcon}
+                title={t('notifications.device.title')}
+                value={
+                  !isGuest && permission === 'on'
+                    ? t('notifications.device.on')
+                    : t('notifications.device.off')
+                }
+                disabled={isGuest || permission === undefined}
+                onPress={
+                  isGuest || permission === undefined || permission === 'on' ? undefined : enable
+                }
+                trailing={
+                  isGuest || permission === undefined || permission === 'on' ? 'none' : 'chevron'
+                }
+              />
+            ) : null}
+            {consents.data !== undefined ? (
+              <ListRow
+                icon={MailIcon}
+                title={t('notifications.email.title')}
+                value={
+                  emailGranted ? t('notifications.email.allowed') : t('notifications.email.off')
+                }
+                disabled={isGuest}
+                onPress={isGuest ? undefined : () => setEmailSheetOpen(true)}
+                trailing={isGuest ? 'none' : 'chevron'}
+              />
+            ) : null}
+          </ListGroup>
+        ) : null}
+
+        {consents.data === undefined ? (
+          <SettingsQueryState query={consents} />
+        ) : !isGuest && !emailGranted ? (
+          <Banner tone="info">{t('notifications.email.offHint')}</Banner>
+        ) : null}
 
         <View className="gap-2">
           <Text size="sm" className="text-muted-foreground px-2 font-semibold">
@@ -156,7 +175,7 @@ export function NotificationsSettingsScreen() {
               title={t('notifications.anomaly.title')}
               subtitle={t('notifications.anomaly.subtitle')}
               value={prefs.data.notify_anomaly}
-              disabled={isGuest}
+              disabled={prefsDisabled}
               onValueChange={(value) => handleToggle({ notify_anomaly: value })}
             />
           </ListGroup>
@@ -171,21 +190,24 @@ export function NotificationsSettingsScreen() {
               title={t('notifications.weekly.title')}
               subtitle={t('notifications.weekly.subtitle')}
               value={prefs.data.weekly_summary}
-              disabled={isGuest}
+              disabled={prefsDisabled}
               onValueChange={(value) => handleToggle({ weekly_summary: value })}
             />
             <SwitchRow
               title={t('notifications.tier.title')}
               subtitle={t('notifications.tier.subtitle')}
               value={prefs.data.notify_tier}
-              disabled={isGuest}
+              disabled={prefsDisabled}
               onValueChange={(value) => handleToggle({ notify_tier: value })}
             />
           </ListGroup>
         </View>
       </ScrollView>
 
-      <Actionsheet isOpen={emailSheetOpen} onClose={() => setEmailSheetOpen(false)}>
+      <Actionsheet
+        isOpen={emailSheetOpen && consents.data !== undefined}
+        onClose={() => setEmailSheetOpen(false)}
+      >
         <ActionsheetBackdrop />
         <ActionsheetContent>
           <ActionsheetDragIndicatorWrapper>

@@ -6,10 +6,7 @@
   "statement": "Meter readings only leave our servers when you ask Wappi.",
   "wappiSection": "What Wappi can see",
   "wappi": {
-    "off": {
-      "title": "None",
-      "subtitle": "Wappi does not read home data"
-    },
+    "permission": "Wappi",
     "daily": {
       "title": "Summary",
       "subtitle": "Daily totals and per device"
@@ -58,11 +55,17 @@
     "dateHint": "For example 2026-01-01 (not after today)",
     "dateInvalid": "Enter a valid YYYY-MM-DD date not after today.",
     "continue": "Continue",
+    "cannot": "Only the owner of a non-demo home can erase its history.",
     "dialogTitle": "Erase energy history",
     "dialogBodyBefore": "Meter readings and derived data before {{date}} will be erased. Bills for cycles wholly before this date are removed, and any partial cycle is rebuilt as incomplete. Your device list stays.",
     "dialogBodyAll": "All meter readings and derived data for this home will be erased and bills rebuilt. Your device list stays.",
     "confirm": "Erase history",
     "done": "Erased energy history."
+  },
+  "deleteChats": {
+    "subtitle": "Delete your Wappi conversations in this home",
+    "sent": "Copies already sent to external services cannot be recalled.",
+    "done": "Wappi conversations deleted."
   },
   "errors": {
     "forbidden": "You can only view this home.",

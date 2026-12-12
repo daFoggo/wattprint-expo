@@ -88,3 +88,23 @@ describe('EmailSheet', () => {
     expect(await screen.findByText('Xác nhận email mới')).toBeTruthy();
   });
 });
+
+test('resends to the pending address and retries after another step-up', async () => {
+  jest
+    .mocked(requestEmailChange)
+    .mockResolvedValueOnce(undefined)
+    .mockRejectedValueOnce(new ApiError(403, 'Step-up required', { code: 'step_up_required' }))
+    .mockResolvedValueOnce(undefined);
+
+  await renderSheet();
+  await fireEvent.changeText(screen.getByLabelText('Email mới'), 'new@example.com');
+  await fireEvent.press(screen.getByRole('button', { name: 'Gửi mã' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Gửi lại mã' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Gửi mã xác minh' }));
+  await fireEvent.changeText(await screen.findByLabelText('Mã xác minh'), '654321');
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác minh' }));
+  await waitFor(() => {
+    expect(requestEmailChange).toHaveBeenNthCalledWith(2, 'new@example.com', undefined);
+    expect(requestEmailChange).toHaveBeenNthCalledWith(3, 'new@example.com', 'email-step-tok');
+  });
+});

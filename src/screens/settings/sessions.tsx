@@ -34,13 +34,24 @@ function formatRelativeTime(iso: string, locale: string, now = Date.now()): stri
       hour12: false,
     });
   }
-  const diffSec = Math.round((ms - now) / 1000);
+  const days = (now - ms) / 86_400_000;
+  if (days >= 7) {
+    const sameYear =
+      formatVnDayLabel(ms, locale, { year: 'numeric' }) ===
+      formatVnDayLabel(now, locale, { year: 'numeric' });
+    return formatVnDayLabel(ms, locale, {
+      day: 'numeric',
+      month: 'short',
+      year: sameYear ? undefined : 'numeric',
+    });
+  }
+  const diffSec = -Math.floor(Math.max(0, now - ms) / 1000);
   const abs = Math.abs(diffSec);
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   if (abs < 60) return rtf.format(diffSec, 'second');
   if (abs < 3600) return rtf.format(Math.round(diffSec / 60), 'minute');
   if (abs < 86_400) return rtf.format(Math.round(diffSec / 3600), 'hour');
-  return rtf.format(Math.round(diffSec / 86_400), 'day');
+  return rtf.format(Math.ceil(diffSec / 86_400), 'day');
 }
 
 export default function SessionsScreen() {

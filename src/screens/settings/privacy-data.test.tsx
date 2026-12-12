@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import '@/i18n';
+import { i18n } from '@/i18n';
+import { formatVnDayLabel } from '@/lib/format';
 
 import { OutboundDataSheet, RetentionSheet } from './privacy-data';
 
@@ -14,16 +15,16 @@ test('OutboundDataSheet renders grouped rows and missing-services warning', asyn
         rows={[
           {
             created_at: '2026-12-07T08:00:00+07:00',
-            party: 'OpenRouter',
+            party: 'openrouter',
             purpose: 'wappi',
-            data: ['daily_kwh'],
+            data: ['home numbers'],
             detail: 'daily',
           },
           {
             created_at: '2026-12-07T09:00:00+07:00',
-            party: 'OpenRouter',
+            party: 'openrouter',
             purpose: 'wappi',
-            data: ['daily_kwh'],
+            data: ['home numbers'],
             detail: 'daily',
           },
         ]}
@@ -32,7 +33,13 @@ test('OutboundDataSheet renders grouped rows and missing-services warning', asyn
     </GluestackUIProvider>,
   );
 
-  expect(await screen.findByText('OpenRouter')).toBeOnTheScreen();
+  expect(await screen.findByText(i18n.t('wappi.sent.parties.openrouter'))).toBeOnTheScreen();
+  const date = formatVnDayLabel('2026-12-07', i18n.language, { dateStyle: 'medium' });
+  expect(
+    screen.getByText(
+      [date, i18n.t('wappi.sent.kinds.homeNumbers'), i18n.t('wappi.sent.levels.daily')].join(' · '),
+    ),
+  ).toBeOnTheScreen();
   expect(screen.getByText(/copilot/)).toBeOnTheScreen();
 });
 

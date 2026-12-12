@@ -1,5 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 
+import { orNoHome } from '@/lib/errors';
+
 import { fetchAiHome, fetchConsents, fetchHomePrivacy, fetchOutbound } from './api';
 
 export const privacyKeys = {
@@ -25,7 +27,7 @@ export const outboundQuery = () =>
 export const keptQuery = () =>
   queryOptions({
     queryKey: privacyKeys.kept(),
-    queryFn: ({ signal }) => fetchHomePrivacy(signal),
+    queryFn: ({ signal }) => orNoHome(fetchHomePrivacy(signal)),
   });
 
 export const aiHomeQuery = () =>

@@ -268,3 +268,51 @@ describe('Android push permission row and switch prompt', () => {
     expect(screen.queryByRole('button', { name: /On this phone|Trên máy này/i })).toBeNull();
   });
 });
+
+test('does not show Email Off while consent is loading or after it fails', async () => {
+  fetchPrefsMock.mockResolvedValue({
+    notify_anomaly: true,
+    notify_tier: false,
+    weekly_summary: false,
+  });
+  let rejectConsent!: (error: Error) => void;
+  fetchConsentsMock.mockImplementation(
+    () =>
+      new Promise((_, reject) => {
+        rejectConsent = reject;
+      }),
+  );
+
+  await renderScreen();
+  await screen.findByRole('switch', { name: /Weekly|Hằng tuần/i });
+  expect(screen.queryByRole('button', { name: /^Email/ })).toBeNull();
+  rejectConsent(new Error('fail'));
+  await screen.findByText(/Something went wrong|Có lỗi/i);
+  expect(screen.queryByRole('button', { name: /^Email/ })).toBeNull();
+});
+
+test('disables the other preference switches while a save is pending', async () => {
+  fetchPrefsMock.mockResolvedValue({
+    notify_anomaly: true,
+    notify_tier: false,
+    weekly_summary: false,
+  });
+  patchPrefsMock.mockImplementation(() => new Promise(() => {}));
+  await renderScreen();
+  await fireEvent.press(await screen.findByRole('switch', { name: /Weekly|Hằng tuần/i }));
+  const tier = () => screen.getByRole('switch', { name: /Approaching next tier|Sắp lên bậc/i });
+  await waitFor(() => expect(tier().props.accessibilityState.disabled).toBe(true));
+  await fireEvent.press(tier());
+  expect(patchPrefsMock).toHaveBeenCalledTimes(1);
+});
+
+test('explains email is off without hiding push preference choices', async () => {
+  fetchPrefsMock.mockResolvedValue({
+    notify_anomaly: true,
+    notify_tier: false,
+    weekly_summary: false,
+  });
+  fetchConsentsMock.mockResolvedValue([{ purpose: 'email', granted: false }]);
+  await renderScreen();
+  expect(await screen.findByText(/Email is off|Email đang tắt/i)).toBeOnTheScreen();
+});

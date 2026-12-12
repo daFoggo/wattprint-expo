@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/actionsheet';
 import { Card } from '@/components/ui/card';
 import { EditIcon, GlobeIcon, LinkIcon, MailIcon, TrashIcon } from '@/components/ui/icon';
+import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { isGuestEmail } from '@/features/auth/guest';
 import { useAccountAction } from '@/features/auth/hooks/use-account-action';
@@ -65,6 +66,8 @@ export default function AccountScreen() {
   const [deleteStepUpToken, setDeleteStepUpToken] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteOfflineError, setDeleteOfflineError] = useState<string | null>(null);
+  const [deleteHasMembers, setDeleteHasMembers] = useState(false);
+  const [sessionsWarning, setSessionsWarning] = useState(false);
 
   const authUser = useAuthStore((s) => s.user);
   const storedLanguage = usePreferencesStore((s) => s.language);
@@ -143,6 +146,7 @@ export default function AccountScreen() {
 
   const handlePressDelete = () => {
     setDeleteOfflineError(null);
+    setDeleteHasMembers(false);
     if (!onlineManager.isOnline()) {
       setDeleteOfflineError(t('account.delete.offline'));
       return;
@@ -172,6 +176,10 @@ export default function AccountScreen() {
         return;
       }
       const key = deleteAccountErrorKey(error);
+      if (key === 'account.delete.errors.homeHasMembers') {
+        setDeleteHasMembers(true);
+        return;
+      }
       showSnackbar(key ? t(key) : errorMessage(error, t));
     }
   };
@@ -350,6 +358,22 @@ export default function AccountScreen() {
           />
         </ListGroup>
 
+        {sessionsWarning ? (
+          <View className="gap-2">
+            <Banner tone="warning">{t('account.sessionsScreen.revocationIncomplete')}</Banner>
+            <Button variant="outline" onPress={() => router.push('/settings/sessions')}>
+              <ButtonText>{t('account.sessionsScreen.view')}</ButtonText>
+            </Button>
+          </View>
+        ) : null}
+        {deleteHasMembers ? (
+          <View className="gap-2">
+            <Banner tone="error">{t('account.delete.errors.homeHasMembers')}</Banner>
+            <Button variant="outline" onPress={() => router.push('/settings/home')}>
+              <ButtonText>{t('account.delete.manageMembers')}</ButtonText>
+            </Button>
+          </View>
+        ) : null}
         {deleteOfflineError ? <Banner tone="error">{deleteOfflineError}</Banner> : null}
 
         <ListGroup>
@@ -389,6 +413,7 @@ export default function AccountScreen() {
         isOpen={emailOpen}
         currentEmail={account.data?.email ?? me.data?.email ?? ''}
         totp={totpEnabled}
+        onSaved={(revoked) => setSessionsWarning(!revoked)}
         onClose={() => setEmailOpen(false)}
       />
 
@@ -396,6 +421,7 @@ export default function AccountScreen() {
         isOpen={passwordOpen}
         hasPassword={hasPassword}
         totp={totpEnabled}
+        onSaved={(revoked) => setSessionsWarning(!revoked)}
         onClose={() => setPasswordOpen(false)}
       />
 

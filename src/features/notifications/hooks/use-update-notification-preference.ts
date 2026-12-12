@@ -12,6 +12,7 @@ export function useUpdateNotificationPreference() {
   const key = notificationKeys.preferences();
 
   return useMutation({
+    mutationKey: key,
     mutationFn: (patch: NotificationPreferencesPatch) => patchNotificationPreferences(patch),
     onMutate: async (patch) => {
       await client.cancelQueries({ queryKey: key });

@@ -54,6 +54,9 @@ export function createTokenProvider(options: TokenProviderOptions) {
       if (cached && cached.expiresAt - marginMs > now()) return cached.token;
       return load();
     },
+    isCurrent(token: string): boolean {
+      return cached?.token === token;
+    },
     refresh(): Promise<string | null> {
       cached = null;
       return load();

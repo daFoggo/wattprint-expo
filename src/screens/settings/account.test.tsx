@@ -242,7 +242,7 @@ describe('AccountScreen', () => {
     await waitFor(() => expect(signOutAndClear).toHaveBeenCalledTimes(1));
   });
 
-  it('shows a mapped Snackbar message when delete fails with home_has_members after step-up', async () => {
+  it('links to household settings when delete fails with home_has_members after step-up', async () => {
     jest
       .mocked(deleteMe)
       .mockRejectedValue(
@@ -258,11 +258,11 @@ describe('AccountScreen', () => {
     const confirmButtons = await screen.findAllByRole('button', { name: 'Xoá tài khoản' });
     await fireEvent.press(confirmButtons[confirmButtons.length - 1]);
 
-    await waitFor(() =>
-      expect(useSnackbarStore.getState().message).toBe(
-        'Hãy xoá các thành viên khác hoặc rời nhà trước khi xoá tài khoản.',
-      ),
-    );
+    expect(
+      await screen.findByText('Hãy xoá các thành viên khác hoặc rời nhà trước khi xoá tài khoản.'),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Quản lý thành viên trong nhà' }));
+    expect(router.push).toHaveBeenCalledWith('/settings/home');
     expect(signOutAndClear).not.toHaveBeenCalled();
   });
 
@@ -476,5 +476,18 @@ describe('AccountScreen', () => {
 
     const languageRow = screen.getByRole('button', { name: /Ngôn ngữ/ });
     expect(languageRow.props.accessibilityState?.disabled).toBeFalsy();
+  });
+
+  it('keeps a session warning with a route to Sessions after changing the password', async () => {
+    jest.mocked(changePassword).mockResolvedValueOnce({ sessions_revoked: false });
+    await renderAccount();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Mật khẩu' }));
+    await fireEvent.changeText(screen.getByLabelText('Mật khẩu mới'), 'StrongPass!1234');
+    await fireEvent.press(screen.getByRole('button', { name: 'Cập nhật mật khẩu' }));
+    const sessionsLink = await screen.findByRole('button', { name: 'Xem phiên đăng nhập' });
+    useSnackbarStore.getState().hide();
+    expect(sessionsLink).toBeOnTheScreen();
+    await fireEvent.press(sessionsLink);
+    expect(router.push).toHaveBeenCalledWith('/settings/sessions');
   });
 });

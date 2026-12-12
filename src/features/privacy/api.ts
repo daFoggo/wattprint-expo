@@ -38,7 +38,7 @@ export async function fetchOutbound(signal?: AbortSignal) {
 }
 
 export const fetchHomePrivacy = (signal?: AbortSignal) =>
-  orNoHome(apiClient.request('/homes/current/privacy', { schema: privacySchema, signal }));
+  apiClient.request('/homes/current/privacy', { schema: privacySchema, signal });
 
 export const fetchAiHome = (signal?: AbortSignal) =>
   orNoHome(apiClient.request('/homes/current', { schema: aiHomeSchema, signal }));

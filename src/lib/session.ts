@@ -77,15 +77,13 @@ export function beforeAccountDeletion<T>(deleteAccount: () => Promise<T>): Promi
 
 let expiring = false;
 
-// Called when the API rejected a fresh token. One refresh through the token provider decides (and
-// its new token stays cached, so later requests use it instead of rotating again): no session
-// (null) signs the user out; a network or server failure must not (the app has to keep working
-// offline). Not re-entrant: the provider's own null-token hook cannot start a second round.
-export async function handleSessionExpired(): Promise<void> {
-  if (expiring) return;
+// A failed refresh can leave the session unknown (for example offline). A token the API
+// already rejected on retry needs no further refresh.
+export async function handleSessionExpired(rejectedToken?: string): Promise<void> {
+  if (expiring || (rejectedToken !== undefined && !tokens.isCurrent(rejectedToken))) return;
   expiring = true;
   try {
-    if (await tokens.refresh()) return;
+    if (rejectedToken === undefined && (await tokens.refresh())) return;
     if (Platform.OS === 'android') {
       await pushDevice.unregisterLocal();
       await clearAndroidTray();
@@ -139,7 +137,7 @@ export const apiClient = createApiClient({
   getAccessToken: tokens.getToken,
   // A failure propagates: the client treats it as "unknown", only a null token ends the session.
   refreshAccessToken: () => tokens.refresh(),
-  onSessionExpired: () => void handleSessionExpired(),
+  onSessionExpired: (rejectedToken) => void handleSessionExpired(rejectedToken),
 });
 
 const pushTokenKey = 'wattprint.fcm-token';
