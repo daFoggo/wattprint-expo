@@ -16,8 +16,12 @@ import { playMp3, recordAudio } from '@/features/copilot/audio';
 import { VoiceMode, type VoicePhase } from '@/features/copilot/components/voice-mode';
 import { useVoiceTask } from '@/features/copilot/hooks/use-voice-task';
 import { createSpeechQueue, speechEnd } from '@/features/copilot/live-speech';
-import { hasPersonalData } from '@/features/copilot/privacy';
+import { copilotThreads } from '@/features/copilot/active-thread';
+import { answerState } from '@/features/copilot/moods';
+import { redactPersonalData } from '@/features/copilot/privacy';
 import { copilotKeys } from '@/features/copilot/queries';
+import type { AssistantMessage } from '@/features/copilot/schemas';
+import { applyEvent } from '@/features/copilot/stream';
 import { VoiceError, type VoiceIssue } from '@/features/copilot/voice-errors';
 import { homeQuery } from '@/features/household/queries';
 import { consentsQuery } from '@/features/privacy/queries';
@@ -25,6 +29,14 @@ import { useAuthStore } from '@/stores/auth-store';
 
 import { ConsentSheet } from './consent-sheet';
 
+const emptyAnswer: AssistantMessage = {
+  role: 'assistant',
+  id: '',
+  phase: 'thinking',
+  text: '',
+  steps: [],
+  feedback: null,
+};
 const subscribeOnline = (notify: () => void) => onlineManager.subscribe(notify);
 const isOnline = () => onlineManager.isOnline();
 
@@ -81,12 +93,17 @@ function VoiceConversation({
   const [phase, setPhase] = useState<VoicePhase>('idle');
   const [line, setLine] = useState('');
   const [waiting, setWaiting] = useState(false);
-  const [issue, setIssue] = useState<VoiceIssue | 'personal'>();
+  const [issue, setIssue] = useState<VoiceIssue>();
+  const [mood, setMood] = useState<string>();
   const [showConsent, setShowConsent] = useState(false);
-  const conversation = useRef(initialId ?? null);
+  // The same open chat as the text screen: a turn started here shows there on return.
+  const conversation = useRef(initialId ?? copilotThreads.getActive(homeId));
+  const submitNow = useRef(false);
+  const speaking = useRef<AbortController | null>(null);
 
   async function speakTurn(question: string, signal: AbortSignal) {
     const speech = new AbortController();
+    speaking.current = speech;
     const stopSpeech = () => speech.abort();
     signal.addEventListener('abort', stopSpeech, { once: true });
     let played = false;
@@ -101,12 +118,18 @@ function VoiceConversation({
     );
     let text = '';
     let messageId: string | undefined;
+    let answer = emptyAnswer;
     try {
       const events = await streamChat(question, conversation.current, lang, signal);
       for await (const event of events) {
         if (signal.aborted) return;
+        answer = applyEvent(answer, event);
+        setMood(event.event === 'done' ? 'happy' : answerState(answer));
         switch (event.event) {
           case 'meta':
+            if (conversation.current === null) {
+              copilotThreads.assignNewThread(homeId, event.data.conversation_id);
+            }
             conversation.current = event.data.conversation_id;
             break;
           case 'token':
@@ -131,12 +154,14 @@ function VoiceConversation({
         }
       }
       await queue.end();
-      if (!played && messageId && !signal.aborted) {
+      // Interrupt stops only the speech: the next turn starts listening.
+      if (!played && messageId && !signal.aborted && !speech.signal.aborted) {
         await playMp3(await readAnswer(messageId, lang, signal), signal, onPlaying);
       }
     } finally {
       stopSpeech();
       signal.removeEventListener('abort', stopSpeech);
+      if (speaking.current === speech) speaking.current = null;
     }
   }
 
@@ -148,12 +173,15 @@ function VoiceConversation({
       async (signal) => {
         while (!signal.aborted) {
           setPhase('starting');
+          setMood(undefined);
+          submitNow.current = false;
           let lastSpeechAt: number | undefined;
           const audio = await recordAudio(
             signal,
             (status, elapsed) => {
               // Expo meters peak dBFS on Android. Calibrate on the device if ambient noise keeps a turn open.
               if ((status.metering ?? -Infinity) >= -42) lastSpeechAt = elapsed;
+              if (submitNow.current) return 'submit';
               return speechEnd(elapsed, lastSpeechAt);
             },
             () => setPhase('listening'),
@@ -168,12 +196,11 @@ function VoiceConversation({
           if (signal.aborted) return;
           if (!question) throw new VoiceError('empty');
           if (question.length > 2000) throw new VoiceError('questionTooLong');
-          if (hasPersonalData(question)) {
-            setIssue('personal');
-            return;
-          }
-          setLine(question);
-          await speakTurn(question, signal);
+          // Like the web, a spoken question goes on with its personal details masked.
+          const masked = redactPersonalData(question, lang);
+          setLine(masked);
+          setMood(answerState({ ...emptyAnswer, phase: 'thinking' }));
+          await speakTurn(masked, signal);
         }
       },
       (issue) => {
@@ -201,7 +228,12 @@ function VoiceConversation({
           issue={issue}
           waiting={waiting}
           ready={online && !consents.isPending}
+          mood={mood}
           start={start}
+          submit={() => {
+            submitNow.current = true;
+          }}
+          interrupt={() => speaking.current?.abort()}
           end={() => {
             voice.stop();
             back();

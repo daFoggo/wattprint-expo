@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, SectionList, View } from 'react-native';
@@ -61,10 +61,12 @@ function AlertsInbox({ home }: { home: Home }) {
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const daily = home.detail === 'daily';
   const canWrite = home.role !== 'viewer';
-  const [tab, setTab] = useState<'inbox' | 'watching'>('inbox');
+  // A Wappi watch card links here with its ID: open the Watching tab on it.
+  const { watch: linked } = useLocalSearchParams<{ watch?: string }>();
+  const [tab, setTab] = useState<'inbox' | 'watching'>(linked ? 'watching' : 'inbox');
   const [adding, setAdding] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [watchId, setWatchId] = useState<string | null>(null);
+  const [watchId, setWatchId] = useState<string | null>(linked ?? null);
   const inbox = useInfiniteQuery(alertsQuery(home.id, daily));
   const expandedWatchId = inbox.data?.pages
     .flatMap((page) => page.alerts)

@@ -3,6 +3,25 @@ import { ContractError, NetworkError } from '@/lib/errors';
 import { conversationReadSchema, toMessages } from './schemas';
 import { applyEvent, readChatEvents } from './stream';
 
+test('records elapsed time between the start and completion of the tool trace', async () => {
+  const done = (await readChatEvents(body(event('done', { message_id: 'answer', reply }))).next())
+    .value!;
+  const message = applyEvent(
+    {
+      id: 'answer',
+      role: 'assistant',
+      text: '',
+      steps: [],
+      phase: 'thinking',
+      feedback: null,
+      startedAt: 1000,
+    },
+    done,
+    2200,
+  );
+  expect(message.duration).toBe(1200);
+});
+
 const reply = {
   intent: 'usage',
   tier: 'measured',

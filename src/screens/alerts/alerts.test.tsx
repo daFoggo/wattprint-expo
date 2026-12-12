@@ -25,7 +25,10 @@ import { DeviceAlertOptions } from './device-alert-options';
 import AlertsScreen from './index';
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), back: jest.fn() },
+  useLocalSearchParams: () => ({}),
+}));
 
 const alert: Alert = {
   id: 'alert',

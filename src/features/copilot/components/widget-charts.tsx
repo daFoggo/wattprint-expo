@@ -7,6 +7,7 @@ import { BarChart } from '@/components/bar-chart';
 import { LineChart } from '@/components/line-chart';
 import { Legend, type Tone } from '@/components/stack-bar';
 import { Text } from '@/components/ui/text';
+import { axisLabels, chartView, tableCell } from '@/features/copilot/chart';
 import type { Widget } from '@/features/copilot/schemas';
 import { toCssColor } from '@/lib/nav-theme';
 
@@ -73,21 +74,23 @@ export function QueryChart({
   const { getMappingKey } = useMappingHelper();
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const title = widget.title ?? label;
-  const format = (value: number, unit: string | null) =>
+  const format = (value: number, unit: string | null | undefined) =>
     [number.format(value), unit].filter(Boolean).join(' ');
-  const labels =
-    widget.labels.length > 1
-      ? [widget.labels[0], widget.labels[widget.labels.length - 1]]
-      : widget.labels;
-  const series = widget.series;
-  const first = series[0];
+  const axis = axisLabels(widget.labels, locale);
+  const labels = axis.length > 1 ? [axis[0], axis[axis.length - 1]] : axis;
+  const picked = chartView(widget);
+  const first = picked.view === 'table' ? undefined : picked.series[0];
+  // A donut cannot repeat a tone (more slices: table) or draw a negative; bars skip negatives too.
+  const view =
+    picked.view === 'donut' && first && first.values.length > donutTones.length
+      ? { view: 'table' as const }
+      : picked.view === 'donut' && first?.values.some((value) => value < 0)
+        ? { ...picked, view: 'area' as const }
+        : picked.view === 'combo' && first?.values.some((value) => value < 0)
+          ? { view: 'area' as const, series: picked.series, unit: picked.unit }
+          : picked;
   let chart;
-  if (
-    widget.type === 'table' ||
-    !first ||
-    (widget.type === 'donut' && first.values.length > donutTones.length) ||
-    series.some((row) => row.values.length === 0 || row.values.some((value) => value === null))
-  ) {
+  if (view.view === 'table') {
     chart = (
       <ScrollView horizontal keyboardShouldPersistTaps="handled">
         <View>
@@ -102,7 +105,7 @@ export function QueryChart({
             <View key={getMappingKey(index, index)} className="flex-row border-b border-border">
               {row.map((value, cell) => (
                 <Text key={getMappingKey(cell, cell)} className="w-32 p-2">
-                  {typeof value === 'number' ? number.format(value) : value}
+                  {tableCell(value, locale)}
                 </Text>
               ))}
             </View>
@@ -110,72 +113,49 @@ export function QueryChart({
         </View>
       </ScrollView>
     );
-  } else if (
-    widget.type === 'donut' &&
-    series.length === 1 &&
-    first.values.every((value) => value !== null && value >= 0)
-  ) {
+  } else if (view.view === 'donut') {
+    const [row] = view.series;
     chart = (
       <Donut
         label={title}
-        items={first.values.flatMap((value, index) =>
-          value === null
-            ? []
-            : [
-                {
-                  key: String(index),
-                  label: widget.labels[index] ?? String(index + 1),
-                  value: format(value, first.unit),
-                  amount: value,
-                },
-              ],
-        )}
+        items={row.values.map((value, index) => ({
+          key: String(index),
+          label: axis[index] ?? String(index + 1),
+          value: format(value, widget.series[0]?.unit),
+          amount: value,
+        }))}
       />
     );
-  } else if (widget.type === 'kpi') {
-    chart = series.map((row, index) => (
+  } else if (view.view === 'kpi') {
+    // A KPI reads as its latest value, like the web.
+    chart = view.series.map((row, index) => (
       <Text key={getMappingKey(index, index)} size="lg" bold>
-        {row.label}{' '}
-        {row.values.map((value) => (value === null ? '' : format(value, row.unit))).join(' · ')}
+        {`${row.label} ${format(row.values.at(-1) ?? 0, widget.series[index]?.unit)}`}
       </Text>
     ));
-  } else if (
-    widget.type === 'bar' &&
-    series.length === 1 &&
-    first.values.every((value) => value !== null && value >= 0)
-  ) {
-    const mean =
-      first.values.reduce<number>((sum, value) => sum + (value ?? 0), 0) / first.values.length;
+  } else if (view.view === 'combo') {
+    const [row] = view.series;
     chart = (
       <BarChart
         accessibilityLabel={title}
         variant="actual"
-        target={mean}
-        bars={first.values.flatMap((value, index) =>
-          value === null
-            ? []
-            : [
-                {
-                  key: String(index),
-                  value,
-                  label:
-                    index === 0 || index === first.values.length - 1
-                      ? widget.labels[index]
-                      : undefined,
-                },
-              ],
-        )}
+        target={view.average[0]}
+        bars={row.values.map((value, index) => ({
+          key: String(index),
+          value,
+          label: index === 0 || index === row.values.length - 1 ? axis[index] : undefined,
+        }))}
       />
     );
   } else {
-    chart = series.map((row, index) => (
+    chart = view.series.map((row, index) => (
       <View key={getMappingKey(index, index)} className="gap-1">
         {row.label ? <Text size="sm">{row.label}</Text> : null}
         <LineChart
           accessibilityLabel={row.label || title}
           series={row.values}
           xLabels={labels}
-          formatY={(value) => format(value, row.unit)}
+          formatY={(value) => format(value, widget.series[index]?.unit)}
         />
       </View>
     ));

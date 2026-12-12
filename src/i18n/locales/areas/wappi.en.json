@@ -3,9 +3,16 @@
   "new": "New conversation",
   "composer": "Ask Wappi…",
   "send": "Send",
-  "replying": "Wappi is replying…",
+  "replying": "Wappi is reading your home's data",
+  "aiNote": "AI-generated from your home's data; it may be inaccurate.",
+  "notice": "Your question and the figures needed to answer it go to OpenRouter (outside Vietnam).",
   "cancel": "Cancel",
   "save": "Save",
+  "jump": {
+    "latest": "Jump to latest",
+    "writing": "Writing",
+    "newReply": "New reply"
+  },
   "suggest": {
     "devices": "Which device uses the most power?",
     "bill": "Why is this cycle's bill higher than the last?",
@@ -23,17 +30,51 @@
     "pin": "Pin conversation",
     "unpin": "Unpin conversation",
     "delete": "Delete conversation",
+    "deleted": "Chat deleted",
+    "undo": "Undo",
     "untitled": "Untitled conversation",
     "deleteAll": "Delete all conversations",
-    "deleteBody": "This conversation and its messages will be permanently deleted.",
     "deleteAllBody": "All your Wappi conversations in this home will be permanently deleted.",
-    "confirmDelete": "Delete"
+    "confirmDelete": "Delete",
+    "groups": {
+      "pinned": "Pinned",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "week": "Previous 7 days",
+      "month": "Previous 30 days"
+    }
   },
   "consent": {
-    "title": "Let Wappi use your home data?",
-    "data": "Wappi sends your question, conversation and relevant home energy figures to an external AI service. Voice also sends your recordings for transcription and Wappi’s answers to be read aloud.",
-    "accept": "Allow",
-    "decline": "Later"
+    "title": "Let Wappi chat and talk with you?",
+    "description": "To answer, Wappi asks an outside AI service. When you speak or listen, your voice is sent too. Here is what gets sent.",
+    "accept": "Agree",
+    "decline": "Not now",
+    "labels": {
+      "what": "What is sent",
+      "to": "Who receives it",
+      "where": "Where",
+      "note": "Good to know",
+      "who": "Who is responsible",
+      "off": "Where to turn it off"
+    },
+    "rows": {
+      "what": "The questions you type (personal details are masked first), the open conversation and the figures about your home's electricity needed to answer. When you speak to Wappi, the recording is sent as it is and cannot be masked. When you listen to Wappi, the text of the answer is sent.",
+      "to": "OpenRouter, a service that passes the request to an AI model. From there, your recording goes to a Microsoft speech model, and the text of answers read aloud goes to a Microsoft voice model.",
+      "where": "All of them are outside Vietnam.",
+      "note": "A recording cannot hide a phone number or address you say out loud. WattPrint asks OpenRouter to use only processors that keep nothing and do not train on the data. Before 2 December 2026, when OpenRouter was down, a former provider answered instead, without this request; where it processed the data, and whether it passed it on to anyone else, is not confirmed.",
+      "who": "The WattPrint team.",
+      "off": "In Settings > Privacy. Once off, Wappi stops answering, listening and speaking until you agree again."
+    },
+    "required": {
+      "title": "Wappi needs your agreement first",
+      "description": "Wappi can only answer if you let it send your question and the figures it needs to an outside AI service. The other pages work as usual.",
+      "action": "Read and agree"
+    },
+    "unread": {
+      "title": "Your choice could not be checked",
+      "body": "Wappi has sent nothing. Try again in a few minutes.",
+      "retry": "Try again"
+    }
   },
   "feedback": {
     "good": "Helpful",
@@ -47,7 +88,8 @@
     "failed": "Could not copy the answer"
   },
   "source": {
-    "title": "Sources"
+    "title": "Sources",
+    "citation": "Source {{count}}"
   },
   "reply": {
     "devices": "Electricity by device",
@@ -64,6 +106,9 @@
   "widget": {
     "otherDevices_one": "{{count}} other device",
     "otherDevices_other": "{{count}} other devices",
+    "showOtherDevices_one": "Show {{count}} other device",
+    "showOtherDevices_other": "Show {{count}} other devices",
+    "hideOtherDevices": "Hide other devices",
     "kwh": "{{value}} kWh",
     "feels": "Feels like {{value}}°C",
     "comparison": {
@@ -73,6 +118,7 @@
     "tierLimit": "Tier threshold {{value}}",
     "humidity": "Humidity {{value}}%",
     "planAction": "{{device}} · save about {{saving}}",
+    "planNote": "Open the plan page to see what these save together, pick a start day and start.",
     "peerGroup": "{{homes}} similar homes over {{days}} days",
     "home": "Your home",
     "typical": "Median",
@@ -96,7 +142,16 @@
     "standby": "Standby"
   },
   "privacy": {
-    "blocked": "Your question contains personal information. Remove it before sending."
+    "blocked": "Your question contains personal information. Remove it or send it hidden.",
+    "body": "It seems to include {{kinds}}. Wappi does not need them to answer. If you send it, they are replaced by labels such as [phone number] before it is stored or sent to the AI.",
+    "send": "Send it hidden",
+    "kinds": {
+      "email": "an email",
+      "card": "a card number",
+      "id": "an ID number",
+      "phone": "a phone number",
+      "account": "an account number"
+    }
   },
   "sent": {
     "title": "Data sent outside WattPrint",
@@ -135,13 +190,17 @@
   "stopped": "Reply stopped",
   "close": "Close",
   "retry": "Send again",
+  "retryNew": "Send as a new turn",
   "sql": "View query",
   "offline": "You're offline. Reconnect to ask Wappi.",
   "noHome": "Set up a home to use Wappi.",
   "steps": {
     "title": "Steps",
     "count_one": "{{count}} step",
-    "count_other": "{{count}} steps"
+    "count_other": "{{count}} steps",
+    "worked_one": "Used {{count}} tool",
+    "worked_other": "Used {{count}} tools",
+    "seconds": "{{seconds}}s"
   },
   "errors": {
     "network": "Connection lost. The reply so far is still here.",
@@ -163,11 +222,11 @@
     "inferred": "Inferred"
   },
   "advice": {
-    "fewer_runs": "Reduce runs",
-    "heater_setpoint": "Lower the heater setpoint",
-    "heater_earlier_off": "Turn the heater off earlier",
-    "kettle_fill": "Heat less water in the kettle",
-    "fridge_check": "Check the fridge seal"
+    "fewer_runs": "One run fewer a week (now {{runs_per_week}} a week, {{kwh_per_run}} kWh each)",
+    "heater_setpoint": "Lower the setpoint by {{degrees}}°C (to {{setpoint}}°C)",
+    "heater_earlier_off": "Switch the heater off {{hours}} hour earlier in the evening",
+    "kettle_fill": "Boil only the water you need (about {{share}}% less a boil)",
+    "fridge_check": "Check the door seal and the setting: it is cycling more than usual"
   },
   "voice": {
     "title": "Hands-free",
@@ -181,6 +240,8 @@
     "stopReading": "Stop reading",
     "talk": "Tap to talk",
     "resume": "Tap to talk again",
+    "sendTurn": "Send",
+    "interrupt": "Interrupt",
     "listening": "Listening",
     "thinking": "Thinking",
     "speaking": "Speaking",

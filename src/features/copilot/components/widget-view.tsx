@@ -1,6 +1,6 @@
 import { useMappingHelper } from '@shopify/flash-list';
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -11,6 +11,7 @@ import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
 
+import { formatWatchUntil } from '@/features/copilot/chart';
 import type { Widget } from '@/features/copilot/schemas';
 import { widgetHref } from '@/features/copilot/widget-links';
 
@@ -37,6 +38,7 @@ export function WidgetView({
   const number = (value: number) => formatNumber(value, locale, { maximumFractionDigits: 1 });
   const energy = (value: number) => t('wappi.widget.kwh', { value: number(value) });
   const money = (value: number) => formatCurrency(value, locale, 'VND');
+  const [showRest, setShowRest] = useState(false);
   let content: ReactNode;
 
   switch (widget.kind) {
@@ -72,7 +74,37 @@ export function WidgetView({
           tone: 'warning',
         });
       }
-      content = <Donut label={label} items={items} />;
+      content = (
+        <>
+          <Donut label={label} items={items} />
+          {rest.length > 0 ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="self-start"
+              accessibilityState={{ expanded: showRest }}
+              onPress={() => setShowRest((open) => !open)}
+            >
+              <ButtonText>
+                {showRest
+                  ? t('wappi.widget.hideOtherDevices')
+                  : t('wappi.widget.showOtherDevices', { count: rest.length })}
+              </ButtonText>
+            </Button>
+          ) : null}
+          {showRest
+            ? rest.map((slice, index) => (
+                <View
+                  key={getMappingKey(slice.id, index)}
+                  className="flex-row justify-between gap-2"
+                >
+                  <Text size="sm">{slice.label}</Text>
+                  <Text size="sm">{energy(slice.value)}</Text>
+                </View>
+              ))
+            : null}
+        </>
+      );
       break;
     }
     case 'compare':
@@ -138,6 +170,9 @@ export function WidgetView({
               {i18n.exists(`wappi.advice.${key}`) ? ` · ${t(`wappi.advice.${key}`, params)}` : ''}
             </Text>
           ))}
+          <Text size="sm" className="text-muted-foreground">
+            {t('wappi.widget.planNote')}
+          </Text>
           <Button
             size="sm"
             variant="outline"
@@ -200,12 +235,16 @@ export function WidgetView({
       break;
     case 'watch': {
       const live = !ended;
-      const figure = (value: number) => `${number(value)} ${widget.unit}`;
-      const showValue = !daily || widget.unit !== 'W';
-      const until = formatVnDayLabel(widget.ends_at, locale, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      });
+      const unit = widget.unit.toLowerCase();
+      const figure = (value: number) =>
+        unit === 'vnd'
+          ? money(value)
+          : unit === 'kwh'
+            ? energy(value)
+            : `${number(value)} ${unit === 'w' ? 'W' : widget.unit}`;
+      // Daily-detail homes have no live power reading to compare a W threshold against.
+      const showValue = !daily || unit !== 'w';
+      const until = formatWatchUntil(widget.ends_at, locale);
       content = (
         <>
           <View className="flex-row flex-wrap items-center gap-2">
@@ -222,7 +261,11 @@ export function WidgetView({
           ) : null}
           {live ? <Text size="sm">{t('wappi.widget.until', { date: until })}</Text> : null}
           {live ? (
-            <Button size="sm" variant="outline" onPress={() => router.push('/alerts')}>
+            <Button
+              size="sm"
+              variant="outline"
+              onPress={() => router.push({ pathname: '/alerts', params: { watch: widget.id } })}
+            >
               <ButtonText>{t('wappi.links.alerts')}</ButtonText>
             </Button>
           ) : null}

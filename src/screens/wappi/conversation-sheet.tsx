@@ -23,7 +23,9 @@ import { EditIcon, Icon, StarIcon, TrashIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
+import { historyGroups } from '@/features/copilot/history';
 import type { Conversation } from '@/features/copilot/schemas';
+import { VN_TIMEZONE } from '@/lib/format';
 
 function SheetFrame({
   title,
@@ -82,11 +84,17 @@ type Props = {
   };
   busy: boolean;
   failed: boolean;
+  /** Chats deleted a moment ago, still waiting for Undo. */
+  deleting: ReadonlySet<string>;
+  undo: (id: string) => void;
 };
+
+type Row = Conversation | { header: string };
 
 const fold = (text: string) =>
   text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
-const rowKey = (row: Conversation) => row.id;
+const rowKey = (row: Row) => ('header' in row ? `header:${row.header}` : row.id);
+const rowType = (row: Row) => ('header' in row ? 'header' : 'chat');
 
 export function ConversationSheet({
   conversations,
@@ -99,17 +107,38 @@ export function ConversationSheet({
   edit,
   busy,
   failed,
+  deleting,
+  undo,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? i18n.language;
   const { height } = useWindowDimensions();
+  // The sheet mounts on each open: its groups use the time it opened.
+  const [now] = useState(Date.now);
   const [search, setSearch] = useState('');
   const [rename, setRename] = useState<{ id: string; title: string }>();
   const searchLabel = t('wappi.history.search');
   const query = fold(search);
   const titleFor = (row: Conversation) => row.title || t('wappi.history.untitled');
-  const rows = conversations
-    ?.filter((row) => fold(titleFor(row)).includes(query))
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
+  const visible = conversations?.filter(
+    (row) => !deleting.has(row.id) && fold(titleFor(row)).includes(query),
+  );
+  // Search ignores Vietnamese marks (dien finds Điện); groups follow the web history.
+  const groupTitle = (group: string) => {
+    if (!/^\d+-\d+$/.test(group)) return t(`wappi.history.groups.${group}`);
+    const [year, month] = group.split('-').map(Number);
+    return new Intl.DateTimeFormat(locale, {
+      timeZone: VN_TIMEZONE,
+      month: 'long',
+      year: year === new Date(now).getFullYear() ? undefined : 'numeric',
+    }).format(Date.UTC(year, month - 1, 15));
+  };
+  const rows = visible
+    ? historyGroups(visible, now).flatMap(([group, chats]): Row[] => [
+        { header: groupTitle(group) },
+        ...chats,
+      ])
+    : undefined;
   return (
     <SheetFrame title={t('wappi.history.title')} close={close}>
       <View className="w-full gap-2 px-4 pb-4">
@@ -121,6 +150,14 @@ export function ConversationSheet({
             onChangeText={setSearch}
           />
         </Input>
+        {[...deleting].map((id) => (
+          <View key={id} className="flex-row items-center justify-between gap-2">
+            <Text size="sm">{t('wappi.history.deleted')}</Text>
+            <Button size="sm" variant="ghost" onPress={() => undo(id)}>
+              <ButtonText>{t('wappi.history.undo')}</ButtonText>
+            </Button>
+          </View>
+        ))}
         {failed || (rows && error) ? (
           <Banner tone="error">{t(failed ? 'wappi.errors.write' : 'wappi.errors.history')}</Banner>
         ) : null}
@@ -135,10 +172,15 @@ export function ConversationSheet({
             <FlashList
               data={rows}
               keyExtractor={rowKey}
+              getItemType={rowType}
               keyboardShouldPersistTaps="handled"
               ListEmptyComponent={<EmptyState title={t('wappi.history.empty')} />}
               renderItem={({ item }) =>
-                rename?.id === item.id ? (
+                'header' in item ? (
+                  <Text size="xs" bold className="pt-3 pb-1 text-muted-foreground">
+                    {item.header}
+                  </Text>
+                ) : rename?.id === item.id ? (
                   <View className="gap-2">
                     <Input>
                       <InputField

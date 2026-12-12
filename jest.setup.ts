@@ -5,6 +5,11 @@ import '@shopify/flash-list/jestSetup';
 // native TurboModule. MMKV itself switches to an in-memory mock under Jest (isTest()).
 jest.mock('react-native-nitro-modules', () => ({ NitroModules: {} }));
 
+// react-native-keyboard-controller ships its own Jest mock (plain View/ScrollView, no native module).
+jest.mock('react-native-keyboard-controller', () =>
+  jest.requireActual('react-native-keyboard-controller/jest'),
+);
+
 // Reanimated's native worklets runtime does not exist under Jest (not even its official mock loads), so hooks run on
 // the JS thread and entering/exiting animations are inert chains. A test can still override this with its own mock.
 jest.mock('react-native-reanimated', () => {

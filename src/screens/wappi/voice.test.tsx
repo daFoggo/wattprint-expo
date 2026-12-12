@@ -114,14 +114,17 @@ async function finishSpokenTurn() {
   await advance(700);
 }
 
-test('blocks personal data in hands-free mode before chat and keeps the regular talk button', async () => {
+test('masks personal data in a hands-free transcript before it reaches chat', async () => {
   returnTranscript('Email me at house@example.com');
   await open();
   await press('Tap to talk');
   await finishSpokenTurn();
-  expect(screen.getByText(/personal information/i)).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Tap to talk' })).toBeTruthy();
-  expect(apiClient.stream).not.toHaveBeenCalled();
+  expect(apiClient.stream).toHaveBeenCalledWith(
+    '/copilot/chat',
+    expect.objectContaining({
+      body: expect.objectContaining({ question: 'Email me at [email]' }),
+    }),
+  );
 });
 
 test('places a transcript in the composer and blocks sending its personal data', async () => {

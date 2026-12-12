@@ -1,4 +1,14 @@
-import { hasPersonalData } from './privacy';
+import { hasPersonalData, redactPersonal, redactPersonalData } from './privacy';
+
+test('redacts repeated contacts, lists unique kinds, and preserves the label preceding an account number', () => {
+  expect(redactPersonalData('Email a@b.com and a@b.com, account number 123456', 'en')).toBe(
+    'Email [email] and [email], account number [account number]',
+  );
+  expect(redactPersonal('Mail a@b.com or call 0912 345 678', 'vi')).toEqual({
+    text: 'Mail [email] or call [số điện thoại]',
+    found: ['email', 'phone'],
+  });
+});
 
 test.each([
   'Gọi mình 0912 345 678',

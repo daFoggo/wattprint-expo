@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { streamChat } from '@/features/copilot/api';
+import { createLiveAnswer } from '@/features/copilot/live-answer';
 import { copilotKeys, messagesQuery } from '@/features/copilot/queries';
 import type { AssistantMessage, Message, Rating, UserMessage } from '@/features/copilot/schemas';
 import { applyEvent } from '@/features/copilot/stream';
@@ -42,12 +43,25 @@ function mergeMessages(stored: Message[], storedIds: ReadonlySet<string>, turns:
   return rows;
 }
 
-export function useChat(homeId: string, id: string | null, select: (id: string) => void) {
+export function useChat(
+  homeId: string,
+  id: string | null,
+  select: (id: string) => void,
+  on: {
+    /** The backend refused for lack of Wappi consent. */
+    consentRequired: () => void;
+    /** A reply finished; used to refresh what the tools changed (alerts set by Wappi). */
+    done?: (answer: AssistantMessage) => void;
+  },
+  enabled = true,
+) {
   const client = useQueryClient();
-  const detail = useQuery(messagesQuery(homeId, id));
+  const detail = useQuery({ ...messagesQuery(homeId, id), enabled });
   const [turns, setTurns] = useState<Turn[]>([]);
+  const [live] = useState(createLiveAnswer);
   const sequence = useRef(0);
   const active = useRef<AbortController | null>(null);
+  const stopActive = useRef<(() => void) | null>(null);
   const mounted = useRef(false);
 
   useLayoutEffect(() => {
@@ -56,8 +70,9 @@ export function useChat(homeId: string, id: string | null, select: (id: string) 
       mounted.current = false;
       active.current?.abort();
       active.current = null;
+      live.write(undefined);
     };
-  }, []);
+  }, [live]);
 
   const stored = detail.data ?? empty;
   const storedIds = useMemo(() => new Set(stored.map((row) => row.id)), [stored]);
@@ -93,17 +108,26 @@ export function useChat(homeId: string, id: string | null, select: (id: string) 
       text: '',
       steps: [],
       feedback: null,
+      startedAt: Date.now(),
     };
     const initial = { question, answer, after, accepted };
+    live.write(answer);
     setTurns((current) => [
       ...(retry ? current.slice(0, -1) : current).filter(({ answer }) => !storedIds.has(answer.id)),
       initial,
     ]);
 
-    function updateAnswer(answer: AssistantMessage) {
+    function finish(answer: AssistantMessage) {
       const next = { question, answer, after, accepted };
       setTurns((current) => [...current.slice(0, -1), next]);
+      live.write(answer);
     }
+    stopActive.current = () => {
+      controller.abort();
+      active.current = null;
+      finish({ ...answer, phase: 'stopped' });
+      refresh(threadId);
+    };
 
     try {
       const events = await streamChat(text, threadId, lang, controller.signal);
@@ -115,42 +139,48 @@ export function useChat(homeId: string, id: string | null, select: (id: string) 
           select(threadId);
         }
         answer = applyEvent(answer, event);
-        updateAnswer(answer);
+        if (event.event === 'done' || event.event === 'error') {
+          finish(answer);
+          if (answer.error === 'consent_required') on.consentRequired();
+          if (answer.phase === 'done') on.done?.(answer);
+        } else {
+          // The stored question is now on the server: let the merge match it (tokens stay in `live`).
+          if (event.event === 'meta') {
+            const next = { question, answer, after, accepted };
+            setTurns((current) => [...current.slice(0, -1), next]);
+          }
+          live.write(answer, event.event === 'token');
+        }
       }
     } catch (error) {
       if (active.current !== controller) return;
-      updateAnswer({
+      const code = error instanceof NetworkError ? 'network' : (errorCode(error) ?? 'other');
+      finish({
         ...answer,
         phase: 'error',
-        error: error instanceof NetworkError ? 'network' : (errorCode(error) ?? 'other'),
+        error: code,
       });
+      if (code === 'consent_required') on.consentRequired();
     } finally {
       if (active.current === controller) {
         active.current = null;
+        stopActive.current = null;
         refresh(threadId);
       }
     }
   }
 
-  function abort() {
+  const clear = useCallback(() => {
     active.current?.abort();
     active.current = null;
-  }
+    stopActive.current = null;
+    live.write(undefined);
+    setTurns([]);
+  }, [live]);
 
   function stop() {
-    abort();
-    setTurns((current) => {
-      const latest = current.at(-1);
-      return latest
-        ? [...current.slice(0, -1), { ...latest, answer: { ...latest.answer, phase: 'stopped' } }]
-        : current;
-    });
-    refresh(id);
-  }
-
-  function clear() {
-    abort();
-    setTurns([]);
+    stopActive.current?.();
+    stopActive.current = null;
   }
 
   const updateRating = useCallback(
@@ -171,6 +201,7 @@ export function useChat(homeId: string, id: string | null, select: (id: string) 
 
   return {
     detail,
+    live,
     messages,
     send,
     isReplying,
@@ -181,5 +212,6 @@ export function useChat(homeId: string, id: string | null, select: (id: string) 
       turn?.answer.phase === 'error' && !storedIds.has(turn.answer.id)
         ? turn.question.text
         : undefined,
+    acceptedFailedQuestion: Boolean(turn?.accepted),
   };
 }

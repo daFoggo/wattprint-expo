@@ -1,9 +1,1 @@
-export const suggestions = [
-  'devices',
-  'bill',
-  'forecast',
-  'weather',
-  'plan',
-  'peers',
-  'standby',
-] as const;
+export const suggestions = ['devices', 'bill', 'plan', 'weather'] as const;

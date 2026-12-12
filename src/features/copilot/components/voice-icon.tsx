@@ -8,6 +8,11 @@ const icons = {
   mode: { android: 'headphones', ios: 'headphones' },
   read: { android: 'volume_up', ios: 'speaker.wave.2.fill' },
   stop: { android: 'stop', ios: 'stop.fill' },
+  copy: { android: 'content_copy', ios: 'document.on.document' },
+  copied: { android: 'check', ios: 'checkmark' },
+  good: { android: 'thumb_up', ios: 'hand.thumbsup' },
+  bad: { android: 'thumb_down', ios: 'hand.thumbsdown' },
+  sent: { android: 'upload', ios: 'square.and.arrow.up' },
 } as const;
 
 export function VoiceIcon({

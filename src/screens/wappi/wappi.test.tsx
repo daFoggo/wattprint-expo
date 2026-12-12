@@ -2,10 +2,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { requestRecordingPermissionsAsync } from 'expo-audio';
 import * as Clipboard from 'expo-clipboard';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { alertsKeys } from '@/features/alerts/queries';
 import * as widgets from '@/features/copilot/components/widget-view';
+import { copilotThreads } from '@/features/copilot/active-thread';
 import { conversationsQuery, messagesQuery } from '@/features/copilot/queries';
 import { home, viewerHome } from '@/features/household/fixtures';
 import { homeQuery } from '@/features/household/queries';
@@ -36,9 +38,14 @@ beforeEach(async () => {
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
   await i18n.changeLanguage('en');
   jest.clearAllMocks();
+  // A queued once-stream from a failed test must not leak into the next one.
+  jest.mocked(apiClient.stream).mockReset();
 });
 
-afterEach(() => useSnackbarStore.getState().hide());
+afterEach(() => {
+  useSnackbarStore.getState().hide();
+  copilotThreads.reset();
+});
 
 async function openWappi({ viewer = false, granted = false, hasHistory = false } = {}) {
   const selectedHome = viewer ? viewerHome : home;
@@ -95,27 +102,18 @@ function streamPartial() {
   streamEvents([['token', { text: 'The current bill' }]]);
 }
 
-test('keeps the composer above the Android keyboard', async () => {
-  const os = jest.replaceProperty(Platform, 'OS', 'android');
-  try {
-    await openWappi();
-    expect(screen.getByTestId('wappi-screen')).toHaveStyle({ paddingBottom: 0 });
-  } finally {
-    os.restore();
-  }
-});
-
-test('keeps the draft after declining, then sends only after granting consent', async () => {
+test('shows the invitation instead of the chat until Wappi is allowed, then sends', async () => {
   jest.mocked(apiClient.request).mockResolvedValue({ purpose: 'wappi', granted: true });
   streamPartial();
   await openWappi();
-  await fireEvent.changeText(screen.getByLabelText(labels.composer), question);
-  await press(labels.send);
-  expect(apiClient.stream).not.toHaveBeenCalled();
+  expect(screen.getByText(labels.consent.rows.where)).toBeTruthy();
   await press(labels.consent.decline);
-  expect(screen.getByLabelText(labels.composer).props.value).toBe(question);
-  await press(labels.send);
+  expect(screen.queryByLabelText(labels.composer)).toBeNull();
+  expect(screen.getByText(labels.consent.required.title)).toBeTruthy();
+  await press(labels.consent.required.action);
   await press(labels.consent.accept);
+  await fireEvent.changeText(await screen.findByLabelText(labels.composer), question);
+  await press(labels.send);
   await waitFor(() =>
     expect(apiClient.stream).toHaveBeenCalledWith(
       '/copilot/chat',
@@ -124,6 +122,15 @@ test('keeps the draft after declining, then sends only after granting consent', 
       }),
     ),
   );
+});
+
+test('hides the chat again when the backend says consent is required', async () => {
+  streamEvents([['error', { code: 'consent_required', message: 'consent', reply: null }]]);
+  await openWappi({ granted: true });
+  await fireEvent.changeText(screen.getByLabelText(labels.composer), question);
+  await press(labels.send);
+  expect(await screen.findByText(labels.consent.required.title)).toBeTruthy();
+  expect(screen.queryByLabelText(labels.composer)).toBeNull();
 });
 
 test('a demo guest can send and keeps partial text when the stream drops', async () => {
@@ -138,22 +145,79 @@ test('a demo guest can send and keeps partial text when the stream drops', async
   expect(apiClient.stream).toHaveBeenCalledTimes(2);
 });
 
-test('blocks personal details before asking for consent or sending chat', async () => {
-  await openWappi();
+test('holds personal details until the user sends them masked', async () => {
+  streamPartial();
+  await openWappi({ granted: true });
   await fireEvent.changeText(
     screen.getByLabelText(labels.composer),
     'Email me at house@example.com',
   );
-  expect(screen.getByText(labels.privacy.blocked)).toBeTruthy();
+  expect(screen.getByText(new RegExp(labels.privacy.blocked.slice(0, 20)))).toBeTruthy();
   expect(screen.getByRole('button', { name: labels.send })).toBeDisabled();
   await fireEvent(screen.getByLabelText(labels.composer), 'submitEditing');
   expect(apiClient.stream).not.toHaveBeenCalled();
-  expect(screen.queryByText(labels.consent.title)).toBeNull();
+  await press(labels.privacy.send);
+  expect(apiClient.stream).toHaveBeenCalledWith(
+    '/copilot/chat',
+    expect.objectContaining({
+      body: { question: 'Email me at [email]', conversation_id: null, lang: 'en' },
+    }),
+  );
+});
+
+test('keeps the typed draft when a suggestion is sent', async () => {
+  streamPartial();
+  await openWappi({ granted: true });
+  await fireEvent.changeText(screen.getByLabelText(labels.composer), 'Half a thought');
+  await press(labels.suggest.devices);
+  expect(apiClient.stream).toHaveBeenCalledWith(
+    '/copilot/chat',
+    expect.objectContaining({
+      body: expect.objectContaining({ question: labels.suggest.devices }),
+    }),
+  );
+  expect(screen.getByLabelText(labels.composer).props.value).toBe('Half a thought');
+});
+
+test('keeps a draft per conversation when switching chats', async () => {
+  useServerThread();
+  await openWappi({ granted: true, hasHistory: true });
+  await fireEvent.changeText(screen.getByLabelText(labels.composer), 'Unsent new-chat draft');
+  await press(labels.history.title);
+  await press('Our bill');
+  expect(await screen.findByText('The bill is higher this cycle.')).toBeTruthy();
+  expect(screen.getByLabelText(labels.composer).props.value).toBe('');
+  await fireEvent.changeText(screen.getByLabelText(labels.composer), 'Draft in thread');
+  await press(labels.new);
+  expect(screen.getByLabelText(labels.composer).props.value).toBe('Unsent new-chat draft');
+});
+
+test('deletes one conversation only after the undo window', async () => {
+  jest.useFakeTimers();
+  try {
+    jest.mocked(apiClient.request).mockResolvedValue(undefined);
+    await openWappi({ granted: true, hasHistory: true });
+    await press(labels.history.title);
+    await press(labels.history.delete);
+    expect(screen.getByText(labels.history.deleted)).toBeTruthy();
+    await press(labels.history.undo);
+    await act(() => jest.advanceTimersByTimeAsync(6000));
+    expect(apiClient.request).not.toHaveBeenCalled();
+    expect(screen.getByText('Our bill')).toBeTruthy();
+    await press(labels.history.delete);
+    await act(() => jest.advanceTimersByTimeAsync(5000));
+    expect(apiClient.request).toHaveBeenCalledWith(
+      '/copilot/conversations/thread',
+      expect.objectContaining({ method: 'DELETE' }),
+    );
+  } finally {
+    jest.useRealTimers();
+  }
 });
 
 test('requires confirmation before sending the delete-all request', async () => {
   jest.mocked(apiClient.request).mockResolvedValue(undefined);
-  await openWappi({ hasHistory: true });
+  await openWappi({ granted: true, hasHistory: true });
   await press(labels.history.title);
   await press(labels.history.deleteAll);
   expect(apiClient.request).not.toHaveBeenCalledWith(
@@ -278,7 +342,7 @@ test('keeps a stopped reply in sequence when the next turn refetches from the se
     true,
   );
   await sendQuestion(repeated);
-  expect(await screen.findByText('A partial reply')).toBeTruthy();
+  expect(await screen.findByText(/A partial reply/)).toBeTruthy();
   await press(labels.stop);
   stopped.close();
   expect(await screen.findByText(labels.stopped)).toBeTruthy();
@@ -317,11 +381,11 @@ test('does not rerender an earlier widget when a token arrives', async () => {
     );
     const pending = streamEvents([['token', { text: 'One' }]], true);
     await sendQuestion('What now?');
-    expect(await screen.findByText('One')).toBeTruthy();
+    expect(await screen.findByText(/One/)).toBeTruthy();
     expect(widget).toHaveBeenCalled();
     widget.mockClear();
     await act(async () => pending.push('token', { text: ' more token' }));
-    expect(await screen.findByText('One more token')).toBeTruthy();
+    expect(await screen.findByText(/One more token/)).toBeTruthy();
     expect(widget).not.toHaveBeenCalled();
     await act(async () => pending.close());
   } finally {
@@ -341,6 +405,24 @@ test.each([
   await press('Copy answer');
   expect(Clipboard.setStringAsync).toHaveBeenCalledWith(reply.text);
   expect(useSnackbarStore.getState().message).toBe(confirmation);
+});
+
+test('refreshes the alert watches after Wappi sets one', async () => {
+  const { reply } = useServerThread();
+  jest.mocked(apiClient.stream).mockReset();
+  // The backend repeats every step, with its tool, in the final reply.
+  const step = { tool: 'create_watch', label: 'Watching', detail: 'Bill above 500,000 VND' };
+  streamEvents([
+    ['meta', { conversation_id: 'thread', message_id: 'answer' }],
+    ['step', step],
+    ['done', { message_id: 'answer', reply: { ...reply, steps: [step] } }],
+  ]);
+  const client = await openWappi({ granted: true });
+  const invalidate = jest.spyOn(client, 'invalidateQueries');
+  await sendQuestion(question);
+  await waitFor(() =>
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: alertsKeys.watches(home.id) }),
+  );
 });
 
 test('aborts the open stream when the home changes', async () => {
@@ -370,10 +452,10 @@ test('aborts the open stream when the home changes', async () => {
   }
 });
 
-test('asks for Wappi consent before requesting microphone permission', async () => {
+test('asks for Wappi consent before the composer or microphone appear', async () => {
   await openWappi({ viewer: true });
-  await press('Record a question');
   expect(screen.getByText(labels.consent.title)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Record a question' })).toBeNull();
   expect(requestRecordingPermissionsAsync).not.toHaveBeenCalled();
 });
 

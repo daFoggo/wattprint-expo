@@ -208,6 +208,8 @@ export type AssistantMessage = {
   reply?: Reply;
   feedback: Rating;
   error?: string;
+  startedAt?: number;
+  duration?: number;
 };
 export type Message = UserMessage | AssistantMessage;
 

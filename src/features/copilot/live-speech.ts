@@ -89,5 +89,6 @@ export function createSpeechQueue<Audio>(
 
 export function speechEnd(elapsed: number, lastSpeechAt?: number) {
   if (lastSpeechAt === undefined) return elapsed >= 15_000 ? 'discard' : undefined;
+  if (elapsed >= 30_000) return 'submit';
   return elapsed - lastSpeechAt >= 700 ? 'submit' : undefined;
 }

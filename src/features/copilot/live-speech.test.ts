@@ -87,3 +87,8 @@ test('waits up to 15 seconds for speech', () => {
   expect(speechEnd(14_999)).toBeUndefined();
   expect(speechEnd(15_000)).toBe('discard');
 });
+
+test('submits automatically at the 30 second turn cap even if speech continues', () => {
+  expect(speechEnd(29_999, 29_800)).toBeUndefined();
+  expect(speechEnd(30_000, 29_800)).toBe('submit');
+});

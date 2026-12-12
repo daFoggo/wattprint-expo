@@ -137,6 +137,126 @@ test('keeps unassigned energy separate when grouping the smaller devices', async
   expect(slices).toHaveLength(5);
   expect(slices.every(({ props }) => props.stroke != null)).toBe(true);
   expect(new Set(slices.map(({ props }) => props.stroke?.payload)).size).toBe(5);
+  await fireEvent.press(screen.getByRole('button', { name: 'Show 3 other devices' }));
+  expect(screen.getByText('Laptop')).toBeTruthy();
+  expect(screen.getByText('Lights')).toBeTruthy();
+  expect(screen.getByText('Fan')).toBeTruthy();
+});
+
+test('formats watch expiry as the previous Vietnam day, formats VND, hides lowercase w on daily, and passes watch id', async () => {
+  jest.mocked(router.push).mockClear();
+  await render(
+    <GluestackUIProvider>
+      <WidgetView
+        widget={{
+          kind: 'watch',
+          id: 'watch-42',
+          label: 'Bill cap',
+          threshold: 500_000,
+          value: 450_000,
+          op: 'gt',
+          unit: 'vnd',
+          ends_at: '2026-12-12T17:00:00Z',
+        }}
+      />
+    </GluestackUIProvider>,
+  );
+  expect(screen.getByText(/12\/12\/2026/)).toBeTruthy();
+  expect(screen.queryByText(/13\/12|12\/13|00:00/)).toBeNull();
+  expect(screen.getByText(/500,000/)).toBeTruthy();
+  expect(screen.queryByText(/vnd/i)).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: labels.links.alerts }));
+  expect(router.push).toHaveBeenCalledWith({ pathname: '/alerts', params: { watch: 'watch-42' } });
+});
+
+test('hides power threshold when daily detail receives lowercase w unit', async () => {
+  await render(
+    <GluestackUIProvider>
+      <WidgetView
+        widget={{
+          kind: 'watch',
+          id: 'watch-w',
+          label: 'Peak load',
+          threshold: 3500,
+          value: 1200,
+          op: 'gt',
+          unit: 'w',
+          ends_at: '2026-12-12T17:00:00Z',
+        }}
+        daily
+      />
+    </GluestackUIProvider>,
+  );
+  expect(screen.queryByText(/3,500/)).toBeNull();
+});
+
+test('interpolates plan advice parameters and shows the combined pricing note', async () => {
+  await render(
+    <GluestackUIProvider>
+      <WidgetView
+        widget={{
+          kind: 'plan',
+          kwh: 18.5,
+          vnd: 55_000,
+          actions: [
+            {
+              id: 'a1',
+              key: 'heater_setpoint',
+              device: 'Water heater',
+              kwh: 18.5,
+              vnd: 20_000,
+              params: { degrees: 5, setpoint: 55 },
+            },
+          ],
+        }}
+      />
+    </GluestackUIProvider>,
+  );
+  expect(screen.getByText(/Lower the setpoint by 5°C \(to 55°C\)/)).toBeTruthy();
+  expect(screen.getByText(labels.widget.planNote)).toBeTruthy();
+});
+
+test('renders KPI using the latest point and formats ISO table cells in ICT', async () => {
+  await render(
+    <GluestackUIProvider>
+      <WidgetView
+        widget={{
+          kind: 'chart',
+          type: 'kpi',
+          title: 'Latest reading',
+          labels: ['Day 1', 'Day 2'],
+          series: [{ label: 'Usage', unit: 'kWh', values: [4.2, 9.5] }],
+          columns: [],
+          rows: [],
+        }}
+      />
+    </GluestackUIProvider>,
+  );
+  expect(screen.getByText('Usage 9.5 kWh')).toBeTruthy();
+  expect(screen.queryByText(/4\.2/)).toBeNull();
+});
+
+test('falls back to formatted table for a multi-series donut chart', async () => {
+  await render(
+    <GluestackUIProvider>
+      <WidgetView
+        widget={{
+          kind: 'chart',
+          type: 'donut',
+          title: 'Two periods',
+          labels: ['A', 'B'],
+          series: [
+            { label: 'This', unit: 'kWh', values: [1, 2] },
+            { label: 'Last', unit: 'kWh', values: [3, 4] },
+          ],
+          columns: ['Date', 'This'],
+          rows: [['2026-12-05T01:30:00Z', 1.5]],
+        }}
+      />
+    </GluestackUIProvider>,
+  );
+  expect(screen.getByText('08:30 12/05/2026')).toBeTruthy();
+  expect(screen.queryByTestId('victory-line')).toBeNull();
 });
 
 test('shows a previously created watch as ended', async () => {

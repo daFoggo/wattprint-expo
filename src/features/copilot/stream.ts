@@ -22,19 +22,31 @@ export async function* readChatEvents(
   throw new NetworkError('Chat stream ended before the answer');
 }
 
-export function applyEvent(message: AssistantMessage, event: ChatEvent): AssistantMessage {
+export function applyEvent(
+  message: AssistantMessage,
+  event: ChatEvent,
+  now = Date.now(),
+): AssistantMessage {
+  const duration =
+    message.duration ?? (message.startedAt === undefined ? undefined : now - message.startedAt);
   switch (event.event) {
     case 'meta':
       return { ...message, id: event.data.message_id };
     case 'step':
-      return { ...message, phase: 'working', steps: [...message.steps, event.data] };
+      return {
+        ...message,
+        phase: 'working',
+        duration: undefined,
+        steps: [...message.steps, event.data],
+      };
     case 'token':
-      return { ...message, phase: 'streaming', text: message.text + event.data.text };
+      return { ...message, duration, phase: 'streaming', text: message.text + event.data.text };
     case 'done':
       return {
         ...message,
         id: event.data.message_id,
         phase: 'done',
+        duration,
         text: event.data.reply.text,
         steps: event.data.reply.steps,
         reply: event.data.reply,
@@ -43,6 +55,7 @@ export function applyEvent(message: AssistantMessage, event: ChatEvent): Assista
       return {
         ...message,
         phase: 'error',
+        duration,
         error: event.data.code,
         reply: event.data.reply ?? undefined,
       };

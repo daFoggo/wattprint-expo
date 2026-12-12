@@ -18,15 +18,22 @@ export function VoiceMode({
   issue,
   waiting,
   ready,
+  mood,
   start,
+  submit,
+  interrupt,
   end,
 }: {
   phase: VoicePhase;
   line: string;
-  issue?: VoiceIssue | 'personal';
+  issue?: VoiceIssue;
   waiting: boolean;
   ready: boolean;
+  /** The chat turn's mood while Wappi thinks (tool, writing, done). */
+  mood?: string;
   start: () => void;
+  submit: () => void;
+  interrupt: () => void;
   end: () => void;
 }) {
   const { t } = useTranslation();
@@ -44,7 +51,7 @@ export function VoiceMode({
                 : phase === 'starting'
                   ? MOODS.listening
                   : phase === 'thinking'
-                    ? MOODS.transcribing
+                    ? (mood ?? MOODS.transcribing)
                     : MOODS.idle
           }
         />
@@ -62,10 +69,15 @@ export function VoiceMode({
             {line}
           </Text>
         ) : null}
-        {issue ? (
-          <Banner tone={issue === 'personal' ? 'warning' : 'error'}>
-            {issue === 'personal' ? t('wappi.privacy.blocked') : t(`wappi.voice.errors.${issue}`)}
-          </Banner>
+        {issue ? <Banner tone="error">{t(`wappi.voice.errors.${issue}`)}</Banner> : null}
+        {phase === 'listening' ? (
+          <Button variant="outline" onPress={submit}>
+            <ButtonText>{t('wappi.voice.sendTurn')}</ButtonText>
+          </Button>
+        ) : phase === 'speaking' ? (
+          <Button variant="outline" onPress={interrupt}>
+            <ButtonText>{t('wappi.voice.interrupt')}</ButtonText>
+          </Button>
         ) : null}
       </View>
       <Button variant="outline" size="lg" onPress={end}>

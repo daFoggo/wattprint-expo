@@ -14,6 +14,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { SplashScreen, Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Uniwind } from 'uniwind';
 
 // Apply the stored theme before the first render so the first frame is not the wrong theme.
@@ -43,18 +44,21 @@ export default function RootLayout() {
     <GluestackUIProvider mode={theme}>
       <StatusBar style="auto" />
       <QueryClientProvider client={queryClient}>
-        <ThemeProvider value={navTheme}>
-          {ready ? (
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Protected guard={signedIn}>
-                <Stack.Screen name="(app)" />
-              </Stack.Protected>
-              <Stack.Protected guard={!signedIn}>
-                <Stack.Screen name="(auth)" />
-              </Stack.Protected>
-            </Stack>
-          ) : null}
-        </ThemeProvider>
+        {/* Wappi's chat list and composer follow the keyboard frame by frame through this. */}
+        <KeyboardProvider>
+          <ThemeProvider value={navTheme}>
+            {ready ? (
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Protected guard={signedIn}>
+                  <Stack.Screen name="(app)" />
+                </Stack.Protected>
+                <Stack.Protected guard={!signedIn}>
+                  <Stack.Screen name="(auth)" />
+                </Stack.Protected>
+              </Stack>
+            ) : null}
+          </ThemeProvider>
+        </KeyboardProvider>
       </QueryClientProvider>
     </GluestackUIProvider>
   );

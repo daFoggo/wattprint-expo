@@ -3,9 +3,16 @@
   "new": "Hội thoại mới",
   "composer": "Hỏi Wappi…",
   "send": "Gửi",
-  "replying": "Wappi đang trả lời…",
+  "replying": "Wappi đang đọc dữ liệu nhà bạn",
+  "aiNote": "Nội dung do AI tạo từ dữ liệu nhà bạn, có thể chưa chính xác.",
+  "notice": "Câu hỏi và số liệu cần để trả lời được gửi tới OpenRouter (ngoài Việt Nam).",
   "cancel": "Huỷ",
   "save": "Lưu",
+  "jump": {
+    "latest": "Tới tin mới nhất",
+    "writing": "Đang viết",
+    "newReply": "Trả lời mới"
+  },
   "suggest": {
     "devices": "Thiết bị nào tốn điện nhất?",
     "bill": "Vì sao tiền điện kỳ này cao hơn kỳ trước?",
@@ -23,17 +30,51 @@
     "pin": "Ghim hội thoại",
     "unpin": "Bỏ ghim hội thoại",
     "delete": "Xoá hội thoại",
+    "deleted": "Đã xoá hội thoại",
+    "undo": "Hoàn tác",
     "untitled": "Hội thoại chưa đặt tên",
     "deleteAll": "Xoá tất cả hội thoại",
-    "deleteBody": "Hội thoại và các tin nhắn sẽ bị xoá vĩnh viễn.",
     "deleteAllBody": "Tất cả hội thoại Wappi của bạn trong nhà này sẽ bị xoá vĩnh viễn.",
-    "confirmDelete": "Xoá"
+    "confirmDelete": "Xoá",
+    "groups": {
+      "pinned": "Đã ghim",
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "week": "7 ngày trước",
+      "month": "30 ngày trước"
+    }
   },
   "consent": {
-    "title": "Cho Wappi xem số liệu nhà?",
-    "data": "Wappi gửi câu hỏi, hội thoại và số liệu điện liên quan của nhà bạn đến dịch vụ AI bên ngoài. Khi dùng giọng nói, Wappi cũng gửi bản ghi để chuyển thành chữ và câu trả lời để đọc thành tiếng.",
+    "title": "Cho Wappi trò chuyện và nói chuyện với bạn?",
+    "description": "Để trả lời, Wappi nhờ dịch vụ AI bên ngoài. Khi bạn nói hoặc nghe câu trả lời, giọng nói cũng được gửi đi. Xem trước những gì được gửi.",
     "accept": "Đồng ý",
-    "decline": "Để sau"
+    "decline": "Để sau",
+    "labels": {
+      "what": "Gửi gì",
+      "to": "Gửi cho ai",
+      "where": "Ở đâu",
+      "note": "Lưu ý",
+      "who": "Ai chịu trách nhiệm",
+      "off": "Tắt ở đâu"
+    },
+    "rows": {
+      "what": "Câu hỏi bạn gõ (thông tin cá nhân được che trước khi gửi), cuộc trò chuyện đang mở và những con số về điện của nhà cần để trả lời. Khi bạn nói với Wappi, bản ghi âm được gửi nguyên như vậy, không che được. Khi bạn nghe Wappi đọc, chữ của câu trả lời được gửi đi.",
+      "to": "OpenRouter, dịch vụ chuyển yêu cầu tới mô hình AI. Từ đó, bản ghi âm của bạn tới một mô hình nhận dạng giọng nói của Microsoft, và chữ của câu trả lời tới một mô hình giọng đọc của Microsoft.",
+      "where": "Tất cả ở ngoài Việt Nam.",
+      "note": "Bản ghi âm không che được số điện thoại hay địa chỉ bạn nói ra. WattPrint yêu cầu OpenRouter chỉ dùng nơi xử lý không lưu lại gì và không lấy dữ liệu để huấn luyện AI. Trước 02/12/2026, khi OpenRouter lỗi, một nhà cung cấp cũ trả lời thay mà không kèm yêu cầu này; họ xử lý dữ liệu ở đâu, có chuyển tiếp cho bên nào khác không thì chưa xác nhận được.",
+      "who": "Nhóm WattPrint.",
+      "off": "Trong Cài đặt > Quyền riêng tư. Khi tắt, Wappi ngừng trả lời và ngừng nghe, nói cho tới khi bạn đồng ý lại."
+    },
+    "required": {
+      "title": "Wappi cần bạn đồng ý trước",
+      "description": "Wappi chỉ trả lời được khi bạn cho phép gửi câu hỏi và số liệu cần thiết tới dịch vụ AI bên ngoài. Các trang khác vẫn dùng bình thường.",
+      "action": "Xem và đồng ý"
+    },
+    "unread": {
+      "title": "Chưa kiểm tra được lựa chọn của bạn",
+      "body": "Wappi chưa gửi gì đi. Thử lại sau ít phút.",
+      "retry": "Thử lại"
+    }
   },
   "feedback": {
     "good": "Hữu ích",
@@ -47,7 +88,8 @@
     "failed": "Không chép được câu trả lời"
   },
   "source": {
-    "title": "Nguồn"
+    "title": "Nguồn",
+    "citation": "Nguồn {{count}}"
   },
   "reply": {
     "devices": "Điện theo thiết bị",
@@ -64,6 +106,9 @@
   "widget": {
     "otherDevices_one": "{{count}} thiết bị khác",
     "otherDevices_other": "{{count}} thiết bị khác",
+    "showOtherDevices_one": "Xem {{count}} thiết bị khác",
+    "showOtherDevices_other": "Xem {{count}} thiết bị khác",
+    "hideOtherDevices": "Thu gọn thiết bị khác",
     "kwh": "{{value}} kWh",
     "feels": "Cảm giác {{value}}°C",
     "comparison": {
@@ -73,6 +118,7 @@
     "tierLimit": "Ngưỡng bậc {{value}}",
     "humidity": "Độ ẩm {{value}}%",
     "planAction": "{{device}} · tiết kiệm khoảng {{saving}}",
+    "planNote": "Mở trang Kế hoạch để xem số tiền khi làm cùng lúc các việc này, chọn ngày bắt đầu rồi bắt đầu.",
     "peerGroup": "{{homes}} hộ tương tự trong {{days}} ngày",
     "home": "Nhà bạn",
     "typical": "Trung vị",
@@ -96,7 +142,16 @@
     "standby": "Điện chờ"
   },
   "privacy": {
-    "blocked": "Câu hỏi có thông tin cá nhân. Xoá rồi gửi."
+    "blocked": "Câu hỏi có thông tin cá nhân. Xoá hoặc gửi bản đã ẩn.",
+    "body": "Có vẻ bạn đã nhập {{kinds}}. Wappi không cần những thông tin này để trả lời. Nếu gửi, chúng được thay bằng nhãn như [số điện thoại] trước khi lưu hay gửi cho AI.",
+    "send": "Gửi bản đã ẩn",
+    "kinds": {
+      "email": "email",
+      "card": "số thẻ ngân hàng",
+      "id": "số giấy tờ tùy thân",
+      "phone": "số điện thoại",
+      "account": "số tài khoản"
+    }
   },
   "sent": {
     "title": "Dữ liệu đã gửi ra ngoài",
@@ -135,13 +190,17 @@
   "stopped": "Đã dừng trả lời",
   "close": "Đóng",
   "retry": "Gửi lại",
+  "retryNew": "Gửi thành lượt mới",
   "sql": "Xem truy vấn",
   "offline": "Đang ngoại tuyến. Kết nối lại để hỏi Wappi.",
   "noHome": "Hãy thiết lập nhà để dùng Wappi.",
   "steps": {
     "title": "Các bước",
     "count_one": "{{count}} bước",
-    "count_other": "{{count}} bước"
+    "count_other": "{{count}} bước",
+    "worked_one": "Đã dùng {{count}} công cụ",
+    "worked_other": "Đã dùng {{count}} công cụ",
+    "seconds": "{{seconds}}s"
   },
   "errors": {
     "network": "Mất kết nối. Phần đã trả lời vẫn còn ở đây.",
@@ -163,11 +222,11 @@
     "inferred": "Suy luận"
   },
   "advice": {
-    "fewer_runs": "Giảm số lượt chạy",
-    "heater_setpoint": "Giảm nhiệt độ đặt của bình nóng lạnh",
-    "heater_earlier_off": "Tắt bình nóng lạnh sớm hơn",
-    "kettle_fill": "Đun ít nước hơn trong ấm",
-    "fridge_check": "Kiểm tra gioăng tủ lạnh"
+    "fewer_runs": "Bớt 1 lần chạy mỗi tuần (đang {{runs_per_week}} lần, mỗi lần {{kwh_per_run}} kWh)",
+    "heater_setpoint": "Hạ nhiệt độ đặt {{degrees}}°C (xuống {{setpoint}}°C)",
+    "heater_earlier_off": "Tắt sưởi sớm {{hours}} giờ vào buổi tối",
+    "kettle_fill": "Chỉ đun lượng nước cần dùng (bớt khoảng {{share}}% mỗi lần đun)",
+    "fridge_check": "Kiểm tra gioăng cửa và nhiệt độ đặt: tủ đang chạy dày hơn thường lệ"
   },
   "voice": {
     "title": "Rảnh tay",
@@ -181,6 +240,8 @@
     "stopReading": "Dừng đọc",
     "talk": "Chạm để nói",
     "resume": "Chạm để nói tiếp",
+    "sendTurn": "Gửi",
+    "interrupt": "Ngắt lời",
     "listening": "Đang nghe",
     "thinking": "Đang nghĩ",
     "speaking": "Đang nói",

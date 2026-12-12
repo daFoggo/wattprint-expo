@@ -21,7 +21,7 @@ import definition from '@/features/copilot/wappi.avatar.json';
 // counterpart of @bible-strong/avatar-react's <Avatar>.
 const character = characterOf(definition);
 const BEHIND_AND_FRONT = Array.from({ length: character.body.nodes.length + 2 }, (_, i) => i);
-const FRAME_MS = 1000 / 30;
+const FRAME_MS = 1000 / 15;
 // An avatar that is not `live` plays its state this long, then holds still.
 const SETTLE_MS = 3000;
 
@@ -44,15 +44,20 @@ export function WappiAvatar({
   const [pokes, setPokes] = useState(0);
   // Only a change of state plays its beat: past answers mount still.
   const shown = useRef(state);
+  const wasLive = useRef(false);
 
   useEffect(() => {
+    const changed = shown.current !== state;
+    const shouldAnimate = live || wasLive.current || changed || pokes > 0;
+    wasLive.current = live;
+    if (!shouldAnimate) return;
     let request = 0;
     let stopped = false;
     let first: number | undefined;
     let last: number | undefined;
     setEngineState(engine, state);
     const gesture = GESTURES[state];
-    if (shown.current !== state && gesture) pokeEngine(engine, gesture);
+    if (changed && gesture) pokeEngine(engine, gesture);
     shown.current = state;
     const draw = () => setFrame(renderCharacterFrame(character, engineFrame(engine)));
     const tick = (now: number) => {
