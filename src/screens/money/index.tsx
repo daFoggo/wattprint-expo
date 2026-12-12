@@ -42,6 +42,9 @@ import { ForecastOverview } from './forecast-summary';
 import { formatCycleMonth, formatSignedPercent, formatVnTime } from './format-helpers';
 import { SAMPLE_FORECAST, SAMPLE_FORECAST_VS_LAST } from './sample';
 
+// Same order as the colours in TierLadder, so a tier keeps its colour in the chart and in the bill.
+const TIER_DOTS = ['bg-primary', 'bg-grid', 'bg-warning', 'bg-neutral', 'bg-destructive'];
+
 function MoneyContent() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -245,6 +248,13 @@ function MoneyContent() {
           {running.tiers.map((tier) => (
             <ListRow
               key={tier.index}
+              testID={`tier-row-${tier.index}`}
+              className={tier.kwh > 0 ? undefined : 'opacity-50'}
+              leading={
+                <View
+                  className={`size-3 shrink-0 rounded-full ${TIER_DOTS[(tier.index - 1) % TIER_DOTS.length]}`}
+                />
+              }
               title={t('money.tierDetail', {
                 tier: tier.index,
                 range:
