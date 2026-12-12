@@ -71,3 +71,27 @@ hiện app chỉ nhắm Android.
 
 R2 (scoped) trên `68fceb6`: bốn mục đã xử lý, verdict ship. Theo ghi chú của reviewer, thêm test offline cho hộp
 thoại xoá lịch sử (trước chỉ có test cho xoá chat).
+
+## F4 Wappi chat + copilot
+
+Base expo `d08a850`. R1 (Opus, full) trên `adecd3e` (package từ `01ea146`, nên không thấy `workspace.tsx`; đã dời hunk đó vào commit Wappi): must 2, should 3, minor 6.
+
+| # | Mức | Xử lý |
+| --- | --- | --- |
+| 1 | must | Rảnh tay im lặng khi một phần TTS lỗi: queue tự `abort` nên `speech.signal.aborted` chặn đọc cả câu. Dùng ref `interrupted`, phát cả câu bằng controller riêng để Ngắt vẫn cắt được. Test `voice.test.tsx` đỏ khi bỏ sửa. |
+| 2 | must | Rule UI: bỏ `bg-background` ở nút nhảy (variant outline đã có nền), `style` tĩnh sang `className`, chip trích dẫn không còn là nút (nút Nguồn dưới câu đã mở sheet). |
+| 3 | should | Xoá hai hội thoại chồng nhau: dùng `mutateAsync(...).finally(forget)` thay `onSettled` của `mutate`. Test `use-conversation-actions.test.tsx` đỏ khi bỏ sửa. |
+| 4 | should | `workspace.tsx` nằm nhầm trong commit OF-02: reset mềm, tách lại hai commit (`e971382`, `adecd3e`). |
+| 5 | should | Neo cuộn lần gửi đầu: còn mở, worker F4 vẫn đang sửa `workspace.tsx`; cần kiểm emulator + gfxinfo. |
+| 6 | minor | "Gửi bản đã che" tắt khi bản che dài quá 2000 ký tự. |
+| 7 | minor | `copiedId` tự về trống sau 2 giây. |
+| 8 | minor | Test `?watch=` mở tab Theo dõi (`alerts.test.tsx`). |
+| 9 | minor | Xoá `hasPersonalData`, khoá i18n `steps.count_*`; (comment lạc ở `workspace.tsx` thuộc worker). |
+| 10 | minor | `chart.ts`: nhãn có múi giờ (17:00Z) tính là nửa đêm Việt Nam; test thêm. |
+| – | ngoài giới hạn | "· Xs" mất khi tải lại hội thoại vì hàng đã lưu không có `startedAt`: ghi nhận, giữ như web. |
+
+Fix commit `019d3b1`. R2 scoped chờ sau khi `workspace.tsx` xong.
+
+R2 (scoped, `019d3b1` + `023317e` + `2b2a92f`): mục 1-10 đã xử lý, avatar không có lỗi mới, verdict ship
+(must 0, should 0, minor 0). Ngoài phạm vi: phần TTS đầu đã phát mà phần sau lỗi thì đoạn còn lại im lặng
+(`live-speech.ts`, có từ trước) - sửa trong đợt Grok.

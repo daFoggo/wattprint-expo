@@ -66,34 +66,19 @@ export function Composer({
           </View>
         </View>
       ) : null}
-      <View className="flex-row items-end gap-2">
-        <View className="flex-1">
-          <Input isDisabled={!online} className="h-auto min-h-12 py-1">
-            <InputField
-              aria-label={t('wappi.composer')}
-              placeholder={t('wappi.composer')}
-              value={draft}
-              onChangeText={setDraft}
-              maxLength={2000}
-              multiline
-              submitBehavior="submit"
-              returnKeyType="send"
-              onSubmitEditing={submit}
-              className="my-0 h-auto max-h-32 py-2"
-            />
-          </Input>
-        </View>
-        {replying ? null : (
-          <Button
-            size="icon"
-            variant="outline"
-            accessibilityLabel={t('wappi.voice.record')}
-            isDisabled={cannotSend}
-            onPress={record}
-          >
-            <VoiceIcon action="record" />
-          </Button>
-        )}
+      <Input isDisabled={!online} className="h-auto min-h-14 items-end rounded-3xl p-1 pl-2">
+        <InputField
+          aria-label={t('wappi.composer')}
+          placeholder={t('wappi.composer')}
+          value={draft}
+          onChangeText={setDraft}
+          maxLength={2000}
+          multiline
+          submitBehavior="submit"
+          returnKeyType="send"
+          onSubmitEditing={submit}
+          className="my-0 h-auto max-h-32 flex-1 py-3"
+        />
         {replying ? (
           <Animated.View key="stop" entering={swap}>
             <Button
@@ -108,18 +93,31 @@ export function Composer({
             </Button>
           </Animated.View>
         ) : (
-          <Animated.View key="send" entering={swap}>
+          <>
             <Button
               size="icon"
-              accessibilityLabel={t('wappi.send')}
-              isDisabled={!draft.trim() || blocked || cannotSend}
-              onPress={submit}
+              variant="ghost"
+              accessibilityLabel={t('wappi.voice.record')}
+              isDisabled={cannotSend}
+              onPress={record}
             >
-              <ButtonIcon as={ArrowUpIcon} />
+              <VoiceIcon action="record" />
             </Button>
-          </Animated.View>
+            {draft.trim() ? (
+              <Animated.View key="send" entering={swap}>
+                <Button
+                  size="icon"
+                  accessibilityLabel={t('wappi.send')}
+                  isDisabled={blocked || cannotSend}
+                  onPress={submit}
+                >
+                  <ButtonIcon as={ArrowUpIcon} />
+                </Button>
+              </Animated.View>
+            ) : null}
+          </>
         )}
-      </View>
+      </Input>
     </View>
   );
 }

@@ -3,7 +3,7 @@ import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { memo, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, ActivityIndicator, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 
 import { Banner } from '@/components/banner';
@@ -34,8 +34,10 @@ export const ChatBubble = memo(function ChatBubble({
       entering={enter ? FadeIn.duration(280).reduceMotion(ReduceMotion.System) : undefined}
       className="max-w-[82%] self-end"
     >
-      <View className="bg-muted rounded-3xl rounded-br-md px-4 py-2">
-        <Text selectable>{message.text}</Text>
+      <View className="bg-primary-strong rounded-3xl rounded-br-md px-4 py-2">
+        <Text selectable className="text-primary-foreground">
+          {message.text}
+        </Text>
       </View>
     </Animated.View>
   );
@@ -83,7 +85,6 @@ export const AnswerCard = memo(function AnswerCard({
   const isWorking = phase === 'thinking' || phase === 'working' || phase === 'streaming';
   const showTimer = phase === 'thinking' || phase === 'working';
   const [now, setNow] = useState(Date.now);
-  const [reduceMotion, setReduceMotion] = useState(true);
   const [copiedId, setCopiedId] = useState<string>();
   const { segments, cited } = citedSegments(message.text, reply?.sources);
   const openSources = useCallback(() => open('source', message), [open, message]);
@@ -91,16 +92,6 @@ export const AnswerCard = memo(function AnswerCard({
     if (!showTimer) return;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [showTimer]);
-  useEffect(() => {
-    if (!showTimer) return;
-    let mounted = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((value) => {
-      if (mounted) setReduceMotion(value);
-    });
-    return () => {
-      mounted = false;
-    };
   }, [showTimer]);
   const elapsed = showTimer ? Math.max(0, now - (message.startedAt ?? now)) : message.duration;
   const duration =
@@ -124,50 +115,46 @@ export const AnswerCard = memo(function AnswerCard({
 
   return (
     <View className="gap-2">
-      <View className="flex-row flex-wrap items-center gap-2">
-        <WappiAvatar state={answerState(message)} live={last && isWorking} size={24} />
-        <Text size="sm" bold>
-          {t('tabs.wappi')}
-        </Text>
-        {reply && reply.steps.length > 0 ? (
-          <Badge
-            variant={
-              reply.tier === 'inferred'
-                ? 'warning'
-                : reply.tier === 'measured'
-                  ? 'success'
-                  : 'outline'
-            }
-          >
-            <BadgeText>{t(`wappi.tiers.${reply.tier}`)}</BadgeText>
-          </Badge>
-        ) : null}
-      </View>
-      {step ? (
+      {step && !isWorking ? (
         <Button
           size="sm"
           variant="ghost"
           className="self-start"
           onPress={() => open('steps', message)}
         >
-          {showTimer && !reduceMotion ? (
-            <ActivityIndicator colorClassName="accent-primary" />
-          ) : null}
           <ButtonText numberOfLines={1}>
-            {showTimer ? step.label : t('wappi.steps.worked', { count: message.steps.length })}
+            {t('wappi.steps.worked', { count: message.steps.length })}
             {duration ? ` · ${duration}` : ''}
           </ButtonText>
         </Button>
-      ) : phase === 'thinking' ? (
-        <View className="flex-row items-center gap-2">
-          <Text importantForAccessibility="no" className="text-muted-foreground">
-            •••
-          </Text>
-          <Text accessibilityLiveRegion="polite">{t('wappi.replying')}</Text>
-          <Text className="font-mono text-xs text-muted-foreground">{duration}</Text>
+      ) : null}
+      {message.text ? (
+        <View className="max-w-[92%] self-start rounded-3xl rounded-bl-md bg-card px-4 py-2">
+          <StreamingText segments={segments} phase={phase} />
         </View>
       ) : null}
-      {message.text ? <StreamingText segments={segments} phase={phase} /> : null}
+      {isWorking ? (
+        <View className="flex-row items-center gap-2">
+          <WappiAvatar state={answerState(message)} live={last} size={32} />
+          {step && showTimer ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="shrink"
+              onPress={() => open('steps', message)}
+            >
+              <ButtonText numberOfLines={1}>{step.label}</ButtonText>
+            </Button>
+          ) : phase === 'thinking' ? (
+            <Text accessibilityLiveRegion="polite" className="text-muted-foreground">
+              {t('wappi.replying')}
+            </Text>
+          ) : null}
+          {showTimer ? (
+            <Text className="font-mono text-xs text-muted-foreground">{duration}</Text>
+          ) : null}
+        </View>
+      ) : null}
       {phase === 'stopped' ? <Text size="sm">{t('wappi.stopped')}</Text> : null}
       {cited.length || reply?.sql ? (
         <View className="flex-row flex-wrap gap-2">
@@ -215,7 +202,7 @@ export const AnswerCard = memo(function AnswerCard({
       {phase === 'done' && (reply || read) ? (
         <Animated.View
           entering={FadeIn.duration(320).delay(60).reduceMotion(ReduceMotion.System)}
-          className="flex-row flex-wrap"
+          className="flex-row flex-wrap items-center"
         >
           {message.text ? (
             <Button
@@ -280,9 +267,23 @@ export const AnswerCard = memo(function AnswerCard({
               <VoiceIcon action="sent" />
             </Button>
           ) : null}
+          {reply && reply.steps.length > 0 ? (
+            <Badge
+              variant={
+                reply.tier === 'inferred'
+                  ? 'warning'
+                  : reply.tier === 'measured'
+                    ? 'success'
+                    : 'outline'
+              }
+              className="ml-auto"
+            >
+              <BadgeText>{t(`wappi.tiers.${reply.tier}`)}</BadgeText>
+            </Badge>
+          ) : null}
         </Animated.View>
       ) : null}
-      {phase === 'done' ? (
+      {phase === 'done' && followUp ? (
         <Text size="xs" className="text-muted-foreground">
           {t('wappi.aiNote')}
         </Text>

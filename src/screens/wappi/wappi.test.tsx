@@ -478,3 +478,11 @@ test('an empty history says so, and only a search says nothing matched', async (
   await fireEvent.changeText(screen.getByLabelText(labels.history.search), 'x');
   expect(screen.getByText(labels.history.empty)).toBeTruthy();
 });
+
+test('the send button shows only once there is something to send', async () => {
+  await openWappi({ granted: true, hasHistory: false });
+  const composer = await screen.findByLabelText(labels.composer);
+  expect(screen.queryByRole('button', { name: labels.send })).toBeNull();
+  await fireEvent.changeText(composer, 'Hello');
+  expect(screen.getByRole('button', { name: labels.send })).toBeTruthy();
+});
