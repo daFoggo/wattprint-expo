@@ -12,7 +12,7 @@ import { ListGroup, ListRow } from '@/components/list-group';
 import { SegmentedControl } from '@/components/segmented-control';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
@@ -161,6 +161,20 @@ function PowerChartCard({ data, range, locale, status }: PowerChartCardProps) {
   );
 }
 
+/** Inside the power card, under its label: average, chart, x labels and legend. */
+function PowerChartSkeleton() {
+  return (
+    <Skeleton className="gap-3">
+      <Bone className="h-[42px] w-28" />
+      <View className="gap-2">
+        <Bone className="h-40 rounded-2xl" />
+        <Bone className="h-4" />
+      </View>
+      <Bone className="h-4 w-32" />
+    </Skeleton>
+  );
+}
+
 type DailyPowerCardProps = {
   trend: DailyTrendData;
   locale: string;
@@ -199,6 +213,19 @@ function DailyPowerCard({ trend, locale, status }: DailyPowerCardProps) {
         })}
       />
     </Card>
+  );
+}
+
+/** Inside the daily card, under its label: average, bars and their labels. */
+function DailyPowerSkeleton() {
+  return (
+    <Skeleton className="gap-3">
+      <Bone className="h-[42px] w-28" />
+      <View className="gap-2">
+        <Bone className="h-32 rounded-2xl" />
+        <Bone className="h-4" />
+      </View>
+    </Skeleton>
   );
 }
 
@@ -243,7 +270,6 @@ function StatsContent() {
       return <ErrorState error={home.error} onRetry={() => void home.refetch()} />;
     }
     if (home.fetchStatus === 'paused') return <OfflineState />;
-    return <LoadingState />;
   }
 
   const primary = daily ? dailyStats : power;
@@ -267,8 +293,7 @@ function StatsContent() {
       );
     }
     if (primary.fetchStatus === 'paused') return <OfflineState className="flex-none p-2" />;
-    // As tall as the chart it stands in for, so the rows below do not jump.
-    return <LoadingState className="h-48 flex-none p-2" />;
+    return daily ? <DailyPowerSkeleton /> : <PowerChartSkeleton />;
   };
   const powerRange =
     selectedRange ??

@@ -12,7 +12,7 @@ import { ListGroup, ListRow } from '@/components/list-group';
 import { SegmentedControl } from '@/components/segmented-control';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
@@ -206,6 +206,56 @@ function UsageCycleCard({ cycle, locale }: { cycle: CycleComparison; locale: str
   );
 }
 
+/** One mode on its way: the chart card under its label, then the rows of the breakdown. */
+function UsageSkeleton({ mode }: { mode: UsageMode }) {
+  const { t } = useTranslation();
+  const label = mode === 'cycle' ? 'stats.usage.cycleTotal' : 'stats.usage.dayAverage';
+
+  return (
+    <>
+      <Card>
+        <Text size="sm" className="text-muted-foreground">
+          {t(label)}
+        </Text>
+        <Skeleton className="gap-3">
+          <Bone className="h-[42px] w-32" />
+          <View className="gap-2">
+            <Bone className="h-40 rounded-2xl" />
+            <Bone className="h-4" />
+          </View>
+          <Bone className="h-4 w-32" />
+        </Skeleton>
+      </Card>
+      {mode !== 'cycle' ? (
+        <View className="gap-2">
+          {mode === 'day' ? (
+            <Text size="sm" className="text-muted-foreground px-2 font-semibold">
+              {t('stats.usage.recentDays')}
+            </Text>
+          ) : (
+            <Skeleton className="px-2">
+              <Bone className="h-5 w-32" />
+            </Skeleton>
+          )}
+          <Skeleton>
+            <ListGroup>
+              {Array.from({ length: 7 }, (_, i) => (
+                <View key={i} className="min-h-14 flex-row items-center gap-3 px-4 py-2">
+                  <View className="flex-1 gap-1">
+                    <Bone className="h-6 w-24" />
+                    {mode === 'week' ? <Bone className="h-5 w-40" /> : null}
+                  </View>
+                  <Bone className="h-6 w-16" />
+                </View>
+              ))}
+            </ListGroup>
+          </Skeleton>
+        </View>
+      ) : null}
+    </>
+  );
+}
+
 export function StatsUsageScreen() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -232,7 +282,6 @@ export function StatsUsageScreen() {
         return <ErrorState error={home.error} onRetry={() => void home.refetch()} />;
       }
       if (home.fetchStatus === 'paused') return <OfflineState />;
-      return <LoadingState />;
     }
 
     if (!dailyStats.data) {
@@ -240,13 +289,13 @@ export function StatsUsageScreen() {
         return <ErrorState error={dailyStats.error} onRetry={() => void dailyStats.refetch()} />;
       }
       if (dailyStats.fetchStatus === 'paused') return <OfflineState />;
-      return <LoadingState />;
     }
 
-    const { days, now } = dailyStats.data;
-    const whole = days.slice(0, -1);
-
     const renderMode = () => {
+      if (!dailyStats.data) return <UsageSkeleton mode={mode} />;
+      const { days, now } = dailyStats.data;
+      const whole = days.slice(0, -1);
+
       if (mode === 'day') {
         const trend = buildDailyTrend(days);
         if (!trend || trend.days.length === 0) {
@@ -345,7 +394,7 @@ export function StatsUsageScreen() {
         if (bill.isError)
           return <ErrorState error={bill.error} onRetry={() => void bill.refetch()} />;
         if (bill.fetchStatus === 'paused') return <OfflineState />;
-        return <LoadingState />;
+        return <UsageSkeleton mode="cycle" />;
       }
 
       const cycleStart =

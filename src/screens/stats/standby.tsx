@@ -9,7 +9,7 @@ import { BarChart } from '@/components/bar-chart';
 import { DetailHeader } from '@/components/detail-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import { Card } from '@/components/ui/card';
@@ -81,6 +81,45 @@ function StandbyCard({ days, watts, price, locale }: StandbyCardProps) {
   );
 }
 
+/** The standby load on its way, and the tip that needs no data. */
+function StandbySkeleton() {
+  const { t } = useTranslation();
+
+  return (
+    <>
+      <Card>
+        <Text size="sm" className="text-muted-foreground">
+          {t('stats.standby.chartTitle')}
+        </Text>
+        <Skeleton className="gap-3">
+          <Bone className="h-[42px] w-24" />
+          <Bone className="h-5 w-3/4" />
+          <View className="gap-2">
+            <Bone className="h-32 rounded-2xl" />
+            <Bone className="h-4" />
+          </View>
+        </Skeleton>
+      </Card>
+      <StandbyTip />
+    </>
+  );
+}
+
+function StandbyTip() {
+  const { t } = useTranslation();
+
+  return (
+    <Card>
+      <Text size="md" bold className="text-foreground">
+        {t('stats.standby.tipTitle')}
+      </Text>
+      <Text size="sm" className="text-muted-foreground">
+        {t('stats.standby.tipBody')}
+      </Text>
+    </Card>
+  );
+}
+
 export function StatsStandbyScreen() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -106,7 +145,6 @@ export function StatsStandbyScreen() {
         return <ErrorState error={home.error} onRetry={() => void home.refetch()} />;
       }
       if (home.fetchStatus === 'paused') return <OfflineState />;
-      return <LoadingState />;
     }
 
     if (daily) {
@@ -123,7 +161,11 @@ export function StatsStandbyScreen() {
         return <ErrorState error={dailyStats.error} onRetry={() => void dailyStats.refetch()} />;
       }
       if (dailyStats.fetchStatus === 'paused') return <OfflineState />;
-      return <LoadingState />;
+      return (
+        <View className="gap-6 px-4 pt-2">
+          <StandbySkeleton />
+        </View>
+      );
     }
 
     const { baseline, now } = dailyStats.data;
@@ -162,14 +204,7 @@ export function StatsStandbyScreen() {
               locale={locale}
             />
 
-            <Card>
-              <Text size="md" bold className="text-foreground">
-                {t('stats.standby.tipTitle')}
-              </Text>
-              <Text size="sm" className="text-muted-foreground">
-                {t('stats.standby.tipBody')}
-              </Text>
-            </Card>
+            <StandbyTip />
           </>
         )}
       </ScrollView>

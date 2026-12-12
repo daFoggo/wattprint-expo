@@ -12,7 +12,7 @@ import { DeviceIcon } from '@/components/device-icon';
 import { ListGroup, ListRow } from '@/components/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonText } from '@/components/ui/button';
@@ -30,6 +30,7 @@ import { buildDeviceDailyBars, deviceMonthDays } from '@/features/devices/foreca
 import { formatVnTime } from '@/features/devices/power-runs';
 import { annualDeviceCost, isDeviceNotFound, isUnmatchedDevice } from '@/features/devices/pricing';
 import { deviceQuery, devicesQuery } from '@/features/devices/queries';
+import type { Device } from '@/features/devices/schemas';
 import { homeQuery } from '@/features/household/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
@@ -42,6 +43,142 @@ import { showSnackbar } from '@/stores/snackbar-store';
 export type DeviceDetailScreenProps = {
   deviceId: string;
 };
+
+/** The device's page on its way. A device already in the list names itself at once. */
+function DetailSkeleton({
+  summary,
+  daily,
+  watch,
+}: {
+  summary?: Device;
+  daily: boolean;
+  watch: boolean;
+}) {
+  const { t } = useTranslation();
+  const stats = daily
+    ? [t('devices.stats.period')]
+    : [t('devices.stats.avgOn'), t('devices.stats.period')];
+
+  return (
+    <View className={SCREEN}>
+      <Card>
+        <View className="flex-row items-center gap-4">
+          {summary ? (
+            <>
+              <DeviceIcon type={summary.catalogType ?? summary.type} size="lg" />
+              <View className="min-w-0 flex-1 gap-1">
+                <Heading size="xl" accessibilityRole="header">
+                  {summary.name}
+                </Heading>
+                {summary.room ? (
+                  <Text size="sm" className="text-muted-foreground">
+                    {summary.room}
+                  </Text>
+                ) : null}
+              </View>
+            </>
+          ) : (
+            <Skeleton className="flex-1 flex-row items-center gap-4">
+              <Bone className="size-20 rounded-2xl" />
+              <View className="flex-1 gap-2">
+                <Bone className="h-7 w-2/3" />
+                <Bone className="h-5 w-1/3" />
+              </View>
+            </Skeleton>
+          )}
+        </View>
+      </Card>
+
+      {watch ? (
+        <ListGroup>
+          <ListRow
+            icon={AlertCircleIcon}
+            title={t('alerts.device.title')}
+            trailing="chevron"
+            value={
+              <Skeleton>
+                <Bone className="h-5 w-16" />
+              </Skeleton>
+            }
+          />
+        </ListGroup>
+      ) : null}
+
+      <View className="flex-row gap-3">
+        {stats.map((label) => (
+          <Card key={label} size="sm" className="flex-1">
+            <Text size="xs" className="text-muted-foreground">
+              {label}
+            </Text>
+            <Skeleton className="gap-3">
+              <Bone className="h-7 w-2/3" />
+              <Bone className="h-4" />
+            </Skeleton>
+          </Card>
+        ))}
+      </View>
+
+      <Card>
+        <View className="gap-1">
+          <Heading size="md" accessibilityRole="header">
+            {t('devices.dailyChart.title')}
+          </Heading>
+          <Skeleton>
+            <Bone className="h-4 w-40" />
+          </Skeleton>
+        </View>
+        <Skeleton className="gap-3">
+          <Bone className="h-32 rounded-2xl" />
+          <Bone className="h-4" />
+        </Skeleton>
+      </Card>
+
+      {!daily ? (
+        <ListGroup>
+          <View className="min-h-14 flex-row items-center gap-3 px-4 py-2">
+            <View className="flex-1 gap-1">
+              <Text size="md" className="text-foreground font-semibold">
+                {t('devices.runs.rowTitle')}
+              </Text>
+              <Skeleton>
+                <Bone className="h-5 w-24" />
+              </Skeleton>
+            </View>
+          </View>
+        </ListGroup>
+      ) : null}
+    </View>
+  );
+}
+
+/** The forecast card on its way: verdict, week summary, seven bars and their key. */
+function DeviceForecastSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <Card>
+      <Heading size="md" accessibilityRole="header">
+        {t('devices.forecast.title')}
+      </Heading>
+      <Skeleton className="gap-3">
+        <View className="gap-1">
+          <Bone className="h-7 w-3/4" />
+          <Bone className="h-5 w-1/2" />
+          <Bone className="h-4" />
+        </View>
+        <View className="flex-row gap-2">
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+            <View key={i} className="flex-1 items-center gap-1">
+              <Bone className="h-4 w-full" />
+              <Bone className="h-24 w-6 rounded-lg" />
+              <Bone className="h-4 w-full" />
+            </View>
+          ))}
+        </View>
+        <Bone className="h-4 w-48" />
+      </Skeleton>
+    </Card>
+  );
+}
 
 export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
   const { t, i18n } = useTranslation();
@@ -114,27 +251,12 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
           <ErrorState error={failure.error} onRetry={retry} />
         ) : paused ? (
           <OfflineState />
-        ) : cachedSummary ? (
-          <View className="gap-3 px-4 pt-2">
-            <Card>
-              <View className="flex-row items-center gap-4">
-                <DeviceIcon type={cachedSummary.catalogType ?? cachedSummary.type} size="lg" />
-                <View className="min-w-0 flex-1 gap-1">
-                  <Heading size="xl" accessibilityRole="header">
-                    {cachedSummary.name}
-                  </Heading>
-                  {cachedSummary.room ? (
-                    <Text size="sm" className="text-muted-foreground">
-                      {cachedSummary.room}
-                    </Text>
-                  ) : null}
-                </View>
-              </View>
-            </Card>
-            <LoadingState className="flex-none p-2" />
-          </View>
         ) : (
-          <LoadingState />
+          <DetailSkeleton
+            summary={cachedSummary}
+            daily={home.data?.detail === 'daily'}
+            watch={canWrite && !(cachedSummary && isUnmatchedDevice(cachedSummary))}
+          />
         )}
       </View>
     );
@@ -358,7 +480,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
         ) : null}
 
         {forecasts.isPending ? (
-          <LoadingState className="flex-none p-2" />
+          <DeviceForecastSkeleton />
         ) : forecasts.isError ? (
           <Banner tone="error">{errorMessage(forecasts.error, t)}</Banner>
         ) : myForecast && forecastData ? (

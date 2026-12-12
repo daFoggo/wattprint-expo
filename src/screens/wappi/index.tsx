@@ -5,13 +5,12 @@ import { View } from 'react-native';
 import { ScreenHeader } from '@/components/screen-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { homeQuery } from '@/features/household/queries';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { useAuthStore } from '@/stores/auth-store';
 
-import { WappiWorkspace } from './workspace';
+import { Greeting, WappiWorkspace } from './workspace';
 
 export function Wappi() {
   const { t } = useTranslation();
@@ -44,7 +43,7 @@ export function Wappi() {
       ) : home.fetchStatus === 'paused' ? (
         <OfflineState />
       ) : (
-        <LoadingState />
+        <Greeting />
       )}
     </View>
   );

@@ -2,11 +2,36 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { DeviceIcon } from '@/components/device-icon';
-import { ListGroup, ListRow } from '@/components/list-group';
+import { ListGroup, ListRow, RowChevron } from '@/components/list-group';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Text } from '@/components/ui/text';
 import { deviceShare, isUnmatchedDevice } from '@/features/devices/pricing';
 import type { Device } from '@/features/devices/schemas';
 import { formatMoneyShort, formatNumber } from '@/lib/format';
+
+/** The list on its way: icon, name and room, cost over share. */
+export function DeviceListSkeleton() {
+  return (
+    <ListGroup>
+      {[0, 1, 2, 3, 4].map((row) => (
+        <View key={row} className="min-h-16 flex-row items-center gap-3 px-4 py-2">
+          <Skeleton className="flex-1 flex-row items-center gap-3">
+            <Bone className="size-12 rounded-2xl" />
+            <View className="flex-1 gap-1">
+              <Bone className="h-6 w-28" />
+              <Bone className="h-5 w-20" />
+            </View>
+            <View className="items-end gap-1">
+              <Bone className="h-6 w-16" />
+              <Bone className="h-4 w-8" />
+            </View>
+          </Skeleton>
+          <RowChevron />
+        </View>
+      ))}
+    </ListGroup>
+  );
+}
 
 export function DeviceList({
   devices,

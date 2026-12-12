@@ -13,7 +13,7 @@ import { DetailHeader } from '@/components/detail-header';
 import { ListGroup, ListRow } from '@/components/list-group';
 import { SheetHeader } from '@/components/sheet-header';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import {
   Actionsheet,
@@ -54,6 +54,32 @@ import { DevicesIcon, KeyIcon, ShieldLockIcon } from './settings-icons';
 import { StepUpSheet } from './step-up-sheet';
 
 const noop = () => undefined;
+
+/** The avatar, name and email of the profile card. */
+function ProfileCardSkeleton() {
+  return (
+    <Skeleton>
+      <Card>
+        <View className="flex-row items-center gap-3">
+          <Bone className="size-10" />
+          <View className="flex-1 gap-1">
+            <Bone className="h-7 w-36" />
+            <Bone className="h-5 w-48" />
+          </View>
+        </View>
+      </Card>
+    </Skeleton>
+  );
+}
+
+/** The value at the end of a row that waits for the account. */
+function ValueSkeleton() {
+  return (
+    <Skeleton>
+      <Bone className="h-5 w-16" />
+    </Skeleton>
+  );
+}
 
 export default function AccountScreen() {
   const picture = useMyPicture();
@@ -205,12 +231,13 @@ export default function AccountScreen() {
     if (!me.data) {
       if (me.isError) return <ErrorState error={me.error} onRetry={() => void me.refetch()} />;
       if (me.fetchStatus === 'paused') return <OfflineState />;
-      return <LoadingState />;
     }
 
     const accountReady = !guest && Boolean(account.data);
-    const email = account.data?.email ?? me.data.email;
-    const fullName = (account.data?.full_name ?? me.data.full_name)?.trim() || null;
+    const accountPending =
+      !guest && !account.data && !account.isError && account.fetchStatus !== 'paused';
+    const email = account.data?.email ?? me.data?.email ?? '';
+    const fullName = (account.data?.full_name ?? me.data?.full_name)?.trim() || null;
     const displayName = guest ? t('settings.guest.name') : (fullName ?? email);
     const busy = accountAction.isPending || unlinkGoogle.isPending || disableTotp.isPending;
     const actionDisabled = guest || busy;
@@ -229,25 +256,27 @@ export default function AccountScreen() {
           />
         ) : !guest && !account.data && account.fetchStatus === 'paused' ? (
           <OfflineState className="flex-none" />
-        ) : !guest && !account.data ? (
-          <LoadingState className="flex-none p-2" />
         ) : null}
 
-        <Card>
-          <View className="flex-row items-center gap-3">
-            <Avatar initials={initialsOf(displayName, 'K')} uri={picture} tone="me" />
-            <View className="min-w-0 flex-1 gap-1">
-              <Text size="lg" className="text-foreground font-semibold">
-                {displayName}
-              </Text>
-              {!guest ? (
-                <Text size="sm" className="text-muted-foreground">
-                  {email}
+        {me.data ? (
+          <Card>
+            <View className="flex-row items-center gap-3">
+              <Avatar initials={initialsOf(displayName, 'K')} uri={picture} tone="me" />
+              <View className="min-w-0 flex-1 gap-1">
+                <Text size="lg" className="text-foreground font-semibold">
+                  {displayName}
                 </Text>
-              ) : null}
+                {!guest ? (
+                  <Text size="sm" className="text-muted-foreground">
+                    {email}
+                  </Text>
+                ) : null}
+              </View>
             </View>
-          </View>
-        </Card>
+          </Card>
+        ) : (
+          <ProfileCardSkeleton />
+        )}
 
         {guest ? <Banner tone="info">{t('settings.guest.accountHint')}</Banner> : null}
 
@@ -262,7 +291,7 @@ export default function AccountScreen() {
                 </Text>
               ) : undefined
             }
-            disabled={actionDisabled}
+            disabled={actionDisabled || !me.data}
             trailing={guest ? 'none' : 'chevron'}
             onPress={guest ? noop : () => setNameOpen(true)}
           />
@@ -274,6 +303,8 @@ export default function AccountScreen() {
                 <Text size="sm" className="text-muted-foreground">
                   {email}
                 </Text>
+              ) : accountPending ? (
+                <ValueSkeleton />
               ) : undefined
             }
             disabled={needsAccountDisabled}
@@ -299,6 +330,8 @@ export default function AccountScreen() {
                 <Text size="sm" className="text-muted-foreground">
                   {totpEnabled ? t('account.status.on') : t('account.status.off')}
                 </Text>
+              ) : accountPending ? (
+                <ValueSkeleton />
               ) : undefined
             }
             disabled={needsAccountDisabled}
@@ -325,6 +358,8 @@ export default function AccountScreen() {
                 <Text size="sm" className="text-muted-foreground">
                   {googleLinked ? t('account.google.linked') : t('account.google.notLinked')}
                 </Text>
+              ) : accountPending ? (
+                <ValueSkeleton />
               ) : undefined
             }
             disabled={needsAccountDisabled || googleUnlinkDisabled}

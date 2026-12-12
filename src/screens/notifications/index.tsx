@@ -12,7 +12,7 @@ import { ListGroup, ListRow } from '@/components/list-group';
 import { RoundIconButton } from '@/components/round-icon-button';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { Button, ButtonText } from '@/components/ui/button';
 import {
@@ -85,6 +85,29 @@ function NotificationTile({ item }: { item: InboxNotification }) {
   );
 }
 
+/** One day group: its heading, then tall rows with a tile, two lines and the time. */
+function InboxSkeleton() {
+  return (
+    <Skeleton className="gap-2">
+      <View className="px-2">
+        <Bone className="h-5 w-20" />
+      </View>
+      <ListGroup>
+        {[0, 1, 2, 3].map((row) => (
+          <View key={row} className="min-h-16 flex-row items-center gap-3 px-4 py-2">
+            <Bone className="size-10 rounded-2xl" />
+            <View className="flex-1 gap-1">
+              <Bone className="h-6 w-40" />
+              <Bone className="h-5 w-52" />
+            </View>
+            <Bone className="h-4 w-10" />
+          </View>
+        ))}
+      </ListGroup>
+    </Skeleton>
+  );
+}
+
 export type NotificationsScreenProps = {
   initialExpandedId?: string;
 };
@@ -136,6 +159,25 @@ export function NotificationsScreen({ initialExpandedId }: NotificationsScreenPr
     setExpandedId((current) => (current === item.id ? null : item.id));
   };
 
+  const permissionBanner = showPermissionBanner ? (
+    <Banner tone="info">
+      <View className="flex-row items-center justify-between gap-3">
+        <Text size="sm" className="text-foreground flex-1">
+          {t('notifications.inbox.permissionBanner')}
+        </Text>
+        <Button size="sm" onPress={enable}>
+          <ButtonText>{t('notifications.inbox.enable')}</ButtonText>
+        </Button>
+      </View>
+    </Banner>
+  ) : null;
+  const pendingBody = (
+    <View className="gap-6 px-4 pt-2">
+      {permissionBanner}
+      <InboxSkeleton />
+    </View>
+  );
+
   const renderBody = () => {
     if (guest) {
       return (
@@ -152,7 +194,7 @@ export function NotificationsScreen({ initialExpandedId }: NotificationsScreenPr
     if (!id) {
       if (me.isError) return <ErrorState error={me.error} onRetry={() => void me.refetch()} />;
       if (me.fetchStatus === 'paused') return <OfflineState />;
-      return <LoadingState />;
+      return pendingBody;
     }
 
     if (inbox.data === undefined) {
@@ -160,7 +202,7 @@ export function NotificationsScreen({ initialExpandedId }: NotificationsScreenPr
         return <ErrorState error={inbox.error} onRetry={() => void inbox.refetch()} />;
       }
       if (inbox.fetchStatus === 'paused') return <OfflineState />;
-      return <LoadingState />;
+      return pendingBody;
     }
 
     const grouped = notificationGroups(rows);
@@ -184,18 +226,7 @@ export function NotificationsScreen({ initialExpandedId }: NotificationsScreenPr
           <RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />
         }
       >
-        {showPermissionBanner ? (
-          <Banner tone="info">
-            <View className="flex-row items-center justify-between gap-3">
-              <Text size="sm" className="text-foreground flex-1">
-                {t('notifications.inbox.permissionBanner')}
-              </Text>
-              <Button size="sm" onPress={enable}>
-                <ButtonText>{t('notifications.inbox.enable')}</ButtonText>
-              </Button>
-            </View>
-          </Banner>
-        ) : null}
+        {permissionBanner}
 
         {cachedBanner}
 

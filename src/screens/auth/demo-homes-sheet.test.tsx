@@ -61,7 +61,7 @@ describe('DemoHomesSheet', () => {
 
     await renderSheet(<DemoHomesSheet isOpen onClose={jest.fn()} onSelect={jest.fn()} />);
 
-    expect(await screen.findByRole('progressbar')).toBeTruthy();
+    expect((await screen.findAllByRole('progressbar')).length).toBeGreaterThan(0);
   });
 
   it('shows error state and retries when retry is pressed', async () => {

@@ -13,7 +13,7 @@ import { ListGroup, ListRow } from '@/components/list-group';
 import { RoundIconButton } from '@/components/round-icon-button';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import { Button, ButtonText } from '@/components/ui/button';
@@ -43,7 +43,9 @@ import { DeviceForecastSheet } from './device-forecast-sheet';
 import {
   ForecastCumulativeCard,
   ForecastCumulativeContent,
+  ForecastCumulativeSkeleton,
   ForecastHeadlineCard,
+  ForecastHeadlineSkeleton,
 } from './forecast-summary';
 import { formatVnTime } from './format-helpers';
 import { HowForecastSheet } from './how-forecast-sheet';
@@ -53,6 +55,47 @@ import {
   SAMPLE_FORECAST_USED_KWH,
   SAMPLE_FORECAST_VS_LAST,
 } from './sample';
+
+/** The per-device forecasts on their way, under their label. */
+function DeviceForecastsSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <View className="gap-2">
+      <SectionLabel>{t('money.byDevice')}</SectionLabel>
+      <Skeleton>
+        <ListGroup>
+          {[0, 1, 2].map((i) => (
+            <View key={i} className="min-h-16 flex-row items-center gap-3 px-4 py-2">
+              <Bone className="size-12 rounded-2xl" />
+              <View className="flex-1 gap-1">
+                <Bone className="h-6 w-28" />
+                <Bone className="h-5 w-40" />
+              </View>
+              <Bone className="h-6 w-16" />
+            </View>
+          ))}
+        </ListGroup>
+      </Skeleton>
+    </View>
+  );
+}
+
+/** The screen's sections while the bill or the forecast is on its way. */
+function ForecastSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <View className={SCREEN}>
+      <ForecastHeadlineSkeleton />
+      <ForecastCumulativeCard>
+        <ForecastCumulativeSkeleton />
+      </ForecastCumulativeCard>
+      <DeviceForecastsSkeleton />
+      <ListGroup>
+        <ListRow icon={InfoIcon} title={t('money.howTitle')} trailing="chevron" />
+      </ListGroup>
+    </View>
+  );
+}
 
 export default function MoneyForecast() {
   const { t, i18n } = useTranslation();
@@ -112,7 +155,7 @@ export default function MoneyForecast() {
       if (bill.fetchStatus === 'paused' || forecast.fetchStatus === 'paused') {
         return <OfflineState />;
       }
-      return <LoadingState />;
+      return <ForecastSkeleton />;
     }
 
     if (bill.data === null) {
@@ -153,7 +196,7 @@ export default function MoneyForecast() {
 
     if (!matchedForecast) {
       // A rollover refetch is in flight: wait for it rather than say there is no forecast.
-      if (forecast.isFetching || bill.isFetching) return <LoadingState />;
+      if (forecast.isFetching || bill.isFetching) return <ForecastSkeleton />;
       return (
         <ScrollView
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
@@ -208,7 +251,7 @@ export default function MoneyForecast() {
                 onRetry={retry}
               />
             ) : dailyStats.data === undefined ? (
-              <LoadingState className="flex-none p-2" />
+              <ForecastCumulativeSkeleton />
             ) : chart ? (
               <ForecastCumulativeContent
                 chart={chart}
@@ -222,7 +265,7 @@ export default function MoneyForecast() {
         )}
 
         {deviceForecasts.isPending && deviceForecasts.data === undefined ? (
-          <LoadingState className="flex-none p-2" />
+          <DeviceForecastsSkeleton />
         ) : deviceForecasts.isError && deviceForecasts.data === undefined ? (
           <ErrorState
             className="flex-none p-2"

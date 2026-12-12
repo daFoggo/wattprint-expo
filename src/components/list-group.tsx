@@ -103,7 +103,8 @@ export type ListRowProps = {
   icon?: ElementType;
   title: string;
   titleWeight?: 'regular' | 'semibold' | 'bold';
-  subtitle?: string;
+  /** A string, or a node such as the bone of a figure still to come. */
+  subtitle?: ReactNode;
   subtitleLines?: number;
   subtitleTone?: 'default' | 'primary';
   value?: ReactNode;
@@ -117,6 +118,11 @@ export type ListRowProps = {
   testID?: string;
   className?: string;
 };
+
+/** The chevron of a pressable row, also drawn by row skeletons: it ships with the app. */
+export function RowChevron() {
+  return <Icon as={ChevronRightIcon} size="md" className="text-muted-foreground" />;
+}
 
 export function ListRow({
   icon,
@@ -152,7 +158,7 @@ export function ListRow({
         <Text size="md" className={listRowTitleStyle({ tone, weight: titleWeight })}>
           {title}
         </Text>
-        {subtitle ? (
+        {typeof subtitle === 'string' && subtitle ? (
           <Text
             size="sm"
             numberOfLines={subtitleLines}
@@ -160,7 +166,9 @@ export function ListRow({
           >
             {subtitle}
           </Text>
-        ) : null}
+        ) : (
+          subtitle
+        )}
       </View>
       {typeof value === 'string' || typeof value === 'number' ? (
         <Text size="md" className="text-foreground text-right font-medium tabular-nums">
@@ -171,7 +179,7 @@ export function ListRow({
       ) : null}
       {resolvedTrailing === 'chevron' ? (
         <View testID="list-row-chevron" className="shrink-0">
-          <Icon as={ChevronRightIcon} size="md" className="text-muted-foreground" />
+          <RowChevron />
         </View>
       ) : resolvedTrailing === 'none' ? null : (
         resolvedTrailing

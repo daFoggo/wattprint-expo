@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { View } from 'react-native';
 
 import { DeviceIcon } from '@/components/device-icon';
@@ -44,6 +44,20 @@ export function ActivityRunRow({ run, type }: { run: Activity; type: string }) {
 export const deviceTypes = (devices: Device[]) =>
   new Map(devices.map((d) => [d.id, d.catalogType ?? d.type]));
 
+/** The latest runs still on their way: icon, two lines and the time of each row. */
+function RunRowSkeleton() {
+  return (
+    <Skeleton className="min-h-14 flex-row items-center gap-3 px-4 py-2">
+      <Bone className="size-12 rounded-2xl" />
+      <View className="flex-1 gap-1">
+        <Bone className="h-6 w-1/2" />
+        <Bone className="h-5 w-2/3" />
+      </View>
+      <Bone className="h-6 w-12" />
+    </Skeleton>
+  );
+}
+
 /** What happened lately in one list: the open alert first, then the latest runs. */
 export function ActivityList({
   activity,
@@ -64,10 +78,9 @@ export function ActivityList({
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const types = deviceTypes(devices);
   const openAlerts = () => router.push('/alerts');
-  // The list is on its way: hold its place so the screen does not jump.
-  if (loading && !activity && !alert) return <LoadingState className="h-40 flex-none" />;
+  const pending = loading && !activity;
   // With nothing to list, the way into the alerts is the whole section.
-  if (!activity && !alert) {
+  if (!activity && !alert && !pending) {
     return (
       <ListGroup>
         <ListRow title={t('alerts.title')} onPress={openAlerts} />
@@ -77,8 +90,8 @@ export function ActivityList({
   return (
     <View className="gap-2">
       <View className="flex-row items-center justify-between">
-        <SectionLabel>{activity ? t('now.activity24') : t('alerts.title')}</SectionLabel>
-        {activity ? (
+        <SectionLabel>{activity || pending ? t('now.activity24') : t('alerts.title')}</SectionLabel>
+        {activity || pending ? (
           <Pressable
             accessibilityRole="button"
             onPress={openAlerts}
@@ -101,6 +114,7 @@ export function ActivityList({
             onPress={openAlerts}
           />
         ) : null}
+        {pending ? Array.from({ length: PREVIEW }, (_, i) => <RunRowSkeleton key={i} />) : null}
         {activity?.slice(0, PREVIEW).map((run) => (
           <ActivityRunRow
             key={`${run.device}.${run.start}`}

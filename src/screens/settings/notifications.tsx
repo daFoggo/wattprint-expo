@@ -10,7 +10,7 @@ import { DetailHeader } from '@/components/detail-header';
 import { ListGroup, ListRow } from '@/components/list-group';
 import { SheetHeader } from '@/components/sheet-header';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { SwitchRow } from '@/components/switch-row';
 import {
@@ -37,6 +37,46 @@ import { showSnackbar } from '@/stores/snackbar-store';
 import { SettingsQueryState } from './settings-query-state';
 
 const preferenceMutation = { mutationKey: notificationKeys.preferences(), exact: true };
+
+function EmailRowSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <ListRow
+      icon={MailIcon}
+      title={t('notifications.email.title')}
+      trailing="chevron"
+      value={
+        <Skeleton>
+          <Bone className="h-6 w-16" />
+        </Skeleton>
+      }
+    />
+  );
+}
+
+/** `SwitchRow`s with their real text; only the switches wait. */
+function SwitchesSkeleton({ names }: { names: ('anomaly' | 'weekly' | 'tier')[] }) {
+  const { t } = useTranslation();
+  return (
+    <Skeleton>
+      <ListGroup>
+        {names.map((name) => (
+          <View key={name} className="min-h-16 flex-row items-center gap-3 px-4 py-2">
+            <View className="min-w-0 flex-1 gap-1">
+              <Text size="md" className="text-foreground font-semibold">
+                {t(`notifications.${name}.title`)}
+              </Text>
+              <Text size="sm" className="text-muted-foreground">
+                {t(`notifications.${name}.subtitle`)}
+              </Text>
+            </View>
+            <Bone className="h-7 w-12" />
+          </View>
+        ))}
+      </ListGroup>
+    </Skeleton>
+  );
+}
 
 export function NotificationsSettingsScreen() {
   const { t } = useTranslation();
@@ -65,7 +105,8 @@ export function NotificationsSettingsScreen() {
     for (const q of failed) void q.refetch();
   };
 
-  if (prefs.data === undefined) {
+  // Error and offline take the whole screen; while pending, only the switches wait.
+  if (prefs.data === undefined && (prefs.isError || prefs.fetchStatus === 'paused')) {
     return (
       <View className="bg-background flex-1 px-4">
         <DetailHeader
@@ -75,16 +116,16 @@ export function NotificationsSettingsScreen() {
         />
         {prefs.isError ? (
           <ErrorState error={prefs.error} onRetry={() => void prefs.refetch()} />
-        ) : prefs.fetchStatus === 'paused' ? (
-          <OfflineState />
         ) : (
-          <LoadingState />
+          <OfflineState />
         )}
       </View>
     );
   }
 
   const emailGranted = consents.data?.some((c) => c.purpose === 'email' && c.granted) ?? false;
+  const consentsPending =
+    consents.data === undefined && !consents.isError && consents.fetchStatus !== 'paused';
 
   const handleToggle = (patch: NotificationPreferencesPatch) => {
     if (isGuest || client.isMutating(preferenceMutation)) return;
@@ -125,7 +166,7 @@ export function NotificationsSettingsScreen() {
 
         {isGuest ? <Banner tone="info">{t('notifications.guestHint')}</Banner> : null}
 
-        {showDeviceRow || consents.data !== undefined ? (
+        {showDeviceRow || consents.data !== undefined || consentsPending ? (
           <ListGroup>
             {showDeviceRow ? (
               <ListRow
@@ -156,12 +197,14 @@ export function NotificationsSettingsScreen() {
                 onPress={isGuest ? undefined : () => setEmailSheetOpen(true)}
                 trailing={isGuest ? 'none' : 'chevron'}
               />
+            ) : consentsPending ? (
+              <EmailRowSkeleton />
             ) : null}
           </ListGroup>
         ) : null}
 
         {consents.data === undefined ? (
-          <SettingsQueryState query={consents} />
+          <SettingsQueryState query={consents} skeleton={null} />
         ) : !isGuest && !emailGranted ? (
           <Banner tone="info">{t('notifications.email.offHint')}</Banner>
         ) : null}
@@ -170,37 +213,45 @@ export function NotificationsSettingsScreen() {
           <Text size="sm" className="text-muted-foreground px-2 font-semibold">
             {t('notifications.alertsSection')}
           </Text>
-          <ListGroup>
-            <SwitchRow
-              title={t('notifications.anomaly.title')}
-              subtitle={t('notifications.anomaly.subtitle')}
-              value={prefs.data.notify_anomaly}
-              disabled={prefsDisabled}
-              onValueChange={(value) => handleToggle({ notify_anomaly: value })}
-            />
-          </ListGroup>
+          {prefs.data ? (
+            <ListGroup>
+              <SwitchRow
+                title={t('notifications.anomaly.title')}
+                subtitle={t('notifications.anomaly.subtitle')}
+                value={prefs.data.notify_anomaly}
+                disabled={prefsDisabled}
+                onValueChange={(value) => handleToggle({ notify_anomaly: value })}
+              />
+            </ListGroup>
+          ) : (
+            <SwitchesSkeleton names={['anomaly']} />
+          )}
         </View>
 
         <View className="gap-2">
           <Text size="sm" className="text-muted-foreground px-2 font-semibold">
             {t('notifications.summarySection')}
           </Text>
-          <ListGroup>
-            <SwitchRow
-              title={t('notifications.weekly.title')}
-              subtitle={t('notifications.weekly.subtitle')}
-              value={prefs.data.weekly_summary}
-              disabled={prefsDisabled}
-              onValueChange={(value) => handleToggle({ weekly_summary: value })}
-            />
-            <SwitchRow
-              title={t('notifications.tier.title')}
-              subtitle={t('notifications.tier.subtitle')}
-              value={prefs.data.notify_tier}
-              disabled={prefsDisabled}
-              onValueChange={(value) => handleToggle({ notify_tier: value })}
-            />
-          </ListGroup>
+          {prefs.data ? (
+            <ListGroup>
+              <SwitchRow
+                title={t('notifications.weekly.title')}
+                subtitle={t('notifications.weekly.subtitle')}
+                value={prefs.data.weekly_summary}
+                disabled={prefsDisabled}
+                onValueChange={(value) => handleToggle({ weekly_summary: value })}
+              />
+              <SwitchRow
+                title={t('notifications.tier.title')}
+                subtitle={t('notifications.tier.subtitle')}
+                value={prefs.data.notify_tier}
+                disabled={prefsDisabled}
+                onValueChange={(value) => handleToggle({ notify_tier: value })}
+              />
+            </ListGroup>
+          ) : (
+            <SwitchesSkeleton names={['weekly', 'tier']} />
+          )}
         </View>
       </ScrollView>
 

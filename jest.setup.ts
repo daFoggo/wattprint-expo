@@ -32,6 +32,7 @@ jest.mock('react-native-reanimated', () => {
     },
     useAnimatedStyle: (factory: () => object) => factory(),
     withTiming: <T>(value: T) => value,
+    withRepeat: <T>(value: T) => value,
     useDerivedValue: <T>(factory: () => T) => ({
       get: factory,
       get value() {

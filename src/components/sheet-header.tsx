@@ -2,6 +2,7 @@ import type { ComponentRef, Ref } from 'react';
 import { View } from 'react-native';
 
 import { RoundIconButton } from '@/components/round-icon-button';
+import { Button, ButtonSpinner } from '@/components/ui/button';
 import { Heading } from '@/components/ui/heading';
 import { CheckIcon, CloseIcon, Icon } from '@/components/ui/icon';
 
@@ -11,6 +12,8 @@ export type SheetHeaderProps = {
   closeLabel: string;
   onConfirm?: () => void;
   confirmLabel?: string;
+  /** The confirm action is running: its button spins and takes no press. */
+  busy?: boolean;
   ref?: Ref<ComponentRef<typeof View>>;
 };
 
@@ -20,6 +23,7 @@ export function SheetHeader({
   closeLabel,
   onConfirm,
   confirmLabel,
+  busy,
   ref,
 }: SheetHeaderProps) {
   return (
@@ -32,7 +36,16 @@ export function SheetHeader({
       <Heading size="md" accessibilityRole="header" className="flex-1 text-center font-semibold">
         {title}
       </Heading>
-      {onConfirm ? (
+      {busy ? (
+        <Button
+          className="h-10 w-10 rounded-full px-0"
+          isDisabled
+          accessibilityLabel={confirmLabel}
+          accessibilityState={{ busy: true, disabled: true }}
+        >
+          <ButtonSpinner />
+        </Button>
+      ) : onConfirm ? (
         <RoundIconButton accessibilityLabel={confirmLabel ?? ''} onPress={onConfirm}>
           <View className="bg-primary-strong h-10 w-10 items-center justify-center rounded-full">
             <Icon as={CheckIcon} size="lg" className="text-primary-foreground" />

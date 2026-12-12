@@ -6,10 +6,10 @@ import { RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DetailHeader } from '@/components/detail-header';
-import { ListGroup } from '@/components/list-group';
+import { ListGroup, RowChevron } from '@/components/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { Text } from '@/components/ui/text';
 import { useVietnamDay } from '@/features/billing/hooks/use-billing-day';
@@ -21,6 +21,33 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { formatNumber, formatVnDayLabel, vnDayKey } from '@/lib/format';
 import { ActivityRunRow, deviceTypes } from '@/screens/now/activity-list';
 import { showSnackbar } from '@/stores/snackbar-store';
+
+/** One hour group: its heading, then `ActivityRunRow`s. */
+function ActivityHourSkeleton() {
+  return (
+    <View className="gap-2 px-4 pt-3">
+      <Skeleton className="flex-row items-center justify-between px-2">
+        <Bone className="h-5 w-16" />
+        <Bone className="h-5 w-28" />
+      </Skeleton>
+      <ListGroup>
+        {[0, 1, 2].map((row) => (
+          <View key={row} className="min-h-14 flex-row items-center gap-3 px-4 py-2">
+            <Skeleton className="flex-1 flex-row items-center gap-3">
+              <Bone className="size-12 rounded-2xl" />
+              <View className="flex-1 gap-1">
+                <Bone className="h-6 w-32" />
+                <Bone className="h-5 w-24" />
+              </View>
+              <Bone className="h-6 w-12" />
+            </Skeleton>
+            <RowChevron />
+          </View>
+        ))}
+      </ListGroup>
+    </View>
+  );
+}
 
 /** The last 24 hours of runs, one group per hour, newest first. */
 export function ActivityScreen() {
@@ -51,7 +78,7 @@ export function ActivityScreen() {
       return [home, activity].some((query) => query.fetchStatus === 'paused') ? (
         <OfflineState />
       ) : (
-        <LoadingState />
+        <ActivityHourSkeleton />
       );
     }
     return (

@@ -7,12 +7,12 @@ import { RefreshControl, ScrollView, SectionList, View } from 'react-native';
 import { Banner } from '@/components/banner';
 import { DetailHeader } from '@/components/detail-header';
 import { DeviceIcon } from '@/components/device-icon';
-import { ListGroup, ListRow } from '@/components/list-group';
+import { ListGroup, ListRow, RowChevron } from '@/components/list-group';
 import { RoundIconButton } from '@/components/round-icon-button';
 import { SegmentedControl } from '@/components/segmented-control';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonText } from '@/components/ui/button';
@@ -61,14 +61,88 @@ const watchPeriods: Record<string, 'day' | 'cycle' | 'hour' | 'run'> = {
 
 const homeAlertIcons = ['tier_near', 'usage_anomaly', 'standby_high', 'unexplained_load'];
 
-function AlertsInbox({ home }: { home: Home }) {
+type Tab = 'inbox' | 'watching';
+
+function AlertsTabs({ value, onChange }: { value: Tab; onChange: (tab: Tab) => void }) {
+  const { t } = useTranslation();
+  return (
+    <SegmentedControl
+      value={value}
+      onChange={onChange}
+      options={[
+        { value: 'inbox', label: t('alerts.inbox') },
+        { value: 'watching', label: t('alerts.watching') },
+      ]}
+    />
+  );
+}
+
+/** One alert: its own group, a device tile and two lines. */
+function AlertRowSkeleton() {
+  return (
+    <ListGroup>
+      <View className="min-h-14 flex-row items-center gap-3 px-4 py-2">
+        <Skeleton className="flex-1 flex-row items-center gap-3">
+          <Bone className="size-12 rounded-2xl" />
+          <View className="flex-1 gap-1">
+            <Bone className="h-6 w-40" />
+            <Bone className="h-5 w-24" />
+          </View>
+        </Skeleton>
+        <RowChevron />
+      </View>
+    </ListGroup>
+  );
+}
+
+/** The day heading and alert rows of the inbox, or the watch rows and the link under them. */
+function AlertsPendingBody({ tab, canWrite }: { tab: Tab; canWrite: boolean }) {
+  const { t } = useTranslation();
+  return tab === 'inbox' ? (
+    <View className="gap-2 px-4">
+      <Skeleton className="pt-2">
+        <Bone className="h-5 w-32" />
+      </Skeleton>
+      <AlertRowSkeleton />
+      <AlertRowSkeleton />
+      <AlertRowSkeleton />
+    </View>
+  ) : (
+    <View className="gap-3 px-4">
+      <ListGroup>
+        {[0, 1, 2].map((row) => (
+          <View key={row} className="min-h-14 flex-row items-center gap-3 px-4 py-2">
+            <Skeleton className="flex-1 flex-row items-center gap-3">
+              <View className="flex-1 gap-1">
+                <Bone className="h-6 w-36" />
+                <Bone className="h-5 w-44" />
+              </View>
+              <Bone className="h-6 w-20" />
+            </Skeleton>
+            <RowChevron />
+          </View>
+        ))}
+      </ListGroup>
+      {canWrite ? (
+        <ListGroup>
+          <ListRow
+            title={t('alerts.automatic')}
+            onPress={() => router.push('/settings/notifications')}
+          />
+        </ListGroup>
+      ) : null}
+    </View>
+  );
+}
+
+function AlertsInbox({ home, initialTab }: { home: Home; initialTab: Tab }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const daily = home.detail === 'daily';
   const canWrite = home.role !== 'viewer';
   // A Wappi watch card links here with its ID: open the Watching tab on it.
   const { watch: linked } = useLocalSearchParams<{ watch?: string }>();
-  const [tab, setTab] = useState<'inbox' | 'watching'>(linked ? 'watching' : 'inbox');
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [adding, setAdding] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [watchId, setWatchId] = useState<string | null>(linked ?? null);
@@ -149,14 +223,7 @@ function AlertsInbox({ home }: { home: Home }) {
             ) : undefined
           }
         />
-        <SegmentedControl
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: 'inbox', label: t('alerts.inbox') },
-            { value: 'watching', label: t('alerts.watching') },
-          ]}
-        />
+        <AlertsTabs value={tab} onChange={setTab} />
       </View>
       {query.data === undefined ? (
         query.isError ? (
@@ -164,7 +231,7 @@ function AlertsInbox({ home }: { home: Home }) {
         ) : query.fetchStatus === 'paused' ? (
           <OfflineState />
         ) : (
-          <LoadingState />
+          <AlertsPendingBody tab={tab} canWrite={canWrite} />
         )
       ) : tab === 'inbox' ? (
         <SectionList
@@ -192,7 +259,7 @@ function AlertsInbox({ home }: { home: Home }) {
           }
           ListFooterComponent={
             inbox.isFetchingNextPage ? (
-              <LoadingState className="flex-none p-2" />
+              <AlertRowSkeleton />
             ) : inbox.hasNextPage ? (
               <Button variant="outline" onPress={loadMore}>
                 <ButtonText>
@@ -338,9 +405,25 @@ function AlertsInbox({ home }: { home: Home }) {
 }
 
 export default function AlertsScreen() {
+  const { t } = useTranslation();
   const home = useQuery(homeQuery());
-  if (home.data) return <AlertsInbox key={home.data.id} home={home.data} />;
+  const { watch: linked } = useLocalSearchParams<{ watch?: string }>();
+  // Kept here too, so a tab picked while the home loads stays picked.
+  const [tab, setTab] = useState<Tab>(linked ? 'watching' : 'inbox');
+  if (home.data) return <AlertsInbox key={home.data.id} home={home.data} initialTab={tab} />;
   if (home.isError) return <ErrorState error={home.error} onRetry={() => void home.refetch()} />;
   if (home.fetchStatus === 'paused') return <OfflineState />;
-  return <LoadingState />;
+  return (
+    <View className="bg-background flex-1">
+      <View className="gap-2 px-4 pb-2">
+        <DetailHeader
+          title={t('alerts.title')}
+          backLabel={t('alerts.back')}
+          onBack={() => router.back()}
+        />
+        <AlertsTabs value={tab} onChange={setTab} />
+      </View>
+      <AlertsPendingBody tab={tab} canWrite={false} />
+    </View>
+  );
 }

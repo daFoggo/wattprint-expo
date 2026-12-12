@@ -299,11 +299,14 @@ Use `ActionsheetScrollView` for a list that exceeds the panel height
 
 | Situation                              | Component                    | Notes                                                           |
 | -------------------------------------- | ---------------------------- | --------------------------------------------------------------- |
-| First load, nothing cached             | `LoadingState`               | `progressbar` role, label from i18n                             |
+| First load, nothing cached             | `Skeleton` per section       | `progressbar` role, label from i18n; shaped like the section    |
 | Loaded, zero rows                      | `EmptyState` (+ children)    | title, optional description, action as children                 |
 | Failed, nothing cached                 | `ErrorState`                 | message from `errorMessage`, `selectable`, polite live region, retry |
 | Query paused offline, nothing cached   | `OfflineState`               | variant of `EmptyState`                                         |
 | Failed or paused refresh with cached data | banner text, not a state  | a text banner with `accessibilityLiveRegion="polite"` (example feature removed 2026-10-26) |
+
+A skeleton stands only for what an API call delivers. Icons, chevrons, fixed labels, fixed buttons and
+artwork ship with the app: render them for real, outside the pulsing `Skeleton`.
 
 Full screen by default; pass `className="flex-none p-2"` to embed (verified: `state-style.ts`). Data rules:
 [data-fetching.md](data-fetching.md).

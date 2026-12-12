@@ -9,7 +9,7 @@ import { DetailHeader } from '@/components/detail-header';
 import { ListGroup, ListRow } from '@/components/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import { Card } from '@/components/ui/card';
@@ -80,6 +80,63 @@ function PeersBreakdown({ data, kwh, locale }: PeersBreakdownProps) {
   );
 }
 
+/** The comparison on its way: verdict card with its scale, then the four figures. */
+function PeersSkeleton() {
+  const { t } = useTranslation();
+
+  return (
+    <View className="gap-4">
+      <Card>
+        <Skeleton className="gap-3">
+          <Bone className="h-7 w-3/4" />
+          <Bone className="h-5 w-2/3" />
+          <View className="gap-3">
+            <Bone className="h-5" />
+            <View className="h-6 justify-center">
+              <Bone className="h-3" />
+            </View>
+            <View className="flex-row justify-between gap-2">
+              {['items-start', 'items-center', 'items-end'].map((align) => (
+                <View key={align} className={align}>
+                  <Bone className="h-4 w-16" />
+                  <Bone className="h-4 w-12" />
+                </View>
+              ))}
+            </View>
+          </View>
+        </Skeleton>
+      </Card>
+
+      <ListGroup>
+        {[0, 1].map((i) => (
+          <Skeleton key={i} className="min-h-14 flex-row items-center gap-3 px-4 py-2">
+            <View className="flex-1">
+              <Bone className="h-6 w-40" />
+            </View>
+            <Bone className="h-6 w-16" />
+          </Skeleton>
+        ))}
+        <ListRow
+          title={t('stats.peers.p10Row')}
+          value={
+            <Skeleton>
+              <Bone className="h-6 w-16" />
+            </Skeleton>
+          }
+        />
+        <ListRow
+          title={t('stats.peers.p90Row')}
+          value={
+            <Skeleton>
+              <Bone className="h-6 w-16" />
+            </Skeleton>
+          }
+        />
+      </ListGroup>
+    </View>
+  );
+}
+
 export function StatsPeersScreen() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -100,7 +157,6 @@ export function StatsPeersScreen() {
         return <ErrorState error={home.error} onRetry={() => void home.refetch()} />;
       }
       if (home.fetchStatus === 'paused') return <OfflineState />;
-      return <LoadingState />;
     }
 
     if (cohort.data === undefined) {
@@ -108,7 +164,6 @@ export function StatsPeersScreen() {
         return <ErrorState error={cohort.error} onRetry={() => void cohort.refetch()} />;
       }
       if (cohort.fetchStatus === 'paused') return <OfflineState />;
-      return <LoadingState />;
     }
 
     const data = cohort.data;
@@ -121,7 +176,9 @@ export function StatsPeersScreen() {
       >
         {cohort.isError ? <Banner tone="error">{errorMessage(cohort.error, t)}</Banner> : null}
 
-        {data === null ? (
+        {data === undefined ? (
+          <PeersSkeleton />
+        ) : data === null ? (
           <PreviewState
             title={t('stats.peers.tooSmallTitle')}
             description={t('stats.peers.tooSmallDescription')}

@@ -135,7 +135,9 @@ describe('SettingsScreen', () => {
 
     await renderSettings();
 
-    expect(screen.getByRole('progressbar')).toBeTruthy();
+    expect(screen.getAllByRole('progressbar').length).toBeGreaterThan(0);
+    // Rows that need no data do not wait.
+    expect(screen.getByRole('button', { name: /Giao diện/ })).toBeTruthy();
   });
 
   it('shows error state and retries when initial load fails', async () => {

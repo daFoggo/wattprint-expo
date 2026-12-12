@@ -8,7 +8,6 @@ import { SCREEN } from '@/components/spacing';
 import { Banner } from '@/components/banner';
 import { DetailHeader } from '@/components/detail-header';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import { pastBillsQuery } from '@/features/billing/queries';
@@ -17,7 +16,7 @@ import { errorMessage } from '@/lib/errors';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { formatVnTime } from './format-helpers';
-import { PastBillsView } from './past-bills-view';
+import { PastBillsSkeleton, PastBillsView } from './past-bills-view';
 import { SAMPLE_PAST_BILLS } from './sample';
 
 export default function MoneyBills() {
@@ -36,7 +35,11 @@ export default function MoneyBills() {
         return <ErrorState error={past.error} onRetry={() => void past.refetch()} />;
       }
       if (past.fetchStatus === 'paused') return <OfflineState />;
-      return <LoadingState />;
+      return (
+        <View className={SCREEN}>
+          <PastBillsSkeleton />
+        </View>
+      );
     }
 
     if (past.data.length === 0) {

@@ -212,6 +212,29 @@ test('shows a sample forecast preview inside the card when forecast is unavailab
   expect(screen.queryByRole('button', { name: i18n.t('money.thisCycleEyebrow') })).toBeNull();
 });
 
+test('shows one error when the forecast and the plan both fail, and retries both', async () => {
+  const request = jest.mocked(apiClient.request).mockRejectedValue(new ApiError(503, 'down', null));
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
+  });
+  client.setQueryData(householdKeys.home, home);
+  client.setQueryData(billingKeys.current, runningBill);
+  client.setQueryData(billingKeys.past, pastBills);
+  await render(
+    <QueryClientProvider client={client}>
+      <GluestackUIProvider>
+        <Money />
+      </GluestackUIProvider>
+    </QueryClientProvider>,
+  );
+
+  const retry = await screen.findAllByRole('button', { name: i18n.t('errors.retry') });
+  expect(retry).toHaveLength(1);
+  request.mockClear();
+  await fireEvent.press(retry[0]);
+  expect(request).toHaveBeenCalledTimes(2);
+});
+
 test('retries a failed first history load from the past bills block', async () => {
   const past = pastBills[1];
   (apiClient.request as jest.Mock)
@@ -228,8 +251,9 @@ test('retries a failed first history load from the past bills block', async () =
     ]);
   await renderMoney({ past: undefined });
 
-  expect(await screen.findByText(i18n.t('money.pastBillsTitle'))).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: i18n.t('errors.retry') }));
+  const retry = await screen.findByRole('button', { name: i18n.t('errors.retry') });
+  expect(screen.getByText(i18n.t('money.pastBillsTitle'))).toBeOnTheScreen();
+  await fireEvent.press(retry);
   expect(await screen.findByText('Kỳ 10/2026')).toBeOnTheScreen();
 });
 

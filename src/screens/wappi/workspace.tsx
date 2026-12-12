@@ -25,7 +25,6 @@ import { ConfirmDialog } from '@/components/confirm-dialog';
 import { RoundIconButton } from '@/components/round-icon-button';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Heading } from '@/components/ui/heading';
@@ -55,7 +54,7 @@ import type { Consent } from '@/features/privacy/schemas';
 import { useScreenFocused } from '@/hooks/use-screen-focused';
 import { TAB_BAR_HEIGHT, tabBarBottom } from '@/hooks/use-tab-bar-inset';
 
-import { AnswerCard, ChatBubble, type AnswerSheet } from './chat-thread';
+import { AnswerCard, ChatBubble, type AnswerSheet, ThreadSkeleton } from './chat-thread';
 import { Composer } from './composer';
 import { ConsentSheet } from './consent-sheet';
 import { ConversationSheet, WappiSheet } from './conversation-sheet';
@@ -434,7 +433,7 @@ export function WappiWorkspace({ home }: { home: Home }) {
 
   const body =
     consent === 'pending' ? (
-      <LoadingState />
+      <Greeting />
     ) : consent === 'unread' ? (
       <EmptyState
         title={t('wappi.consent.unread.title')}
@@ -457,17 +456,12 @@ export function WappiWorkspace({ home }: { home: Home }) {
       chat.detail.fetchStatus === 'paused' ? (
         <OfflineState />
       ) : (
-        <LoadingState />
+        <ThreadSkeleton />
       )
     ) : id !== null && messages.length === 0 && chat.detail.isError ? (
       <ErrorState error={chat.detail.error} onRetry={() => void chat.detail.refetch()} />
     ) : messages.length === 0 ? (
-      <View className="flex-1 items-center justify-center gap-2 px-4">
-        <WappiAvatar state="playful" size={144} />
-        <Text accessibilityRole="header" className="text-center text-3xl font-bold">
-          {t('wappi.greeting')}
-        </Text>
-      </View>
+      <Greeting />
     ) : (
       <View
         className="flex-1"
@@ -712,6 +706,19 @@ export function WappiWorkspace({ home }: { home: Home }) {
       {sheet && 'answer' in sheet && sheet.kind !== 'feedback' ? (
         <AnswerDetails kind={sheet.kind} answer={sheet.answer} close={close} />
       ) : null}
+    </View>
+  );
+}
+
+/** The new chat: the avatar over the greeting. Both ship with the app, so they never wait. */
+export function Greeting() {
+  const { t } = useTranslation();
+  return (
+    <View className="flex-1 items-center justify-center gap-2 px-4">
+      <WappiAvatar state="playful" size={144} />
+      <Text accessibilityRole="header" className="text-center text-3xl font-bold">
+        {t('wappi.greeting')}
+      </Text>
     </View>
   );
 }

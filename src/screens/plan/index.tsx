@@ -10,7 +10,6 @@ import { ListGroup, ListRow } from '@/components/list-group';
 import { RoundIconButton } from '@/components/round-icon-button';
 import { SheetHeader } from '@/components/sheet-header';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import { Actionsheet, ActionsheetBackdrop, ActionsheetContent } from '@/components/ui/actionsheet';
@@ -25,7 +24,7 @@ import { dailyStatsQuery } from '@/features/stats/queries';
 import { errorMessage } from '@/lib/errors';
 
 import { PlanPage, usePlanHome } from './plan-page';
-import { PlanProgress } from './plan-progress';
+import { PlanProgress, PlanProgressSkeleton } from './plan-progress';
 import { SAMPLE_PLAN_AS_OF, samplePlan } from './sample';
 
 export function CurrentPlan() {
@@ -89,14 +88,14 @@ export function CurrentPlan() {
       }
     >
       {!homeId ? (
-        problem
+        (problem ?? <PlanProgressSkeleton />)
       ) : current.data === undefined ? (
         current.isError ? (
           <ErrorState error={current.error} onRetry={() => void current.refetch()} />
         ) : current.fetchStatus === 'paused' ? (
           <OfflineState />
         ) : (
-          <LoadingState />
+          <PlanProgressSkeleton />
         )
       ) : current.data ? (
         <>

@@ -11,7 +11,7 @@ import { LineChart } from '@/components/line-chart';
 import { ListGroup, ListRow } from '@/components/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -35,6 +35,47 @@ import { showSnackbar } from '@/stores/snackbar-store';
 export type DeviceRunsScreenProps = {
   deviceId: string;
 };
+
+/** The runs on their way: the power chart under its title, then the list of runs. */
+function RunsSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <View className={SCREEN}>
+      <Card>
+        <View className="gap-1">
+          <Heading size="md" accessibilityRole="header">
+            {t('devices.runs.chartTitle')}
+          </Heading>
+          <Text size="xs" className="text-muted-foreground">
+            {t('devices.runs.chartSubtitle')}
+          </Text>
+        </View>
+        <Skeleton className="gap-2">
+          <Bone className="h-40 rounded-2xl" />
+          <Bone className="h-4" />
+        </Skeleton>
+      </Card>
+
+      <Skeleton className="px-2 pt-2">
+        <Bone className="h-5 w-24" />
+      </Skeleton>
+
+      <Skeleton>
+        <ListGroup>
+          {[0, 1, 2, 3].map((i) => (
+            <View key={i} className="min-h-14 flex-row items-center gap-3 px-4 py-2">
+              <View className="flex-1 gap-1">
+                <Bone className="h-6 w-32" />
+                <Bone className="h-5 w-20" />
+              </View>
+              <Bone className="h-6 w-16" />
+            </View>
+          ))}
+        </ListGroup>
+      </Skeleton>
+    </View>
+  );
+}
 
 export function DeviceRunsScreen({ deviceId }: DeviceRunsScreenProps) {
   const { t, i18n } = useTranslation();
@@ -110,7 +151,7 @@ export function DeviceRunsScreen({ deviceId }: DeviceRunsScreenProps) {
         ) : paused ? (
           <OfflineState />
         ) : (
-          <LoadingState />
+          <RunsSkeleton />
         )}
       </View>
     );

@@ -11,7 +11,7 @@ import { SegmentedControl } from '@/components/segmented-control';
 import { SheetHeader } from '@/components/sheet-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import {
@@ -71,6 +71,54 @@ type Opportunity = {
   action: PlanActionInput;
 };
 
+/** The hint, then `PlanActionPick` cards. */
+function NewPlanSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Text className="text-muted-foreground">{t('plan.pick', { count: MAX_ACTIONS })}</Text>
+      <Skeleton className="gap-3">
+        {[0, 1, 2].map((card) => (
+          <View key={card} className="bg-card flex-row items-center gap-3 rounded-3xl p-4">
+            <View className="flex-1 gap-2">
+              <Bone className="h-6 w-32" />
+              <Bone className="h-5 w-48" />
+              <View className="flex-row gap-2">
+                <Bone className="h-6 w-24" />
+                <Bone className="h-6 w-16" />
+              </View>
+            </View>
+            <Bone className="size-6" />
+          </View>
+        ))}
+      </Skeleton>
+    </>
+  );
+}
+
+/** The footer card: the start date row and the begin button. */
+function NewPlanFooterSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <Card>
+      <ListGroup>
+        <ListRow
+          title={t('plan.startDate')}
+          trailing="chevron"
+          value={
+            <Skeleton>
+              <Bone className="h-6 w-20" />
+            </Skeleton>
+          }
+        />
+      </ListGroup>
+      <Button isDisabled>
+        <ButtonText>{t('plan.begin', { count: 0, max: MAX_ACTIONS })}</ButtonText>
+      </Button>
+    </Card>
+  );
+}
+
 export function NewPlan({ add }: { add: string[] }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -120,31 +168,35 @@ export function NewPlan({ add }: { add: string[] }) {
     !forecast.data ||
     !devices.data
   ) {
+    const state = !homeId ? (
+      problem
+    ) : current.data ? (
+      <EmptyState title={t('plan.running')}>
+        <Button onPress={() => router.dismissTo('/plan')}>
+          <ButtonText>{t('plan.title')}</ButtonText>
+        </Button>
+      </EmptyState>
+    ) : noTariff ? (
+      <EmptyState title={t('plan.refused.tariff_not_found')} />
+    ) : unavailable ? (
+      <PreviewState title={t('plan.noBasis')}>
+        <View className="gap-3">
+          <PlanProgress plan={samplePlan(t)} asOf={SAMPLE_PLAN_AS_OF} />
+        </View>
+      </PreviewState>
+    ) : failure ? (
+      <ErrorState error={failure.error} onRetry={() => void failure.refetch()} />
+    ) : queries.some((query) => query.fetchStatus === 'paused') ? (
+      <OfflineState />
+    ) : null;
     return (
-      <PlanPage title={title} backIcon="close" tasks={homeId ? tasks : []}>
-        {!homeId ? (
-          problem
-        ) : current.data ? (
-          <EmptyState title={t('plan.running')}>
-            <Button onPress={() => router.dismissTo('/plan')}>
-              <ButtonText>{t('plan.title')}</ButtonText>
-            </Button>
-          </EmptyState>
-        ) : noTariff ? (
-          <EmptyState title={t('plan.refused.tariff_not_found')} />
-        ) : unavailable ? (
-          <PreviewState title={t('plan.noBasis')}>
-            <View className="gap-3">
-              <PlanProgress plan={samplePlan(t)} asOf={SAMPLE_PLAN_AS_OF} />
-            </View>
-          </PreviewState>
-        ) : failure ? (
-          <ErrorState error={failure.error} onRetry={() => void failure.refetch()} />
-        ) : queries.some((query) => query.fetchStatus === 'paused') ? (
-          <OfflineState />
-        ) : (
-          <LoadingState />
-        )}
+      <PlanPage
+        title={title}
+        backIcon="close"
+        tasks={homeId ? tasks : []}
+        footer={state ? undefined : <NewPlanFooterSkeleton />}
+      >
+        {state ?? <NewPlanSkeleton />}
       </PlanPage>
     );
   }

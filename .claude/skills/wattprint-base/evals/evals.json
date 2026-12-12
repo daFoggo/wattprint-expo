@@ -63,7 +63,7 @@
         "Does not return an empty array or any fallback value on failure; the function throws `ApiError`, `NetworkError` or `ContractError` through the client",
         "Uses `createApiClient` from `src/lib/http.ts` with a Zod `schema` defined in `<feature>/schemas.ts`, not a raw `fetch`",
         "Puts the key factory and `queryOptions` in `<feature>/queries.ts` and keeps `<feature>/api.ts` as the only caller of the client",
-        "The screen renders `LoadingState`, `EmptyState` (zero rows), `ErrorState` and, when paused offline, `OfflineState` from `components/states`",
+        "The screen renders a `Skeleton` per section, `EmptyState` (zero rows), `ErrorState` and, when paused offline, `OfflineState` from `components/states`",
         "States that only `isRetryable` errors (network, 5xx) are retried and `ContractError` is never retried; a failed refresh keeps cached data with a banner",
         "Refuses the `?token=` query parameter: tokens never go in URLs (the client's `onRequest` hook logs paths); auth is handled by `createApiClient` (header, single-flight refresh)"
       ]

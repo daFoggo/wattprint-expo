@@ -9,7 +9,6 @@ import { Banner } from '@/components/banner';
 import { DetailHeader } from '@/components/detail-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { readAnswer, speakPart, streamChat, transcribe } from '@/features/copilot/api';
 import { playMp3, recordAudio } from '@/features/copilot/audio';
@@ -38,6 +37,7 @@ const emptyAnswer: AssistantMessage = {
   feedback: null,
 };
 const subscribeOnline = (notify: () => void) => onlineManager.subscribe(notify);
+const noop = () => undefined;
 const isOnline = () => onlineManager.isOnline();
 
 export function WappiVoice() {
@@ -69,7 +69,16 @@ export function WappiVoice() {
       ) : home.fetchStatus === 'paused' ? (
         <OfflineState />
       ) : (
-        <LoadingState />
+        <VoiceMode
+          phase="idle"
+          line=""
+          waiting={false}
+          ready={false}
+          start={noop}
+          submit={noop}
+          interrupt={noop}
+          end={back}
+        />
       )}
     </View>
   );

@@ -8,7 +8,7 @@ import { Banner } from '@/components/banner';
 import { Headline, HeadlineEm } from '@/components/headline';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Pressable } from '@/components/ui/pressable';
@@ -33,9 +33,21 @@ import { AppHeader } from '@/screens/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { ActivityList } from './activity-list';
-import { DeviceMix } from './device-mix';
+import { DeviceMix, DeviceMixSkeleton } from './device-mix';
 import { PlanCard } from './plan-card';
+import { usePrefetchTabs } from './use-prefetch-tabs';
 import { WeatherPill } from './weather-pill';
+
+/** The headline and its badge: two lines of large type over one pill. */
+function HeadlineSkeleton() {
+  return (
+    <Skeleton className="gap-2">
+      <Bone className="h-[50px] w-full" />
+      <Bone className="h-[34px] w-1/2" />
+      <Bone className="h-6 w-32" />
+    </Skeleton>
+  );
+}
 
 function NowContent() {
   const { t, i18n } = useTranslation();
@@ -75,6 +87,7 @@ function NowContent() {
     ...weatherQuery(id, locale.startsWith('vi') ? 'vi' : 'en', home.data?.province),
     enabled,
   });
+  usePrefetchTabs(id, daily, overview.data !== undefined);
   const core = [home, bill, devices, overview];
   const queries = [...core, alerts, ...(daily ? [] : [activity])];
   const refresh = usePullRefresh(
@@ -116,8 +129,16 @@ function NowContent() {
   ) {
     return <OfflineState />;
   }
-  if (!loadingHome && !canShowMeasurements && core.some((query) => query.isPending)) {
-    return <LoadingState />;
+  // Only the home blanks the data area: every other section waits for its own query.
+  if (!loadingHome && !home.data && !canShowMeasurements) {
+    return (
+      <View className="gap-6 px-4 py-2">
+        <View className="py-2">
+          <HeadlineSkeleton />
+        </View>
+        <DeviceMixSkeleton />
+      </View>
+    );
   }
 
   const cost = usage === null ? null : (runningBill?.todayAmount ?? null);
@@ -194,13 +215,22 @@ function NowContent() {
               ) : null}
             </View>
           </View>
-        ) : !loadingHome ? (
+        ) : loadingHome ? null : overview.isPending || bill.isPending ? (
+          <View className="flex-row items-start gap-2 py-2">
+            <View className="flex-1">
+              <HeadlineSkeleton />
+            </View>
+            <View className="-mt-2">{weatherPill}</View>
+          </View>
+        ) : (
           <EmptyState className="flex-none" title={t('now.noReadings')}>
             {weatherPill}
           </EmptyState>
-        ) : null}
+        )}
         {deviceRows && (readingsReady || deviceRows.length > 0) ? (
           <DeviceMix key={`mix-${id}`} devices={deviceRows} />
+        ) : devices.isLoading ? (
+          <DeviceMixSkeleton />
         ) : null}
         {/* The plan is an extra like the weather: shown once loaded, never an error on Now. */}
         {plan.data !== undefined ? (
@@ -213,7 +243,9 @@ function NowContent() {
           alert={latest}
           alertTitle={latestCopy?.title}
           daily={daily}
-          loading={overview.data?.watts != null && activity.isLoading}
+          loading={
+            !daily && (overview.isLoading || (overview.data?.watts != null && activity.isLoading))
+          }
         />
       </View>
       <View style={{ height: tabBarInset }} />

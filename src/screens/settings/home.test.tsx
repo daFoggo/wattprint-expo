@@ -130,7 +130,7 @@ test('marks the signed-in member as you from /users/me when the store has no use
 test('shows loading state while home query is pending', async () => {
   fetchCurrentHomeMock.mockImplementation(() => new Promise(() => {}));
   await renderScreen();
-  expect(await screen.findByLabelText(/Loading|Đang tải/i)).toBeOnTheScreen();
+  expect((await screen.findAllByLabelText(/Loading|Đang tải/i)).length).toBeGreaterThan(0);
 });
 
 test('shows error state when home query fails', async () => {

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { Headline, HeadlineEm } from '@/components/headline';
 import { LineChart } from '@/components/line-chart';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
@@ -60,6 +61,43 @@ export function ForecastOverview({
         ) : null}
       </View>
     </View>
+  );
+}
+
+/** The overview on its way: a two-line headline over its badge. */
+export function ForecastOverviewSkeleton() {
+  return (
+    <Skeleton className="gap-2">
+      <Bone className="h-[34px]" />
+      <Bone className="h-[34px] w-1/2" />
+      <Bone className="h-6 w-32" />
+    </Skeleton>
+  );
+}
+
+/** The headline card on its way: date line, amount, range bar and badges. */
+export function ForecastHeadlineSkeleton() {
+  return (
+    <Card>
+      <Skeleton className="gap-3">
+        <Bone className="h-5 w-40" />
+        <Bone className="h-[42px] w-48" />
+        <View className="gap-1">
+          <View className="h-5 justify-center px-2">
+            <Bone className="h-2" />
+          </View>
+          <View className="flex-row justify-between gap-2">
+            <Bone className="h-4 w-16" />
+            <Bone className="h-4 w-20" />
+            <Bone className="h-4 w-16" />
+          </View>
+        </View>
+        <View className="flex-row gap-2">
+          <Bone className="h-6 w-40" />
+          <Bone className="h-6 w-24" />
+        </View>
+      </Skeleton>
+    </Card>
   );
 }
 
@@ -209,6 +247,21 @@ export function ForecastCumulativeContent({
         ) : null}
       </View>
     </>
+  );
+}
+
+/** The chart inside the cumulative card: plot, period ends and legend. */
+export function ForecastCumulativeSkeleton() {
+  return (
+    <Skeleton className="gap-3">
+      <View className="gap-2">
+        <Bone className="h-40 rounded-2xl" />
+        <Bone className="h-4" />
+      </View>
+      <View className="pt-1">
+        <Bone className="h-4 w-48" />
+      </View>
+    </Skeleton>
   );
 }
 

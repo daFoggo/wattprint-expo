@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DetailHeader } from '@/components/detail-header';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { homeQuery } from '@/features/household/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
@@ -19,9 +18,7 @@ export function usePlanHome() {
       <ErrorState error={home.error} onRetry={() => void home.refetch()} />
     ) : home.fetchStatus === 'paused' && !home.data ? (
       <OfflineState />
-    ) : (
-      <LoadingState />
-    );
+    ) : null;
   return { homeId: home.data?.id ?? '', home: home.data, problem };
 }
 

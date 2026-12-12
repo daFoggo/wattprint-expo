@@ -9,7 +9,6 @@ import { SectionLabel } from '@/components/section-label';
 import { Banner } from '@/components/banner';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import { Input, InputField } from '@/components/ui/input';
@@ -25,7 +24,7 @@ import { pricePerKwh } from '@/lib/pricing';
 import { AppHeader } from '@/screens/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
 
-import { DeviceList } from './device-list';
+import { DeviceList, DeviceListSkeleton } from './device-list';
 import { SAMPLE_DEVICE_RATE, SAMPLE_DEVICES_TOTAL_KWH, sampleDevices } from './sample';
 
 export function DevicesScreen() {
@@ -49,6 +48,19 @@ export function DevicesScreen() {
     onError: () => showSnackbar(t('devices.refreshFailed')),
   });
 
+  const searchField = (
+    <Input>
+      <InputField
+        value={search}
+        onChangeText={setSearch}
+        placeholder={t('devices.searchPlaceholder')}
+        aria-label={t('devices.searchPlaceholder')}
+        accessibilityLabel={t('devices.searchPlaceholder')}
+        returnKeyType="search"
+      />
+    </Input>
+  );
+
   const renderBody = () => {
     if (!home.data || !devices.data) {
       const failure = failed.find((query) => query.data === undefined);
@@ -56,7 +68,15 @@ export function DevicesScreen() {
       if (queries.some((query) => query.data === undefined && query.fetchStatus === 'paused')) {
         return <OfflineState />;
       }
-      return <LoadingState />;
+      return (
+        <View className={TAB_SCREEN}>
+          {searchField}
+          <View className="gap-2">
+            <SectionLabel>{t('devices.groupLabel')}</SectionLabel>
+            <DeviceListSkeleton />
+          </View>
+        </View>
+      );
     }
 
     const daily =
@@ -105,16 +125,7 @@ export function DevicesScreen() {
           </PreviewState>
         ) : (
           <>
-            <Input>
-              <InputField
-                value={search}
-                onChangeText={setSearch}
-                placeholder={t('devices.searchPlaceholder')}
-                aria-label={t('devices.searchPlaceholder')}
-                accessibilityLabel={t('devices.searchPlaceholder')}
-                returnKeyType="search"
-              />
-            </Input>
+            {searchField}
 
             <View className="gap-2">
               <SectionLabel>

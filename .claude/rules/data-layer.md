@@ -15,5 +15,5 @@ Source of truth: docs/data-fetching.md. Unknown endpoint: read the backend `/ope
 - Retry only `isRetryable` errors (network, 5xx). Default `staleTime` is 30 s, never 0.
 - Per feature: `api.ts`, `schemas.ts`, `queries.ts` (key factory + `queryOptions`); no barrel files; share code only when a second feature needs it.
 - Query data is never copied into a Zustand store.
-- Data screens render `components/states/{loading,empty,error}-state` (paused: `OfflineState`); keep cached data when a refresh fails.
+- Data screens render a skeleton per section (`components/states/skeleton`) and `components/states/{empty,error}-state` (paused: `OfflineState`); keep cached data when a refresh fails.
 - New logic gets a colocated jest test.

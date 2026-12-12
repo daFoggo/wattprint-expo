@@ -18,4 +18,4 @@ Source of truth: docs/components.md and docs/design-system.md. Guard tests alrea
 - Green text and Button fills use `primary-strong`; custom bordered controls use `border-input`.
 - Third-party component needing `className`: wrap once with `withUniwind`; non-style colour props use `*ClassName="accent-..."`.
 - User-visible strings are i18n keys, same keys in en and vi. `src/app` is routes only; file names are kebab-case.
-- Screens with data render the shared loading, empty and error states. UI changes are checked on the device (AGENTS.md Device verification).
+- Screens with data render the shared empty and error states. Loading is a skeleton per section: the static shell (titles, card frames, rows that need no data) shows at once, each section waits only for its own queries, and its skeleton (`Skeleton` + `Bone`) copies that section's containers and heights. Only what an API call delivers becomes a `Bone`: fixed icons, chevrons, labels, buttons and artwork render for real, outside the pulsing wrapper. No shared preset shapes; a spinner only inside a pressed button. UI changes are checked on the device (AGENTS.md Device verification).

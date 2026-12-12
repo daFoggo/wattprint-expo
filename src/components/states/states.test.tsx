@@ -8,19 +8,21 @@ import { Button, ButtonText } from '@/components/ui/button';
 
 import { EmptyState } from './empty-state';
 import { ErrorState } from './error-state';
-import { LoadingState } from './loading-state';
+import { Bone, Skeleton } from './skeleton';
 import { OfflineState } from './offline-state';
 import { PreviewState } from './preview-state';
 
-describe('LoadingState', () => {
-  it('is an accessible progress indicator with a label', async () => {
-    await render(<LoadingState />);
-    const indicator = screen.getByRole('progressbar');
-    expect(indicator.props.accessibilityLabel).toBe(en.states.loading);
-  });
-
-  it('accepts a custom label', async () => {
-    await render(<LoadingState label="Loading usage" />);
+describe('Skeleton', () => {
+  it('is announced as loading, with a custom label when given', async () => {
+    await render(
+      <>
+        <Skeleton>
+          <Bone />
+        </Skeleton>
+        <Skeleton label="Loading usage" />
+      </>,
+    );
+    expect(screen.getAllByRole('progressbar')[0].props.accessibilityLabel).toBe(en.states.loading);
     expect(screen.getByLabelText('Loading usage')).toBeTruthy();
   });
 });
@@ -70,12 +72,11 @@ describe('state layout className', () => {
   it('merges className over the full-screen base so states can be used inline', async () => {
     await render(
       <>
-        <LoadingState testID="l" className="flex-none p-2" />
         <EmptyState testID="e" className="flex-none p-2" />
         <ErrorState testID="r" error={new Error('x')} className="flex-none p-2" />
       </>,
     );
-    for (const id of ['l', 'e', 'r']) {
+    for (const id of ['e', 'r']) {
       const className = screen.getByTestId(id).props.className as string;
       expect(className).toContain('flex-none');
       expect(className).not.toContain('flex-1');
@@ -85,8 +86,8 @@ describe('state layout className', () => {
   });
 
   it('keeps the full-screen base by default', async () => {
-    await render(<LoadingState testID="l" />);
-    expect(screen.getByTestId('l').props.className).toContain('flex-1');
+    await render(<EmptyState testID="e" title="x" />);
+    expect(screen.getByTestId('e').props.className).toContain('flex-1');
   });
 });
 
@@ -136,4 +137,15 @@ describe('PreviewState', () => {
     expect(sample.props.pointerEvents).toBe('none');
     expect(screen.getByText(en.states.previewBadge)).toBeTruthy();
   });
+});
+
+it('gives a bone the default height only when the caller sets none', async () => {
+  const classOf = async (className?: string) =>
+    (await render(<Bone className={className} />)).toJSON() as unknown as {
+      props: { className: string };
+    };
+  expect((await classOf('w-10')).props.className).toContain('h-4');
+  for (const own of ['size-12', 'h-2', 'flex-1 h-10']) {
+    expect((await classOf(own)).props.className).not.toContain('h-4');
+  }
 });

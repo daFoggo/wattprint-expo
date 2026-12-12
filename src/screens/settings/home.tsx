@@ -15,7 +15,7 @@ import { RoundIconButton } from '@/components/round-icon-button';
 import { SheetHeader } from '@/components/sheet-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import {
   Actionsheet,
@@ -53,6 +53,51 @@ import { showSnackbar } from '@/stores/snackbar-store';
 import { InviteForm } from '@/screens/no-home/invite-form';
 
 import { HomeEditSheet } from './home-edit-sheet';
+
+function MembersSkeleton() {
+  return (
+    <Skeleton>
+      <ListGroup>
+        {[0, 1, 2].map((row) => (
+          <View key={row} className="min-h-14 flex-row items-center gap-3 px-4 py-2">
+            <Bone className="size-10" />
+            <View className="flex-1 gap-1">
+              <Bone className="h-6 w-32" />
+              <Bone className="h-5 w-44" />
+            </View>
+            <Bone className="h-6 w-16" />
+          </View>
+        ))}
+      </ListGroup>
+    </Skeleton>
+  );
+}
+
+/** The owner's page: the invite card, then the members. */
+function HomeSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <View className="gap-6 pt-2">
+      <View className="gap-2">
+        <Text size="sm" className="text-muted-foreground px-2 font-semibold">
+          {t('home.inviteSection')}
+        </Text>
+        <Skeleton>
+          <Card className="items-center gap-3">
+            <Bone className="h-5 w-56" />
+            <Bone className="h-10 w-full" />
+          </Card>
+        </Skeleton>
+      </View>
+      <View className="gap-2">
+        <Text size="sm" className="text-muted-foreground px-2 font-semibold">
+          {t('home.membersSection')}
+        </Text>
+        <MembersSkeleton />
+      </View>
+    </View>
+  );
+}
 
 export function HomeSettingsScreen() {
   const { t, i18n } = useTranslation();
@@ -101,7 +146,7 @@ export function HomeSettingsScreen() {
         ) : home.fetchStatus === 'paused' ? (
           <OfflineState />
         ) : (
-          <LoadingState />
+          <HomeSkeleton />
         )}
       </View>
     );
@@ -318,7 +363,7 @@ export function HomeSettingsScreen() {
             ) : members.data === undefined && members.fetchStatus === 'paused' ? (
               <OfflineState className="flex-none" />
             ) : members.data === undefined ? (
-              <LoadingState className="flex-none" />
+              <MembersSkeleton />
             ) : (
               <>
                 {members.isError ? (

@@ -168,7 +168,9 @@ describe('AccountScreen', () => {
 
     await renderAccount();
 
-    expect(screen.getByRole('progressbar')).toBeTruthy();
+    expect(screen.getAllByRole('progressbar').length).toBeGreaterThan(0);
+    // Rows that need no data do not wait.
+    expect(screen.getByRole('button', { name: /Ngôn ngữ/ })).toBeTruthy();
   });
 
   it('shows error state and retries when profile load fails', async () => {
@@ -481,7 +483,9 @@ describe('AccountScreen', () => {
   it('keeps a session warning with a route to Sessions after changing the password', async () => {
     jest.mocked(changePassword).mockResolvedValueOnce({ sessions_revoked: false });
     await renderAccount();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Mật khẩu' }));
+    const row = await screen.findByRole('button', { name: 'Mật khẩu' });
+    await waitFor(() => expect(row.props.accessibilityState?.disabled).not.toBe(true));
+    await fireEvent.press(row);
     await fireEvent.changeText(screen.getByLabelText('Mật khẩu mới'), 'StrongPass!1234');
     await fireEvent.press(screen.getByRole('button', { name: 'Cập nhật mật khẩu' }));
     const sessionsLink = await screen.findByRole('button', { name: 'Xem phiên đăng nhập' });

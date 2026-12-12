@@ -4,11 +4,11 @@ import { View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { Banner } from '@/components/banner';
-import { ListGroup, ListRow } from '@/components/list-group';
+import { ListGroup, ListRow, RowChevron } from '@/components/list-group';
 import { SheetHeader } from '@/components/sheet-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import {
   Actionsheet,
@@ -39,6 +39,28 @@ function initialsOf(name: string): string {
   return name.trim().slice(0, 2).toUpperCase();
 }
 
+function DemoHomesSkeleton() {
+  return (
+    <View className="w-full px-4 pb-6">
+      <ListGroup>
+        {[0, 1, 2].map((row) => (
+          <View key={row} className="min-h-16 flex-row items-center gap-3 px-4 py-2">
+            <Skeleton className="flex-1 flex-row items-center gap-3">
+              <Bone className="size-10" />
+              <View className="flex-1 gap-1">
+                <Bone className="h-6 w-36" />
+                <Bone className="h-5 w-20" />
+              </View>
+              <Bone className="h-6 w-20" />
+            </Skeleton>
+            <RowChevron />
+          </View>
+        ))}
+      </ListGroup>
+    </View>
+  );
+}
+
 export function DemoHomesSheet({
   isOpen,
   onClose,
@@ -62,7 +84,7 @@ export function DemoHomesSheet({
     } else if (query.fetchStatus === 'paused') {
       body = <OfflineState className="flex-none py-8" />;
     } else {
-      body = <LoadingState className="flex-none py-8" />;
+      body = <DemoHomesSkeleton />;
     }
   } else if (homes.length === 0) {
     body = <EmptyState className="flex-none py-8" title={t('auth.demo.empty')} />;

@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Banner } from '@/components/banner';
-import { ListGroup, ListRow } from '@/components/list-group';
+import { ListGroup, ListRow, RowChevron } from '@/components/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
@@ -22,7 +22,44 @@ import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
 import { planTariff } from '@/lib/pricing';
 
 import { PlanPage, usePlanHome } from './plan-page';
-import { PlanProgress, PlanVerdict } from './plan-progress';
+import { PlanProgress, PlanProgressSkeleton, PlanVerdict } from './plan-progress';
+
+/** The total card, then one year of past plans. */
+function HistorySkeleton() {
+  return (
+    <View className="gap-3">
+      <Skeleton>
+        <Card>
+          <Bone className="h-[42px] w-32" />
+          <Bone className="h-5 w-28" />
+          <Bone className="h-5 w-40" />
+        </Card>
+      </Skeleton>
+      <View className="gap-2">
+        <Skeleton>
+          <Bone className="h-6 w-12" />
+        </Skeleton>
+        <ListGroup>
+          {[0, 1, 2].map((row) => (
+            <View key={row} className="min-h-14 flex-row items-center gap-3 px-4 py-2">
+              <Skeleton className="flex-1 flex-row items-center gap-3">
+                <View className="flex-1 gap-1">
+                  <Bone className="h-6 w-32" />
+                  <Bone className="h-5 w-20" />
+                </View>
+                <View className="items-end gap-1">
+                  <Bone className="h-6 w-16" />
+                  <Bone className="h-6 w-20" />
+                </View>
+              </Skeleton>
+              <RowChevron />
+            </View>
+          ))}
+        </ListGroup>
+      </View>
+    </View>
+  );
+}
 
 export function PlanHistory() {
   const { t, i18n } = useTranslation();
@@ -66,14 +103,14 @@ export function PlanHistory() {
       tasks={homeId ? [history.refetch, ...(plans.length ? [bill.refetch] : [])] : []}
     >
       {!homeId ? (
-        problem
+        (problem ?? <HistorySkeleton />)
       ) : !history.data ? (
         history.isError ? (
           <ErrorState error={history.error} onRetry={() => void history.refetch()} />
         ) : history.fetchStatus === 'paused' ? (
           <OfflineState />
         ) : (
-          <LoadingState />
+          <HistorySkeleton />
         )
       ) : !plans.length ? (
         <EmptyState title={t('plan.noHistory')} />
@@ -149,14 +186,14 @@ export function PlanDetail({ id }: { id: string }) {
       tasks={homeId ? [record.refetch, ...(record.data ? [bill.refetch] : [])] : []}
     >
       {!homeId ? (
-        problem
+        (problem ?? <PlanProgressSkeleton />)
       ) : record.data === undefined ? (
         record.isError ? (
           <ErrorState error={record.error} onRetry={() => void record.refetch()} />
         ) : record.fetchStatus === 'paused' ? (
           <OfflineState />
         ) : (
-          <LoadingState />
+          <PlanProgressSkeleton />
         )
       ) : record.data ? (
         <>

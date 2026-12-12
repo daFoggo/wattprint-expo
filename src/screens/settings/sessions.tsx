@@ -6,10 +6,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DetailHeader } from '@/components/detail-header';
-import { ListGroup, ListRow } from '@/components/list-group';
+import { ListGroup, ListRow, RowChevron } from '@/components/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
@@ -20,6 +20,7 @@ import { formatAccountError } from '@/features/profile/step-up-error';
 import { formatVnDayLabel } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
 
+import { Icon } from '@/components/ui/icon';
 import { DevicesIcon } from './settings-icons';
 
 function formatRelativeTime(iso: string, locale: string, now = Date.now()): string {
@@ -52,6 +53,31 @@ function formatRelativeTime(iso: string, locale: string, now = Date.now()): stri
   if (abs < 3600) return rtf.format(Math.round(diffSec / 60), 'minute');
   if (abs < 86_400) return rtf.format(Math.round(diffSec / 3600), 'hour');
   return rtf.format(Math.ceil(diffSec / 86_400), 'day');
+}
+
+/** The session rows and the "sign out others" button. */
+function SessionsSkeleton() {
+  return (
+    <View className="gap-6 px-4 pt-2">
+      <ListGroup>
+        {[0, 1, 2].map((row) => (
+          <View key={row} className="min-h-16 flex-row items-center gap-3 px-4 py-2">
+            <Icon as={DevicesIcon} size="xl" className="text-primary-strong" />
+            <Skeleton className="flex-1 flex-row items-center gap-3">
+              <View className="flex-1 gap-1">
+                <Bone className="h-6 w-32" />
+                <Bone className="h-5 w-44" />
+              </View>
+            </Skeleton>
+            <RowChevron />
+          </View>
+        ))}
+      </ListGroup>
+      <Skeleton>
+        <Bone className="h-12 w-full" />
+      </Skeleton>
+    </View>
+  );
 }
 
 export default function SessionsScreen() {
@@ -105,7 +131,7 @@ export default function SessionsScreen() {
         return <ErrorState error={sessions.error} onRetry={() => void sessions.refetch()} />;
       }
       if (sessions.fetchStatus === 'paused') return <OfflineState />;
-      return <LoadingState />;
+      return <SessionsSkeleton />;
     }
 
     if (sessions.data.length === 0) {

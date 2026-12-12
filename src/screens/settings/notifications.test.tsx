@@ -83,7 +83,7 @@ beforeEach(() => {
 test('shows loading state while preferences are pending', async () => {
   fetchPrefsMock.mockImplementation(() => new Promise(() => {}));
   await renderScreen();
-  expect(await screen.findByLabelText(/Loading|Đang tải/i)).toBeOnTheScreen();
+  expect((await screen.findAllByLabelText(/Loading|Đang tải/i)).length).toBeGreaterThan(0);
 });
 
 test('shows error state when preferences fail to load', async () => {

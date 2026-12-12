@@ -11,7 +11,7 @@ import { Headline, HeadlineEm } from '@/components/headline';
 import { ListGroup, ListRow } from '@/components/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import { Button, ButtonText } from '@/components/ui/button';
@@ -41,12 +41,97 @@ import { planTariff } from '@/lib/pricing';
 import { AppHeader } from '@/screens/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
 
-import { ForecastOverview } from './forecast-summary';
+import { ForecastOverview, ForecastOverviewSkeleton } from './forecast-summary';
 import { formatCycleMonth, formatSignedPercent, formatVnTime } from './format-helpers';
 import { SAMPLE_FORECAST, SAMPLE_FORECAST_VS_LAST } from './sample';
 
 // Same order as the colours in TierLadder, so a tier keeps its colour in the chart and in the bill.
 const TIER_DOTS = ['bg-primary', 'bg-grid', 'bg-warning', 'bg-neutral', 'bg-destructive'];
+
+/** The sections that wait for the running bill: this cycle, the tiers and the VAT list. */
+function BillSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <EyebrowCard eyebrow={t('money.thisCycleEyebrow')}>
+        <Skeleton className="gap-3">
+          <Bone className="h-5 w-3/4" />
+          <Bone className="h-[42px] w-44" />
+          <Bone className="h-2" />
+          <Bone className="h-5 w-2/3" />
+        </Skeleton>
+        <Divider />
+        <ForecastOverviewSkeleton />
+      </EyebrowCard>
+
+      <EyebrowCard eyebrow={t('money.tiersEyebrow')}>
+        <Skeleton className="gap-3">
+          <Bone className="h-[34px] w-2/3" />
+          <View className="gap-2">
+            <Bone className="h-[198px] rounded-2xl" />
+            <Bone className="h-4" />
+          </View>
+          <Bone className="h-5 w-3/4" />
+        </Skeleton>
+      </EyebrowCard>
+
+      <View className="gap-2">
+        <SectionLabel>{t('money.how.vatTitle')}</SectionLabel>
+        <ListGroup>
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="min-h-14 flex-row items-center gap-3 px-4 py-2">
+              <Bone className="size-3" />
+              <View className="flex-1 gap-1">
+                <Bone className="h-6 w-40" />
+                <Bone className="h-5 w-32" />
+              </View>
+              <Bone className="h-6 w-20" />
+            </Skeleton>
+          ))}
+          <ListRow
+            title={t('money.how.subtotal')}
+            value={
+              <Skeleton>
+                <Bone className="h-6 w-20" />
+              </Skeleton>
+            }
+          />
+          <Skeleton className="min-h-14 flex-row items-center justify-between gap-3 px-4 py-2">
+            <Bone className="h-6 w-20" />
+            <Bone className="h-6 w-20" />
+          </Skeleton>
+          <ListRow
+            title={t('money.how.total')}
+            value={
+              <Skeleton>
+                <Bone className="h-6 w-20" />
+              </Skeleton>
+            }
+          />
+        </ListGroup>
+      </View>
+    </>
+  );
+}
+
+/** The past-bills row on its way. */
+function PastRowSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <ListGroup>
+      <ListRow
+        icon={CalendarDaysIcon}
+        title={t('money.pastBillsTitle')}
+        trailing="chevron"
+        value={
+          <Skeleton>
+            <Bone className="h-6 w-16" />
+          </Skeleton>
+        }
+      />
+    </ListGroup>
+  );
+}
 
 function MoneyContent() {
   const { t, i18n } = useTranslation();
@@ -88,16 +173,86 @@ function MoneyContent() {
     if (past.isError) void past.refetch();
   };
 
+  const pastList = past.data ?? [];
+  const latestPast = pastList[pastList.length - 1];
+  const previousPast = pastList[pastList.length - 2];
+  const latestPastChange =
+    latestPast && previousPast ? percentChange(latestPast.cost, previousPast.cost) : null;
+  // The past bills wait only for their own query.
+  const pastSection =
+    past.data === undefined && past.isError ? (
+      <Card>
+        <ErrorState
+          className="flex-none p-2"
+          title={t('money.pastBillsTitle')}
+          error={past.error}
+          onRetry={() => void past.refetch()}
+        />
+      </Card>
+    ) : past.data !== undefined ? (
+      <ListGroup>
+        {latestPast ? (
+          <ListRow
+            testID="money-past-bills-row"
+            icon={CalendarDaysIcon}
+            title={t('money.billMonth', { month: formatCycleMonth(latestPast.periodStart) })}
+            subtitle={t('money.kwhValue', {
+              kwh: formatNumber(Math.round(latestPast.kwh), locale),
+            })}
+            value={
+              <View className="items-end">
+                <Text size="md" className="text-foreground font-semibold tabular-nums">
+                  {formatMoneyShort(latestPast.cost, locale)}
+                </Text>
+                {latestPastChange !== null ? (
+                  <Text
+                    size="xs"
+                    className={`font-semibold tabular-nums ${
+                      latestPastChange > 0 ? 'text-warning-strong' : 'text-primary-strong'
+                    }`}
+                  >
+                    {formatSignedPercent(latestPastChange, locale)}
+                  </Text>
+                ) : null}
+              </View>
+            }
+            onPress={() => router.push('/money/bills')}
+          />
+        ) : (
+          <ListRow
+            testID="money-past-bills-row"
+            icon={CalendarDaysIcon}
+            title={t('money.pastBillsTitle')}
+            subtitle={t('money.noPastBills')}
+            onPress={() => router.push('/money/bills')}
+          />
+        )}
+      </ListGroup>
+    ) : past.fetchStatus !== 'paused' ? (
+      <PastRowSkeleton />
+    ) : null;
+
   if (!home.data) {
     if (home.isError) return <ErrorState error={home.error} onRetry={retry} />;
     if (home.fetchStatus === 'paused') return <OfflineState />;
-    return <LoadingState />;
   }
 
   if (bill.data === undefined) {
     if (bill.isError) return <ErrorState error={bill.error} onRetry={retry} />;
     if (bill.fetchStatus === 'paused') return <OfflineState />;
-    return <LoadingState />;
+  }
+
+  if (bill.data === undefined) {
+    return (
+      <ScrollView
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        contentContainerClassName={TAB_SCREEN}
+      >
+        <BillSkeleton />
+        {pastSection}
+        <View style={{ height: tabBarInset }} />
+      </ScrollView>
+    );
   }
 
   if (bill.data === null) {
@@ -135,11 +290,6 @@ function MoneyContent() {
   const forecastData =
     today <= running.periodEnd ? cycleForecast(running, forecast.data) : undefined;
 
-  const pastList = past.data ?? [];
-  const latestPast = pastList[pastList.length - 1];
-  const previousPast = pastList[pastList.length - 2];
-  const latestPastChange =
-    latestPast && previousPast ? percentChange(latestPast.cost, previousPast.cost) : null;
   const forecastVsLast =
     forecastData && latestPast ? percentChange(forecastData.amount, latestPast.cost) : null;
 
@@ -208,13 +358,16 @@ function MoneyContent() {
           <ErrorState
             className="flex-none p-2"
             error={forecast.error}
-            onRetry={() => void forecast.refetch()}
+            onRetry={() => {
+              void forecast.refetch();
+              if (plan.isError) void plan.refetch();
+            }}
           />
         ) : forecastData === undefined ? (
           forecast.fetchStatus === 'paused' ? (
             <OfflineState className="flex-none p-2" />
           ) : forecast.isFetching || forecast.isPending ? (
-            <LoadingState className="flex-none p-2" />
+            <ForecastOverviewSkeleton />
           ) : (
             <EmptyState className="flex-none p-2" title={t('money.forecastCycleMismatch')} />
           )
@@ -234,7 +387,7 @@ function MoneyContent() {
                   : t('plan.createSavings')}
               </ButtonText>
             </Button>
-          ) : plan.isError ? (
+          ) : plan.isError && !(forecastData === undefined && forecast.isError) ? (
             <ErrorState
               className="flex-none p-2"
               error={plan.error}
@@ -327,55 +480,7 @@ function MoneyContent() {
         </ListGroup>
       </View>
 
-      {past.data === undefined && past.isError ? (
-        <Card>
-          <ErrorState
-            className="flex-none p-2"
-            title={t('money.pastBillsTitle')}
-            error={past.error}
-            onRetry={() => void past.refetch()}
-          />
-        </Card>
-      ) : past.data !== undefined ? (
-        <ListGroup>
-          {latestPast ? (
-            <ListRow
-              testID="money-past-bills-row"
-              icon={CalendarDaysIcon}
-              title={t('money.billMonth', { month: formatCycleMonth(latestPast.periodStart) })}
-              subtitle={t('money.kwhValue', {
-                kwh: formatNumber(Math.round(latestPast.kwh), locale),
-              })}
-              value={
-                <View className="items-end">
-                  <Text size="md" className="text-foreground font-semibold tabular-nums">
-                    {formatMoneyShort(latestPast.cost, locale)}
-                  </Text>
-                  {latestPastChange !== null ? (
-                    <Text
-                      size="xs"
-                      className={`font-semibold tabular-nums ${
-                        latestPastChange > 0 ? 'text-warning-strong' : 'text-primary-strong'
-                      }`}
-                    >
-                      {formatSignedPercent(latestPastChange, locale)}
-                    </Text>
-                  ) : null}
-                </View>
-              }
-              onPress={() => router.push('/money/bills')}
-            />
-          ) : (
-            <ListRow
-              testID="money-past-bills-row"
-              icon={CalendarDaysIcon}
-              title={t('money.pastBillsTitle')}
-              subtitle={t('money.noPastBills')}
-              onPress={() => router.push('/money/bills')}
-            />
-          )}
-        </ListGroup>
-      ) : null}
+      {pastSection}
 
       <View style={{ height: tabBarInset }} />
     </ScrollView>

@@ -31,7 +31,7 @@ Backend: external FastAPI (no Expo `+api` routes). Every feature calls it throug
 - Detail screens use the cached list row as `placeholderData` (opinion: first content shows at once while the real request runs; an earlier emulator measurement was removed and not repeated).
 - Search inputs: debounce 300 ms with a small in-repo hook (no Pacer; none is needed yet) plus `keepPreviousData`.
 - Connectivity: `initOnlineManager` (expo-network); focus: `useAppStateFocus`; gate screen polling with `subscribed: useIsFocused()` when needed.
-- Use the shared loading, empty, error and offline states in `src/components/states`. A failed refresh keeps cached data visible
+- Loading is a skeleton per section (`src/components/states/skeleton.tsx`, `.claude/rules/ui.md`): each section waits for its own `useQuery`. Not `useSuspenseQuery`: queries in one component then run in serial, and `enabled` and `placeholderData` do not exist there (verified: <https://tanstack.com/query/latest/docs/framework/react/guides/suspense>). Use the shared empty, error and offline states in `src/components/states`. A failed refresh keeps cached data visible
   with a banner. When a successful response has too little data to draw the screen, use `PreviewState` for labeled samples.
   Keep the sample out of the query cache (verified: `src/screens/stats/index.tsx`).
 - Long lists (a few hundred rows or more): FlashList v2. FlatList is acceptable around ~100 rows. (opinion: an earlier text-only emulator comparison favoured FlashList at 500 and 1000 rows; that data was removed and not repeated. Measure with image rows on a device.)

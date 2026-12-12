@@ -1,6 +1,6 @@
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useMemo, useState, useSyncExternalStore, type ElementType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +14,7 @@ import { RadioRow } from '@/components/radio-row';
 import { SegmentedControl } from '@/components/segmented-control';
 import { SheetHeader } from '@/components/sheet-header';
 import { ErrorState } from '@/components/states/error-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { SwitchRow } from '@/components/switch-row';
 import {
   Actionsheet,
@@ -59,6 +60,65 @@ function isValidCutoffDate(value: string): boolean {
   if (Number.isNaN(parsed.getTime())) return false;
   if (parsed.toISOString().slice(0, 10) !== value) return false;
   return value <= vnDayKey(Date.now());
+}
+
+/** The Wappi permission switch. */
+function PermissionSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <ListGroup>
+      <View className="min-h-16 flex-row items-center gap-3 px-4 py-2">
+        <Text size="md" className="text-foreground flex-1 font-semibold">
+          {t('privacy.wappi.permission')}
+        </Text>
+        <Skeleton>
+          <Bone className="h-7 w-12" />
+        </Skeleton>
+      </View>
+    </ListGroup>
+  );
+}
+
+/** The detail level radios. */
+function DetailLevelsSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <Skeleton>
+      <ListGroup>
+        {wappiDetails.map((level) => (
+          <View key={level} className="min-h-16 flex-row items-center gap-3 px-4 py-2">
+            <View className="min-w-0 flex-1 gap-1">
+              <Text size="md" className="text-foreground font-semibold">
+                {t(`privacy.wappi.${level}.title`)}
+              </Text>
+              <Text size="sm" className="text-muted-foreground">
+                {t(`privacy.wappi.${level}.subtitle`)}
+              </Text>
+            </View>
+            <Bone className="size-6" />
+          </View>
+        ))}
+      </ListGroup>
+    </Skeleton>
+  );
+}
+
+/** An icon row whose value is still to come. */
+function SummaryRowSkeleton({ icon, title }: { icon: ElementType; title: string }) {
+  return (
+    <ListGroup>
+      <ListRow
+        icon={icon}
+        title={title}
+        trailing="chevron"
+        value={
+          <Skeleton>
+            <Bone className="h-6 w-16" />
+          </Skeleton>
+        }
+      />
+    </ListGroup>
+  );
 }
 
 export function PrivacySettingsScreen() {
@@ -208,7 +268,7 @@ export function PrivacySettingsScreen() {
             {t('privacy.wappiSection')}
           </Text>
           {consents.data === undefined ? (
-            <SettingsQueryState query={consents} />
+            <SettingsQueryState query={consents} skeleton={<PermissionSkeleton />} />
           ) : (
             <ListGroup>
               <SwitchRow
@@ -220,10 +280,10 @@ export function PrivacySettingsScreen() {
             </ListGroup>
           )}
           {aiHome.data === undefined ? (
-            <SettingsQueryState query={aiHome} />
+            <SettingsQueryState query={aiHome} skeleton={<DetailLevelsSkeleton />} />
           ) : aiDetail ? (
             <>
-              {home.data === undefined ? <SettingsQueryState query={home} /> : null}
+              {home.data === undefined ? <SettingsQueryState query={home} skeleton={null} /> : null}
               <ListGroup>
                 {wappiDetails.map((level) => (
                   <RadioRow
@@ -246,7 +306,10 @@ export function PrivacySettingsScreen() {
         </View>
 
         {outbound.data === undefined ? (
-          <SettingsQueryState query={outbound} />
+          <SettingsQueryState
+            query={outbound}
+            skeleton={<SummaryRowSkeleton icon={GlobeIcon} title={t('privacy.outbound.title')} />}
+          />
         ) : (
           <ListGroup>
             <ListRow
@@ -259,7 +322,10 @@ export function PrivacySettingsScreen() {
         )}
 
         {kept.data === undefined ? (
-          <SettingsQueryState query={kept} />
+          <SettingsQueryState
+            query={kept}
+            skeleton={<SummaryRowSkeleton icon={ClockIcon} title={t('privacy.kept.title')} />}
+          />
         ) : kept.data ? (
           <ListGroup>
             <ListRow

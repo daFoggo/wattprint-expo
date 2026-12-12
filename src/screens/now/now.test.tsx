@@ -303,6 +303,20 @@ test('a device row opens the device', async () => {
   });
 });
 
+test('renders the devices while the overview is still pending', async () => {
+  const request = jest.mocked(apiClient.request).mockReturnValue(new Promise(() => {}));
+  try {
+    await mount({ live: true, currentBill: null });
+    expect(
+      screen.getByRole('button', { name: new RegExp(`${devices[0].name}, `) }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole('header', { name: 'No readings today' })).toBeNull();
+    expect(screen.getAllByRole('progressbar', { name: 'Loading' }).length).toBeGreaterThan(0);
+  } finally {
+    request.mockReset();
+  }
+});
+
 test('keeps alerts accessible when there are no readings', async () => {
   await mount({ empty: true });
   expect(screen.getByRole('header', { name: 'No readings today' })).toBeTruthy();

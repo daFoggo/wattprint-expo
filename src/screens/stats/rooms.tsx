@@ -13,7 +13,7 @@ import { SheetHeader } from '@/components/sheet-header';
 import { Legend, StackBar, type Tone } from '@/components/stack-bar';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { LoadingState } from '@/components/states/loading-state';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import {
@@ -67,6 +67,7 @@ function buildBarBreakdown(
 }
 
 type RoomsBreakdownProps = {
+  forecastPending?: boolean;
   byRoom: boolean;
   categories: readonly RoomCategory[];
   totalAmount: number;
@@ -80,6 +81,7 @@ function RoomsBreakdown({
   totalAmount,
   locale,
   onSelectCategory,
+  forecastPending = false,
 }: RoomsBreakdownProps) {
   const { t } = useTranslation();
   const breakdown = buildBarBreakdown(categories, (count) =>
@@ -145,7 +147,13 @@ function RoomsBreakdown({
                 ) : undefined
               }
               title={category.label}
-              subtitle={subtitleParts.length > 0 ? subtitleParts.join(' · ') : undefined}
+              subtitle={
+                forecastPending ? (
+                  <ForecastPending lead={subtitleParts.join(' · ')} />
+                ) : (
+                  subtitleParts.join(' · ')
+                )
+              }
               value={
                 <View className="items-end">
                   <Text size="md" bold className="text-foreground tabular-nums">
@@ -163,6 +171,58 @@ function RoomsBreakdown({
         })}
       </ListGroup>
     </View>
+  );
+}
+
+/** A row's second line while the forecast is on its way: what is already known, then the bone. */
+function ForecastPending({ lead }: { lead?: string }) {
+  return (
+    <View className="flex-row items-center gap-2">
+      {lead ? (
+        <Text size="sm" className="text-muted-foreground">
+          {lead}
+        </Text>
+      ) : null}
+      <Skeleton>
+        <Bone className="h-5 w-24" />
+      </Skeleton>
+    </View>
+  );
+}
+
+function RoomsSkeleton() {
+  return (
+    <Skeleton className="gap-4">
+      <Card>
+        <Bone className="h-5 w-40" />
+        <Bone className="h-[42px] w-32" />
+        <Bone className="h-2.5" />
+        <View className="gap-2">
+          {[0, 1, 2, 3].map((i) => (
+            <View key={i} className="flex-row items-center justify-between gap-2">
+              <Bone className="h-5 w-28" />
+              <Bone className="h-5 w-20" />
+            </View>
+          ))}
+        </View>
+        <Bone className="h-4 w-3/4" />
+      </Card>
+      <ListGroup>
+        {[0, 1, 2, 3].map((i) => (
+          <View key={i} className="min-h-16 flex-row items-center gap-3 px-4 py-2">
+            <Bone className="size-12 rounded-2xl" />
+            <View className="flex-1 gap-1">
+              <Bone className="h-6 w-28" />
+              <Bone className="h-5 w-40" />
+            </View>
+            <View className="items-end">
+              <Bone className="h-6 w-16" />
+              <Bone className="h-4 w-8" />
+            </View>
+          </View>
+        ))}
+      </ListGroup>
+    </Skeleton>
   );
 }
 
@@ -208,7 +268,6 @@ export function StatsRoomsScreen() {
         return <ErrorState error={home.error} onRetry={() => void home.refetch()} />;
       }
       if (home.fetchStatus === 'paused') return <OfflineState />;
-      return <LoadingState />;
     }
 
     if (devices.data === undefined || bill.data === undefined) {
@@ -218,7 +277,11 @@ export function StatsRoomsScreen() {
         return <ErrorState error={failure.error} onRetry={() => void failure.refetch()} />;
       }
       if (missing.some((query) => query.fetchStatus === 'paused')) return <OfflineState />;
-      return <LoadingState />;
+      return (
+        <View className="px-4 pt-2">
+          <RoomsSkeleton />
+        </View>
+      );
     }
 
     const { byRoom, categories, totalAmount } = spending;
@@ -248,8 +311,6 @@ export function StatsRoomsScreen() {
           />
         ) : forecasts.data === undefined && forecasts.fetchStatus === 'paused' ? (
           <OfflineState className="flex-none p-2" />
-        ) : forecasts.data === undefined && forecasts.isFetching ? (
-          <LoadingState className="flex-none p-2" />
         ) : null}
 
         {sample ? (
@@ -270,6 +331,7 @@ export function StatsRoomsScreen() {
             categories={categories}
             totalAmount={totalAmount}
             locale={locale}
+            forecastPending={forecasts.isLoading}
             onSelectCategory={(category) => {
               if (category.children && category.children.length > 0) setSelectedRoomId(category.id);
               else openDevice(category.id);
@@ -317,11 +379,13 @@ export function StatsRoomsScreen() {
                         leading={<DeviceIcon type={device.deviceType ?? 'unknown'} />}
                         title={device.label}
                         subtitle={
-                          device.forecastRemaining !== null
-                            ? t('money.roomForecastRemaining', {
-                                money: formatMoneyShort(device.forecastRemaining, locale),
-                              })
-                            : undefined
+                          forecasts.isLoading ? (
+                            <ForecastPending />
+                          ) : device.forecastRemaining !== null ? (
+                            t('money.roomForecastRemaining', {
+                              money: formatMoneyShort(device.forecastRemaining, locale),
+                            })
+                          ) : undefined
                         }
                         value={
                           <View className="items-end">
