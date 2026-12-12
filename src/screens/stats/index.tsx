@@ -263,7 +263,8 @@ function StatsContent() {
       );
     }
     if (primary.fetchStatus === 'paused') return <OfflineState className="flex-none p-2" />;
-    return <LoadingState className="flex-none p-2" />;
+    // As tall as the chart it stands in for, so the rows below do not jump.
+    return <LoadingState className="h-48 flex-none p-2" />;
   };
   const powerRange =
     selectedRange ??

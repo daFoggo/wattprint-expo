@@ -175,10 +175,7 @@ export function ConversationSheet({
               getItemType={rowType}
               keyboardShouldPersistTaps="handled"
               ListEmptyComponent={
-                <EmptyState
-                  className="bg-transparent"
-                  title={t(query ? 'wappi.history.empty' : 'wappi.history.none')}
-                />
+                <EmptyState title={t(query ? 'wappi.history.empty' : 'wappi.history.none')} />
               }
               renderItem={({ item }) =>
                 'header' in item ? (

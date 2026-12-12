@@ -2,6 +2,7 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Image } from 'expo-image';
 import { SymbolView, type AndroidSymbol } from 'expo-symbols';
 import { useWindowDimensions, View } from 'react-native';
+import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { withUniwind } from 'uniwind';
 
 import { Pressable } from '@/components/ui/pressable';
@@ -55,6 +56,13 @@ export function FloatingTabBar({
 }: BottomTabBarProps) {
   const keyboard = useKeyboardVisible();
   const { width } = useWindowDimensions();
+  const barWidth = Math.min(BAR_WIDTH, width - 2 * SIDE);
+  // Equal tabs inside the px-1 padding; the pill slides to the selected one (still under reduced motion).
+  const tabWidth = (barWidth - 8) / state.routes.length;
+  const offset = state.index * tabWidth;
+  const slide = useAnimatedStyle(() => ({
+    transform: [{ translateX: withTiming(offset, { duration: 150 }) }],
+  }));
 
   if (keyboard) return null;
 
@@ -70,6 +78,13 @@ export function FloatingTabBar({
         className="bg-card flex-row rounded-full px-1 shadow-lg"
         style={{ height: TAB_BAR_HEIGHT, width: BAR_WIDTH, maxWidth: width - 2 * SIDE }}
       >
+        <Animated.View
+          pointerEvents="none"
+          className="absolute inset-y-0 left-1 justify-center"
+          style={[{ width: tabWidth }, slide]}
+        >
+          <View className="h-10 rounded-full bg-muted" />
+        </Animated.View>
         {state.routes.map((route) => {
           const focused = route.key === state.routes[state.index].key;
           const label = descriptors[route.key].options.title ?? route.name;
@@ -91,11 +106,7 @@ export function FloatingTabBar({
               onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
               className="flex-1 justify-center"
             >
-              {/* Never flattened: on Android a flattened view that gains `bg-muted` (Back to a tab) lost its radius. */}
-              <View
-                collapsable={false}
-                className={`h-10 items-center justify-center rounded-full ${focused ? 'bg-muted' : ''}`}
-              >
+              <View className="h-10 items-center justify-center">
                 <TabIcon name={route.name} />
               </View>
             </Pressable>
