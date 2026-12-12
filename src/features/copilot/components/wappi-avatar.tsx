@@ -48,6 +48,8 @@ export function WappiAvatar({
   const [engine] = useState(() => {
     const created = createAvatarEngine({ seed: seedOfName('Wappi'), compact: size < 48 });
     setEngineState(created, state);
+    // Some states open with the head turned away ("playful"), so the still face is taken a second in.
+    for (let i = 0; i < 10; i += 1) advanceEngine(created, 0.1);
     return created;
   });
   const [frame, setFrame] = useState(() => renderCharacterFrame(character, engineFrame(engine)));
@@ -171,8 +173,12 @@ export function WappiAvatar({
           <G opacity={1 - round}>{BEHIND_AND_FRONT.map((i) => part('back', i))}</G>
           {round < 0.999 ? <Path d={geometry.headPath} fill={colors.body} /> : null}
           <G clipPath={`url(#${id}-head)`} opacity={1 - round}>
-            {geometry.leftVisible ? <Path d={geometry.leftPath} fill={colors.eyes} /> : null}
-            {geometry.rightVisible ? <Path d={geometry.rightPath} fill={colors.eyes} /> : null}
+            {geometry.leftVisible ? (
+              <Path testID="wappi-eye-left" d={geometry.leftPath} fill={colors.eyes} />
+            ) : null}
+            {geometry.rightVisible ? (
+              <Path testID="wappi-eye-right" d={geometry.rightPath} fill={colors.eyes} />
+            ) : null}
             {geometry.nosePath ? <Path d={geometry.nosePath} fill={colors.eyes} /> : null}
             {geometry.mouthPath ? <Path d={geometry.mouthPath} fill={colors.eyes} /> : null}
           </G>

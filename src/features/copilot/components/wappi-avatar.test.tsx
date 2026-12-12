@@ -56,3 +56,10 @@ test('draws a still face when the system asks for reduced motion', async () => {
   await advance(1000);
   expect(frames).not.toHaveBeenCalled();
 });
+
+// "playful" starts its beat with the head turned away: the still face must not be that first frame.
+test('a still playful avatar looks at the reader', async () => {
+  await render(<WappiAvatar state="playful" size={144} />);
+  expect(screen.getByTestId('wappi-eye-left', { includeHiddenElements: true })).toBeTruthy();
+  expect(screen.getByTestId('wappi-eye-right', { includeHiddenElements: true })).toBeTruthy();
+});
