@@ -50,7 +50,6 @@ export function DeviceIcon({
   on?: boolean;
 }) {
   const symbol = Object.hasOwn(symbols, type) ? symbols[type] : 'more_horiz';
-  const known = type !== 'other' && symbol !== 'more_horiz';
   return (
     <View
       testID="device-icon"
@@ -62,7 +61,7 @@ export function DeviceIcon({
           : size === 'sm'
             ? 'size-8 rounded-lg'
             : 'size-12 rounded-2xl'
-      } ${color ? '' : on ? 'bg-primary-strong' : known ? 'bg-grid/15' : 'bg-neutral/15'}`}
+      } ${color ? '' : on ? 'bg-primary-strong' : 'bg-muted'}`}
     >
       {color ? (
         <View className="absolute inset-0 opacity-15" style={{ backgroundColor: color }} />
@@ -74,11 +73,7 @@ export function DeviceIcon({
         {...(color
           ? { tintColor: color }
           : {
-              tintColorClassName: on
-                ? 'accent-primary-foreground'
-                : known
-                  ? 'accent-grid'
-                  : 'accent-neutral',
+              tintColorClassName: on ? 'accent-primary-foreground' : 'accent-foreground',
             })}
       />
     </View>

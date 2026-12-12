@@ -172,9 +172,7 @@ test('shows today’s cost, usual level and linked device shares', async () => {
   await mount();
   expect(screen.getByRole('header', { name: /Today’s use/ })).toHaveTextContent(/35,000/);
   expect(screen.getByText(/^\+12% vs usual/)).toBeTruthy();
-  expect(screen.queryByText('1,240 W')).toBeNull();
-  expect(screen.getByRole('tab', { name: 'Today' })).toBeTruthy();
-  expect(screen.getByText('By device')).toBeTruthy();
+  expect(screen.getByRole('button', { name: new RegExp(`${devices[0].name}, `) })).toBeTruthy();
 });
 
 test('opens weather and sends the full 24 hours to its own screen', async () => {
@@ -215,7 +213,6 @@ test('shows the ERA5 reading at its original precision near freezing', async () 
 test('daily hides live data while keeping today’s server-priced total and share', async () => {
   await mount({ selected: dailyHome });
   expect(screen.getByRole('header', { name: 'Today’s use ~₫35,000' })).toBeOnTheScreen();
-  expect(screen.getByRole('tab', { name: 'Today' })).toBeTruthy();
   expect(screen.queryByText('1,240 W')).toBeNull();
   expect(screen.queryByText('Run 1')).toBeNull();
   expect(apiClient.request).not.toHaveBeenCalledWith('/energy/activity', expect.anything());
@@ -283,47 +280,30 @@ test('shows today’s kWh when the usual-usage endpoint returns 503', async () =
   }
 });
 
-// 7-day kWh of 8, 7, … 1 for the eight mock devices.
-const weekly = devices.map((device, i) => ({ ...device, weekKwh: 8 - i }));
+// Nothing has run today, so the week stands in: 8, 7, … 1 kWh for the eight mock devices.
+const weekly = devices.map((device, i) => ({ ...device, todayKwh: 0, weekKwh: 8 - i }));
 
-const showWeek = () => fireEvent.press(screen.getByRole('tab', { name: 'Last 7 days' }));
-
-test('defaults to 7 days and keeps the five biggest devices plus the rest', async () => {
+test('falls back to the week and keeps the five biggest devices plus the rest', async () => {
   await mount({ share: weekly });
-  expect(screen.getByRole('tab', { name: 'Last 7 days', selected: true })).toBeOnTheScreen();
-  expect(screen.getByText('36 kWh')).toBeTruthy();
-  expect(
-    screen.getByRole('switch', { name: new RegExp(`${devices[0].name}, 8 kWh`) }),
-  ).toBeTruthy();
-  expect(screen.getByRole('switch', { name: 'Everything else, 6 kWh' })).toBeTruthy();
-  expect(screen.getByRole('switch', { name: new RegExp(devices[4].name) })).toBeOnTheScreen();
+  expect(screen.getByText('Last 7 days')).toBeTruthy();
+  expect(screen.getByRole('button', { name: `${devices[0].name}, 8 kWh` })).toBeTruthy();
+  expect(screen.getByLabelText('Everything else, 6 kWh')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Everything else, 6 kWh' })).toBeNull();
 });
 
-test('ranks Other as its own slice and describes the unmatched share', async () => {
-  await mount({
-    share: weekly.map((d, i) => (i === 0 ? { ...d, catalogType: 'other', weekKwh: 40 } : d)),
+test('the list leads to the statistics tab', async () => {
+  await mount({ share: weekly });
+  await fireEvent.press(screen.getByRole('button', { name: 'See statistics' }));
+  expect(router.push).toHaveBeenCalledWith('/stats');
+});
+
+test('a device row opens the device', async () => {
+  await mount({ share: weekly });
+  await fireEvent.press(screen.getByRole('button', { name: `${devices[0].name}, 8 kWh` }));
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: '/devices/[id]',
+    params: { id: devices[0].id },
   });
-  await showWeek();
-  expect(screen.getByText(/59% not matched to a device/)).toBeTruthy();
-  expect(
-    screen.getByRole('switch', { name: new RegExp(devices[0].name + ', 40 kWh') }),
-  ).toBeTruthy();
-});
-
-test('a legend row takes its slice out of the total', async () => {
-  await mount({ share: weekly });
-  await showWeek();
-  await fireEvent.press(screen.getByRole('switch', { name: new RegExp(devices[0].name) }));
-  expect(screen.getByText('28 kWh')).toBeTruthy();
-});
-
-test('touching a bubble puts its share and name in the headline', async () => {
-  await mount({ share: weekly });
-  await showWeek();
-  const headline = screen.getByTestId('mix-headline');
-  expect(headline).not.toHaveTextContent(new RegExp(devices[0].name));
-  await fireEvent.press(screen.getByTestId(`bubble-${devices[0].id}`));
-  expect(headline).toHaveTextContent(new RegExp(`\\d+% · ${devices[0].name}`));
 });
 
 test('keeps alerts accessible when there are no readings', async () => {

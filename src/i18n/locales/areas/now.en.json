@@ -22,16 +22,9 @@
   "noWeatherAhead": "No forecast yet",
   "loadingHome": "The home’s readings are loading. Check back in a few minutes.",
   "mix": {
-    "title": "By device",
-    "today": "Today",
+    "stats": "See statistics",
     "week": "Last 7 days",
-    "rest": "Everything else",
-    "unmatched": "{{percent}} not matched to a device",
-    "confidence": {
-      "high": "High confidence",
-      "medium": "Medium confidence",
-      "low": "Low confidence"
-    }
+    "rest": "Everything else"
   },
   "otherDevices_one": "{{count}} other device",
   "otherDevices_other": "{{count}} other devices",

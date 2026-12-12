@@ -13,10 +13,6 @@ export function buildDeviceMix(devices: Device[], view: 'today' | 'week') {
     }))
     .filter((slice) => slice.value > 0)
     .sort((a, b) => b.value - a.value);
-  const total = ranked.reduce((sum, slice) => sum + slice.value, 0);
-  const other = ranked.reduce((sum, slice) => sum + (slice.type === 'other' ? slice.value : 0), 0);
-  const unmatched = total > 0 ? other / total : 0;
-  const confidence = unmatched < 0.2 ? 'high' : unmatched < 0.4 ? 'medium' : 'low';
   const remaining = ranked.slice(TOP);
   const slices =
     remaining.length > 1
@@ -31,5 +27,5 @@ export function buildDeviceMix(devices: Device[], view: 'today' | 'week') {
           },
         ]
       : ranked;
-  return { unmatched, confidence, slices };
+  return { slices };
 }

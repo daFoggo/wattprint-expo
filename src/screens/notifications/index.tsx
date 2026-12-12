@@ -17,6 +17,7 @@ import { OfflineState } from '@/components/states/offline-state';
 import { Button, ButtonText } from '@/components/ui/button';
 import {
   AlertCircleIcon,
+  BellIcon,
   CalendarDaysIcon,
   Icon,
   SettingsIcon,

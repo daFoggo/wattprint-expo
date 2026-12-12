@@ -22,16 +22,9 @@
   "noWeatherAhead": "Chưa có dự báo",
   "loadingHome": "Số liệu nhà đang được nạp, quay lại sau ít phút.",
   "mix": {
-    "title": "Theo thiết bị",
-    "today": "Hôm nay",
+    "stats": "Xem thống kê",
     "week": "7 ngày qua",
-    "rest": "Còn lại",
-    "unmatched": "{{percent}} chưa xác định thiết bị",
-    "confidence": {
-      "high": "Độ tin cậy cao",
-      "medium": "Độ tin cậy vừa",
-      "low": "Độ tin cậy thấp"
-    }
+    "rest": "Còn lại"
   },
   "otherDevices_one": "{{count}} thiết bị khác",
   "otherDevices_other": "{{count}} thiết bị khác",

@@ -31,7 +31,7 @@ Năm dải màu, bước 100 → 900. Mỗi bước giữ một việc ở cả 
 - **Emerald** {colors.primary} là màu thương hiệu (logo, icon app); trong giao diện là {colors.light.primary-500}, dùng cho khối: cột chart, thanh tiến độ, chấm đang chọn. Không dùng cho chữ vì chỉ đạt 3:1.
 - **Emerald đậm** {colors.light.primary-700} (`primary-strong`) dùng cho chữ thương hiệu và nút Primary. Đây là màu duy nhất của nút chính.
 - **Xám ánh xanh** (`neutral`) làm mọi thứ còn lại: nền trang {colors.light.neutral-200}, card trắng {colors.light.neutral-100}, chữ {colors.light.neutral-900}.
-- **Xanh lưới** {colors.light.blue-500} chỉ điện lấy từ lưới và tile thiết bị. Tile của thiết bị đang chạy tô đặc `primary-strong`. Số chính của mỗi màn (`number-xl`) dùng `primary-strong`.
+- **Xanh lưới** {colors.light.blue-500} chỉ điện lấy từ lưới. Tile thiết bị dùng màu trung tính, thiết bị đang chạy tô đặc `primary-strong`. Số chính của mỗi màn (`number-xl`) dùng `primary-strong`.
 - **Hổ phách** {colors.light.amber-700} chỉ dùng cho cảnh báo sắp sang bậc giá cao.
 - **Đỏ** {colors.light.red-500} chỉ dùng cho lỗi và hành động xoá. Trong danh sách mà dòng nào cũng xoá được thì icon xoá và nút "xoá tất cả" để màu trung tính; đỏ chỉ ở nút xác nhận trong hộp thoại hỏi lại, để màn không ngập đỏ.
 
@@ -343,7 +343,7 @@ rounded:
 
 ## Iconography
 
-Material Symbols Outlined, weight 400, qua `expo-symbols` trên Android. Cỡ 20 trong ô nhập và banner, 24 là mặc định, 40 cho tile thiết bị lớn và trạng thái trống. Tab đang chọn dùng bản tô đầy. Icon trong tile thiết bị chỉ để trang trí: tên thiết bị bên cạnh mới mang nghĩa, nên tile tint 15% không cần đạt 3:1. Danh sách icon đang dùng: `@gallery.html#iconography`.
+Material Symbols Outlined, weight 400, qua `expo-symbols` trên Android. Cỡ 20 trong ô nhập và banner, 24 là mặc định, 40 cho tile thiết bị lớn và trạng thái trống. Tab đang chọn dùng bản tô đầy. Tile thiết bị: đang tắt là nền đặc `muted` với icon màu `accent-foreground`, đang bật là `primary-strong` đặc. Không dùng tile trong suốt: đặt trên nền màu khác thì icon bị đục. Danh sách icon đang dùng: `@gallery.html#iconography`.
 
 ## Motion & Micro-interaction
 
@@ -392,7 +392,7 @@ Mọi component được vẽ với đủ trạng thái (Default, Pressed, Focus
 - **Sheets & dialogs** → `@gallery.html#sheets`: `sheet`, `dialog`, `tooltip`. Sheet cho lựa chọn ngắn, dialog chỉ để hỏi lại việc không hoàn tác được.
 - **Banners & messaging** → `@gallery.html#banners`: `banner-info`, `banner-success`, `banner-warning`, `banner-error`, `snackbar`, `bubble-user`, `bubble-wappi`, `wappi-greeting`.
 - **Charts** → `@gallery.html#charts`: `chart-bar`, `chart-bar-selected`, `chart-over-target`, `chart-callout`, `chart-forecast`, `chart-axis`. Cột pill xám nhạt, cột đang chọn primary kèm nhãn số đảo màu, cột vượt mục tiêu amber, mục tiêu là nét đứt. Đường thực tế liền, có vùng gradient bên dưới và chấm halo ở "hôm nay"; dự kiến nét đứt 5/5, quạt tint 14% là khoảng sai số, xám là kỳ trước. Lưới chấm, trục Geist Mono 11. Vẽ cột bằng `barChart()` trong `charts.js`. Con số lớn luôn đứng trên chart.
-- **Đang dùng** → số lớn trên đầu ("Hôm nay đã dùng" + `number-xl`), một banner cảnh báo, card "Theo thiết bị", rồi danh sách "Hôm nay". Card: một câu giải thích, segmented Hôm nay / 7 ngày qua, một số tổng kWh, rồi tối đa bốn bong bóng theo màu `chart-1..4` (ba thiết bị lớn nhất và "Còn lại"), diện tích theo tỉ lệ, sàn 56 dp, trong bong bóng là %. Chạm một bong bóng: số tổng đổi thành % và tên. Chạm một dòng chú giải: ẩn hoặc hiện bong bóng. Không có hiệu ứng vẽ (`src/screens/now/device-mix.tsx`).
+- **Đang dùng** → số lớn trên đầu ("Hôm nay đã dùng" + `number-xl`), danh sách thiết bị, link "Xem thống kê", card kế hoạch, một lối vào cảnh báo, rồi "24 giờ qua". Danh sách thiết bị: mỗi dòng gồm tile icon đứng riêng và một thanh bo góc; nền `primary/20` dài theo kWh so với thiết bị lớn nhất, trong thanh có tên và số "kWh". Không card bao ngoài, không biểu đồ tròn hay bong bóng, không dòng chú thích; chỉ khi hôm nay chưa có số mới ghi "7 ngày qua" (`src/screens/now/device-mix.tsx`).
 - **Wappi** động ở mọi nơi trừ tab bar: cùng file nhân vật và engine với web, `live` thì cử động liên tục, còn lại đứng yên sau 3 giây; giảm chuyển động thì một mặt tĩnh.
 - **Devices** → `@gallery.html#devices`: khung Pixel 9 (màn 376 × 844, CSS riêng `.device.pixel9`) và iPhone 14 Pro (390 × 830) từ devices.css (MIT, `vendor/devices-css`). Màn hoàn chỉnh dựng trong khung này, Pixel trước. Trong khung: status bar, header, nội dung, tab bar chừa 24 px cho thanh cử chỉ.
 
@@ -521,7 +521,8 @@ components:
     typography: "{typography.number-m}"
     height: 64px
   device-tile:
-    textColor: "{colors.light.grid}"
+    backgroundColor: "{colors.light.muted}"
+    textColor: "{colors.light.foreground}"
     rounded: "{rounded.l}"
     size: 48px
   sheet:

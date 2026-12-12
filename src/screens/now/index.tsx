@@ -199,6 +199,9 @@ function NowContent() {
             {weatherPill}
           </EmptyState>
         ) : null}
+        {deviceRows && (readingsReady || deviceRows.length > 0) ? (
+          <DeviceMix key={`mix-${id}`} devices={deviceRows} />
+        ) : null}
         {latestCopy && latest ? (
           <Pressable
             accessibilityRole="button"
@@ -217,9 +220,6 @@ function NowContent() {
         ) : null}
         {/* The plan is an extra like the weather: shown once loaded, never an error on Now. */}
         {plan.data !== undefined ? <PlanCard plan={plan.data} bill={runningBill} /> : null}
-        {deviceRows && (readingsReady || deviceRows.length > 0) ? (
-          <DeviceMix key={`mix-${id}`} devices={deviceRows} />
-        ) : null}
         {/* One way into the alerts: the banner, or this row when there is nothing to announce. */}
         {latestCopy ? null : (
           <ListGroup>
