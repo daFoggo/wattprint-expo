@@ -89,7 +89,8 @@ export function DeviceMix({ devices }: { devices: Device[] }) {
           <View className="flex-row flex-wrap items-center justify-center gap-2">
             {slices.map((slice, i) => {
               const share = shares[i]!;
-              if (!share) return null;
+              // Under 1% would read "0%"; its row below still shows it.
+              if (share < 0.01) return null;
               const size = Math.max(MIN_BUBBLE, Math.round(MAX_BUBBLE * Math.sqrt(share)));
               return (
                 <Pressable
