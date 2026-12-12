@@ -125,6 +125,6 @@
   "tierDetail": "Tier {{tier}} · {{range}}",
   "tierAbove": "above {{from}} kWh",
   "tierBetween": "{{from}}–{{to}} kWh",
-  "tierUse": "{{kwh}} kWh used · {{rate}}/kWh",
+  "tierUse": "{{kwh}} kWh × {{rate}}",
   "forecastCycleMismatch": "The forecast for this billing cycle is not available yet"
 }

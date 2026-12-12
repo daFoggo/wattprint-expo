@@ -125,6 +125,6 @@
   "tierDetail": "Bậc {{tier}} · {{range}}",
   "tierAbove": "trên {{from}} kWh",
   "tierBetween": "{{from}}–{{to}} kWh",
-  "tierUse": "Đã dùng {{kwh}} kWh · {{rate}}/kWh",
+  "tierUse": "{{kwh}} kWh × {{rate}}",
   "forecastCycleMismatch": "Chưa có dự báo cho kỳ hóa đơn này"
 }
