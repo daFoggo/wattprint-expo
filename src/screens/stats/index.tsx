@@ -97,7 +97,7 @@ function PowerChartCard({ data, range, locale, status }: PowerChartCardProps) {
       </Text>
       {status}
       <View className="flex-row flex-wrap items-center gap-2">
-        <Text size="3xl" bold className="text-foreground tabular-nums">
+        <Text size="3xl" bold className="text-primary-strong tabular-nums">
           {`${formatNumber(Math.round(data.averageWatts ?? 0), locale)} W`}
         </Text>
         {data.deltaVsUsual !== null ? (
@@ -175,7 +175,7 @@ function DailyPowerCard({ trend, locale, status }: DailyPowerCardProps) {
         {t('stats.power.dailyAverage')}
       </Text>
       {status}
-      <Text size="3xl" bold className="text-foreground tabular-nums">
+      <Text size="3xl" bold className="text-primary-strong tabular-nums">
         {`${formatNumber(trend.total / trend.days.length, locale, {
           maximumFractionDigits: 1,
         })} kWh`}

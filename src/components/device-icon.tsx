@@ -37,15 +37,17 @@ const symbols: Readonly<Record<string, AndroidSymbol>> = {
   alert: 'notifications',
 };
 
-// `color` tints the tile with a chart slice's colour, so the row reads as that slice.
+// `on` fills the tile for a device that is running now; `color` tints the tile with a chart slice's colour, so the row reads as that slice.
 export function DeviceIcon({
   type,
   size = 'md',
   color,
+  on,
 }: {
   type: string;
   size?: 'sm' | 'md' | 'lg';
   color?: string;
+  on?: boolean;
 }) {
   const symbol = Object.hasOwn(symbols, type) ? symbols[type] : 'more_horiz';
   const known = type !== 'other' && symbol !== 'more_horiz';
@@ -60,7 +62,7 @@ export function DeviceIcon({
           : size === 'sm'
             ? 'size-8 rounded-lg'
             : 'size-12 rounded-2xl'
-      } ${color ? '' : known ? 'bg-grid/15' : 'bg-neutral/15'}`}
+      } ${color ? '' : on ? 'bg-primary-strong' : known ? 'bg-grid/15' : 'bg-neutral/15'}`}
     >
       {color ? (
         <View className="absolute inset-0 opacity-15" style={{ backgroundColor: color }} />
@@ -71,7 +73,13 @@ export function DeviceIcon({
         size={size === 'lg' ? 40 : size === 'sm' ? 18 : 24}
         {...(color
           ? { tintColor: color }
-          : { tintColorClassName: known ? 'accent-grid' : 'accent-neutral' })}
+          : {
+              tintColorClassName: on
+                ? 'accent-primary-foreground'
+                : known
+                  ? 'accent-grid'
+                  : 'accent-neutral',
+            })}
       />
     </View>
   );

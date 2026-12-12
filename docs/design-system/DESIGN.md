@@ -31,7 +31,7 @@ Năm dải màu, bước 100 → 900. Mỗi bước giữ một việc ở cả 
 - **Emerald** {colors.primary} là màu thương hiệu (logo, icon app); trong giao diện là {colors.light.primary-500}, dùng cho khối: cột chart, thanh tiến độ, chấm đang chọn. Không dùng cho chữ vì chỉ đạt 3:1.
 - **Emerald đậm** {colors.light.primary-700} (`primary-strong`) dùng cho chữ thương hiệu và nút Primary. Đây là màu duy nhất của nút chính.
 - **Xám ánh xanh** (`neutral`) làm mọi thứ còn lại: nền trang {colors.light.neutral-200}, card trắng {colors.light.neutral-100}, chữ {colors.light.neutral-900}.
-- **Xanh lưới** {colors.light.blue-500} chỉ điện lấy từ lưới và tile thiết bị.
+- **Xanh lưới** {colors.light.blue-500} chỉ điện lấy từ lưới và tile thiết bị. Tile của thiết bị đang chạy tô đặc `primary-strong`. Số chính của mỗi màn (`number-xl`) dùng `primary-strong`.
 - **Hổ phách** {colors.light.amber-700} chỉ dùng cho cảnh báo sắp sang bậc giá cao.
 - **Đỏ** {colors.light.red-500} chỉ dùng cho lỗi và hành động xoá. Trong danh sách mà dòng nào cũng xoá được thì icon xoá và nút "xoá tất cả" để màu trung tính; đỏ chỉ ở nút xác nhận trong hộp thoại hỏi lại, để màn không ngập đỏ.
 

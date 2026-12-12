@@ -24,6 +24,7 @@ import {
   createIcon,
 } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
 import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
@@ -142,7 +143,11 @@ export function NotificationsScreen({ initialExpandedId }: NotificationsScreenPr
           <View className="bg-muted h-14 w-14 items-center justify-center rounded-full">
             <Icon as={BellIcon} size="xl" className="text-muted-foreground" />
           </View>
-          <EmptyState className="flex-none p-2" title={t('notifications.inbox.guestEmptyTitle')} />
+          <EmptyState
+            className="flex-none p-2"
+            title={t('notifications.inbox.guestEmptyTitle')}
+            art={<WappiAvatar state="playful" size={96} />}
+          />
         </View>
       );
     }
@@ -202,7 +207,11 @@ export function NotificationsScreen({ initialExpandedId }: NotificationsScreenPr
             <View className="bg-muted h-14 w-14 items-center justify-center rounded-full">
               <Icon as={BellIcon} size="xl" className="text-muted-foreground" />
             </View>
-            <EmptyState className="flex-none p-2" title={t('notifications.inbox.emptyTitle')}>
+            <EmptyState
+              className="flex-none p-2"
+              title={t('notifications.inbox.emptyTitle')}
+              art={<WappiAvatar state="playful" size={96} />}
+            >
               <Button
                 variant={showPermissionBanner ? 'outline' : 'default'}
                 onPress={() => router.push('/settings/notifications')}

@@ -18,6 +18,7 @@ import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonText } from '@/components/ui/button';
 import { AddIcon, Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
 import { AlertFeedback } from '@/features/alerts/components/alert-feedback';
 import { useMarkSeen } from '@/features/alerts/hooks/use-alert-mutations';
 import {
@@ -171,7 +172,12 @@ function AlertsInbox({ home }: { home: Home }) {
           ListHeaderComponent={cachedBanner ?? undefined}
           ListEmptyComponent={
             inbox.hasNextPage ? undefined : (
-              <EmptyState title={t('alerts.emptyInbox')}>{addButton}</EmptyState>
+              <EmptyState
+                title={t('alerts.emptyInbox')}
+                art={<WappiAvatar state="playful" size={96} />}
+              >
+                {addButton}
+              </EmptyState>
             )
           }
           ListFooterComponent={
@@ -308,7 +314,10 @@ function AlertsInbox({ home }: { home: Home }) {
               ))}
             </ListGroup>
           ) : (
-            <EmptyState title={t('alerts.emptyWatches')}>
+            <EmptyState
+              title={t('alerts.emptyWatches')}
+              art={<WappiAvatar state="playful" size={96} />}
+            >
               {addButton}
               <Button variant="link" onPress={() => router.push('/wappi')}>
                 <ButtonText>{t('alerts.askWappi')}</ButtonText>

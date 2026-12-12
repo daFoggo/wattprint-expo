@@ -8,14 +8,24 @@ type EmptyStateProps = Omit<ViewProps, 'children' | 'className'> & {
   title?: string;
   description?: string;
   className?: string;
+  /** A drawing above the title, decoration only. */
+  art?: ReactNode;
   // Action slot, e.g. a `Button`. The state does not know what the action is.
   children?: ReactNode;
 };
 
-export function EmptyState({ title, description, className, children, ...props }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  className,
+  art,
+  children,
+  ...props
+}: EmptyStateProps) {
   const { t } = useTranslation();
   return (
     <View {...props} className={stateContainerStyle({ class: className })}>
+      {art}
       <Text
         accessibilityRole="header"
         className="font-sans text-foreground text-center text-lg font-semibold"

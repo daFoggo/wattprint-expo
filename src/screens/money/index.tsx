@@ -18,6 +18,7 @@ import { Divider } from '@/components/ui/divider';
 import { CalendarDaysIcon } from '@/components/ui/icon';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
+import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
 import { TierLadder } from '@/features/billing/components/tier-ladder';
 import {
   cycleDay,
@@ -103,7 +104,11 @@ function MoneyContent() {
         contentContainerClassName="grow"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <EmptyState title={t('money.emptyTitle')} description={t('money.emptyDescription')}>
+        <EmptyState
+          title={t('money.emptyTitle')}
+          art={<WappiAvatar state="playful" size={96} />}
+          description={t('money.emptyDescription')}
+        >
           <Button onPress={() => router.push('/settings/home')}>
             <ButtonText>{t('money.electricityInfo')}</ButtonText>
           </Button>

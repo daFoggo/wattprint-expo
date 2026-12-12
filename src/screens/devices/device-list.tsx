@@ -50,7 +50,7 @@ export function DeviceList({
             key={device.id}
             testID={`device-row-${device.id}`}
             size="tall"
-            leading={<DeviceIcon type={device.catalogType ?? device.type} />}
+            leading={<DeviceIcon type={device.catalogType ?? device.type} on={active} />}
             title={device.name}
             subtitle={subtitle}
             subtitleTone={active ? 'primary' : 'default'}
