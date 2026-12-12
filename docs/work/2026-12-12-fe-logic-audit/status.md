@@ -61,3 +61,7 @@ Codex hết credit 2026-12-12 ~10:10 UTC (hồi 10:50 UTC): 4 worker chuyển sa
   - còn thiếu: sửa test `now.test.tsx` "opens weather and expands the initially five-row activity list" (giờ là điều hướng
     `/activity`), test cho màn activity, prettier/eslint/tsc, review R1, kiểm emulator.
 - Chủ project đổi ý 2026-12-12: dùng Mobbin (MCP) cho toàn bộ phần audit/cải thiện UI-UX và chat Wappi kiểu Grok.
+- Yêu cầu trang trí (09:37, chưa làm): tìm skill và cách tư duy tốt nhất (ví dụ `pnpx skills add anthropics/skills --skill
+  algorithmic-art`, `canvas-design`) để dựng artifact trang trí cho UI app, kèm audit để app trông hiện đại hơn.
+  report-ui.md §1 đã đánh giá skill: algorithmic-art/canvas-design dùng được gián tiếp (hoạ tiết tĩnh SVG, mỗi theme một
+  bản, cho onboarding, trạng thái rỗng, nền đầu màn); mẫu HTML ở ui-research/ (header-options, improvements).
