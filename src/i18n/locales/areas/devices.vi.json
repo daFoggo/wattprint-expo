@@ -34,14 +34,15 @@
     "avgOn": "TB khi bật",
     "typical": "Thường ~{{watts}} W",
     "peak": "Đỉnh {{watts}} W",
-    "period": "Kỳ này",
+    "period": "Tháng này",
     "homeShare": "{{pct}}% cả nhà",
-    "kwh": "{{kwh}} kWh"
+    "kwh": "{{kwh}} kWh",
+    "annual": "Ước tính {{amount}} / năm"
   },
   "dailyChart": {
     "title": "Điện năng theo ngày",
-    "withForecast": "30 ngày qua và dự báo 7 ngày tới (nét đứt)",
-    "actualOnly": "30 ngày qua",
+    "withForecast": "Số đo tháng gần nhất và dự báo tối đa 7 ngày (nét đứt)",
+    "actualOnly": "Các ngày có số đo trong tháng gần nhất",
     "empty": "Chưa có số đo theo ngày",
     "today": "Hôm nay",
     "accessibility": "Điện năng theo ngày của {{name}}, {{days}} ngày",

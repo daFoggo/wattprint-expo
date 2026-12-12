@@ -16,9 +16,12 @@ import { PreviewState } from '@/components/states/preview-state';
 import { Actionsheet, ActionsheetBackdrop, ActionsheetContent } from '@/components/ui/actionsheet';
 import { Button, ButtonText } from '@/components/ui/button';
 import { ClockIcon, Icon, ThreeDotsIcon } from '@/components/ui/icon';
-import { runningBillQuery } from '@/features/billing/queries';
+import { deviceForecastsQuery, runningBillQuery } from '@/features/billing/queries';
+import { adviceLabel } from '@/features/devices/components/device-tip-card';
 import { useStopPlan } from '@/features/plan/hooks/use-plan-mutations';
 import { planQuery } from '@/features/plan/queries';
+import { backgroundLoad } from '@/features/stats/days';
+import { dailyStatsQuery } from '@/features/stats/queries';
 import { errorMessage } from '@/lib/errors';
 
 import { PlanPage, usePlanHome } from './plan-page';
@@ -26,10 +29,28 @@ import { PlanProgress } from './plan-progress';
 import { SAMPLE_PLAN_AS_OF, samplePlan } from './sample';
 
 export function CurrentPlan() {
-  const { t } = useTranslation();
-  const { homeId, problem } = usePlanHome();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { homeId, home, problem } = usePlanHome();
   const current = useQuery({ ...planQuery(homeId), enabled: Boolean(homeId) });
   const bill = useQuery({ ...runningBillQuery(), enabled: Boolean(current.data) });
+  const forecasts = useQuery({ ...deviceForecastsQuery(), enabled: Boolean(current.data) });
+  const labels = new Map(
+    forecasts.data?.status === 'available'
+      ? forecasts.data.data.devices.flatMap((device) =>
+          device.advice.map(
+            (item) => [`${device.deviceId}.${item.key}`, adviceLabel(item, locale, t)] as const,
+          ),
+        )
+      : [],
+  );
+  const measuresStandby =
+    home?.detail === 'hourly' && current.data?.actions.some((action) => action.key === 'always_on');
+  const baseline = useQuery({ ...dailyStatsQuery(false), enabled: Boolean(measuresStandby) });
+  const standbyW =
+    measuresStandby && baseline.data
+      ? backgroundLoad(baseline.data.baseline, baseline.data.now)
+      : null;
   const stop = useStopPlan(homeId);
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -37,7 +58,15 @@ export function CurrentPlan() {
   return (
     <PlanPage
       title={t('plan.title')}
-      tasks={homeId ? [current.refetch, ...(current.data ? [bill.refetch] : [])] : []}
+      tasks={
+        homeId
+          ? [
+              current.refetch,
+              ...(current.data ? [bill.refetch, forecasts.refetch] : []),
+              ...(measuresStandby ? [baseline.refetch] : []),
+            ]
+          : []
+      }
       trailing={
         current.data ? (
           <RoundIconButton accessibilityLabel={t('plan.options')} onPress={() => setMenu(true)}>
@@ -74,7 +103,13 @@ export function CurrentPlan() {
           {current.isError ? <Banner tone="error">{errorMessage(current.error, t)}</Banner> : null}
           {bill.data === null ? <Banner tone="info">{t('plan.noTariff')}</Banner> : null}
           {stop.isError ? <Banner tone="error">{errorMessage(stop.error, t)}</Banner> : null}
-          <PlanProgress key={current.data.id} plan={current.data} />
+          <PlanProgress
+            key={current.data.id}
+            plan={current.data}
+            bill={bill.data}
+            labels={labels}
+            standbyW={standbyW}
+          />
           <Actionsheet isOpen={menu} onClose={() => setMenu(false)}>
             <ActionsheetBackdrop />
             <ActionsheetContent>

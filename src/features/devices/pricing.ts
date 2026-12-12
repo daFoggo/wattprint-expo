@@ -1,4 +1,5 @@
 import { ApiError, errorCode } from '@/lib/errors';
+import { vnDayKey } from '@/lib/format';
 
 import type { Device } from './schemas';
 
@@ -9,9 +10,6 @@ export function isUnmatchedDevice(device: Pick<Device, 'type' | 'catalogType'>):
 
 export function sortDevicesForList(devices: readonly Device[]): Device[] {
   return [...devices].sort((a, b) => {
-    const aUnmatched = isUnmatchedDevice(a);
-    const bUnmatched = isUnmatchedDevice(b);
-    if (aUnmatched !== bUnmatched) return aUnmatched ? 1 : -1;
     if (b.periodKwh !== a.periodKwh) return b.periodKwh - a.periodKwh;
     return a.name.localeCompare(b.name);
   });
@@ -76,4 +74,10 @@ const TIP_KEYS: Readonly<Record<string, DeviceTipKey>> = {
 
 export function deviceTipKey(catalogType: string): DeviceTipKey | null {
   return TIP_KEYS[catalogType] ?? null;
+}
+
+export function annualDeviceCost(monthKwh: number, rate: number, now: number) {
+  const monthStart = Date.parse(vnDayKey(now).slice(0, 8) + '01T00:00:00+07:00');
+  const elapsed = (now - monthStart) / 86_400_000;
+  return elapsed > 0 ? (monthKwh / elapsed) * 365 * rate : 0;
 }

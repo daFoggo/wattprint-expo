@@ -57,7 +57,7 @@ export function cycleDurationMinutes(cycle: DeviceCycle, nowMs: number): number 
 }
 
 export function sortCyclesNewestFirst(cycles: readonly DeviceCycle[]): DeviceCycle[] {
-  return [...cycles].sort((a, b) => b.start - a.start);
+  return [...cycles].sort((a, b) => (b.end ?? b.start) - (a.end ?? a.start));
 }
 
 export function formatVnTime(epochMs: number, locale: string): string {

@@ -1,3 +1,4 @@
+import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -11,10 +12,14 @@ import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
-import { verdict } from '@/features/plan/math';
-import { actionResult, DAY, planProgress, planUsage } from '@/features/plan/presentation';
-import type { Plan } from '@/features/plan/schemas';
-import { formatNumber, formatVnDayLabel, vnDayKey } from '@/lib/format';
+import { useVietnamDay } from '@/features/billing/hooks/use-billing-day';
+import { deviceQuery } from '@/features/devices/queries';
+import { deviceVs, outcomeOf, verdict } from '@/features/plan/math';
+import { DAY, planProgress, planWeeklyOutcomes } from '@/features/plan/presentation';
+import type { Plan, PlanRecord } from '@/features/plan/schemas';
+import { formatCurrency, formatNumber, formatVnDayLabel, vnDayKey } from '@/lib/format';
+import { planTariff } from '@/lib/pricing';
+import type { RunningBill } from '@/features/billing/schemas';
 
 export function PlanVerdict({ result }: { result: ReturnType<typeof verdict> }) {
   const { t } = useTranslation();
@@ -27,20 +32,47 @@ export function PlanVerdict({ result }: { result: ReturnType<typeof verdict> }) 
 
 export function PlanProgress({
   plan,
-  readOnly,
+  record,
+  bill,
+  labels,
+  standbyW,
   asOf,
 }: {
   plan: Plan;
-  readOnly?: boolean;
+  record?: PlanRecord;
+  bill?: RunningBill | null;
+  labels?: ReadonlyMap<string, string>;
   asOf?: number;
+  standbyW?: number | null;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const [view, setView] = useState<'day' | 'week' | 'actions'>('day');
   const [deviceId, setDeviceId] = useState<string>();
-  const { saved, target, percent } = planProgress(plan.days, plan.actions);
-  const [mountedAt] = useState(() => asOf ?? Date.now());
-  const today = vnDayKey(mountedAt);
+  const { saved, target, percent, savedAmount, targetAmount } = planProgress(
+    plan.days,
+    plan.actions,
+    planTariff(bill, plan.forecastKwh),
+  );
+  const today = useVietnamDay(asOf);
+  const afterEnd = vnDayKey(Date.parse(plan.endOn) + DAY);
+  const stoppedOn = record?.stoppedAt ? vnDayKey(record.stoppedAt) : afterEnd;
+  const until = [today, afterEnd, stoppedOn].sort()[0];
+  const deviceIds = [
+    ...new Set(
+      plan.actions.flatMap(({ deviceId, baseline }) =>
+        deviceId &&
+        baseline !== null &&
+        plan.startOn < until &&
+        !plan.days.some((point) => point.devices[deviceId] && point.date < until)
+          ? [deviceId]
+          : [],
+      ),
+    ),
+  ];
+  const details = useQueries({
+    queries: asOf !== undefined ? [] : deviceIds.map(deviceQuery),
+  });
   const duration = Math.max(
     1,
     Math.round((Date.parse(plan.endOn) - Date.parse(plan.startOn)) / DAY) + 1,
@@ -50,6 +82,15 @@ export function PlanProgress({
     Math.min(duration, duration - Math.round((Date.parse(plan.endOn) - Date.parse(today)) / DAY)),
   );
   const outcome = verdict(saved, plan.sigma, plan.days.length);
+  const completed = record
+    ? outcomeOf({
+        start_on: record.startOn,
+        end_on: record.endOn,
+        stopped_at: record.stoppedAt,
+        days: record.days,
+        sigma: record.sigma,
+      })
+    : null;
   const number = (value: number) => formatNumber(value, locale, { maximumFractionDigits: 1 });
   const kwh = (value: number) => t('plan.kwh', { kwh: number(value) });
   const actualDays = plan.days.length;
@@ -60,7 +101,8 @@ export function PlanProgress({
         plan.days.reduce((sum, data) => sum + data.expected, 0) / actualDays - targetPerDay,
       )
     : 0;
-  const series = view === 'actions' ? [] : planUsage(plan.days, plan.startOn, view);
+  const series = plan.days;
+  const weeks = planWeeklyOutcomes(plan.days, plan.startOn, plan.sigma);
   const deviceSeries = deviceId ? plan.days.map((point) => point.devices[deviceId] ?? null) : [];
 
   return (
@@ -68,7 +110,7 @@ export function PlanProgress({
       <Card>
         <View className="flex-row flex-wrap items-center justify-between gap-2">
           <Text size="sm" className="text-muted-foreground">
-            {readOnly
+            {record
               ? t('plan.result')
               : today > plan.endOn
                 ? t('plan.ended')
@@ -77,8 +119,27 @@ export function PlanProgress({
           <PlanVerdict result={outcome} />
         </View>
         <Text size="3xl" bold className="tabular-nums">
-          {t('plan.savedOf', { saved: number(saved), target: number(target) })}
+          {savedAmount !== undefined && targetAmount !== undefined
+            ? t('plan.savedMoneyOf', {
+                saved: formatCurrency(savedAmount, locale, 'VND'),
+                target: formatCurrency(targetAmount, locale, 'VND'),
+              })
+            : t('plan.savedOf', { saved: number(saved), target: number(target) })}
         </Text>
+        {savedAmount !== undefined ? (
+          <Text size="sm" className="text-muted-foreground">
+            {t('plan.savedOf', { saved: number(saved), target: number(target) })}
+          </Text>
+        ) : null}
+        {completed ? (
+          <Text size="sm" className="text-muted-foreground">
+            {completed.whole
+              ? t('plan.fullCycle')
+              : t('plan.stoppedAfter', { count: completed.ranDays })}
+            {' · '}
+            {t('plan.measuredDays', { count: actualDays, total: duration })}
+          </Text>
+        ) : null}
         <Progress value={percent} accessibilityLabel={t('plan.progress')}>
           <ProgressFilledTrack />
         </Progress>
@@ -92,7 +153,22 @@ export function PlanProgress({
           { value: 'actions', label: t('plan.byAction') },
         ]}
       />
-      {view === 'actions' ? null : series.length ? (
+      {view === 'week' ? (
+        weeks.length > 0 ? (
+          <ListGroup>
+            {weeks.map(({ week, saved, band, outcome }) => (
+              <ListRow
+                key={week}
+                title={t('plan.weekResult', { week, kwh: number(saved) })}
+                subtitle={band === null ? undefined : t('plan.weekNoise', { kwh: number(band) })}
+                value={<PlanVerdict result={outcome} />}
+              />
+            ))}
+          </ListGroup>
+        ) : (
+          <EmptyState title={t('plan.firstDay')} />
+        )
+      ) : view === 'actions' ? null : series.length ? (
         <Card>
           <Text bold>{t('plan.usage')}</Text>
           <BarChart
@@ -120,21 +196,47 @@ export function PlanProgress({
       )}
       <ListGroup>
         {plan.actions.map((action, index) => {
-          const { met, measured } = actionResult(plan.days, action.deviceId, action.kwh / duration);
-          const canCompare = action.deviceId !== null && measured > 0;
+          const detail = action.deviceId ? details[deviceIds.indexOf(action.deviceId)]?.data : null;
+          const vs = action.deviceId
+            ? deviceVs(
+                plan.days,
+                action.deviceId,
+                detail?.days ?? [],
+                action.baseline,
+                plan.startOn,
+                until,
+              )
+            : null;
+          const comparison = vs
+            ? t('plan.actionComparison', { before: number(vs.before), now: number(vs.now) })
+            : action.deviceId === null && action.baseline !== null && standbyW != null
+              ? t('plan.standbyComparison', {
+                  before: number(action.baseline),
+                  now: number(standbyW),
+                })
+              : null;
+          const canCompare = vs?.weather === true;
           return (
             <ListRow
               key={`${action.deviceId ?? ''}.${action.key}.${index}`}
-              title={action.label}
-              subtitle={kwh(action.kwh)}
+              title={
+                action.key === 'always_on'
+                  ? t('plan.standby')
+                  : (labels?.get(`${action.deviceId}.${action.key}`) ?? action.label)
+              }
+              subtitle={comparison ?? kwh(action.kwh)}
               value={
-                <Badge
-                  variant={measured === 0 ? 'secondary' : met === measured ? 'success' : 'warning'}
-                >
-                  <BadgeText>
-                    {measured ? t('plan.daysMet', { met, measured }) : t('plan.unmeasured')}
-                  </BadgeText>
-                </Badge>
+                <Text size="xs" className="text-muted-foreground">
+                  {t(
+                    vs
+                      ? vs.weather
+                        ? 'plan.weatherBasis'
+                        : 'plan.deviceBasis'
+                      : comparison
+                        ? 'plan.standbyBasis'
+                        : 'plan.unmeasured',
+                  )}
+                </Text>
               }
               onPress={
                 canCompare

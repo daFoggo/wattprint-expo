@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -18,7 +19,7 @@ import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { versusUsual, weekTotals } from '@/features/billing/forecast';
 import type { DeviceForecast } from '@/features/billing/schemas';
-import { formatMoneyShort, formatNumber, formatVnDayLabel } from '@/lib/format';
+import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
 
 import { formatSignedCurrency } from './format-helpers';
 
@@ -70,14 +71,14 @@ export function DeviceForecastSheet({ device, periodEnd, onClose }: DeviceForeca
                 <Text size="md" className="text-foreground font-semibold tabular-nums">
                   {t('money.deviceToEnd', {
                     date: formatVnDayLabel(periodEnd, locale),
-                    money: formatMoneyShort(device.amount, locale),
+                    money: formatCurrency(device.amount, locale, 'VND'),
                     kwh: formatNumber(device.kwh, locale, { maximumFractionDigits: 1 }),
                   })}
                 </Text>
                 <Text size="xs" className="text-muted-foreground tabular-nums">
                   {t('money.deviceNextWeek', {
                     kwh: formatNumber(week.kwh, locale, { maximumFractionDigits: 1 }),
-                    money: formatMoneyShort(week.amount, locale),
+                    money: formatCurrency(week.amount, locale, 'VND'),
                   })}
                 </Text>
               </View>
@@ -133,7 +134,7 @@ export function DeviceForecastSheet({ device, periodEnd, onClose }: DeviceForeca
                           </Text>
                           {day.amount !== null ? (
                             <Text size="xs" className="text-muted-foreground tabular-nums">
-                              {`~${formatMoneyShort(day.amount, locale)}`}
+                              {`~${formatCurrency(day.amount, locale, 'VND')}`}
                             </Text>
                           ) : null}
                         </View>
@@ -197,7 +198,7 @@ export function DeviceForecastSheet({ device, periodEnd, onClose }: DeviceForeca
                     ]),
                   );
                   const saves = t('money.deviceSaves', {
-                    money: formatMoneyShort(tip.savedAmount, locale),
+                    money: formatCurrency(tip.savedAmount, locale, 'VND'),
                     kwh: formatNumber(tip.savedKwh, locale, { maximumFractionDigits: 1 }),
                   });
                   const subtitle = tip.avoidsTier
@@ -208,6 +209,13 @@ export function DeviceForecastSheet({ device, periodEnd, onClose }: DeviceForeca
                       key={tip.key}
                       title={t(`money.deviceTips.${tip.key}`, { replace: params })}
                       subtitle={subtitle}
+                      onPress={() => {
+                        onClose();
+                        router.push({
+                          pathname: '/plan/new',
+                          params: { add: `${device.deviceId}.${tip.key}` },
+                        });
+                      }}
                     />
                   );
                 })}

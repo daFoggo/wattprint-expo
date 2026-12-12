@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
@@ -21,10 +20,12 @@ import { Text } from '@/components/ui/text';
 import { TierLadder } from '@/features/billing/components/tier-ladder';
 import {
   cycleDay,
+  cycleForecast,
   dailyAverageCost,
   percentChange,
   remainingToNextTier,
 } from '@/features/billing/forecast';
+import { useBillingCycleRefresh, useVietnamDay } from '@/features/billing/hooks/use-billing-day';
 import { billForecastQuery, pastBillsQuery, runningBillQuery } from '@/features/billing/queries';
 import { homeQuery } from '@/features/household/queries';
 import { planProgress } from '@/features/plan/presentation';
@@ -32,7 +33,8 @@ import { planQuery } from '@/features/plan/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { errorMessage } from '@/lib/errors';
-import { formatCurrency, formatMoneyShort, formatNumber } from '@/lib/format';
+import { formatCurrency, formatMoneyShort, formatNumber, formatVnDayLabel } from '@/lib/format';
+import { planTariff } from '@/lib/pricing';
 import { AppHeader } from '@/screens/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
 
@@ -44,15 +46,18 @@ function MoneyContent() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const tabBarInset = useTabBarInset();
-  const [mountedAt] = useState(() => Date.now());
+  const today = useVietnamDay();
 
   const home = useQuery(homeQuery());
   const hasHome = Boolean(home.data);
   const bill = useQuery({ ...runningBillQuery(), enabled: hasHome });
   const forecast = useQuery({ ...billForecastQuery(), enabled: hasHome });
+  useBillingCycleRefresh(today, bill.data?.periodEnd);
   const past = useQuery({ ...pastBillsQuery(), enabled: hasHome });
   const plan = useQuery({ ...planQuery(home.data?.id ?? ''), enabled: hasHome });
-  const progress = plan.data ? planProgress(plan.data.days, plan.data.actions) : null;
+  const progress = plan.data
+    ? planProgress(plan.data.days, plan.data.actions, planTariff(bill.data, plan.data.forecastKwh))
+    : null;
   const activePlan = progress ? (
     <ListRow
       title={t('plan.running')}
@@ -107,13 +112,20 @@ function MoneyContent() {
   }
 
   const running = bill.data;
-  const now = bill.dataUpdatedAt > 0 ? bill.dataUpdatedAt : mountedAt;
-  const cycle = cycleDay(running.periodStart, running.periodEnd, now);
-  const dailyAvg = dailyAverageCost(running, cycle.day);
+  const cycle = cycleDay(
+    running.periodStart,
+    running.periodEnd,
+    Date.parse(today + 'T00:00:00+07:00'),
+  );
+  const snapshotDay = cycleDay(running.periodStart, running.periodEnd, bill.dataUpdatedAt).day;
+  const dailyAvg = dailyAverageCost(running, snapshotDay);
   const remaining = remainingToNextTier(running);
   const topTier = running.tiers[running.tiers.length - 1];
+  const vnd = (amount: number) => formatCurrency(amount, locale, 'VND');
+  const kwh = (value: number) => formatNumber(value, locale, { maximumFractionDigits: 1 });
   const usedLabel = formatNumber(running.kwh, locale, { maximumFractionDigits: 1 });
-  const forecastData = forecast.data;
+  const forecastData =
+    today <= running.periodEnd ? cycleForecast(running, forecast.data) : undefined;
 
   const pastList = past.data ?? [];
   const latestPast = pastList[pastList.length - 1];
@@ -163,6 +175,12 @@ function MoneyContent() {
         <Text size="sm" className="text-muted-foreground tabular-nums">
           {t('money.cycleProgress', { day: cycle.day, total: cycle.total })}
         </Text>
+        <Text size="sm" className="text-muted-foreground tabular-nums">
+          {t('money.cycleDates', {
+            from: formatVnDayLabel(running.periodStart, locale),
+            to: formatVnDayLabel(running.periodEnd, locale),
+          })}
+        </Text>
         <Text size="3xl" bold className="text-foreground tabular-nums">
           {formatCurrency(running.amountTotal, locale, 'VND')}
         </Text>
@@ -171,6 +189,9 @@ function MoneyContent() {
             kwh: usedLabel,
             daily: formatCurrency(Math.round(dailyAvg), locale, 'VND'),
           })}
+        </Text>
+        <Text size="sm" className="text-muted-foreground tabular-nums">
+          {t('money.todayBill', { kwh: kwh(running.todayKwh), money: vnd(running.todayAmount) })}
         </Text>
       </Card>
 
@@ -185,6 +206,8 @@ function MoneyContent() {
         <TierLadder
           tiers={running.tiers}
           usedKwh={running.kwh}
+          usedTier={running.tier}
+          forecastTier={forecastData?.tier}
           forecastKwh={forecastData ? forecastData.kwh : running.kwh}
           todayLabel={t('money.today')}
           endLabel={t('money.periodEnd')}
@@ -211,6 +234,43 @@ function MoneyContent() {
         </Text>
       </EyebrowCard>
 
+      <Card>
+        <Text bold>{t('money.how.vatTitle')}</Text>
+        {running.tariffStraddle ? (
+          <Text size="sm" className="text-muted-foreground">
+            {t('money.currentTariffTiers')}
+          </Text>
+        ) : null}
+        <ListGroup>
+          {running.tiers.map((tier) => (
+            <ListRow
+              key={tier.index}
+              title={t('money.tierDetail', {
+                tier: tier.index,
+                range:
+                  tier.toKwh === null
+                    ? t('money.tierAbove', { from: kwh(tier.fromKwh) })
+                    : t('money.tierBetween', { from: kwh(tier.fromKwh), to: kwh(tier.toKwh) }),
+              })}
+              subtitle={t('money.tierUse', { kwh: kwh(tier.kwh), rate: vnd(tier.price) })}
+              value={vnd(tier.amount)}
+            />
+          ))}
+          <ListRow title={t('money.how.subtotal')} value={vnd(running.amountBeforeVat)} />
+          <ListRow
+            title={
+              running.tariffStraddle
+                ? t('money.how.vatMixed')
+                : t('money.how.vat', {
+                    pct: formatNumber(Math.round(running.vatRate * 100), locale),
+                  })
+            }
+            value={vnd(running.vatAmount)}
+          />
+          <ListRow title={t('money.how.total')} value={vnd(running.amountTotal)} />
+        </ListGroup>
+      </Card>
+
       <EyebrowCard
         eyebrow={t('money.forecastEyebrow')}
         href={forecastData ? '/money/forecast' : undefined}
@@ -222,7 +282,13 @@ function MoneyContent() {
             onRetry={() => void forecast.refetch()}
           />
         ) : forecastData === undefined ? (
-          <LoadingState className="flex-none p-2" />
+          forecast.fetchStatus === 'paused' ? (
+            <OfflineState className="flex-none p-2" />
+          ) : forecast.isFetching || forecast.isPending ? (
+            <LoadingState className="flex-none p-2" />
+          ) : (
+            <EmptyState className="flex-none p-2" title={t('money.forecastCycleMismatch')} />
+          )
         ) : forecastData === null ? (
           <PreviewState title={t('money.needSevenDays')}>
             <ForecastOverview forecast={SAMPLE_FORECAST} vsLast={SAMPLE_FORECAST_VS_LAST} />

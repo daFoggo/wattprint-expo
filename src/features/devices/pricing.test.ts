@@ -1,6 +1,7 @@
 import { ApiError } from '@/lib/errors';
 
 import {
+  annualDeviceCost,
   deviceShare,
   deviceTipKey,
   filterDevices,
@@ -31,7 +32,7 @@ describe('isUnmatchedDevice and sortDevicesForList', () => {
     expect(isUnmatchedDevice(makeDevice({ type: 'unknown', catalogType: undefined }))).toBe(true);
   });
 
-  test('sorts known devices by periodKwh descending and always puts unmatched last', () => {
+  test('sorts every device by calendar-month consumption', () => {
     const other = makeDevice({
       id: 'other',
       name: 'Chưa rõ',
@@ -62,10 +63,10 @@ describe('isUnmatchedDevice and sortDevicesForList', () => {
     });
 
     expect(sortDevicesForList([other, small, large, kettle]).map((d) => d.id)).toEqual([
+      'other',
       'large',
       'kettle',
       'small',
-      'other',
     ]);
   });
 });
@@ -121,4 +122,9 @@ describe('deviceTipKey', () => {
     expect(deviceTipKey('other')).toBe('other');
     expect(deviceTipKey('dehumidifier')).toBeNull();
   });
+});
+
+test('annualizes the current month using fractional Vietnam days', () => {
+  expect(annualDeviceCost(15, 2700, Date.parse('2026-12-02T05:00:00Z'))).toBe(9_855_000);
+  expect(annualDeviceCost(0, 2700, Date.parse('2026-11-30T17:00:00Z'))).toBe(0);
 });

@@ -10,7 +10,7 @@ import { Text } from '@/components/ui/text';
 import { RangeBar } from '@/features/billing/components/range-bar';
 import { forecastConfidence, type ForecastChartData } from '@/features/billing/forecast';
 import type { BillForecast } from '@/features/billing/schemas';
-import { formatMoneyShort, formatNumber, formatVnDayLabel } from '@/lib/format';
+import { formatCurrency, formatMoneyShort, formatNumber, formatVnDayLabel } from '@/lib/format';
 
 import { formatSignedPercent } from './format-helpers';
 
@@ -33,22 +33,11 @@ export function ForecastOverview({
   return (
     <View className="gap-2">
       <Headline>
-        {forecast.next ? (
-          <Trans
-            i18nKey="money.forecastHeadlineNext"
-            values={{
-              money: formatMoneyShort(forecast.amount, locale),
-              tier: forecast.next.tier,
-            }}
-            components={{ em: <HeadlineEm /> }}
-          />
-        ) : (
-          <Trans
-            i18nKey="money.forecastHeadline"
-            values={{ money: formatMoneyShort(forecast.amount, locale) }}
-            components={{ em: <HeadlineEm /> }}
-          />
-        )}
+        <Trans
+          i18nKey="money.forecastHeadlineNext"
+          values={{ money: formatMoneyShort(forecast.amount, locale), tier: forecast.tier }}
+          components={{ em: <HeadlineEm /> }}
+        />
       </Headline>
       {forecast.method === 'context' && forecast.amountP90 > forecast.amountP10 ? (
         <Text size="sm" className="text-muted-foreground tabular-nums">
@@ -100,7 +89,7 @@ export function ForecastHeadlineCard({
         {t('money.mostLikelyOn', { date: formatVnDayLabel(forecast.periodEnd, locale) })}
       </Text>
       <Text size="3xl" bold className="text-foreground tabular-nums">
-        {`~${formatMoneyShort(forecast.amount, locale)}`}
+        {`~${formatCurrency(forecast.amount, locale, 'VND')}`}
       </Text>
 
       {hasRange ? (
@@ -108,12 +97,12 @@ export function ForecastHeadlineCard({
           low={forecast.amountP10}
           expected={forecast.amount}
           high={forecast.amountP90}
-          lowLabel={formatMoneyShort(forecast.amountP10, locale)}
+          lowLabel={formatCurrency(forecast.amountP10, locale, 'VND')}
           midLabel={t('money.eightInTen')}
-          highLabel={formatMoneyShort(forecast.amountP90, locale)}
+          highLabel={formatCurrency(forecast.amountP90, locale, 'VND')}
           accessibilityLabel={t('money.rangeSummary', {
-            low: formatMoneyShort(forecast.amountP10, locale),
-            high: formatMoneyShort(forecast.amountP90, locale),
+            low: formatCurrency(forecast.amountP10, locale, 'VND'),
+            high: formatCurrency(forecast.amountP90, locale, 'VND'),
             kwhLow: formatNumber(Math.round(forecast.kwhP10), locale),
             kwhHigh: formatNumber(Math.round(forecast.kwhP90), locale),
           })}
@@ -196,15 +185,6 @@ export function ForecastCumulativeContent({
         projected={chart.projected}
         band={chart.band}
         comparison={chart.comparison}
-        reference={
-          chart.reference
-            ? {
-                value: chart.reference.value,
-                label: t('money.tierLabel', { tier: chart.reference.tier }),
-                tone: 'warning',
-              }
-            : undefined
-        }
         highlightIndex={chart.highlightIndex}
         formatY={(value) => t('money.kwhShort', { kwh: formatNumber(Math.round(value), locale) })}
         xLabels={[formatVnDayLabel(periodStart, locale), formatVnDayLabel(periodEnd, locale)]}

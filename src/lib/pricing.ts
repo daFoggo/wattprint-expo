@@ -13,3 +13,25 @@ export function cyclePrice(bill?: CycleBill | null): number | null {
 // The cycle price, or the fallback rate when there is none yet.
 export const pricePerKwh = (bill?: CycleBill | null): number =>
   cyclePrice(bill) ?? DEFAULT_VND_PER_KWH;
+
+export function planTariff(
+  bill:
+    | {
+        tiers: readonly { fromKwh: number; toKwh: number | null; price: number }[];
+        vatRate: number;
+      }
+    | null
+    | undefined,
+  forecastKwh: number,
+) {
+  if (!bill?.tiers.length) return undefined;
+  return {
+    forecastKwh,
+    tiers: bill.tiers.map(({ fromKwh, toKwh, price }) => ({
+      from_kwh: fromKwh,
+      to_kwh: toKwh,
+      price_per_kwh: price,
+    })),
+    vat: bill.vatRate,
+  };
+}

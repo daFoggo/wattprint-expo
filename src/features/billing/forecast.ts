@@ -95,6 +95,16 @@ export const dailyAverageCost = (bill: RunningBill, elapsedDays: number): number
 export const percentChange = (current: number, previous: number): number | null =>
   previous > 0 ? current / previous - 1 : null;
 
+export function cycleForecast(
+  bill: Pick<RunningBill, 'periodStart' | 'periodEnd'> | null | undefined,
+  forecast: BillForecast | null | undefined,
+) {
+  if (!forecast) return forecast;
+  return forecast.periodStart === bill?.periodStart && forecast.periodEnd === bill.periodEnd
+    ? forecast
+    : undefined;
+}
+
 export type DailyEnergyPoint = {
   date: string;
   value: number;
@@ -105,7 +115,6 @@ export type ForecastChartData = {
   projected: (number | null)[];
   band?: { points: LineBandPoint[]; tone: 'primary' };
   comparison?: { values: (number | null)[]; style: 'solid' };
-  reference?: { value: number; tier: number };
   highlightIndex: number;
 };
 
@@ -123,7 +132,7 @@ const monthBeforeIso = (iso: string): string => {
  * real daily cumulative totals from `/energy/series`, never interpolated (days before the first
  * reading are `null`; a later day without readings arrives from the series builder as 0 kWh),
  * dashed forecast continuation from the last measured day to `periodEnd` (with P10–P90 fan for context forecasts),
- * real previous-cycle cumulative totals when present, and optional next-tier warning threshold.
+ * real previous-cycle cumulative totals when present.
  * Returns `null` when no daily readings exist in the current cycle yet.
  */
 export function buildForecastChart(
@@ -208,9 +217,6 @@ export function buildForecastChart(
     projected,
     band: hasFan ? { points: bandPoints, tone: 'primary' } : undefined,
     comparison: hasComparison ? { values: comparisonValues, style: 'solid' } : undefined,
-    reference: forecast.next
-      ? { value: forecast.next.fromKwh, tier: forecast.next.tier }
-      : undefined,
     highlightIndex: lastActualIndex,
   };
 }

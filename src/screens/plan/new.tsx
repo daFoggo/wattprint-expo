@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -29,6 +29,8 @@ import {
   deviceForecastsQuery,
   runningBillQuery,
 } from '@/features/billing/queries';
+import { useBillingCycleRefresh, useVietnamDay } from '@/features/billing/hooks/use-billing-day';
+import { NumberStepper } from '@/features/alerts/components/number-stepper';
 import { adviceLabel } from '@/features/devices/components/device-tip-card';
 import { PlanActionPick } from '@/features/plan/components/plan-action-pick';
 import { useCreatePlan } from '@/features/plan/hooks/use-plan-mutations';
@@ -37,6 +39,7 @@ import {
   alwaysOnKwh,
   alwaysOnPresets,
   alwaysOnSteps,
+  billFor,
   detectable,
   preselected,
   saving,
@@ -49,7 +52,7 @@ import type { PlanActionInput, PlanBasis } from '@/features/plan/schemas';
 import { backgroundLoad } from '@/features/stats/days';
 import { dailyStatsQuery } from '@/features/stats/queries';
 import { ApiError, errorCode, errorMessage } from '@/lib/errors';
-import { formatCurrency, formatNumber, formatVnDayLabel, vnDayKey } from '@/lib/format';
+import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
 
 import { PlanPage, usePlanHome } from './plan-page';
 import { PlanProgress } from './plan-progress';
@@ -61,6 +64,7 @@ const ALWAYS_ON = 'always_on';
 type Opportunity = {
   id: string;
   name?: string;
+  avoidsTier?: number | null;
   range: { low: number; high: number };
   action: PlanActionInput;
 };
@@ -74,6 +78,13 @@ export function NewPlan({ add }: { add: string[] }) {
   const needsPlan = enabled && current.data === null;
   const basis = useQuery({ ...planBasisQuery(homeId), enabled: needsPlan });
   const bill = useQuery({ ...runningBillQuery(), enabled: needsPlan });
+  const today = useVietnamDay();
+  useBillingCycleRefresh(today, bill.data?.periodEnd);
+  const { refetch: refreshBasis } = basis;
+  const basisEnd = basis.data?.periodEnd;
+  useEffect(() => {
+    if (needsPlan && basisEnd && today > basisEnd) void refreshBasis();
+  }, [basisEnd, needsPlan, refreshBasis, today]);
   const forecast = useQuery({ ...billForecastQuery(), enabled: needsPlan });
   const devices = useQuery({ ...deviceForecastsQuery(), enabled: needsPlan });
   const baseline = useQuery({
@@ -85,9 +96,8 @@ export function NewPlan({ add }: { add: string[] }) {
   const queries = [...required, ...(usesBaseline ? [baseline] : [])];
   const tasks = (needsPlan ? queries : [current]).map((query) => () => query.refetch());
   const failure = required.find((query) => query.isError && query.data === undefined);
-  const title = forecast.data?.next
-    ? t('plan.avoidTier', { tier: forecast.data.next.tier })
-    : t('plan.newTitle');
+  const next = forecast.data?.periodEnd === basisEnd ? forecast.data?.next : null;
+  const title = next ? t('plan.avoidTier', { tier: next.tier }) : t('plan.newTitle');
   const unavailable =
     basis.data !== undefined &&
     (basis.data === null || bill.data === null || forecast.data === null);
@@ -137,12 +147,25 @@ export function NewPlan({ add }: { add: string[] }) {
     );
   }
 
+  if (
+    bill.data.periodEnd !== basis.data.periodEnd ||
+    forecast.data.periodEnd !== basis.data.periodEnd ||
+    forecast.data.periodStart !== bill.data.periodStart ||
+    basis.data.periodEnd < today
+  ) {
+    return (
+      <PlanPage title={title} backIcon="close" tasks={tasks}>
+        <EmptyState title={t('money.forecastCycleMismatch')} />
+      </PlanPage>
+    );
+  }
   const advice: Opportunity[] =
-    devices.data.status === 'available'
+    devices.data.status === 'available' && devices.data.data.periodEnd === basis.data.periodEnd
       ? devices.data.data.devices.flatMap((device) =>
           device.advice.map((item) => ({
             id: `${device.deviceId}.${item.key}`,
             name: device.name,
+            avoidsTier: item.avoidsTier,
             range: adviceRange(item.savedKwh, device.errorPct) ?? {
               low: item.savedKwh,
               high: item.savedKwh,
@@ -168,7 +191,7 @@ export function NewPlan({ add }: { add: string[] }) {
       add={add}
       advice={advice}
       basis={basis.data}
-      now={basis.dataUpdatedAt}
+      today={today}
       forecast={forecast.data.kwh}
       tiers={bill.data.tiers.map(({ fromKwh, toKwh, price }) => ({
         from_kwh: fromKwh,
@@ -187,7 +210,7 @@ function PlanBuilder({
   homeId,
   title,
   basis,
-  now,
+  today,
   forecast,
   tiers,
   vat,
@@ -200,7 +223,7 @@ function PlanBuilder({
   homeId: string;
   title: string;
   basis: PlanBasis;
-  now: number;
+  today: string;
   forecast: number;
   tiers: Tier[];
   vat: number;
@@ -219,9 +242,12 @@ function PlanBuilder({
   const [start, setStart] = useState<string>();
   const steps = alwaysOnSteps(load);
   const [cut, setCut] = useState<number>();
-  const watts = cut ?? steps?.value ?? 0;
-  const today = vnDayKey(now);
-  const dates = planStartOptions(basis.earliestStart, basis.periodEnd, now);
+  const watts = steps ? Math.max(steps.min, Math.min(cut ?? steps.value, steps.max)) : 0;
+  const dates = planStartOptions(
+    basis.earliestStart,
+    basis.periodEnd,
+    Date.parse(today + 'T00:00:00+07:00'),
+  );
   const startOn = start && dates.includes(start) ? start : dates[0];
   const duration = Math.max(
     1,
@@ -258,6 +284,7 @@ function PlanBuilder({
     number(low) === number(high)
       ? t('plan.kwh', { kwh: number(low) })
       : t('plan.range', { low: number(low), high: number(high) });
+  const vnd = (amount: number) => formatCurrency(amount, locale, 'VND');
   const dateLabel = (date: string) =>
     date === today ? t('plan.today') : formatVnDayLabel(date, locale);
   const toggle = (id: string) =>
@@ -301,6 +328,15 @@ function PlanBuilder({
                 })}
               </Text>
             </View>
+            {selected.length > 0 ? (
+              <Text size="sm" className="text-muted-foreground">
+                {t('plan.billBeforeAfter', {
+                  kwh: number(delta),
+                  before: vnd(billFor(forecast, tiers, vat)),
+                  after: vnd(billFor(Math.max(0, forecast - delta), tiers, vat)),
+                })}
+              </Text>
+            ) : null}
             {selected.length > 0 && (avoidsTier || signal !== null) ? (
               <View className="flex-row flex-wrap gap-2">
                 {avoidsTier ? (
@@ -376,7 +412,13 @@ function PlanBuilder({
             <View key={item.id} className="gap-2">
               <PlanActionPick
                 title={item.name ?? item.action.label}
-                subtitle={item.name ? item.action.label : undefined}
+                subtitle={[
+                  item.name ? item.action.label : null,
+                  t('plan.approxMoney', { money: vnd(item.action.amount) }),
+                  item.avoidsTier ? t('plan.avoidsTierResult', { tier: item.avoidsTier }) : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
                 range={range(item.range.low, item.range.high)}
                 duration={t('plan.days', { count: duration })}
                 selected={picked.includes(item.id)}
@@ -385,22 +427,30 @@ function PlanBuilder({
                 }
                 onPress={() => toggle(item.id)}
               />
-              {item.id === ALWAYS_ON && picked.includes(ALWAYS_ON) && load !== null ? (
-                <SegmentedControl
-                  value={String(watts)}
-                  onChange={(value) => setCut(Number(value))}
-                  options={[
-                    ...new Set([
-                      steps?.value ?? watts,
-                      ...alwaysOnPresets(load).map((p) => p.watts),
-                    ]),
-                  ]
-                    .sort((a, b) => a - b)
-                    .map((value) => ({
-                      value: String(value),
-                      label: t('now.watts', { value: number(value) }),
-                    }))}
-                />
+              {item.id === ALWAYS_ON && picked.includes(ALWAYS_ON) && load !== null && steps ? (
+                <>
+                  <NumberStepper
+                    value={watts - steps.min}
+                    label={t('now.watts', { value: number(watts) })}
+                    step={5}
+                    onChange={(value) => setCut(Math.min(value + steps.min, steps.max))}
+                  />
+                  <SegmentedControl
+                    value={String(watts)}
+                    onChange={(value) => setCut(Number(value))}
+                    options={[
+                      ...new Set([
+                        steps?.value ?? watts,
+                        ...alwaysOnPresets(load).map((p) => p.watts),
+                      ]),
+                    ]
+                      .sort((a, b) => a - b)
+                      .map((value) => ({
+                        value: String(value),
+                        label: t('now.watts', { value: number(value) }),
+                      }))}
+                  />
+                </>
               ) : null}
             </View>
           ))}

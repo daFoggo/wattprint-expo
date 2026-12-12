@@ -28,14 +28,14 @@ import { currentBillQuery, deviceForecastsQuery } from '@/features/billing/queri
 import { DeviceForecastCard } from '@/features/devices/components/device-forecast-card';
 import { DeviceNotFound } from '@/features/devices/components/device-not-found';
 import { DeviceTipCard } from '@/features/devices/components/device-tip-card';
-import { buildDeviceDailyBars } from '@/features/devices/forecast-math';
+import { buildDeviceDailyBars, deviceMonthDays } from '@/features/devices/forecast-math';
 import { formatVnTime } from '@/features/devices/power-runs';
-import { isDeviceNotFound, isUnmatchedDevice } from '@/features/devices/pricing';
+import { annualDeviceCost, isDeviceNotFound, isUnmatchedDevice } from '@/features/devices/pricing';
 import { deviceQuery, devicesQuery } from '@/features/devices/queries';
 import { homeQuery } from '@/features/household/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
-import { formatMoneyShort, formatNumber, formatVnDayLabel } from '@/lib/format';
+import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
 import { pricePerKwh } from '@/lib/pricing';
 import { AddWatchSheet } from '@/screens/alerts/add-watch-sheet';
 import { DeviceAlertOptions } from '@/screens/alerts/device-alert-options';
@@ -160,18 +160,18 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
   const firstAdvice = myForecast?.advice[0];
 
   const rate = bill.isSuccess ? pricePerKwh(bill.data) : null;
-  const periodMoney = rate !== null ? formatMoneyShort(device.periodKwh * rate, locale) : null;
+  const periodMoney = rate !== null ? formatCurrency(device.periodKwh * rate, locale, 'VND') : null;
   const periodKwhText = t('devices.stats.kwh', {
     kwh: formatNumber(device.periodKwh, locale, { maximumFractionDigits: 1 }),
   });
 
   const bars = buildDeviceDailyBars(device.days, myForecast?.nextDays);
-  const hasBarValues = bars.some((bar) => bar.value > 0);
-  const actualCount = Math.min(30, device.days.length);
+  const actualDays = deviceMonthDays(device.days);
+  const actualCount = actualDays.length;
   const projectedCount = Math.max(0, bars.length - actualCount);
-  const firstActualDate = device.days.slice(-30)[0]?.date;
-  const lastActualDate = device.days[device.days.length - 1]?.date;
-  const lastForecastDate = myForecast?.nextDays[myForecast.nextDays.length - 1]?.date;
+  const firstActualDate = actualDays[0]?.date;
+  const lastActualDate = actualDays.at(-1)?.date;
+  const lastForecastDate = bars.at(-1)?.key.replace('forecast-', '');
 
   const dailyChartAccessibility =
     projectedCount > 0
@@ -300,6 +300,17 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
                 ? `${t('devices.stats.homeShare', { pct: Math.round(device.homeShare * 100) })} · ${periodKwhText}`
                 : t('devices.stats.homeShare', { pct: Math.round(device.homeShare * 100) })}
             </Text>
+            {rate !== null ? (
+              <Text size="xs" className="text-muted-foreground tabular-nums">
+                {t('devices.stats.annual', {
+                  amount: formatCurrency(
+                    annualDeviceCost(device.periodKwh, rate, detail.dataUpdatedAt),
+                    locale,
+                    'VND',
+                  ),
+                })}
+              </Text>
+            ) : null}
           </Card>
         </View>
 
@@ -314,7 +325,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
                 : t('devices.dailyChart.actualOnly')}
             </Text>
           </View>
-          {hasBarValues ? (
+          {bars.length > 0 ? (
             <>
               <BarChart variant="actual" bars={bars} accessibilityLabel={dailyChartAccessibility} />
               <View className="flex-row justify-between gap-2">
@@ -325,7 +336,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
                 ) : null}
                 {lastActualDate && projectedCount > 0 ? (
                   <Text size="xs" className="text-muted-foreground">
-                    {t('devices.dailyChart.today')}
+                    {formatVnDayLabel(lastActualDate, locale)}
                   </Text>
                 ) : null}
                 {projectedCount > 0 && lastForecastDate ? (

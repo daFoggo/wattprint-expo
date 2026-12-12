@@ -68,5 +68,18 @@
     "plan_exists": "Đã có một kế hoạch đang chạy.",
     "no_forecast": "Cần thêm số đo trước khi bắt đầu.",
     "tariff_not_found": "Cài đặt giá điện trước khi bắt đầu."
-  }
+  },
+  "savedMoneyOf": "Tiết kiệm {{saved}} / {{target}}",
+  "fullCycle": "Trọn kỳ",
+  "stoppedAfter_other": "Dừng sau {{count}} ngày",
+  "stoppedAfter_one": "Dừng sau {{count}} ngày",
+  "measuredDays": "Đã đo {{count}} / {{total}} ngày",
+  "billBeforeAfter": "Mục tiêu {{kwh}} kWh · hóa đơn ước tính {{before}} trước và {{after}} sau khi tiết kiệm",
+  "weekResult": "Tuần {{week}} · tiết kiệm {{kwh}} kWh",
+  "weekNoise": "Dải nhiễu ±{{kwh}} kWh",
+  "actionComparison": "{{before}} → {{now}} kWh/ngày",
+  "standbyComparison": "{{before}} → {{now}} W",
+  "weatherBasis": "Có hiệu chỉnh thời tiết",
+  "deviceBasis": "So với mức dùng thường lệ",
+  "standbyBasis": "So với lúc bắt đầu"
 }

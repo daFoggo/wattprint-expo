@@ -95,7 +95,7 @@ function RoomsBreakdown({
     <View className="gap-4">
       <Card>
         <Text size="sm" className="text-muted-foreground">
-          {t(byRoom ? 'stats.rooms.byRoomHeading' : 'stats.rooms.byDeviceHeading')}
+          {t(byRoom ? 'money.monthByRoom' : 'money.monthByDevice')}
         </Text>
         <Text size="3xl" bold className="text-foreground tabular-nums">
           {`~${formatMoneyShort(totalAmount, locale)}`}
@@ -128,8 +128,8 @@ function RoomsBreakdown({
               ? t('stats.rooms.devicesCount', { count: category.children?.length ?? 0 })
               : null,
             category.forecastRemaining !== null
-              ? t('stats.rooms.forecastEnd', {
-                  money: formatMoneyShort(category.value + category.forecastRemaining, locale),
+              ? t('money.roomForecastRemaining', {
+                  money: formatMoneyShort(category.forecastRemaining, locale),
                 })
               : null,
           ].filter(Boolean);
@@ -171,24 +171,33 @@ export function StatsRoomsScreen() {
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
-  const [selectedRoom, setSelectedRoom] = useState<RoomCategory | null>(null);
+  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
 
   const home = useQuery(homeQuery());
   const enabled = Boolean(home.data);
   const devices = useQuery({ ...roomDevicesQuery(), enabled });
   const bill = useQuery({ ...currentBillQuery(), enabled });
   const forecasts = useQuery({ ...deviceForecastsQuery(), enabled });
-  const queries = [devices, bill, forecasts];
+  const queries = [devices, bill];
+  const spending = buildRoomSpending(
+    devices.data ?? [],
+    bill.data ?? undefined,
+    forecasts.data?.status === 'available' &&
+      (!bill.data || forecasts.data.data.periodEnd === bill.data.periodEnd)
+      ? forecasts.data.data.devices
+      : [],
+  );
+  const selectedRoom = spending.categories.find((item) => item.id === selectedRoomId);
 
   const { refreshing, onRefresh } = usePullRefresh(
-    queries.map((query) => () => query.refetch()),
+    [...queries, forecasts].map((query) => () => query.refetch()),
     {
       onError: () => showSnackbar(t('stats.refreshFailed')),
     },
   );
 
   const openDevice = (deviceId: string) => {
-    setSelectedRoom(null);
+    setSelectedRoomId(null);
     router.push(`/devices/${encodeURIComponent(deviceId)}` as Href);
   };
 
@@ -202,7 +211,7 @@ export function StatsRoomsScreen() {
       return <LoadingState />;
     }
 
-    if (devices.data === undefined || bill.data === undefined || forecasts.data === undefined) {
+    if (devices.data === undefined || bill.data === undefined) {
       const missing = queries.filter((query) => query.data === undefined);
       const failure = missing.find((query) => query.isError);
       if (failure) {
@@ -212,11 +221,7 @@ export function StatsRoomsScreen() {
       return <LoadingState />;
     }
 
-    const { byRoom, categories, totalAmount } = buildRoomSpending(
-      devices.data,
-      bill.data ?? undefined,
-      forecasts.data.status === 'available' ? forecasts.data.data.devices : [],
-    );
+    const { byRoom, categories, totalAmount } = spending;
     const refreshError = queries.find((query) => query.isError)?.error;
     const isEmpty = categories.length === 0 || totalAmount <= 0;
     const sample = isEmpty
@@ -234,6 +239,18 @@ export function StatsRoomsScreen() {
         contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) }}
       >
         {refreshError ? <Banner tone="error">{errorMessage(refreshError, t)}</Banner> : null}
+        {forecasts.isError ? (
+          <ErrorState
+            className="flex-none p-2"
+            title={t('money.roomForecastError')}
+            error={forecasts.error}
+            onRetry={() => void forecasts.refetch()}
+          />
+        ) : forecasts.data === undefined && forecasts.fetchStatus === 'paused' ? (
+          <OfflineState className="flex-none p-2" />
+        ) : forecasts.data === undefined && forecasts.isFetching ? (
+          <LoadingState className="flex-none p-2" />
+        ) : null}
 
         {sample ? (
           <PreviewState
@@ -254,7 +271,7 @@ export function StatsRoomsScreen() {
             totalAmount={totalAmount}
             locale={locale}
             onSelectCategory={(category) => {
-              if (category.children && category.children.length > 0) setSelectedRoom(category);
+              if (category.children && category.children.length > 0) setSelectedRoomId(category.id);
               else openDevice(category.id);
             }}
           />
@@ -276,7 +293,7 @@ export function StatsRoomsScreen() {
       </View>
       {renderBody()}
 
-      <Actionsheet isOpen={selectedRoom !== null} onClose={() => setSelectedRoom(null)}>
+      <Actionsheet isOpen={selectedRoom !== undefined} onClose={() => setSelectedRoomId(null)}>
         <ActionsheetBackdrop />
         <ActionsheetContent>
           <ActionsheetDragIndicatorWrapper>
@@ -287,7 +304,7 @@ export function StatsRoomsScreen() {
               <SheetHeader
                 title={selectedRoom.label}
                 closeLabel={t('stats.close')}
-                onClose={() => setSelectedRoom(null)}
+                onClose={() => setSelectedRoomId(null)}
               />
               <ActionsheetScrollView className="w-full">
                 <View className="w-full px-4 pb-6">
@@ -301,11 +318,8 @@ export function StatsRoomsScreen() {
                         title={device.label}
                         subtitle={
                           device.forecastRemaining !== null
-                            ? t('stats.rooms.forecastEnd', {
-                                money: formatMoneyShort(
-                                  device.value + device.forecastRemaining,
-                                  locale,
-                                ),
+                            ? t('money.roomForecastRemaining', {
+                                money: formatMoneyShort(device.forecastRemaining, locale),
                               })
                             : undefined
                         }

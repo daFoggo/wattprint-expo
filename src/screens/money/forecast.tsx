@@ -19,9 +19,11 @@ import { Button, ButtonText } from '@/components/ui/button';
 import { Icon, InfoIcon } from '@/components/ui/icon';
 import {
   buildForecastChart,
+  cycleForecast,
   percentChange,
   sortDeviceForecasts,
 } from '@/features/billing/forecast';
+import { useBillingCycleRefresh, useVietnamDay } from '@/features/billing/hooks/use-billing-day';
 import {
   billForecastQuery,
   deviceForecastsQuery,
@@ -61,11 +63,16 @@ export default function MoneyForecast() {
   const hasHome = Boolean(home.data);
   const daily = home.data?.detail === 'daily';
   const bill = useQuery(runningBillQuery());
+  const today = useVietnamDay();
+  useBillingCycleRefresh(today, bill.data?.periodEnd);
   const forecast = useQuery(billForecastQuery());
   const past = useQuery(pastBillsQuery());
   const deviceForecasts = useQuery(deviceForecastsQuery());
   const deviceForecastData =
-    deviceForecasts.data?.status === 'available' ? deviceForecasts.data.data : null;
+    deviceForecasts.data?.status === 'available' &&
+    deviceForecasts.data.data.periodEnd === bill.data?.periodEnd
+      ? deviceForecasts.data.data
+      : null;
   const dailyStats = useQuery({ ...dailyStatsQuery(daily), enabled: hasHome });
 
   const { refreshing, onRefresh } = usePullRefresh(
@@ -88,7 +95,9 @@ export default function MoneyForecast() {
     if (hasHome && dailyStats.isError) void dailyStats.refetch();
   };
 
-  const canShowHow = Boolean(bill.data && forecast.data);
+  const matchedForecast =
+    bill.data && today <= bill.data.periodEnd ? cycleForecast(bill.data, forecast.data) : undefined;
+  const canShowHow = Boolean(bill.data && matchedForecast);
 
   const renderBody = () => {
     if (bill.data === undefined || forecast.data === undefined) {
@@ -141,7 +150,16 @@ export default function MoneyForecast() {
       );
     }
 
-    const f = forecast.data;
+    if (!matchedForecast) {
+      return (
+        <ScrollView
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        >
+          <EmptyState title={t('money.forecastCycleMismatch')} />
+        </ScrollView>
+      );
+    }
+    const f = matchedForecast;
     const lastBill = past.data?.[past.data.length - 1];
     const vsLast = lastBill ? percentChange(f.amount, lastBill.cost) : null;
     const chart = dailyStats.data

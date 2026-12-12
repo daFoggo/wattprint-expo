@@ -65,7 +65,6 @@ export const SAMPLE_FORECAST_CHART: ForecastChartData = {
   projected: projectedSeries,
   band: { points: bandPoints, tone: 'primary' },
   comparison: { values: comparisonSeries, style: 'solid' },
-  reference: { value: 300, tier: 5 },
   highlightIndex: lastActualIndex,
 };
 

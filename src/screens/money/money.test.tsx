@@ -132,19 +132,22 @@ function renderMoney(seed: Seed = {}) {
 
 beforeEach(async () => {
   jest.clearAllMocks();
+  jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-02T05:00:00Z'));
   onlineManager.setOnline(true);
   await i18n.changeLanguage('vi');
 });
 
+afterEach(() => jest.restoreAllMocks());
+
 test('shows current bill, tier ladder, forecast card, and latest past bill with navigation', async () => {
   await renderMoney();
 
-  expect(await screen.findByText(/630\.000/)).toBeOnTheScreen();
+  expect((await screen.findAllByText(/630\.000/)).length).toBeGreaterThan(0);
   expect(screen.getByText(/248 kWh/)).toBeOnTheScreen();
   expect(screen.getByRole('header', { name: 'Đang ở bậc 4' })).toBeOnTheScreen();
   expect(screen.getByTestId('tier-today-4')).toBeOnTheScreen();
   expect(screen.getByText(/Còn 52 kWh tới bậc 5/)).toBeOnTheScreen();
-  expect(screen.getByRole('header', { name: '~1,22tr đ, lên bậc 6' })).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: '~1,22tr đ cuối kỳ · bậc 6' })).toBeOnTheScreen();
   expect(screen.getByText('Kỳ 10/2026')).toBeOnTheScreen();
   expect(screen.getByText('+6%')).toBeOnTheScreen();
 

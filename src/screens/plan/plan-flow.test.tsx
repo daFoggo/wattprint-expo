@@ -63,13 +63,21 @@ test('a demo viewer saves device advice and stops the same plan', async () => {
     sigma: 2,
   });
   client.setQueryData(billingKeys.current, {
+    periodStart: '2026-12-01',
+    periodEnd: '2026-12-30',
     vatRate: 0.08,
     tiers: [{ fromKwh: 0, toKwh: null, price: 2000 }],
   });
-  client.setQueryData(billingKeys.forecast, { kwh: 420, next: null });
+  client.setQueryData(billingKeys.forecast, {
+    kwh: 420,
+    next: null,
+    periodStart: '2026-12-01',
+    periodEnd: '2026-12-30',
+  });
   client.setQueryData(billingKeys.deviceForecasts, {
     status: 'available',
     data: {
+      periodEnd: '2026-12-30',
       devices: [
         {
           deviceId,
@@ -202,6 +210,7 @@ test('history values measured savings at the current marginal tiers including VA
       </QueryClientProvider>,
     );
     expect(await screen.findByText('~₫22,680 at today’s tariff')).toBeOnTheScreen();
+    expect(screen.getByText('Stopped after 1 day')).toBeOnTheScreen();
   } finally {
     request.mockReset();
     client.clear();

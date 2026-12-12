@@ -68,5 +68,18 @@
     "plan_exists": "There is already a plan in progress.",
     "no_forecast": "More readings are needed before starting a plan.",
     "tariff_not_found": "Set an electricity tariff before starting a plan."
-  }
+  },
+  "savedMoneyOf": "{{saved}} of {{target}} saved",
+  "fullCycle": "Full cycle",
+  "stoppedAfter_one": "Stopped after {{count}} day",
+  "stoppedAfter_other": "Stopped after {{count}} days",
+  "measuredDays": "{{count}} of {{total}} days measured",
+  "billBeforeAfter": "Goal {{kwh}} kWh · estimated bill {{before}} before and {{after}} after",
+  "weekResult": "Week {{week}} · {{kwh}} kWh saved",
+  "weekNoise": "Noise band ±{{kwh}} kWh",
+  "actionComparison": "{{before}} → {{now}} kWh/day",
+  "standbyComparison": "{{before}} → {{now}} W",
+  "weatherBasis": "Weather-adjusted",
+  "deviceBasis": "Against usual use",
+  "standbyBasis": "Against plan start"
 }

@@ -12,11 +12,14 @@ import { OfflineState } from '@/components/states/offline-state';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { runningBillQuery } from '@/features/billing/queries';
-import { billFor, outcomeOf } from '@/features/plan/math';
+import { outcomeOf } from '@/features/plan/math';
+import { planProgress } from '@/features/plan/presentation';
 import { planHistoryQuery, planKeys, planRecordQuery } from '@/features/plan/queries';
 import type { PlanRecord } from '@/features/plan/schemas';
 import { errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
+
+import { planTariff } from '@/lib/pricing';
 
 import { PlanPage, usePlanHome } from './plan-page';
 import { PlanProgress, PlanVerdict } from './plan-progress';
@@ -47,19 +50,14 @@ export function PlanHistory() {
   }
   const total = plans.reduce((sum, { result }) => sum + result.saved, 0);
   const currentBill = bill.data;
-  const worth = currentBill
-    ? plans.reduce((sum, { plan, result }) => {
-        const tiers = currentBill.tiers.map(({ fromKwh, toKwh, price }) => ({
-          from_kwh: fromKwh,
-          to_kwh: toKwh,
-          price_per_kwh: price,
-        }));
-        return (
+  const worth = currentBill?.tiers.length
+    ? plans.reduce(
+        (sum, { plan }) =>
           sum +
-          billFor(plan.forecastKwh, tiers, currentBill.vatRate) -
-          billFor(Math.max(0, plan.forecastKwh - result.saved), tiers, currentBill.vatRate)
-        );
-      }, 0)
+          (planProgress(plan.days, plan.actions, planTariff(currentBill, plan.forecastKwh))
+            .savedAmount ?? 0),
+        0,
+      )
     : null;
   const number = (value: number) => formatNumber(value, locale, { maximumFractionDigits: 1 });
   return (
@@ -108,7 +106,14 @@ export function PlanHistory() {
                       from: formatVnDayLabel(plan.startOn, locale),
                       to: formatVnDayLabel(plan.endOn, locale),
                     })}
-                    subtitle={plan.mine ? undefined : t('plan.sample')}
+                    subtitle={[
+                      result.whole
+                        ? t('plan.fullCycle')
+                        : t('plan.stoppedAfter', { count: result.ranDays }),
+                      plan.mine ? null : t('plan.sample'),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                     value={
                       <View className="items-end gap-1">
                         <Text>{t('plan.kwh', { kwh: number(result.saved) })}</Text>
@@ -137,8 +142,12 @@ export function PlanDetail({ id }: { id: string }) {
     placeholderData: () =>
       client.getQueryData<PlanRecord[]>(planKeys.history(homeId))?.find((plan) => plan.id === id),
   });
+  const bill = useQuery({ ...runningBillQuery(), enabled: Boolean(record.data) });
   return (
-    <PlanPage title={t('plan.result')} tasks={homeId ? [record.refetch] : []}>
+    <PlanPage
+      title={t('plan.result')}
+      tasks={homeId ? [record.refetch, ...(record.data ? [bill.refetch] : [])] : []}
+    >
       {!homeId ? (
         problem
       ) : record.data === undefined ? (
@@ -153,7 +162,12 @@ export function PlanDetail({ id }: { id: string }) {
         <>
           {record.isError ? <Banner tone="error">{errorMessage(record.error, t)}</Banner> : null}
           {!record.data.mine ? <Banner tone="info">{t('plan.sample')}</Banner> : null}
-          <PlanProgress key={record.data.id} plan={record.data} readOnly />
+          <PlanProgress
+            key={record.data.id}
+            plan={record.data}
+            record={record.data}
+            bill={bill.data}
+          />
         </>
       ) : (
         <EmptyState title={t('plan.notFound')} />

@@ -7,7 +7,6 @@ import type {
   DeviceForecastFactor,
 } from './schemas';
 
-const MAX_ACTUAL_DAYS = 30;
 const MAX_FORECAST_DAYS = 7;
 
 // Percent positions of a day's P10-P90 band and P50 on a track ending at `max` kWh (matches web).
@@ -57,12 +56,17 @@ export function forecastEvidenceDir(factor: DeviceForecastFactor): 'up' | 'down'
   return factor.now >= factor.before ? 'up' : 'down';
 }
 
+export function deviceMonthDays<T extends Pick<DeviceDay, 'date'>>(days: readonly T[]) {
+  const month = days.at(-1)?.date.slice(0, 7);
+  return days.filter(({ date }) => date.slice(0, 7) === month);
+}
+
 export function buildDeviceDailyBars(
   days: readonly DeviceDay[],
   forecastDays: readonly DeviceForecastDay[] = [],
 ): Bar[] {
-  const recent = days.slice(-MAX_ACTUAL_DAYS);
-  const actualDates = new Set(recent.map((day) => day.date));
+  const recent = deviceMonthDays(days);
+  const lastActualDay = recent.at(-1)?.date;
   const actualBars: Bar[] = recent.map((day, index) => ({
     key: day.date,
     value: day.kwh,
@@ -72,7 +76,7 @@ export function buildDeviceDailyBars(
   const projectedBars: Bar[] = [];
   for (const day of forecastDays) {
     if (projectedBars.length >= MAX_FORECAST_DAYS) break;
-    if (day.kwh === null || actualDates.has(day.date)) continue;
+    if (day.kwh === null || (lastActualDay !== undefined && day.date <= lastActualDay)) continue;
     projectedBars.push({
       key: `forecast-${day.date}`,
       value: day.kwh,

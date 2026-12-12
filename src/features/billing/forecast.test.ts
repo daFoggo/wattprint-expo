@@ -1,6 +1,7 @@
 import {
   bandPosition,
   buildForecastChart,
+  cycleForecast,
   changeSentence,
   cycleDay,
   dailyAverageCost,
@@ -215,7 +216,7 @@ describe('buildForecastChart', () => {
     expect(chart!.projected[29]).toBeCloseTo(420);
     expect(chart!.band?.points[3]).toEqual({ low: 45, high: 45 });
     expect(chart!.band?.points[29]).toEqual({ low: 385, high: 460 });
-    expect(chart!.reference).toEqual({ value: 400, tier: 6 });
+    expect(chart).not.toHaveProperty('reference');
   });
 
   test('returns null when there are no real daily readings in the current cycle', () => {
@@ -337,4 +338,15 @@ describe('device forecast helpers', () => {
     expect(versusUsual(device.explain!)).toEqual({ dir: 'up', pct: 20 });
     expect(versusUsual({ ...device.explain!, forecastKwhDay: 0.51 }).dir).toBe('same');
   });
+});
+
+test('never joins a cached forecast to a different current billing cycle', () => {
+  expect(cycleForecast(runningBill, contextForecast)).toBe(contextForecast);
+  expect(
+    cycleForecast(
+      { ...runningBill, periodStart: '2026-12-15', periodEnd: '2027-01-14' },
+      contextForecast,
+    ),
+  ).toBeUndefined();
+  expect(cycleForecast(runningBill, null)).toBeNull();
 });

@@ -67,6 +67,8 @@ describe('sortCyclesNewestFirst', () => {
     const c2: DeviceCycle = { start: baseMs + 60 * minMs, end: null, kwh: 0.2 };
     const input = [c1, c2];
     expect(sortCyclesNewestFirst(input)).toEqual([c2, c1]);
+    const finishesLater = { ...c1, end: c2.start + 1000 };
+    expect(sortCyclesNewestFirst([c2, finishesLater])).toEqual([finishesLater, c2]);
     expect(input[0]).toBe(c1);
   });
 });

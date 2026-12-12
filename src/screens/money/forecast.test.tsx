@@ -18,6 +18,7 @@ import { statsKeys } from '@/features/stats/queries';
 import { i18n } from '@/i18n';
 
 import MoneyForecast from './forecast';
+import { ForecastOverview } from './forecast-summary';
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
@@ -198,16 +199,19 @@ function renderForecast(
 
 beforeEach(async () => {
   jest.clearAllMocks();
+  jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-02T05:00:00Z'));
   await i18n.changeLanguage('vi');
 });
+
+afterEach(() => jest.restoreAllMocks());
 
 test('shows forecast range, badges, cumulative chart, device list, and calculation sheet', async () => {
   await renderForecast();
 
-  expect(await screen.findByText('~1,22tr đ')).toBeOnTheScreen();
-  expect(screen.getByText('1,12tr đ')).toBeOnTheScreen();
+  expect(await screen.findByText('~1.220.000 ₫')).toBeOnTheScreen();
+  expect(screen.getByText(/1\.120\.000\s*₫/)).toBeOnTheScreen();
   expect(screen.getByText('8/10 khả năng')).toBeOnTheScreen();
-  expect(screen.getByText('1,33tr đ')).toBeOnTheScreen();
+  expect(screen.getByText(/1\.330\.000\s*₫/)).toBeOnTheScreen();
   expect(screen.getByText('Chắc chắn cao')).toBeOnTheScreen();
   expect(screen.getByText('+9% so với kỳ trước')).toBeOnTheScreen();
   const chart = screen.getByTestId('cartesian-chart');
@@ -237,6 +241,11 @@ test('shows forecast range, badges, cumulative chart, device list, and calculati
   await fireEvent.press(screen.getByText('Điều hoà'));
   expect(await screen.findByText('Nhiệt độ')).toBeOnTheScreen();
   expect(screen.getByText(/Hạ nhiệt độ đặt 2,5°C/)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByText(/Hạ nhiệt độ đặt 2,5°C/));
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: '/plan/new',
+    params: { add: 'dev-ac.heater_setpoint' },
+  });
 });
 
 test('shows the full-days requirement without counting from the cycle start', async () => {
@@ -264,7 +273,7 @@ test('hides the cumulative card while the cached readings end before the cycle',
   await renderForecast({
     daily: { ...dailyStats, days: [{ date: '2026-10-15', value: 10 }] },
   });
-  expect(await screen.findByText('~1,22tr đ')).toBeOnTheScreen();
+  expect(await screen.findByText('~1.220.000 ₫')).toBeOnTheScreen();
   expect(screen.queryByText(i18n.t('money.cumulativeTitle'))).toBeNull();
 });
 
@@ -281,3 +290,12 @@ test('navigates back from header', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Quay lại' }));
   expect(router.back).toHaveBeenCalled();
 });
+
+test.each([null, forecast.next])(
+  'shows final tier even if the next crossing differs or is absent',
+  async (next) => {
+    await i18n.changeLanguage('en');
+    await render(<ForecastOverview forecast={{ ...forecast, tier: 4, next }} vsLast={null} />);
+    expect(screen.getByText(/tier 4/i)).toBeOnTheScreen();
+  },
+);

@@ -188,7 +188,7 @@ describe('DevicesScreen (5.10)', () => {
     expect(await screen.findByText('600k đ')).toBeTruthy();
   });
 
-  test('lists devices sorted by cost with unmatched last, supports search and navigation', async () => {
+  test('lists devices sorted by cost, supports search and navigation', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
     client.setQueryData(devicesKeys.list, sampleDevices);
@@ -198,9 +198,9 @@ describe('DevicesScreen (5.10)', () => {
 
     const rows = screen.getAllByTestId(/^device-row-/);
     expect(rows.map((node) => node.props.testID)).toEqual([
+      'device-row-other-id',
       'device-row-ac-id',
       'device-row-fridge-id',
-      'device-row-other-id',
     ]);
     expect(screen.getByText('820 W · đang bật')).toBeTruthy();
     expect(screen.getByText('820 W · đang bật').props.className.split(/\s+/)).toContain(
@@ -312,7 +312,7 @@ describe('DeviceDetailScreen (5.11)', () => {
     expect(screen.getByText('820 W')).toBeTruthy();
     expect(screen.getByText('910 W')).toBeTruthy();
     expect(screen.getByText('Thường ~1.100 W')).toBeTruthy();
-    expect(screen.getByText('300k đ')).toBeTruthy();
+    expect(screen.getByText(/300\.000\s*₫/)).toBeTruthy();
     expect(screen.getByText(/41% cả nhà/)).toBeTruthy();
     expect(screen.getByTestId('bar-2026-12-08').props.className).toContain('bg-primary');
     expect(screen.getByTestId('bar-2026-12-10')).toBeTruthy();

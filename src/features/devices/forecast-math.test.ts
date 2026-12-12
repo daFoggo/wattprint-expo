@@ -1,5 +1,6 @@
 import {
   buildDeviceDailyBars,
+  deviceMonthDays,
   forecastBand,
   forecastEvidenceDir,
   forecastTrackMax,
@@ -84,8 +85,8 @@ describe('forecastEvidenceDir', () => {
 });
 
 describe('buildDeviceDailyBars', () => {
-  test('keeps up to last 30 actual days and appends non-overlapping projected forecast days', () => {
-    const actual: DeviceDay[] = Array.from({ length: 32 }, (_, i) => ({
+  test('keeps the entire latest calendar month and appends non-overlapping projected forecast days', () => {
+    const actual: DeviceDay[] = Array.from({ length: 30 }, (_, i) => ({
       date: `2026-11-${String(i + 1).padStart(2, '0')}`,
       kwh: i + 1,
       peakW: 900,
@@ -93,16 +94,29 @@ describe('buildDeviceDailyBars', () => {
     }));
     const forecastDays: DeviceForecastDay[] = [
       // Duplicate of last actual day should be skipped
-      fDay('2026-11-32', 5.0),
+      fDay('2026-11-30', 5.0),
       fDay('2026-12-01', 6.5),
       fDay('2026-12-02', null),
       fDay('2026-12-03', 7.2),
     ];
     const bars = buildDeviceDailyBars(actual, forecastDays);
     expect(bars).toHaveLength(32); // 30 actual + 2 non-null non-duplicate forecast
-    expect(bars[0].key).toBe('2026-11-03');
-    expect(bars[29]).toMatchObject({ key: '2026-11-32', current: true });
+    expect(bars[0].key).toBe('2026-11-01');
+    expect(bars[29]).toMatchObject({ key: '2026-11-30', current: true });
     expect(bars[30]).toMatchObject({ key: 'forecast-2026-12-01', value: 6.5, projected: true });
     expect(bars[31]).toMatchObject({ key: 'forecast-2026-12-03', value: 7.2, projected: true });
   });
+});
+
+test('includes zero readings and only the last reported calendar month', () => {
+  expect(
+    deviceMonthDays([
+      { date: '2026-11-30', kwh: 4 },
+      { date: '2026-12-01', kwh: 0 },
+      { date: '2026-12-02', kwh: 1 },
+    ]),
+  ).toEqual([
+    { date: '2026-12-01', kwh: 0 },
+    { date: '2026-12-02', kwh: 1 },
+  ]);
 });

@@ -13,7 +13,7 @@ import {
   forecastWeekTotals,
 } from '@/features/devices/forecast-math';
 import type { DeviceForecast, DeviceForecastFactor } from '@/features/devices/schemas';
-import { formatMoneyShort, formatNumber, formatVnDayLabel } from '@/lib/format';
+import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
 
 export type DeviceForecastCardProps = {
   forecast: DeviceForecast;
@@ -126,7 +126,7 @@ export function DeviceForecastCard({ forecast, periodEnd }: DeviceForecastCardPr
         <Text size="lg" bold className="text-foreground tabular-nums">
           {t('devices.forecast.weekSummary', {
             kwh: fmtKwh(week.kwh),
-            amount: formatMoneyShort(week.amount, locale),
+            amount: formatCurrency(week.amount, locale, 'VND'),
           })}
         </Text>
         {versusLabel ? (
@@ -137,7 +137,7 @@ export function DeviceForecastCard({ forecast, periodEnd }: DeviceForecastCardPr
         <Text size="xs" className="text-muted-foreground tabular-nums">
           {`${t('devices.forecast.toEnd', {
             date: formatVnDayLabel(periodEnd, locale),
-            amount: formatMoneyShort(forecast.amount, locale),
+            amount: formatCurrency(forecast.amount, locale, 'VND'),
             kwh: fmtKwh(forecast.kwh),
           })}${rangeSuffix}`}
         </Text>
