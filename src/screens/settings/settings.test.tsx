@@ -17,6 +17,7 @@ import { usePreferencesStore } from '@/stores/preferences-store';
 
 import SettingsScreen from './index';
 
+jest.mock('@/features/profile/hooks/use-my-picture', () => ({ useMyPicture: () => null }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },
 }));

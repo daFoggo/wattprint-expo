@@ -21,3 +21,10 @@ test('renders me tone with tinted primary surface and primary-strong text', asyn
   expect(avatar.props.className).toContain('bg-primary/15');
   expect(screen.getByText('TĐ').props.className).toContain('text-primary-strong');
 });
+
+test('lays a photo over the initials, which stay underneath', async () => {
+  await render(<Avatar initials="AN" uri="https://example.test/a.jpg" />);
+
+  expect(screen.getByTestId('avatar-photo', { includeHiddenElements: true })).toBeTruthy();
+  expect(screen.getByText('AN')).toBeTruthy();
+});

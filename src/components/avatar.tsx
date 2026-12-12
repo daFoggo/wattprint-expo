@@ -1,10 +1,14 @@
 import { tva } from '@gluestack-ui/utils/nativewind-utils';
+import { Image } from 'expo-image';
 import { View, type ViewProps } from 'react-native';
+import { withUniwind } from 'uniwind';
 
 import { Text } from '@/components/ui/text';
 
+const StyledImage = withUniwind(Image);
+
 const avatarStyle = tva({
-  base: 'size-10 shrink-0 items-center justify-center rounded-full',
+  base: 'size-10 shrink-0 items-center justify-center overflow-hidden rounded-full',
   variants: {
     tone: {
       default: 'bg-muted',
@@ -31,12 +35,15 @@ const avatarTextStyle = tva({
 
 export type AvatarProps = Omit<ViewProps, 'children' | 'className'> & {
   initials: string;
+  /** A photo over the initials, which stay when it cannot load. */
+  uri?: string | null;
   tone?: 'default' | 'me';
   className?: string;
 };
 
 export function Avatar({
   initials,
+  uri,
   tone = 'default',
   accessibilityLabel,
   className,
@@ -53,6 +60,14 @@ export function Avatar({
       <Text size="sm" className={avatarTextStyle({ tone })}>
         {initials}
       </Text>
+      {uri ? (
+        <StyledImage
+          testID="avatar-photo"
+          source={uri}
+          contentFit="cover"
+          className="absolute inset-0"
+        />
+      ) : null}
     </View>
   );
 }

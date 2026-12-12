@@ -24,6 +24,8 @@ const tokens = createTokenProvider({
   },
 });
 
+export const getAccessToken = () => tokens.getToken();
+
 // The access token a sign-in just returned becomes the cached one, so the first API call does not
 // rotate the refresh token again.
 export function primeAccessToken(token: string): void {

@@ -19,6 +19,7 @@ import { Text } from '@/components/ui/text';
 import { isGuestEmail } from '@/features/auth/guest';
 import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 import { homeQuery, membersQuery } from '@/features/household/queries';
+import { useMyPicture } from '@/features/profile/hooks/use-my-picture';
 import { useMe } from '@/features/profile/hooks/use-me';
 import { initialsOf } from '@/lib/initials';
 import { useAuthStore } from '@/stores/auth-store';
@@ -31,6 +32,7 @@ import { BoltIcon, HomeIcon, ShieldIcon } from './settings-icons';
 const noop = () => undefined;
 
 export default function SettingsScreen() {
+  const picture = useMyPicture();
   const { t } = useTranslation();
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -77,7 +79,7 @@ export default function SettingsScreen() {
           <ListRow
             testID="settings-account-row"
             size="tall"
-            leading={<Avatar initials={initialsOf(displayName, 'K')} tone="me" />}
+            leading={<Avatar initials={initialsOf(displayName, 'K')} uri={picture} tone="me" />}
             title={displayName}
             subtitle={guest ? t('settings.guest.accountHint') : t('settings.accountSubtitle')}
             onPress={() => router.push('/settings/account')}

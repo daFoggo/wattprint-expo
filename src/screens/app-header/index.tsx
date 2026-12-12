@@ -13,6 +13,7 @@ import { Text } from '@/components/ui/text';
 import { isGuestEmail } from '@/features/auth/guest';
 import { homeQuery } from '@/features/household/queries';
 import { inboxQuery } from '@/features/notifications/queries';
+import { useMyPicture } from '@/features/profile/hooks/use-my-picture';
 import { useMe } from '@/features/profile/hooks/use-me';
 import { initialsOf } from '@/lib/initials';
 import { useAuthStore } from '@/stores/auth-store';
@@ -45,6 +46,7 @@ export function InboxButton() {
 }
 
 export function SettingsAvatarButton() {
+  const picture = useMyPicture();
   const { t } = useTranslation();
   const authUser = useAuthStore((s) => s.user);
   const me = useMe();
@@ -62,7 +64,7 @@ export function SettingsAvatarButton() {
       onPress={() => router.push('/settings')}
       className="min-h-12 min-w-12 items-center justify-center rounded-full"
     >
-      <Avatar initials={initialsOf(displayName, 'K')} tone="me" />
+      <Avatar initials={initialsOf(displayName, 'K')} uri={picture} tone="me" />
     </Pressable>
   );
 }

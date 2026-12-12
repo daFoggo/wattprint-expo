@@ -35,6 +35,7 @@ import {
 import { useAccount } from '@/features/profile/hooks/use-account';
 import { useDisableTotp, useUnlinkGoogle } from '@/features/profile/hooks/use-account-mutations';
 import { useDeleteAccount } from '@/features/profile/hooks/use-delete-account';
+import { useMyPicture } from '@/features/profile/hooks/use-my-picture';
 import { useMe } from '@/features/profile/hooks/use-me';
 import type { StepUpPurpose } from '@/features/profile/schemas';
 import { formatAccountError, isStepUpRequired } from '@/features/profile/step-up-error';
@@ -55,6 +56,7 @@ import { StepUpSheet } from './step-up-sheet';
 const noop = () => undefined;
 
 export default function AccountScreen() {
+  const picture = useMyPicture();
   const { t, i18n } = useTranslation();
   const [languageOpen, setLanguageOpen] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
@@ -233,7 +235,7 @@ export default function AccountScreen() {
 
         <Card>
           <View className="flex-row items-center gap-3">
-            <Avatar initials={initialsOf(displayName, 'K')} tone="me" />
+            <Avatar initials={initialsOf(displayName, 'K')} uri={picture} tone="me" />
             <View className="min-w-0 flex-1 gap-1">
               <Text size="lg" className="text-foreground font-semibold">
                 {displayName}
