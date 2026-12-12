@@ -317,19 +317,21 @@ function PlanBuilder({
                 {failCode ? t(`plan.refused.${failCode}`) : errorMessage(create.error, t)}
               </Banner>
             ) : null}
-            <View className="flex-row flex-wrap items-center justify-between gap-2">
-              <Text size="xl" bold>
-                {range(
-                  sum(({ range }) => range.low),
-                  sum(({ range }) => range.high),
-                )}
-              </Text>
-              <Text>
-                {t('plan.approxMoney', {
-                  money: formatCurrency(saving(forecast, delta, tiers, vat), locale, 'VND'),
-                })}
-              </Text>
-            </View>
+            {selected.length > 0 ? (
+              <View className="flex-row flex-wrap items-center justify-between gap-2">
+                <Text size="xl" bold>
+                  {range(
+                    sum(({ range }) => range.low),
+                    sum(({ range }) => range.high),
+                  )}
+                </Text>
+                <Text>
+                  {t('plan.approxMoney', {
+                    money: formatCurrency(saving(forecast, delta, tiers, vat), locale, 'VND'),
+                  })}
+                </Text>
+              </View>
+            ) : null}
             {selected.length > 0 ? (
               <Text size="sm" className="text-muted-foreground">
                 {t('plan.billBeforeAfter', {

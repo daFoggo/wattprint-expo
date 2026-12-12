@@ -22,7 +22,6 @@
     "today": "24 giờ qua",
     "usage": "Mức sử dụng",
     "usual": "Thường lệ",
-    "unfinished": "Khoảng đo cuối vẫn đang tiếp diễn.",
     "coarsened": "Gộp theo giờ · chi tiết theo phút chỉ giữ 90 ngày.",
     "emptyTitle": "Chưa có số đo trong khoảng này",
     "emptyDescription": "Thử chọn khoảng dài hơn để xem số liệu trước đó.",
@@ -34,6 +33,7 @@
     "peers": "Nhà tương tự",
     "standby": "Điện chờ",
     "rooms": "Tiền điện theo thiết bị",
+    "byRoom": "Tiền điện theo phòng",
     "peersLess": "ít hơn {{pct}} số nhà",
     "peersMore": "nhiều hơn {{pct}} số nhà"
   },

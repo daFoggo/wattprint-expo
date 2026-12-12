@@ -4,7 +4,6 @@ import {
   cycleForecast,
   changeSentence,
   cycleDay,
-  dailyAverageCost,
   forecastConfidence,
   pastBillsSummary,
   percentChange,
@@ -160,10 +159,8 @@ describe('remainingToNextTier', () => {
   });
 });
 
-describe('dailyAverageCost and percentChange', () => {
+describe('percentChange', () => {
   test('guards zero denominators', () => {
-    expect(dailyAverageCost(runningBill, 0)).toBe(0);
-    expect(dailyAverageCost(runningBill, 18)).toBeCloseTo(630_292 / 18);
     expect(percentChange(1_200_000, 0)).toBeNull();
     expect(percentChange(1_200_000, 1_000_000)).toBeCloseTo(0.2);
   });

@@ -18,6 +18,7 @@ import { PreviewState } from '@/components/states/preview-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { sharesRoom } from '@/features/stats/rooms';
 import { homeQuery } from '@/features/household/queries';
 import type { PowerSeriesData } from '@/features/stats/api';
 import { peerSummary } from '@/features/stats/cohort';
@@ -33,7 +34,12 @@ import {
   type PowerPoint,
   type PowerRange,
 } from '@/features/stats/expected';
-import { cohortQuery, dailyStatsQuery, powerRangesQuery } from '@/features/stats/queries';
+import {
+  cohortQuery,
+  dailyStatsQuery,
+  powerRangesQuery,
+  roomDevicesQuery,
+} from '@/features/stats/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { errorMessage } from '@/lib/errors';
@@ -145,11 +151,6 @@ function PowerChartCard({ data, range, locale, status }: PowerChartCardProps) {
           </View>
         ) : null}
       </View>
-      {unfinished ? (
-        <Text size="xs" className="text-muted-foreground">
-          {t('stats.power.unfinished')}
-        </Text>
-      ) : null}
 
       {data.coarsened && range === 'day' ? (
         <Text size="xs" className="text-muted-foreground">
@@ -214,6 +215,9 @@ function StatsContent() {
   const power = useQuery({ ...powerRangesQuery(home.data?.id ?? ''), enabled: hasHome && !daily });
   const dailyStats = useQuery({ ...dailyStatsQuery(daily), enabled: hasHome });
   const cohort = useQuery({ ...cohortQuery(), enabled: hasHome });
+  const devices = useQuery({ ...roomDevicesQuery(), enabled: hasHome });
+  // The link is named after what the screen it opens will list: rooms when two devices share one.
+  const byRoom = sharesRoom(devices.data ?? []);
 
   const refreshTasks = [
     () => home.refetch(),
@@ -375,7 +379,7 @@ function StatsContent() {
         <ListRow
           testID="stats-row-rooms"
           icon={RoomsIcon}
-          title={t('stats.links.rooms')}
+          title={t(byRoom ? 'stats.links.byRoom' : 'stats.links.rooms')}
           onPress={() => router.push('/stats/rooms' as Href)}
         />
         {!daily ? (

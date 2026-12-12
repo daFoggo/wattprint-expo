@@ -41,7 +41,7 @@
   },
   "dailyChart": {
     "title": "Điện năng theo ngày",
-    "withForecast": "Số đo tháng gần nhất và dự báo tối đa 7 ngày (nét đứt)",
+    "withForecast": "Nét đứt là dự báo",
     "actualOnly": "Các ngày có số đo trong tháng gần nhất",
     "empty": "Chưa có số đo theo ngày",
     "today": "Hôm nay",

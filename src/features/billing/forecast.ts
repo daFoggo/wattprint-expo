@@ -89,9 +89,6 @@ export function remainingToNextTier(
   };
 }
 
-export const dailyAverageCost = (bill: RunningBill, elapsedDays: number): number =>
-  elapsedDays > 0 ? bill.amountTotal / elapsedDays : 0;
-
 export const percentChange = (current: number, previous: number): number | null =>
   previous > 0 ? current / previous - 1 : null;
 

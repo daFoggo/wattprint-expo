@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { LoadingState } from '@/components/states/loading-state';
 import { View } from 'react-native';
 
 import { DeviceIcon } from '@/components/device-icon';
@@ -50,7 +51,9 @@ export function ActivityList({
   alert,
   alertTitle,
   daily,
+  loading,
 }: {
+  loading: boolean;
   activity?: Activity[];
   devices: Device[];
   alert?: Alert;
@@ -61,6 +64,8 @@ export function ActivityList({
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const types = deviceTypes(devices);
   const openAlerts = () => router.push('/alerts');
+  // The list is on its way: hold its place so the screen does not jump.
+  if (loading && !activity && !alert) return <LoadingState className="h-40 flex-none" />;
   // With nothing to list, the way into the alerts is the whole section.
   if (!activity && !alert) {
     return (

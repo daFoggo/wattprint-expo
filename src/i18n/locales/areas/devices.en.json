@@ -41,7 +41,7 @@
   },
   "dailyChart": {
     "title": "Daily energy",
-    "withForecast": "Latest month of readings and up to 7 days forecast (dashed)",
+    "withForecast": "The dashed line is the forecast",
     "actualOnly": "Latest month of readings",
     "empty": "No daily readings yet",
     "today": "Today",

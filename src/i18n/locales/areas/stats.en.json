@@ -22,7 +22,6 @@
     "today": "Last 24 h",
     "usage": "Usage",
     "usual": "Usual",
-    "unfinished": "The last reading covers an unfinished interval.",
     "coarsened": "Hourly summary · minute detail is kept for 90 days.",
     "emptyTitle": "No readings in this range",
     "emptyDescription": "Try a longer range to see earlier readings.",
@@ -34,6 +33,7 @@
     "peers": "Similar homes",
     "standby": "Standby power",
     "rooms": "Cost by device",
+    "byRoom": "Cost by room",
     "peersLess": "less than {{pct}} of homes",
     "peersMore": "more than {{pct}} of homes"
   },

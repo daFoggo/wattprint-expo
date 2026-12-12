@@ -213,6 +213,7 @@ function NowContent() {
           alert={latest}
           alertTitle={latestCopy?.title}
           daily={daily}
+          loading={overview.data?.watts != null && activity.isLoading}
         />
       </View>
       <View style={{ height: tabBarInset }} />

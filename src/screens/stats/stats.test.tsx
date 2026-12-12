@@ -203,6 +203,32 @@ describe('StatsScreen', () => {
     expect(screen.queryByText('Dự báo hóa đơn')).toBeNull();
   });
 
+  test('names the cost link after rooms when two devices share one', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.roomDevices, [
+      { ...roomDevices[0], id: 'a', room: 'Bếp' },
+      { ...roomDevices[0], id: 'b', room: 'Bếp' },
+    ]);
+
+    await renderWithClient(<StatsScreen />, client);
+
+    expect(await screen.findByText('Tiền điện theo phòng')).toBeTruthy();
+  });
+
+  test('keeps the device name when the room mate used nothing this cycle', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(statsKeys.roomDevices, [
+      { ...roomDevices[0], id: 'a', room: 'Bếp' },
+      { ...roomDevices[0], id: 'b', room: 'Bếp', monthKwh: 0 },
+    ]);
+
+    await renderWithClient(<StatsScreen />, client);
+
+    expect(await screen.findByText('Tiền điện theo thiết bị')).toBeTruthy();
+  });
+
   test('in daily mode shows daily kWh chart and hides range segmented control and standby', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, dailyHome);

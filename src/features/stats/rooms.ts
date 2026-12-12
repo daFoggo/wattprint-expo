@@ -75,6 +75,12 @@ export function roomSpending(devices: readonly RoomDevice[]): {
   return { data, byRoom };
 }
 
+/** `byRoom` above, before a price is known: only devices that used power this cycle are listed. */
+export function sharesRoom(devices: readonly { room?: string | null; monthKwh: number }[]) {
+  const rooms = devices.flatMap(({ room, monthKwh }) => (room && monthKwh > 0 ? [room] : []));
+  return new Set(rooms).size < rooms.length;
+}
+
 export function buildRoomSpending(
   devices: readonly Omit<RoomDevice, 'monthAmount' | 'forecastRemaining'>[],
   bill: { amountTotal: number; kwh: number } | undefined,
