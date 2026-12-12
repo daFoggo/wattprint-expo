@@ -152,7 +152,7 @@ export function DeviceForecastCard({ forecast, periodEnd }: DeviceForecastCardPr
             return `${label}: ${day.kwh === null ? t('devices.forecast.dayMissing') : t('devices.forecast.dayKwh', { kwh: fmtKwh(day.kwh) })}`;
           })
           .join('; ')}
-        className="flex-row gap-1.5"
+        className="flex-row gap-2"
       >
         {forecast.nextDays.map((day) => {
           const band = forecastBand(day, max);
@@ -192,13 +192,13 @@ export function DeviceForecastCard({ forecast, periodEnd }: DeviceForecastCardPr
       </View>
 
       <View className="flex-row flex-wrap items-center gap-4">
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <View className="bg-primary-strong size-2 rounded-sm" />
           <Text size="xs" className="text-muted-foreground">
             {t('devices.forecast.keyExpected')}
           </Text>
         </View>
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <View className="bg-primary/30 h-3 w-2.5 rounded-full" />
           <Text size="xs" className="text-muted-foreground">
             {t('devices.forecast.keyRange')}

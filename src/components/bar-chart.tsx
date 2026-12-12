@@ -34,7 +34,7 @@ export function BarChart({ bars, accessibilityLabel, variant = 'default', target
   const endpointsOnly = chartBars.length > 2 && chartBars.slice(1, -1).every(({ label }) => !label);
   const labelBars = endpointsOnly ? [chartBars[0], chartBars[chartBars.length - 1]] : chartBars;
   // A month of bars cannot afford the wide gap: it would leave hairlines.
-  const gap = chartBars.length > 12 ? 'gap-0.5' : 'gap-2';
+  const gap = chartBars.length > 12 ? 'gap-1' : 'gap-2';
   const actualFill = variant === 'actual' ? 'bg-primary' : 'bg-muted';
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>

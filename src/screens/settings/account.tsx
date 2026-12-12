@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
+import { SCREEN } from '@/components/spacing';
 import { Avatar } from '@/components/avatar';
 import { Banner } from '@/components/banner';
 import { ChoiceGroup, ChoiceItem } from '@/components/choice';
@@ -215,7 +216,7 @@ export default function AccountScreen() {
     const googleUnlinkDisabled = accountReady && googleLinked && !hasPassword;
 
     return (
-      <ScrollView className="flex-1" contentContainerClassName="gap-3 px-4 pt-2 pb-8">
+      <ScrollView className="flex-1" contentContainerClassName={SCREEN}>
         {me.isError ? (
           <ErrorState className="flex-none" error={me.error} onRetry={() => void me.refetch()} />
         ) : !guest && account.isError ? (
@@ -233,7 +234,7 @@ export default function AccountScreen() {
         <Card>
           <View className="flex-row items-center gap-3">
             <Avatar initials={initialsOf(displayName, 'K')} tone="me" />
-            <View className="min-w-0 flex-1 gap-0.5">
+            <View className="min-w-0 flex-1 gap-1">
               <Text size="lg" className="text-foreground font-semibold">
                 {displayName}
               </Text>

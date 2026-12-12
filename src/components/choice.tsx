@@ -11,7 +11,7 @@ const choiceGroupStyle = tva({
 });
 
 const choiceItemStyle = tva({
-  base: 'relative min-h-12 flex-1 items-center justify-center gap-1.5 rounded-2xl px-2 pt-3.5 pb-3',
+  base: 'relative min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl px-2 pt-4 pb-3',
   variants: {
     selected: {
       true: 'bg-primary/15',

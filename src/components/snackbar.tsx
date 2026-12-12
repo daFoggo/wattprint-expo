@@ -37,7 +37,7 @@ export function SnackbarHost({ aboveTabBar = false }: SnackbarHostProps) {
         entering={enter}
         exiting={exit}
         accessibilityLiveRegion="polite"
-        className="bg-foreground rounded-xl px-4 py-3.5"
+        className="bg-foreground rounded-xl px-4 py-4"
       >
         <Text size="sm" className="text-background">
           {message}

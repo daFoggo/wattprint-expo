@@ -178,7 +178,7 @@ export function NotificationsScreen({ initialExpandedId }: NotificationsScreenPr
       <ScrollView
         testID="notifications-scroll"
         className="flex-1"
-        contentContainerClassName="gap-4 px-4 pt-2 flex-grow"
+        contentContainerClassName="gap-6 px-4 pt-2 flex-grow"
         contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) }}
         refreshControl={
           <RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />

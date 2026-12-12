@@ -1,8 +1,10 @@
+import { SectionLabel } from '@/components/section-label';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { Trans, useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
+import { TAB_SCREEN } from '@/components/spacing';
 import { Banner } from '@/components/banner';
 import { EyebrowCard } from '@/components/eyebrow-card';
 import { Headline, HeadlineEm } from '@/components/headline';
@@ -167,7 +169,7 @@ function MoneyContent() {
   return (
     <ScrollView
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      contentContainerClassName="gap-3 px-4 pt-2 pb-4"
+      contentContainerClassName={TAB_SCREEN}
     >
       {refreshError ? <Banner tone="error">{errorMessage(refreshError, t)}</Banner> : null}
       {pausedWithCache ? (
@@ -280,8 +282,8 @@ function MoneyContent() {
         </Text>
       </EyebrowCard>
 
-      <Card>
-        <Text bold>{t('money.how.vatTitle')}</Text>
+      <View className="gap-2">
+        <SectionLabel>{t('money.how.vatTitle')}</SectionLabel>
         {running.tariffStraddle ? (
           <Text size="sm" className="text-muted-foreground">
             {t('money.currentTariffTiers')}
@@ -323,7 +325,7 @@ function MoneyContent() {
           />
           <ListRow title={t('money.how.total')} value={vnd(running.amountTotal)} />
         </ListGroup>
-      </Card>
+      </View>
 
       {past.data === undefined && past.isError ? (
         <Card>

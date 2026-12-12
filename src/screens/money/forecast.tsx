@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
+import { SCREEN } from '@/components/spacing';
 import { SectionLabel } from '@/components/section-label';
 import { Banner } from '@/components/banner';
 import { DetailHeader } from '@/components/detail-header';
@@ -129,7 +130,7 @@ export default function MoneyForecast() {
     if (forecast.data === null) {
       return (
         <ScrollView
-          contentContainerClassName="gap-4 px-4 pt-2 pb-10"
+          contentContainerClassName={SCREEN}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         >
           <PreviewState title={t('money.needSevenDays')}>
@@ -186,7 +187,7 @@ export default function MoneyForecast() {
     return (
       <ScrollView
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        contentContainerClassName="gap-4 px-4 pt-2 pb-10"
+        contentContainerClassName={SCREEN}
       >
         {refreshError ? <Banner tone="error">{errorMessage(refreshError, t)}</Banner> : null}
         {pausedWithCache ? (

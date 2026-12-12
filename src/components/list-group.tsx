@@ -145,7 +145,7 @@ export function ListRow({
       ) : icon !== undefined ? (
         <Icon as={icon} size="xl" className={listRowIconStyle({ tone })} />
       ) : null}
-      <View className="min-w-0 flex-1 gap-0.5">
+      <View className="min-w-0 flex-1 gap-1">
         <Text size="md" className={listRowTitleStyle({ tone, weight: titleWeight })}>
           {title}
         </Text>

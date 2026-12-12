@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
+import { TAB_SCREEN } from '@/components/spacing';
 import { Banner } from '@/components/banner';
 import { BarChart } from '@/components/bar-chart';
 import { LineChart } from '@/components/line-chart';
@@ -130,14 +131,14 @@ function PowerChartCard({ data, range, locale, status }: PowerChartCardProps) {
       />
 
       <View className="flex-row flex-wrap items-center gap-4">
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <View className="bg-primary h-1 w-3 rounded-full" />
           <Text size="xs" className="text-muted-foreground">
             {t(range === 'day' ? 'stats.power.today' : 'stats.power.usage')}
           </Text>
         </View>
         {data.band || data.usual ? (
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-2">
             <View className="bg-neutral h-2 w-3 rounded-sm opacity-40" />
             <Text size="xs" className="text-muted-foreground">
               {t('stats.power.usual')}
@@ -301,7 +302,7 @@ function StatsContent() {
   return (
     <ScrollView
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      contentContainerClassName="gap-3 px-4 pt-2"
+      contentContainerClassName={TAB_SCREEN}
     >
       {home.isError ? <Banner tone="error">{errorMessage(home.error, t)}</Banner> : null}
 

@@ -254,6 +254,19 @@ test('src has no hard-coded colours and no dark: colour pairs outside src/compon
   expect(violations).toEqual([]);
 });
 
+// The spacing rhythm is in steps of 4: a half step or an odd large one is how screens drift apart.
+const OFF_SCALE =
+  /(?<![\w.-])-?(?:gap(?:-[xy])?|[pm][xytblr]?)-(?:0\.5|1\.5|2\.5|3\.5|5|7|9|10|11)(?![\w.[/-])/;
+
+test('spacing outside src/components/ui stays on the scale', () => {
+  const offenders = walk(srcDir)
+    .map((f) => path.relative(root, f).replace(/\\/g, '/'))
+    .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
+    .filter((f) => !f.startsWith(DARK_PAIRS_ALLOWED_PREFIX) && !f.startsWith('src/skin/'))
+    .filter((f) => OFF_SCALE.test(fs.readFileSync(path.join(root, f), 'utf8')));
+  expect(offenders).toEqual([]);
+});
+
 test('every allow-listed file exists and still contains its exact literal', () => {
   for (const [file, { literal }] of Object.entries(COLOUR_LITERAL_ALLOWED)) {
     const source = fs.readFileSync(path.join(root, file), 'utf8');

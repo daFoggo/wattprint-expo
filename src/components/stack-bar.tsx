@@ -31,8 +31,8 @@ export function StackBar({
       accessibilityLabel={accessibilityLabel}
       className={
         interactive
-          ? 'flex-row items-center gap-0.5'
-          : 'h-2.5 flex-row gap-0.5 overflow-hidden rounded-full'
+          ? 'flex-row items-center gap-1'
+          : 'h-2.5 flex-row gap-1 overflow-hidden rounded-full'
       }
     >
       {segments

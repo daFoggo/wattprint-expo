@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
+import { SCREEN } from '@/components/spacing';
 import { SectionLabel } from '@/components/section-label';
 import { Avatar } from '@/components/avatar';
 import { DetailHeader } from '@/components/detail-header';
@@ -67,7 +68,7 @@ export default function SettingsScreen() {
     const refreshError = me.isError ? me.error : home.isError ? home.error : null;
 
     return (
-      <ScrollView className="flex-1" contentContainerClassName="gap-3 px-4 pt-2 pb-8">
+      <ScrollView className="flex-1" contentContainerClassName={SCREEN}>
         {refreshError ? (
           <ErrorState className="flex-none" error={refreshError} onRetry={retry} />
         ) : null}
@@ -83,60 +84,68 @@ export default function SettingsScreen() {
           />
         </ListGroup>
 
-        <SectionLabel>{t('settings.groups.home')}</SectionLabel>
-        <ListGroup>
-          <ListRow
-            icon={HomeIcon}
-            title={home.data?.name ?? t('settings.noHome')}
-            value={
-              memberCount !== null ? (
-                <Text size="sm" className="text-muted-foreground tabular-nums">
-                  {t('settings.membersCount', { count: memberCount })}
-                </Text>
-              ) : undefined
-            }
-            onPress={() => router.push('/settings/home')}
-          />
-          <ListRow
-            icon={BoltIcon}
-            title={t('settings.electricityInfo')}
-            subtitle={
-              home.data
-                ? t('settings.billingDay', { day: home.data.profile.billingDay })
-                : undefined
-            }
-            onPress={() => router.push('/settings/home')}
-          />
-        </ListGroup>
+        <View className="gap-2">
+          <SectionLabel>{t('settings.groups.home')}</SectionLabel>
+          <ListGroup>
+            <ListRow
+              icon={HomeIcon}
+              title={home.data?.name ?? t('settings.noHome')}
+              value={
+                memberCount !== null ? (
+                  <Text size="sm" className="text-muted-foreground tabular-nums">
+                    {t('settings.membersCount', { count: memberCount })}
+                  </Text>
+                ) : undefined
+              }
+              onPress={() => router.push('/settings/home')}
+            />
+            <ListRow
+              icon={BoltIcon}
+              title={t('settings.electricityInfo')}
+              subtitle={
+                home.data
+                  ? t('settings.billingDay', { day: home.data.profile.billingDay })
+                  : undefined
+              }
+              onPress={() => router.push('/settings/home')}
+            />
+          </ListGroup>
+        </View>
 
-        <SectionLabel>{t('settings.groups.app')}</SectionLabel>
-        <ListGroup>
-          <ListRow
-            testID="settings-notifications-row"
-            icon={BellIcon}
-            title={t('settings.notifications')}
-            subtitle={guest ? t('settings.guest.notificationsHint') : undefined}
-            disabled={guest}
-            trailing={guest ? 'none' : 'chevron'}
-            onPress={guest ? noop : () => router.push('/settings/notifications')}
-          />
-          <ListRow
-            icon={ShieldIcon}
-            title={t('settings.privacy')}
-            onPress={() => router.push('/settings/privacy')}
-          />
-          <ListRow
-            icon={MoonIcon}
-            title={t('settings.appearance')}
-            value={
-              <Text size="sm" className="text-muted-foreground">
-                {t(`settings.theme.${theme}`)}
-              </Text>
-            }
-            onPress={() => setAppearanceOpen(true)}
-          />
-          <ListRow icon={InfoIcon} title={t('settings.about')} onPress={() => setAboutOpen(true)} />
-        </ListGroup>
+        <View className="gap-2">
+          <SectionLabel>{t('settings.groups.app')}</SectionLabel>
+          <ListGroup>
+            <ListRow
+              testID="settings-notifications-row"
+              icon={BellIcon}
+              title={t('settings.notifications')}
+              subtitle={guest ? t('settings.guest.notificationsHint') : undefined}
+              disabled={guest}
+              trailing={guest ? 'none' : 'chevron'}
+              onPress={guest ? noop : () => router.push('/settings/notifications')}
+            />
+            <ListRow
+              icon={ShieldIcon}
+              title={t('settings.privacy')}
+              onPress={() => router.push('/settings/privacy')}
+            />
+            <ListRow
+              icon={MoonIcon}
+              title={t('settings.appearance')}
+              value={
+                <Text size="sm" className="text-muted-foreground">
+                  {t(`settings.theme.${theme}`)}
+                </Text>
+              }
+              onPress={() => setAppearanceOpen(true)}
+            />
+            <ListRow
+              icon={InfoIcon}
+              title={t('settings.about')}
+              onPress={() => setAboutOpen(true)}
+            />
+          </ListGroup>
+        </View>
 
         <Button
           variant="outline"

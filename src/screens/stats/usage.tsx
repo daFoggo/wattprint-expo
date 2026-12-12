@@ -189,13 +189,13 @@ function UsageCycleCard({ cycle, locale }: { cycle: CycleComparison; locale: str
         })}
       />
       <View className="flex-row flex-wrap items-center gap-4">
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <View className="bg-primary h-1 w-3 rounded-full" />
           <Text size="xs" className="text-muted-foreground">
             {t('stats.usage.thisCycle')}
           </Text>
         </View>
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <View className="bg-neutral h-1 w-3 rounded-full" />
           <Text size="xs" className="text-muted-foreground">
             {t('stats.usage.lastCycle')}
@@ -370,7 +370,7 @@ export function StatsUsageScreen() {
     return (
       <ScrollView
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        contentContainerClassName="gap-4 px-4 pt-2"
+        contentContainerClassName="gap-6 px-4 pt-2"
         contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) }}
       >
         {dailyStats.isError ? (

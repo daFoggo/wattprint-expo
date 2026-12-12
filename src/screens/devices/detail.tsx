@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
+import { SCREEN } from '@/components/spacing';
 import { Banner } from '@/components/banner';
 import { BarChart } from '@/components/bar-chart';
 import { DetailHeader } from '@/components/detail-header';
@@ -198,7 +199,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
       </View>
       <ScrollView
         className="flex-1"
-        contentContainerClassName="gap-3 px-4 pt-2 pb-8"
+        contentContainerClassName={SCREEN}
         refreshControl={
           <RefreshControl refreshing={pullRefresh.refreshing} onRefresh={pullRefresh.onRefresh} />
         }
@@ -216,7 +217,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
         <Card>
           <View className="flex-row items-center gap-4">
             <DeviceIcon type={device.catalogType} size="lg" />
-            <View className="min-w-0 flex-1 gap-1.5">
+            <View className="min-w-0 flex-1 gap-2">
               <Heading size="xl" accessibilityRole="header">
                 {device.name}
               </Heading>
@@ -301,7 +302,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
         </View>
 
         <Card>
-          <View className="gap-0.5">
+          <View className="gap-1">
             <Heading size="md" accessibilityRole="header">
               {t('devices.dailyChart.title')}
             </Heading>

@@ -22,7 +22,7 @@
   "noWeatherAhead": "No forecast yet",
   "loadingHome": "The home’s readings are loading. Check back in a few minutes.",
   "mix": {
-    "stats": "See statistics",
+    "stats": "Statistics",
     "week": "Last 7 days",
     "rest": "Everything else"
   },

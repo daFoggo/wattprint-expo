@@ -55,7 +55,7 @@ export function DeviceList({
             subtitle={subtitle}
             subtitleTone={active ? 'primary' : 'default'}
             value={
-              <View className="shrink-0 items-end gap-0.5">
+              <View className="shrink-0 items-end gap-1">
                 <Text size="md" className="text-foreground font-semibold tabular-nums">
                   {primaryValue}
                 </Text>

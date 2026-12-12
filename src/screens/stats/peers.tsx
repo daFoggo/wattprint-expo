@@ -116,7 +116,7 @@ export function StatsPeersScreen() {
     return (
       <ScrollView
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        contentContainerClassName="gap-4 px-4 pt-2"
+        contentContainerClassName="gap-6 px-4 pt-2"
         contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) }}
       >
         {cohort.isError ? <Banner tone="error">{errorMessage(cohort.error, t)}</Banner> : null}

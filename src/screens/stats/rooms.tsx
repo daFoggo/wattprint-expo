@@ -235,7 +235,7 @@ export function StatsRoomsScreen() {
     return (
       <ScrollView
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        contentContainerClassName="gap-4 px-4 pt-2"
+        contentContainerClassName="gap-6 px-4 pt-2"
         contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) }}
       >
         {refreshError ? <Banner tone="error">{errorMessage(refreshError, t)}</Banner> : null}

@@ -84,7 +84,7 @@ export function DemoHomesSheet({
                 title={home.name}
                 subtitle={subtitle}
                 value={
-                  <View className="bg-muted flex-row items-center gap-1 rounded-full px-2 py-0.5">
+                  <View className="bg-muted flex-row items-center gap-1 rounded-full px-2 py-1">
                     <Icon as={LockIcon} size="2xs" className="text-muted-foreground" />
                     <Text size="xs" className="text-muted-foreground">
                       {t('auth.demo.readOnly')}

@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
+import { SCREEN } from '@/components/spacing';
 import { SectionLabel } from '@/components/section-label';
 import { Banner } from '@/components/banner';
 import { DetailHeader } from '@/components/detail-header';
@@ -139,7 +140,7 @@ export function DeviceRunsScreen({ deviceId }: DeviceRunsScreenProps) {
       </View>
       <ScrollView
         className="flex-1"
-        contentContainerClassName="gap-3 px-4 pt-2 pb-8"
+        contentContainerClassName={SCREEN}
         refreshControl={
           <RefreshControl refreshing={pullRefresh.refreshing} onRefresh={pullRefresh.onRefresh} />
         }
@@ -155,7 +156,7 @@ export function DeviceRunsScreen({ deviceId }: DeviceRunsScreenProps) {
         ) : null}
 
         <Card>
-          <View className="gap-0.5">
+          <View className="gap-1">
             <Heading size="md" accessibilityRole="header">
               {t('devices.runs.chartTitle')}
             </Heading>

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { DeviceIcon } from '@/components/device-icon';
-import { ChevronRightIcon, Icon } from '@/components/ui/icon';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import type { Device } from '@/features/devices/schemas';
@@ -63,22 +62,12 @@ export function DeviceMix({ devices }: { devices: Device[] }) {
           </Pressable>
         );
       })}
-      <View className="flex-row items-center justify-between">
-        {/* Only the stand-in period needs naming: otherwise these are today's, like the headline. */}
-        <Text size="sm" className="text-muted-foreground">
-          {week ? t('now.mix.week') : ''}
+      {/* Only the stand-in period needs naming: otherwise these are today's, like the headline. */}
+      {week ? (
+        <Text size="sm" className="text-muted-foreground px-2">
+          {t('now.mix.week')}
         </Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/stats')}
-          className="min-h-12 flex-row items-center gap-1 pl-4"
-        >
-          <Text size="md" bold className="text-primary-strong">
-            {t('now.mix.stats')}
-          </Text>
-          <Icon as={ChevronRightIcon} size="md" className="text-primary-strong" />
-        </Pressable>
-      </View>
+      ) : null}
     </View>
   );
 }

@@ -187,20 +187,20 @@ export function ForecastCumulativeContent({
         })}
       />
       <View className="flex-row flex-wrap items-center gap-4 pt-1">
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <View className="bg-primary h-0.5 w-3 rounded-full" />
           <Text size="xs" className="text-muted-foreground">
             {t('money.legendActual')}
           </Text>
         </View>
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <View className="border-primary h-0.5 w-3 border-t-2 border-dashed" />
           <Text size="xs" className="text-muted-foreground">
             {t('money.legendForecast')}
           </Text>
         </View>
         {chart.comparison ? (
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-2">
             <View className="bg-neutral h-0.5 w-3 rounded-full" />
             <Text size="xs" className="text-muted-foreground">
               {t('money.legendLastCycle')}

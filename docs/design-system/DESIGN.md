@@ -301,7 +301,9 @@ typography:
 
 Lưới 4 cột co giãn theo bề rộng điện thoại: lề 16, gutter 12. Chữ hero lùi vào 20 để thở hơn card. Mọi kích thước và khoảng cách là bội số của 4.
 
-Một màn tab xếp từ trên xuống: status bar 24, header 56, vùng nội dung cuộn; tab bar nổi đè lên nội dung, nội dung chừa 84 ở cuối (52 + 16 + đáy). Các card xếp dọc cách nhau 12, các nhóm cách nhau 24. Vùng chạm nhỏ nhất là 48 dù phần nhìn thấy nhỏ hơn (chip 36, avatar 40).
+Một màn tab xếp từ trên xuống: status bar 24, header 56, vùng nội dung cuộn; tab bar nổi đè lên nội dung, nội dung chừa 84 ở cuối (52 + 16 + đáy).
+
+Một nhịp cho mọi màn (`src/components/spacing.ts`, test chặn trong `scripts/design-guard.test.ts`): **giữa các nhóm 24**, **trong một nhóm 8** (nhãn và danh sách của nó, các dòng rời), **đệm card 16**, các phần trong card 12, lề màn 16. Sheet và form: các trường cách nhau 16. Một nhóm là một card, một danh sách kèm nhãn, hoặc một cụm điều hướng; không lồng card trong card. Chỉ dùng bội số của 4 (không 2, 6, 10, 14, 20, 40). Vùng chạm nhỏ nhất là 48 dù phần nhìn thấy nhỏ hơn (chip 36, avatar 40).
 
 ```yaml
 spacing:
@@ -392,7 +394,7 @@ Mọi component được vẽ với đủ trạng thái (Default, Pressed, Focus
 - **Sheets & dialogs** → `@gallery.html#sheets`: `sheet`, `dialog`, `tooltip`. Sheet cho lựa chọn ngắn, dialog chỉ để hỏi lại việc không hoàn tác được.
 - **Banners & messaging** → `@gallery.html#banners`: `banner-info`, `banner-success`, `banner-warning`, `banner-error`, `snackbar`, `bubble-user`, `bubble-wappi`, `wappi-greeting`.
 - **Charts** → `@gallery.html#charts`: `chart-bar`, `chart-bar-selected`, `chart-over-target`, `chart-callout`, `chart-forecast`, `chart-axis`. Cột pill xám nhạt, cột đang chọn primary kèm nhãn số đảo màu, cột vượt mục tiêu amber, mục tiêu là nét đứt. Đường thực tế liền, có vùng gradient bên dưới và chấm halo ở "hôm nay"; dự kiến nét đứt 5/5, quạt tint 14% là khoảng sai số, xám là kỳ trước. Lưới chấm, trục Geist Mono 11. Vẽ cột bằng `barChart()` trong `charts.js`. Con số lớn luôn đứng trên chart.
-- **Đang dùng** → số lớn trên đầu ("Hôm nay đã dùng" + `number-xl`), danh sách thiết bị, link "Xem thống kê", card kế hoạch, một lối vào cảnh báo, rồi "24 giờ qua". Danh sách thiết bị: mỗi dòng gồm tile icon đứng riêng và một thanh bo góc; nền `primary/20` dài theo kWh so với thiết bị lớn nhất, trong thanh có tên và số "kWh". Không card bao ngoài, không biểu đồ tròn hay bong bóng, không dòng chú thích; chỉ khi hôm nay chưa có số mới ghi "7 ngày qua" (`src/screens/now/device-mix.tsx`).
+- **Đang dùng** → số lớn trên đầu ("Hôm nay đã dùng" + `number-xl`), danh sách thiết bị, một nhóm điều hướng (Thống kê, Cảnh báo; khi có banner cảnh báo thì banner thay dòng Cảnh báo), card kế hoạch, rồi "24 giờ qua". Danh sách thiết bị: mỗi dòng gồm tile icon đứng riêng và một thanh bo góc; nền `primary/20` dài theo kWh so với thiết bị lớn nhất, trong thanh có tên và số "kWh". Không card bao ngoài, không biểu đồ tròn hay bong bóng, không dòng chú thích; chỉ khi hôm nay chưa có số mới ghi "7 ngày qua" (`src/screens/now/device-mix.tsx`).
 - **Wappi** động ở mọi nơi trừ tab bar: cùng file nhân vật và engine với web, `live` thì cử động liên tục, còn lại đứng yên sau 3 giây; giảm chuyển động thì một mặt tĩnh.
 - **Devices** → `@gallery.html#devices`: khung Pixel 9 (màn 376 × 844, CSS riêng `.device.pixel9`) và iPhone 14 Pro (390 × 830) từ devices.css (MIT, `vendor/devices-css`). Màn hoàn chỉnh dựng trong khung này, Pixel trước. Trong khung: status bar, header, nội dung, tab bar chừa 24 px cho thanh cử chỉ.
 

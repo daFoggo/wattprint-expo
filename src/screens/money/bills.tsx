@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
+import { SCREEN } from '@/components/spacing';
 import { Banner } from '@/components/banner';
 import { DetailHeader } from '@/components/detail-header';
 import { ErrorState } from '@/components/states/error-state';
@@ -41,7 +42,7 @@ export default function MoneyBills() {
     if (past.data.length === 0) {
       return (
         <ScrollView
-          contentContainerClassName="gap-4 px-4 pt-2 pb-10"
+          contentContainerClassName={SCREEN}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         >
           <PreviewState title={t('money.noPastBills')} description={t('money.noPastBillsHint')}>
@@ -57,7 +58,7 @@ export default function MoneyBills() {
     return (
       <ScrollView
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        contentContainerClassName="gap-4 px-4 pt-2 pb-10"
+        contentContainerClassName={SCREEN}
       >
         {past.isError ? <Banner tone="error">{errorMessage(past.error, t)}</Banner> : null}
         {pausedWithCache ? (

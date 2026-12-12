@@ -194,7 +194,7 @@ export function PrivacySettingsScreen() {
       </View>
 
       <ScrollView
-        contentContainerClassName="gap-4 px-4 pt-2"
+        contentContainerClassName="gap-6 px-4 pt-2"
         contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) }}
       >
         {failed.length > 0 ? (

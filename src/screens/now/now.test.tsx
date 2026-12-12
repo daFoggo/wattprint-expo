@@ -293,7 +293,7 @@ test('falls back to the week and keeps the five biggest devices plus the rest', 
 
 test('the list leads to the statistics tab', async () => {
   await mount({ share: weekly });
-  await fireEvent.press(screen.getByRole('button', { name: 'See statistics' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Statistics' }));
   expect(router.push).toHaveBeenCalledWith('/stats');
 });
 

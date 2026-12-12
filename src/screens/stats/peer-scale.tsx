@@ -74,7 +74,7 @@ export function PeerScale({
         <View
           testID="peer-scale-marker"
           pointerEvents="none"
-          className={`border-card absolute -ml-2.5 size-5 rounded-full border-2 ${
+          className={`border-card absolute -ml-3 size-5 rounded-full border-2 ${
             higher ? 'bg-warning' : 'bg-primary-strong'
           }`}
           style={{ left: `${positionPct}%` }}

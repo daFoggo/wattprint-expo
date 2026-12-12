@@ -64,7 +64,7 @@ export function WeatherPill({ weather }: { weather: Weather }) {
         className="min-h-12 items-end justify-center data-[active=true]:opacity-70"
       >
         {/* A 36 dp pill inside the 48 dp target, tinted by the sky like the web card. */}
-        <View className="bg-card h-9 flex-row items-center gap-1.5 overflow-hidden rounded-full pr-3 pl-2.5">
+        <View className="bg-card h-9 flex-row items-center gap-2 overflow-hidden rounded-full pr-3 pl-3">
           <View className={`absolute inset-0 ${mood.tint}`} />
           <StyledSymbol name={{ android: mood.symbol }} size={20} tintColorClassName={mood.ink} />
           <Text size="sm" className="text-foreground font-mono font-semibold tabular-nums">

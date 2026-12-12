@@ -300,7 +300,7 @@ export const AnswerCard = memo(function AnswerCard({
               entering={FadeIn.duration(320)
                 .delay(120 + index * 60)
                 .reduceMotion(ReduceMotion.System)}
-              className="mr-1.5"
+              className="mr-2"
             >
               <Button size="sm" variant="outline" onPress={() => followUp(item)}>
                 <ButtonText>{item}</ButtonText>

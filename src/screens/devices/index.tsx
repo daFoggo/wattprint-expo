@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
+import { TAB_SCREEN } from '@/components/spacing';
 import { SectionLabel } from '@/components/section-label';
 import { Banner } from '@/components/banner';
 import { EmptyState } from '@/components/states/empty-state';
@@ -72,7 +73,7 @@ export function DevicesScreen() {
     return (
       <ScrollView
         className="flex-1"
-        contentContainerClassName="gap-3 px-4 pt-2 pb-4"
+        contentContainerClassName={TAB_SCREEN}
         keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl refreshing={pullRefresh.refreshing} onRefresh={pullRefresh.onRefresh} />
@@ -115,23 +116,25 @@ export function DevicesScreen() {
               />
             </Input>
 
-            <SectionLabel>
-              {hasPrice ? t('devices.groupLabel') : t('devices.groupLabelKwh')}
-            </SectionLabel>
+            <View className="gap-2">
+              <SectionLabel>
+                {hasPrice ? t('devices.groupLabel') : t('devices.groupLabelKwh')}
+              </SectionLabel>
 
-            {filtered.length === 0 ? (
-              <EmptyState className="flex-none" title={t('devices.searchEmpty')} />
-            ) : (
-              <DeviceList
-                devices={filtered}
-                totalKwh={totalKwh}
-                daily={daily}
-                rate={rate}
-                onSelect={(device) =>
-                  router.push({ pathname: '/devices/[id]', params: { id: device.id } })
-                }
-              />
-            )}
+              {filtered.length === 0 ? (
+                <EmptyState className="flex-none" title={t('devices.searchEmpty')} />
+              ) : (
+                <DeviceList
+                  devices={filtered}
+                  totalKwh={totalKwh}
+                  daily={daily}
+                  rate={rate}
+                  onSelect={(device) =>
+                    router.push({ pathname: '/devices/[id]', params: { id: device.id } })
+                  }
+                />
+              )}
+            </View>
           </>
         )}
 
