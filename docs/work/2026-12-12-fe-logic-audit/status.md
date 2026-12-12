@@ -73,5 +73,5 @@ Codex hết credit 2026-12-12 ~10:10 UTC (hồi 10:50 UTC): 4 worker chuyển sa
 - Review, kiểm tra, đo release và PERF: [review.md](../2026-12-12-release-audit/review.md).
 - Bỏ: yêu cầu trang trí SVG (chủ project bỏ sau ba bản mẫu).
 - Chờ chủ project: gradient đầu màn Đang dùng; thu gọn header ba tab; chạy
-  `keycloak/scripts/google-picture.sh` trên Keycloak production.
+  script google-picture.sh của repo wattprint-fastapi trên Keycloak production.
 - Ảnh chụp và tài liệu tham khảo trong thư mục này giữ ở máy, không đưa lên repo công khai.

@@ -16,7 +16,7 @@ Budget: R1 plus scoped follow-ups. Used: R1 and R2.
 | Minor: stats link said "by device" for a screen titled "by room" | label follows the same rule as the screen |
 | Minor: orphaned `dailyAverageCost` | removed with its test |
 | Minor: Now screen jumped while activity loaded | placeholder while loading |
-| Should (web): realm change never reached a running Keycloak | `keycloak/scripts/google-picture.sh`, idempotent; applied to the local realm and a fresh token carried `picture` |
+| Should (web): realm change never reached a running Keycloak | the google-picture.sh script of wattprint-fastapi, idempotent; applied to the local realm and a fresh token carried `picture` |
 | Minor (web): refused-stop message repeated the hold button's label | paragraph only for the click button, with its own text |
 
 ## R2 (scoped): fix 1
