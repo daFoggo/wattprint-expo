@@ -33,7 +33,7 @@
     "usage": "Theo ngày, tuần, kỳ",
     "peers": "Nhà tương tự",
     "standby": "Điện chờ",
-    "rooms": "Theo phòng",
+    "rooms": "Tiền điện theo thiết bị",
     "billForecast": "Dự báo hóa đơn",
     "peersLess": "ít hơn {{pct}} số nhà",
     "peersMore": "nhiều hơn {{pct}} số nhà"
@@ -70,6 +70,7 @@
   },
   "rooms": {
     "title": "Theo phòng",
+    "titleDevice": "Theo thiết bị",
     "byRoomHeading": "Tiền điện kỳ này theo phòng",
     "byDeviceHeading": "Tiền điện kỳ này theo thiết bị",
     "estimatedNote": "Ước tính từ công tơ tổng của nhà.",

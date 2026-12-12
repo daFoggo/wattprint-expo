@@ -286,7 +286,7 @@ export function StatsRoomsScreen() {
     <View className="bg-background flex-1">
       <View className="px-4">
         <DetailHeader
-          title={t('stats.rooms.title')}
+          title={t(spending.byRoom ? 'stats.rooms.title' : 'stats.rooms.titleDevice')}
           backLabel={t('stats.back')}
           onBack={() => router.back()}
         />

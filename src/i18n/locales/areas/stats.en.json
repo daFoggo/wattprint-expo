@@ -33,7 +33,7 @@
     "usage": "By day, week, cycle",
     "peers": "Similar homes",
     "standby": "Standby power",
-    "rooms": "By room",
+    "rooms": "Cost by device",
     "billForecast": "Bill forecast",
     "peersLess": "less than {{pct}} of homes",
     "peersMore": "more than {{pct}} of homes"
@@ -70,6 +70,7 @@
   },
   "rooms": {
     "title": "By room",
+    "titleDevice": "By device",
     "byRoomHeading": "This cycle by room",
     "byDeviceHeading": "This cycle by device",
     "estimatedNote": "Estimated from the home's meter.",

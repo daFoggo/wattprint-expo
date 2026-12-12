@@ -48,6 +48,7 @@ test.each([false, true])(
         </QueryClientProvider>,
       );
       expect(await screen.findByText('This month by device')).toBeOnTheScreen();
+      expect(screen.getByRole('header', { name: 'By device' })).toBeOnTheScreen();
       expect(screen.getAllByText('~30k ₫').length).toBeGreaterThan(0);
       if (available) {
         expect(screen.getByText('Remaining this cycle ~22k ₫')).toBeOnTheScreen();
@@ -59,3 +60,31 @@ test.each([false, true])(
     }
   },
 );
+
+test('names the screen after rooms when devices share one', async () => {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
+  });
+  client.setQueryData(householdKeys.home, home);
+  client.setQueryData(statsKeys.roomDevices, [
+    { id: 'ac', name: 'AC', type: 'ac', room: 'Bedroom', monthKwh: 10 },
+    { id: 'tv', name: 'TV', type: 'television', room: 'Bedroom', monthKwh: 5 },
+  ]);
+  client.setQueryData(billingKeys.current, {
+    amountTotal: 300_000,
+    kwh: 100,
+    periodStart: '2026-11-15',
+    periodEnd: '2026-12-14',
+  });
+  client.setQueryData(billingKeys.deviceForecasts, { status: 'unavailable' });
+  await i18n.changeLanguage('en');
+  await render(
+    <QueryClientProvider client={client}>
+      <GluestackUIProvider>
+        <StatsRoomsScreen />
+      </GluestackUIProvider>
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByRole('header', { name: 'By room' })).toBeOnTheScreen();
+  client.clear();
+});

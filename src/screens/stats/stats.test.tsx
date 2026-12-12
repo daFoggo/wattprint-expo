@@ -179,7 +179,7 @@ describe('StatsScreen', () => {
     expect(screen.getByText('Nhà tương tự')).toBeTruthy();
     expect(screen.getByText('ít hơn 62% số nhà')).toBeTruthy();
     expect(screen.getByText('Điện chờ')).toBeTruthy();
-    expect(screen.getByText('Theo phòng')).toBeTruthy();
+    expect(screen.getByText('Tiền điện theo thiết bị')).toBeTruthy();
     expect(screen.getByText('145 W')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('tab', { name: '7 ngày' }));
