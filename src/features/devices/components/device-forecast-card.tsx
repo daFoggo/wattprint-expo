@@ -143,43 +143,48 @@ export function DeviceForecastCard({ forecast, periodEnd }: DeviceForecastCardPr
         </Text>
       </View>
 
-      <View className="gap-2">
+      <View
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={forecast.nextDays
+          .map((day) => {
+            const label = formatVnDayLabel(day.date, locale, { weekday: 'short', day: 'numeric' });
+            return `${label}: ${day.kwh === null ? t('devices.forecast.dayMissing') : t('devices.forecast.dayKwh', { kwh: fmtKwh(day.kwh) })}`;
+          })
+          .join('; ')}
+        className="flex-row gap-1.5"
+      >
         {forecast.nextDays.map((day) => {
           const band = forecastBand(day, max);
-          const dayLabel = formatVnDayLabel(day.date, locale, {
-            weekday: 'short',
-            day: 'numeric',
-          });
           return (
-            <View key={day.date} className="flex-row items-center gap-3">
-              <Text size="xs" className="text-muted-foreground w-16">
-                {dayLabel}
+            <View
+              key={day.date}
+              testID={`forecast-day-${day.date}`}
+              className="flex-1 items-center gap-1"
+            >
+              <Text size="xs" className="text-foreground tabular-nums">
+                {day.kwh === null ? t('devices.forecast.dayMissing') : fmtKwh(day.kwh)}
               </Text>
-              <View
-                importantForAccessibility="no-hide-descendants"
-                accessibilityElementsHidden
-                className="bg-muted relative h-2 flex-1 rounded-full"
-              >
+              <View className="relative h-24 w-full justify-end">
                 {band ? (
                   <>
                     <View
-                      className="bg-primary/25 absolute inset-y-0 rounded-full"
-                      style={{
-                        left: `${band.low}%`,
-                        width: `${Math.max(2, band.high - band.low)}%`,
-                      }}
+                      className="bg-primary-strong w-full rounded-lg"
+                      style={{ height: `${Math.max(4, band.mid)}%` }}
                     />
+                    {/* Thin whisker for the likely range, centred on the column. */}
                     <View
-                      className="bg-primary-strong absolute inset-y-0 w-1.5 rounded-full"
-                      style={{ left: `${Math.min(97, band.mid)}%` }}
+                      className="bg-foreground absolute w-0.5 self-center rounded-full"
+                      style={{
+                        bottom: `${band.low}%`,
+                        height: `${Math.max(0, band.high - band.low)}%`,
+                      }}
                     />
                   </>
                 ) : null}
               </View>
-              <Text size="xs" className="text-foreground w-16 text-right tabular-nums">
-                {day.kwh === null
-                  ? t('devices.forecast.dayMissing')
-                  : t('devices.forecast.dayKwh', { kwh: fmtKwh(day.kwh) })}
+              <Text size="xs" numberOfLines={1} className="text-muted-foreground">
+                {`${formatVnDayLabel(day.date, locale, { weekday: 'narrow' })} ${formatVnDayLabel(day.date, locale, { day: 'numeric' })}`}
               </Text>
             </View>
           );
@@ -188,13 +193,13 @@ export function DeviceForecastCard({ forecast, periodEnd }: DeviceForecastCardPr
 
       <View className="flex-row flex-wrap items-center gap-4">
         <View className="flex-row items-center gap-1.5">
-          <View className="bg-primary-strong h-2 w-1.5 rounded-full" />
+          <View className="bg-primary-strong size-2 rounded-sm" />
           <Text size="xs" className="text-muted-foreground">
             {t('devices.forecast.keyExpected')}
           </Text>
         </View>
         <View className="flex-row items-center gap-1.5">
-          <View className="bg-primary/25 h-2 w-4 rounded-full" />
+          <View className="bg-foreground h-3 w-0.5 rounded-full" />
           <Text size="xs" className="text-muted-foreground">
             {t('devices.forecast.keyRange')}
           </Text>
