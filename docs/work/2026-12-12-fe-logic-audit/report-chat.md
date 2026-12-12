@@ -86,7 +86,7 @@ danh sách của Expo SDK.
 ## 4. Thiết kế mục tiêu
 
 Mock: [`chat-research/chat-target.html`](chat-research/chat-target.html) (mở với `#still` để chụp trạng thái cuối),
-ảnh [`chat-research/chat-target.png`](chat-research/chat-target.png). 4 trạng thái × sáng/tối, khung 412 dp, màu từ `src/global.css`.
+ảnh `chat-target.png` (ảnh không đưa vào git). 4 trạng thái × sáng/tối, khung 412 dp, màu từ `src/global.css`.
 
 **Cấu trúc**
 
@@ -175,4 +175,4 @@ Thứ tự gợi ý: 9 → 1 → 2 → 3 → 4 → 5 → 8 → 6 → 7 → 10. V
 - Reanimated entering/exiting: <https://docs.swmansion.com/react-native-reanimated/docs/layout-animations/entering-exiting-animations/>
 
 Chưa làm: đo trên Pixel 8a, đo bàn phím, đếm render bằng React Profiler, log thời điểm token. Ảnh đo nằm ở
-[`chat-research/shots/`](chat-research/shots/).
+`chat-research/shots/` (ảnh không đưa vào git).

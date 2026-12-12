@@ -1,0 +1,6 @@
+Total frames rendered: 74
+Janky frames: 74 (100.00%)
+50th percentile: 38ms
+90th percentile: 61ms
+99th percentile: 77ms
+Number Slow UI thread: 74

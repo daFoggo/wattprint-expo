@@ -38,7 +38,7 @@ Metro trả `packager-status:running` trên 11094. Đã tải bundle qua URL dev
 
 - Đã thấy năm tab ở theme sáng, đúng thứ tự và có ảnh Wappi màu. Màu thân và mặt trong ảnh tab trùng PNG nguồn.
   Đã mở `/`, `/money`, `/wappi`, `/stats`, `/devices`, `/devices/x`, `/settings` và `/settings/dev`
-  khi còn phiên. [Ảnh sáng](shots/) ghi lại năm tab và chi tiết thiết bị trước khi sửa lỗi dấu tiếng Việt.
+  khi còn phiên. Ảnh sáng (đã bỏ khỏi repo, còn trong lịch sử git) ghi lại năm tab và chi tiết thiết bị trước khi sửa lỗi dấu tiếng Việt.
 - Màn đầu bản vi có sáu từ theo chuỗi đã sửa, tính cả nhãn tab đang chọn. Nội dung chỗ giữ có bốn từ.
   Mốc Đang dùng trong spec là 47 từ.
 - Khi mở `/bill`, lệnh lấy cây giao diện dừng với mã 137. Lần đọc kế tiếp thấy form đăng nhập.

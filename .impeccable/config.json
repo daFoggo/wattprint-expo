@@ -11,6 +11,12 @@
         ],
         "createdAt": "2026-12-11T02:44:44.936Z",
         "reason": "agent triage: line 130 is the .legend i swatch, a 16px chart-legend line mark drawn with border-top, not a rounded card; unchanged by this work"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-12T09:50:14.483Z",
+        "reason": "project design system: docs/design-system/tokens.css sets Geist as the app font; mocks must match the shipped app"
       }
     ]
   }

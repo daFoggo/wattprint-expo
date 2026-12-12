@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đề xuất nâng cấp UI: Đang dùng, trạng thái rỗng, tile thiết bị</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../../design-system/tokens.css">
+<style>
+@font-face { font-family: "Geist Serif"; src: url("https://cdn.jsdelivr.net/gh/vercel/geist-font@main/packages/next/dist/fonts/geist-serif/GeistSerifVF.woff2") format("woff2"); font-weight: 100 900; }
+body { margin: 0; padding: 24px; background: #dcdcdc; font: 14px/20px Geist, system-ui, sans-serif; color: #111; }
+h1.doc { font-size: 22px; margin: 0 0 4px; } p.doc { margin: 0 0 16px; max-width: 920px; }
+.sec { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+.sec h2 { margin: 0 0 4px; font-size: 17px; } .sec p { margin: 0 0 12px; max-width: 920px; color: #333; }
+.row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; } .cap { font-size: 12px; color: #555; margin-bottom: 4px; }
+
+/* ── Mô phỏng app: chỉ token ── */
+.phone { width: 412px; position: relative; background: rgb(var(--background)); color: rgb(var(--foreground)); font-family: var(--font-sans); border-radius: 16px; overflow: hidden; padding-bottom: 16px; }
+.wash { position: absolute; inset: 0 0 auto 0; height: 320px; background: linear-gradient(rgb(var(--primary) / 0.10), rgb(var(--primary) / 0)); pointer-events: none; }
+.sb { position: relative; height: 24px; padding: 0 16px; display: flex; align-items: center; font: 500 12px/16px var(--font-sans); }
+.bar { position: relative; min-height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; }
+.home { font: 600 16px/24px var(--font-sans); }
+.trail { display: flex; gap: 8px; } .hit { width: 48px; height: 48px; display: grid; place-items: center; position: relative; }
+.av { width: 40px; height: 40px; border-radius: 999px; background: rgb(var(--primary) / 0.15); color: rgb(var(--primary-strong)); display: grid; place-items: center; font: 600 14px/20px var(--font-sans); }
+.ms { font-family: "Material Symbols Outlined"; font-size: 24px; line-height: 1; font-variation-settings: "FILL" 0, "wght" 400; }
+.ms.fill { font-variation-settings: "FILL" 1, "wght" 400; }
+.dot { position: absolute; top: 11px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: rgb(var(--primary)); }
+.hero { position: relative; padding: 8px 20px 0; }
+.greet { display: flex; align-items: center; gap: 8px; font: 400 18px/24px var(--font-serif); color: rgb(var(--muted-foreground)); margin-bottom: 4px; }
+.greet img { width: 32px; height: 32px; }
+.h3 { font: 700 24px/32px var(--font-sans); letter-spacing: -0.025em; margin: 0; }
+.numxl { font: 600 36px/40px var(--font-mono); letter-spacing: -0.02em; color: rgb(var(--primary-strong)); margin: 4px 0 8px; }
+.chip { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgb(var(--primary) / 0.15); color: rgb(var(--primary-strong)); font: 600 14px/20px var(--font-sans); }
+.bubbles { position: relative; margin: 8px 16px 0; height: 300px; }
+.bubbles svg { width: 380px; height: 300px; display: block; }
+.live { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 4px; padding: 8px 14px; border-radius: 999px; background: rgb(var(--card)); font: 600 16px/24px var(--font-mono); }
+.live .ms { font-size: 20px; color: rgb(var(--primary-strong)); }
+.card { margin: 12px 16px 0; border-radius: 24px; background: rgb(var(--card)); padding: 16px; }
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 32px 24px; }
+.empty .t { font: 600 18px/28px var(--font-sans); } .empty .d { font: 400 14px/20px var(--font-sans); color: rgb(var(--muted-foreground)); }
+.btn { height: 40px; padding: 0 20px; border-radius: 999px; background: rgb(var(--primary-strong)); color: rgb(var(--primary-foreground)); display: inline-flex; align-items: center; font: 600 16px/24px var(--font-sans); }
+.list { margin: 12px 16px 0; border-radius: 24px; background: rgb(var(--card)); overflow: hidden; }
+.li { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 16px; border-top: 1px solid rgb(var(--border)); }
+.li:first-child { border-top: 0; }
+.tile { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: rgb(var(--grid) / 0.15); color: rgb(var(--grid)); }
+.tile.on { background: rgb(var(--primary-strong)); color: rgb(var(--primary-foreground)); }
+.li .n { flex: 1; font: 600 16px/24px var(--font-sans); } .li .s { display: block; font: 400 14px/20px var(--font-sans); color: rgb(var(--muted-foreground)); }
+.li .s.on { color: rgb(var(--primary-strong)); }
+.li .v { font: 500 16px/24px var(--font-mono); }
+</style>
+</head>
+<body>
+<h1 class="doc">Đề xuất nâng cấp UI (mẫu tĩnh, token thật)</h1>
+<p class="doc">Ba mẫu cho ba đề xuất ưu tiên cao trong <code>report-ui.md</code>. Số liệu lấy từ màn thật ngày 2026-12-12 (khách, nhà mẫu REFIT House 2). Header dùng phương án C của <code>header-options.html</code>.</p>
+
+<section class="sec">
+  <h2>1. Đang dùng: bong bóng thiết bị thay donut, dải màu trạng thái ở đầu màn</h2>
+  <p>Diện tích bong bóng tỉ lệ với kWh hôm nay (bán kính tối thiểu 30 dp để chạm được). Thiết bị có tên lớn nhất tô đặc <code>primary-strong</code>, còn lại tint 15%, phần chưa rõ dùng <code>neutral</code>. Chạm bong bóng mở chi tiết thiết bị; chữ trong bong bóng là <code>foreground</code> trên tint nên đạt 4.5:1 ở cả hai theme. Dải màu đầu màn: <code>primary/10 → 0</code> khi dùng ít hơn thường lệ (đổi sang <code>warning</code> khi nhiều hơn); ý nghĩa vẫn nằm ở chip chữ, dải màu chỉ nhắc lại. Dải màu này trái với DESIGN.md hiện tại ("gradient chỉ dưới đường chart"), nên cần chủ project duyệt trước.</p>
+  <div class="row" id="now"></div>
+</section>
+
+<section class="sec">
+  <h2>2. Trạng thái rỗng có Wappi</h2>
+  <p>Hiện <code>EmptyState</code> chỉ có chữ. Thêm Wappi tĩnh (PNG có sẵn <code>wappi-idle.png</code>, hoặc <code>WappiAvatar</code> ở trạng thái settle) phía trên tiêu đề. Wappi là trang trí nên ẩn khỏi TalkBack; chữ vẫn mang nghĩa. Màn số liệu có dữ liệu thì không thêm hình.</p>
+  <div class="row" id="empty"></div>
+</section>
+
+<section class="sec">
+  <h2>3. Tile thiết bị: thiết bị đang bật được tô đặc</h2>
+  <p>Hiện mọi tile cùng tint xanh dương nhạt, nhìn đều và phẳng. Tô đặc tile của thiết bị đang bật (icon FILL 1) cho mắt một điểm nhấn có nghĩa; dòng phụ "đang bật" vẫn nói bằng chữ, nên không chỉ dựa vào màu.</p>
+  <div class="row" id="tiles"></div>
+</section>
+
+<script>
+const header = `<div class="bar"><span class="home">REFIT House 2</span><div class="trail"><span class="hit"><span class="ms">notifications</span><span class="dot"></span></span><span class="hit"><span class="av">GT</span></span></div></div>`;
+const bubble = (cx, cy, r, cls, label, val, icon) => {
+  const fill = { big: 'rgb(var(--neutral) / 0.22)', solid: 'rgb(var(--primary-strong))', p: 'rgb(var(--primary) / 0.15)', g: 'rgb(var(--grid) / 0.18)' }[cls];
+  const fg = cls === 'solid' ? 'rgb(var(--primary-foreground))' : 'rgb(var(--foreground))';
+  const inner = icon
+    ? `<text x="${cx}" y="${cy - 2}" text-anchor="middle" style="font-family:'Material Symbols Outlined';font-size:22px;fill:${fg}">${icon}</text><text x="${cx}" y="${cy + 18}" text-anchor="middle" style="font:500 12px 'Geist Mono';fill:${fg}">${val}</text>`
+    : `<text x="${cx}" y="${cy - 4}" text-anchor="middle" style="font:600 18px Geist;fill:${fg}">${label}</text><text x="${cx}" y="${cy + 20}" text-anchor="middle" style="font:500 16px 'Geist Mono';fill:${fg}">${val}</text>`;
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" style="fill:${fill}"/>${inner}`;
+};
+// r = 120 * sqrt(kWh / 10,8); sàn 30 dp
+const svg = `<svg viewBox="0 0 380 300" role="img" aria-label="Hôm nay 13,3 kWh: chưa rõ 10,8, ấm đun 1, máy giặt 0,8, máy rửa bát 0,7">
+  ${bubble(150, 160, 120, 'big', 'Chưa rõ', '10,8 kWh')}
+  ${bubble(318, 80, 37, 'solid', '', '1,0', 'kettle')}
+  ${bubble(330, 170, 33, 'p', '', '0,8', 'local_laundry_service')}
+  ${bubble(245, 34, 31, 'g', '', '0,7', 'dishwasher')}</svg>`;
+const now = (t) => `<div><div class="cap">${t === 'light' ? 'Sáng' : 'Tối'} · đề xuất</div><div class="phone ${t}"><div class="wash"></div><div class="sb">16:41</div>${header}
+  <div class="hero"><div class="greet"><img src="../../../design-system/wappi-idle.png" alt="">Hôm nay nhà mình nhẹ hơn mọi khi</div>
+  <h2 class="h3">Hôm nay đã dùng</h2><div class="numxl">~32.811 ₫</div><span class="chip">−24% so với thường lệ</span></div>
+  <div class="bubbles">${svg}<span class="live"><span class="ms fill">bolt</span>878 W</span></div></div></div>`;
+document.getElementById('now').innerHTML = `<div><div class="cap">Hiện tại (Pixel 8a, sáng)</div><img src="shots/now-light.png" width="412" style="border-radius:16px;display:block" alt="Màn Đang dùng hiện tại"></div>` + now('light') + now('dark');
+
+const empty = (t, withWappi) => `<div><div class="cap">${t === 'light' ? 'Sáng' : 'Tối'} · ${withWappi ? 'đề xuất' : 'hiện tại'}</div><div class="phone ${t}"><div class="card"><div class="empty">
+  ${withWappi ? '<img src="../../../design-system/wappi-idle.png" width="88" height="88" alt="">' : ''}
+  <div class="t">Chưa có thông báo</div><div class="d">Wappi sẽ báo khi có điều đáng chú ý.</div></div></div></div></div>`;
+document.getElementById('empty').innerHTML = empty('light', false) + empty('light', true) + empty('dark', true);
+
+const rows = (on) => `<div class="list">
+  <div class="li"><span class="tile"><span class="ms">dishwasher</span></span><span class="n">Dishwasher<span class="s">12%</span></span><span class="v">52k ₫</span></div>
+  <div class="li"><span class="tile${on ? ' on' : ''}"><span class="ms${on ? ' fill' : ''}">kitchen</span></span><span class="n">Fridge-Freezer<span class="s on">50 W · đang bật</span></span><span class="v">20k ₫</span></div>
+  <div class="li"><span class="tile"><span class="ms">kettle</span></span><span class="n">Kettle<span class="s">4%</span></span><span class="v">20k ₫</span></div></div>`;
+const tiles = (t, on) => `<div><div class="cap">${t === 'light' ? 'Sáng' : 'Tối'} · ${on ? 'đề xuất' : 'hiện tại'}</div><div class="phone ${t}">${rows(on)}</div></div>`;
+document.getElementById('tiles').innerHTML = tiles('light', false) + tiles('light', true) + tiles('dark', true);
+</script>
+</body>
+</html>

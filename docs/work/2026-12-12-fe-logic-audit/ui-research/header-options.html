@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Header: chuông + avatar, 6 phương án</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
+<!-- Token nguồn duy nhất: docs/design-system/tokens.css (cùng giá trị với src/global.css). -->
+<link rel="stylesheet" href="../../../design-system/tokens.css">
+<style>
+/* Khung tài liệu (không phải UI app) */
+body { margin: 0; padding: 24px; background: #dcdcdc; font: 14px/20px Geist, system-ui, sans-serif; color: #111; }
+h1.doc { font-size: 22px; margin: 0 0 4px; }
+p.doc { margin: 0 0 16px; max-width: 900px; }
+label.toggle { display: inline-flex; gap: 6px; align-items: center; margin-bottom: 20px; cursor: pointer; }
+.opt { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+.opt.rec { outline: 3px solid #0a9b54; }
+.opt h2 { margin: 0 0 4px; font-size: 17px; }
+.opt .why { margin: 0 0 12px; max-width: 900px; color: #333; }
+.opt .meas { font-family: "Geist Mono", monospace; font-size: 12px; color: #555; margin: 8px 0 0; }
+.row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+.cap { font-size: 12px; color: #555; margin-bottom: 4px; }
+
+/* ── Mô phỏng app: chỉ đọc token ───────────────────────────────── */
+.phone { width: 412px; background: rgb(var(--background)); color: rgb(var(--foreground)); font-family: var(--font-sans); border-radius: 16px; overflow: hidden; padding-bottom: 16px; }
+.sb { height: 24px; padding: 0 16px; display: flex; align-items: center; font: 500 12px/16px var(--font-sans); color: rgb(var(--foreground)); }
+.hdr { padding: 0 16px 8px; }
+.bar { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.home { flex: 1; font: 600 16px/24px var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title { font: 700 30px/36px var(--font-sans); letter-spacing: -0.025em; margin: 0; }
+.card { margin: 12px 16px 0; height: 64px; border-radius: 24px; background: rgb(var(--card)); padding: 16px; box-sizing: border-box; font: 400 14px/20px var(--font-sans); color: rgb(var(--muted-foreground)); }
+.trail { display: flex; align-items: center; }
+.hit { position: relative; width: 48px; height: 48px; border: 0; padding: 0; background: none; display: grid; place-items: center; border-radius: 999px; color: rgb(var(--foreground)); flex: none; }
+body.hits .hit { outline: 1px dashed rgb(var(--destructive)); outline-offset: -1px; }
+.fill { background: rgb(var(--card)); }
+.circle40 { width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; }
+.bell { position: relative; width: 24px; height: 24px; }
+.bell svg { width: 24px; height: 24px; display: block; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dot { position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 999px; background: rgb(var(--primary)); }
+.count { position: absolute; top: -6px; right: -8px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: rgb(var(--primary-strong)); color: rgb(var(--primary-foreground)); font: 600 11px/16px var(--font-mono); text-align: center; }
+.av { border-radius: 999px; background: rgb(var(--primary) / 0.15); color: rgb(var(--primary-strong)); display: grid; place-items: center; font: 600 14px/20px var(--font-sans); }
+.av48 { width: 48px; height: 48px; } .av40 { width: 40px; height: 40px; } .av36 { width: 36px; height: 36px; }
+.ring { position: absolute; top: 4px; right: 4px; width: 12px; height: 12px; border-radius: 999px; background: rgb(var(--primary)); box-shadow: 0 0 0 2px rgb(var(--background)); }
+.pill { display: flex; align-items: center; background: rgb(var(--card)); border-radius: 999px; height: 48px; padding-right: 0; }
+.g4 { gap: 4px; } .g8 { gap: 8px; } .g12 { gap: 12px; }
+</style>
+</head>
+<body>
+<h1 class="doc">Header tab: chuông thông báo + avatar</h1>
+<p class="doc">Mỗi phương án: khung 412 dp, sáng và tối, dựng bằng token của <code>tokens.css</code>. Cỡ chữ, lề 16 dp, hàng 56 dp và tiêu đề 30/36 lấy từ <code>src/screens/app-header/index.tsx</code>. Bật ô dưới để thấy vùng chạm 48 dp (viền đỏ đứt).</p>
+<label class="toggle"><input type="checkbox" onchange="document.body.classList.toggle('hits', this.checked)"> Hiện vùng chạm 48 dp</label>
+
+<template id="bellsvg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></template>
+
+<div id="opts"></div>
+
+<script>
+// Mỗi phương án là HTML cho cụm bên phải. BELL được thay bằng icon lucide bell (icon app đang dùng).
+const B = (badge = 'dot') => `<span class="bell">${document.getElementById('bellsvg').innerHTML}${badge === 'dot' ? '<span class="dot"></span>' : badge === 'count' ? '<span class="count">3</span>' : ''}</span>`;
+const OPTS = [
+  { id: '0', name: '0. Hiện tại', why: 'Hai hình tròn 48 dp, cách 4 dp. Cùng cỡ, cùng hình, sát nhau: theo luật gần nhau và tương đồng của Gestalt, mắt đọc thành một vật hai thùy ("ống nhòm"), nặng hơn cả tên nhà bên trái. Hai màu nền khác vai trò (card trắng và tint xanh) nhưng cùng hình nên càng giống một khối lệch màu. Vùng chạm cách 4 dp, dưới mức 8 dp Material khuyên.',
+    html: `<div class="trail g4"><button class="hit fill">${B()}</button><span class="hit"><span class="av av48">GT</span></span></div>`,
+    meas: 'Hở nhìn thấy: 4 dp · khoảng giữa vùng chạm: 4 dp · độ rộng cụm: 100 dp' },
+  { id: 'A', name: 'A. Bỏ nền chuông, giữ nguyên cỡ', why: 'Sửa nhỏ nhất: chuông chỉ còn icon. Hai thứ khác hình (nét và khối) nên tách ra; nhưng avatar 48 dp vẫn lớn hơn spec của DESIGN.md (avatar 40) và vùng chạm vẫn sát 4 dp.',
+    html: `<div class="trail g4"><button class="hit">${B()}</button><span class="hit"><span class="av av48">GT</span></span></div>`,
+    meas: 'Hở nhìn thấy (nét chuông → avatar): 16 dp · khoảng giữa vùng chạm: 4 dp' },
+  { id: 'B', name: 'B. Gộp một pill', why: 'Vùng chung (common region): cố ý biến hai nút thành một nhóm công cụ, như cụm nút toolbar iOS 26. Gọn, nhưng thêm một khối trắng trên nền xám ngay đầu màn, cạnh tranh với số lớn; avatar phải nhỏ lại 36 dp. Hai vùng chạm vẫn liền nhau (0 dp) nên người dùng dễ chạm nhầm.',
+    html: `<div class="trail"><div class="pill"><button class="hit">${B()}</button><span class="hit"><span class="av av36">GT</span></span></div></div>`,
+    meas: 'Hở nhìn thấy: 18 dp trong pill · khoảng giữa vùng chạm: 0 dp · pill 96 × 48 dp' },
+  { id: 'C', rec: true, name: 'C. Khuyến nghị: chuông là icon trần, avatar 40 dp, cách 8 dp', why: 'Đúng mẫu top app bar Material 3: icon button chuẩn (không nền) rồi avatar ở mép phải. Hành động (chuông) là nét, danh tính (avatar) là khối: khác hình nên không dính, và avatar thành điểm neo nhẹ ở góc. Avatar 40 dp khớp DESIGN.md ("avatar 40, vùng chạm 48"). Vùng chạm 48 dp, cách 8 dp, đúng hướng dẫn Material. Cụm nhẹ hơn tên nhà, hợp nguyên tắc "một hình chính mỗi màn".',
+    html: `<div class="trail g8"><button class="hit">${B()}</button><span class="hit"><span class="av av40">GT</span></span></div>`,
+    meas: 'Hở nhìn thấy (nét chuông → avatar): 24 dp · khoảng giữa vùng chạm: 8 dp · độ rộng cụm: 104 dp', extra: true },
+  { id: 'D', name: 'D. Giữ hai nút tròn, nhỏ lại và tách xa', why: 'Giữ ngôn ngữ RoundIconButton của DetailHeader (nút back tròn trắng). Hai vòng 40 dp cách nhau 20 dp nhìn thấy: đã hết dính, nhưng vẫn là hai khối cùng hình đứng cạnh nhau, vẫn nặng ở góc phải.',
+    html: `<div class="trail g12"><button class="hit"><span class="circle40 fill">${B()}</span></button><span class="hit"><span class="av av40">GT</span></span></div>`,
+    meas: 'Hở nhìn thấy: 20 dp · khoảng giữa vùng chạm: 12 dp' },
+  { id: 'E', name: 'E. Chỉ avatar, chấm thông báo nằm trên avatar', why: 'Gọn nhất, giống Sense (không có chuông). Nhưng thông báo là kênh thay cho email của web (cảnh báo bất thường, bậc giá): giấu sau avatar thêm một lần chạm và người dùng không đoán được chấm trên avatar nghĩa là gì. Chỉ hợp nếu hộp thư chuyển sang tab riêng.',
+    html: `<div class="trail"><span class="hit"><span class="av av40">GT</span><span class="ring"></span></span></div>`,
+    meas: 'Một vùng chạm 48 dp · thông báo: thêm 1 lần chạm' },
+];
+const frame = (o, theme, title, badge) => `<div><div class="cap">${theme === 'light' ? 'Sáng' : 'Tối'}${title ? ' · ' + title : ''}</div><div class="phone ${theme}">
+  <div class="sb">16:41</div><div class="hdr"><div class="bar"><span class="home">REFIT House 2</span>${badge ? o.html.replace('<span class="dot"></span>', '<span class="count">3</span>') : o.html}</div><h1 class="title">Thống kê</h1></div>
+  <div class="card">Trung bình hôm nay</div></div></div>`;
+document.getElementById('opts').innerHTML = OPTS.map(o => `<section class="opt${o.rec ? ' rec' : ''}" id="opt-${o.id}">
+  <h2>${o.name}</h2><p class="why">${o.why}</p>
+  <div class="row">${frame(o, 'light')}${frame(o, 'dark')}${o.extra ? frame(o, 'light', 'biến thể có số (không khuyến nghị)', true) : ''}</div>
+  <p class="meas">${o.meas}</p></section>`).join('');
+</script>
+</body>
+</html>
