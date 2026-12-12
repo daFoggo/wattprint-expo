@@ -92,3 +92,26 @@ test('submits automatically at the 30 second turn cap even if speech continues',
   expect(speechEnd(29_999, 29_800)).toBeUndefined();
   expect(speechEnd(30_000, 29_800)).toBe('submit');
 });
+
+test('asks once more for a part that failed, so the rest of the answer is not silent', async () => {
+  let failed = false;
+  const played: string[] = [];
+  const control = new AbortController();
+  const queue = createSpeechQueue(
+    async (text) => {
+      if (text === second && !failed) {
+        failed = true;
+        throw new Error('Failed to synthesize');
+      }
+      return text;
+    },
+    async (audio) => {
+      played.push(audio);
+    },
+    control,
+  );
+  queue.feed(first + ' ' + second + ' ');
+  await queue.end();
+  expect(played).toEqual([first, second]);
+  expect(control.signal.aborted).toBe(false);
+});

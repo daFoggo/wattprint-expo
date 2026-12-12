@@ -51,10 +51,14 @@ export function createSpeechQueue<Audio>(
     for (const chunk of next.chunks) {
       sent++;
       // Request now, but wait to play until the previous file has finished.
-      const reply = speak(chunk, signal).then(
-        (audio) => ({ audio }),
-        () => null,
-      );
+      // One more try: a single failed request must not silence the rest of the answer.
+      const ask = () => speak(chunk, signal);
+      const reply = ask()
+        .catch(() => (signal.aborted ? Promise.reject() : ask()))
+        .then(
+          (audio) => ({ audio }),
+          () => null,
+        );
       tail = tail.then(async () => {
         if (signal.aborted) return;
         try {
