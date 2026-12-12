@@ -108,3 +108,16 @@ test('resends to the pending address and retries after another step-up', async (
     expect(requestEmailChange).toHaveBeenNthCalledWith(3, 'new@example.com', 'email-step-tok');
   });
 });
+
+test('confirms a resent code so the user does not tap again into a rate limit', async () => {
+  jest.mocked(requestEmailChange).mockResolvedValue(undefined);
+  useSnackbarStore.getState().hide();
+  await renderSheet();
+  await fireEvent.changeText(screen.getByLabelText('Email mới'), 'new@example.com');
+  await fireEvent.press(screen.getByRole('button', { name: 'Gửi mã' }));
+  expect(useSnackbarStore.getState().message).toBeNull();
+  await fireEvent.press(await screen.findByRole('button', { name: 'Gửi lại mã' }));
+  await waitFor(() =>
+    expect(useSnackbarStore.getState().message).toBe('Đã gửi mã mới đến new@example.com.'),
+  );
+});

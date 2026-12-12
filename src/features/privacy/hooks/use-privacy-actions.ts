@@ -36,6 +36,9 @@ export function useEraseHistory() {
       await client.resetQueries({
         predicate: ({ queryKey: [area, scope, statsHomeId] }) =>
           (area === 'energy' && scope === homeId) ||
+          // The erase also deletes the home's alerts and trims its plan's days (backend erase.py).
+          (area === 'plan' && scope === homeId) ||
+          (area === 'alerts' && scope === 'inbox' && statsHomeId === homeId) ||
           // Billing, devices and most stats queries are scoped to the current home by the API.
           area === 'billing' ||
           area === 'devices' ||

@@ -97,3 +97,13 @@ test('explains a password longer than 256 characters', async () => {
   expect(await screen.findByText('Mật khẩu tối đa 256 ký tự.')).toBeOnTheScreen();
   expect(changePassword).not.toHaveBeenCalled();
 });
+
+test('lets the user reveal the new password to check it, as the web field does', async () => {
+  await renderSheet();
+  const field = screen.getByLabelText('Mật khẩu mới');
+  expect(field.props.secureTextEntry).toBe(true);
+  await fireEvent.press(screen.getByRole('button', { name: 'Hiện mật khẩu' }));
+  expect(screen.getByLabelText('Mật khẩu mới').props.secureTextEntry).toBe(false);
+  await fireEvent.press(screen.getByRole('button', { name: 'Ẩn mật khẩu' }));
+  expect(screen.getByLabelText('Mật khẩu mới').props.secureTextEntry).toBe(true);
+});

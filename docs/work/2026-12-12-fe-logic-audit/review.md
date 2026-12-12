@@ -38,3 +38,17 @@ mục đã giải quyết. `AddWatchSheet` coi thiết bị `on === null` là th
 
 Bỏ qua, như reviewer ghi: web cũng xoá rồi mới tạo lại sự kiện thiết bị (ALT-06, việc của backend); bất thường nằm ngoài
 5 dòng đầu bị ẩn trên cả web và app (DEV-03).
+
+## F5 platform
+
+Base expo `f02901d`. R1 (Opus, full) trên `9dfab8c`: must 1, should 1, minor 2.
+
+| # | Mức | Xử lý |
+| --- | --- | --- |
+| 1 | must | Xoá lịch sử chưa reset cache alerts và plan (backend `erase.py` xoá `tb_alert`, cắt ngày của plan). Predicate thêm `['alerts','inbox',home]` và `['plan',home]`; test xoá kiểm cả hai, và nhà khác vẫn giữ. |
+| 2 | should | Bỏ ô xác nhận mà không có nút hiện mật khẩu. Thêm nút hiện/ẩn (48 dp, nhãn VI/EN) như `PasswordInput` của web; test. |
+| 3 | minor | Mất mạng khi đang mở hộp thoại xoá: hộp thoại đóng và báo `errors.network`. Đọc `onlineManager.isOnline()` lúc bấm vì cờ đã render có thể chậm; test xoá chat khi offline. |
+| 4 | minor | Gửi lại mã email thành công thì báo snackbar "Đã gửi mã mới đến …"; test. |
+
+Bỏ qua, như reviewer ghi: PLT-15 là quyết định sản phẩm (đã ghi ruling trong fix-F5.md). Dòng `offHint` chỉ đúng trên Android, mà
+hiện app chỉ nhắm Android.

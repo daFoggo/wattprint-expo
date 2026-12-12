@@ -33,7 +33,8 @@
     "codePlaceholder": "000000",
     "confirm": "Confirm",
     "saved": "Email updated",
-    "savedSessionsLeft": "Email updated. Other devices may still be signed in; sign them out in Sign-in sessions."
+    "savedSessionsLeft": "Email updated. Other devices may still be signed in; sign them out in Sign-in sessions.",
+    "resent": "A new code was sent to {{email}}."
   },
   "passwordSheet": {
     "changeTitle": "Change password",
@@ -46,7 +47,9 @@
     "save": "Update password",
     "setSave": "Set password",
     "saved": "Password updated",
-    "savedSessionsLeft": "Password updated. Other devices may still be signed in; sign them out in Sign-in sessions."
+    "savedSessionsLeft": "Password updated. Other devices may still be signed in; sign them out in Sign-in sessions.",
+    "show": "Show password",
+    "hide": "Hide password"
   },
   "google": {
     "row": "Google",

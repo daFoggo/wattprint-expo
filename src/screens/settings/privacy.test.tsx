@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
@@ -182,11 +182,17 @@ test('erase history all scope explains readings and bills and never fires withou
     ['devices', 'list'],
     ['stats', 'daily', true],
     ['stats', 'power', 'h1', 'day'],
+    // The erase also deletes this home's alerts and trims its plan's days (backend erase.py).
+    ['alerts', 'inbox', 'h1', 'list', false],
+    ['alerts', 'inbox', 'h1', 'device', 'd1'],
+    ['plan', 'h1', 'current'],
   ];
   for (const key of [
     ...deletedKeys,
     ['energy', 'h2', 'overview', true],
     ['stats', 'power', 'h2', 'day'],
+    ['alerts', 'inbox', 'h2', 'list', false],
+    ['plan', 'h2', 'current'],
   ]) {
     client.setQueryData(key, 'before deletion');
   }
@@ -210,6 +216,8 @@ test('erase history all scope explains readings and bills and never fires withou
     for (const key of deletedKeys) expect(client.getQueryData(key)).toBeUndefined();
     expect(client.getQueryData(['energy', 'h2', 'overview', true])).toBe('before deletion');
     expect(client.getQueryData(['stats', 'power', 'h2', 'day'])).toBe('before deletion');
+    expect(client.getQueryData(['alerts', 'inbox', 'h2', 'list', false])).toBe('before deletion');
+    expect(client.getQueryData(['plan', 'h2', 'current'])).toBe('before deletion');
   });
 });
 
@@ -292,6 +300,24 @@ test('requires confirmation before deleting Wappi chats from Privacy', async () 
     screen.getByRole('button', { name: i18n.t('wappi.history.confirmDelete') }),
   );
   await waitFor(() => expect(deleteConversations).toHaveBeenCalledWith(undefined));
+});
+
+test('closes the delete-chats dialog with a connection message when offline', async () => {
+  await renderScreen();
+  await fireEvent.press(
+    await screen.findByRole('button', { name: i18n.t('wappi.history.deleteAll') }),
+  );
+  onlineManager.setOnline(false);
+  try {
+    await fireEvent.press(
+      screen.getByRole('button', { name: i18n.t('wappi.history.confirmDelete') }),
+    );
+    await waitFor(() => expect(useSnackbarStore.getState().message).toBe(i18n.t('errors.network')));
+    expect(screen.queryByText(/Copies already sent|Bản sao đã gửi/i)).toBeNull();
+    expect(deleteConversations).not.toHaveBeenCalled();
+  } finally {
+    onlineManager.setOnline(true);
+  }
 });
 
 test('formats the erase-before date for display while sending ISO to the API', async () => {

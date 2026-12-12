@@ -54,8 +54,10 @@ function EmailSheetBody({ currentEmail, totp, onClose, onSaved }: EmailSheetProp
 
   const sendCodeWithToken = async (nextEmail: string, token: string | null) => {
     setSubmitError(null);
+    const resend = step === 'code';
     try {
       await requestChange.mutateAsync({ email: nextEmail, stepUp: token ?? undefined });
+      if (resend) showSnackbar(t('account.email.resent', { email: nextEmail }));
       setPendingEmail(nextEmail);
       setCode('');
       setFieldError(null);

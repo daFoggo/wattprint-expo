@@ -33,7 +33,8 @@
     "codePlaceholder": "000000",
     "confirm": "Xác nhận",
     "saved": "Đã cập nhật email",
-    "savedSessionsLeft": "Đã cập nhật email. Máy khác có thể vẫn đăng nhập, hãy đăng xuất ở mục Phiên đăng nhập."
+    "savedSessionsLeft": "Đã cập nhật email. Máy khác có thể vẫn đăng nhập, hãy đăng xuất ở mục Phiên đăng nhập.",
+    "resent": "Đã gửi mã mới đến {{email}}."
   },
   "passwordSheet": {
     "changeTitle": "Đổi mật khẩu",
@@ -46,7 +47,9 @@
     "save": "Cập nhật mật khẩu",
     "setSave": "Đặt mật khẩu",
     "saved": "Đã cập nhật mật khẩu",
-    "savedSessionsLeft": "Đã cập nhật mật khẩu. Máy khác có thể vẫn đăng nhập, hãy đăng xuất ở mục Phiên đăng nhập."
+    "savedSessionsLeft": "Đã cập nhật mật khẩu. Máy khác có thể vẫn đăng nhập, hãy đăng xuất ở mục Phiên đăng nhập.",
+    "show": "Hiện mật khẩu",
+    "hide": "Ẩn mật khẩu"
   },
   "google": {
     "row": "Google",

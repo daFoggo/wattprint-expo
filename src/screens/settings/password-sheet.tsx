@@ -13,7 +13,9 @@ import {
   ActionsheetDragIndicatorWrapper,
 } from '@/components/ui/actionsheet';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
-import { Input, InputField } from '@/components/ui/input';
+import { EyeIcon, EyeOffIcon } from '@/components/ui/icon';
+import { Input, InputField, InputIcon } from '@/components/ui/input';
+import { Pressable } from '@/components/ui/pressable';
 import { useChangePassword } from '@/features/profile/hooks/use-account-mutations';
 import { passwordInputSchema } from '@/features/profile/schemas';
 import { formatAccountError, isStepUpRequired } from '@/features/profile/step-up-error';
@@ -39,6 +41,7 @@ function PasswordSheetBody({ hasPassword, totp, onClose, onSaved }: PasswordShee
   const changePassword = useChangePassword();
 
   const [password, setPassword] = useState('');
+  const [revealed, setRevealed] = useState(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [stepUpToken, setStepUpToken] = useState<string | null>(null);
@@ -120,7 +123,7 @@ function PasswordSheetBody({ hasPassword, totp, onClose, onSaved }: PasswordShee
                       setPassword(value);
                       if (fieldError) setFieldError(null);
                     }}
-                    secureTextEntry
+                    secureTextEntry={!revealed}
                     textContentType="newPassword"
                     autoComplete="password-new"
                     autoCapitalize="none"
@@ -131,6 +134,16 @@ function PasswordSheetBody({ hasPassword, totp, onClose, onSaved }: PasswordShee
                     returnKeyType="done"
                     onSubmitEditing={handleSubmit}
                   />
+                  <Pressable
+                    className="min-h-12 min-w-12 items-center justify-center"
+                    accessibilityRole="button"
+                    accessibilityLabel={t(
+                      revealed ? 'account.passwordSheet.hide' : 'account.passwordSheet.show',
+                    )}
+                    onPress={() => setRevealed(!revealed)}
+                  >
+                    <InputIcon as={revealed ? EyeOffIcon : EyeIcon} />
+                  </Pressable>
                 </Input>
               </FormField>
               <Button size="lg" isDisabled={changePassword.isPending} onPress={handleSubmit}>

@@ -165,7 +165,13 @@ export function PrivacySettingsScreen() {
 
   const handleConfirmErase = async () => {
     const before = eraseScope === 'before' ? cutoffDate.trim() : undefined;
-    if (!canErase || !home.data || !online) return;
+    if (!canErase || !home.data) return;
+    // Read at the tap: the rendered flag can lag a connection that just dropped.
+    if (!onlineManager.isOnline()) {
+      setConfirmOpen(false);
+      showSnackbar(t('errors.network'));
+      return;
+    }
     try {
       await eraseHistory.mutateAsync({ before, homeId: home.data.id });
       setConfirmOpen(false);
@@ -334,7 +340,12 @@ export function PrivacySettingsScreen() {
         tone="danger"
         busy={deleteChats.isPending}
         onConfirm={() => {
-          if (!home.data || !online) return;
+          if (!home.data) return;
+          if (!onlineManager.isOnline()) {
+            setDeleteChatsOpen(false);
+            showSnackbar(t('errors.network'));
+            return;
+          }
           deleteChats.mutate(undefined, {
             onSuccess: () => {
               setDeleteChatsOpen(false);
