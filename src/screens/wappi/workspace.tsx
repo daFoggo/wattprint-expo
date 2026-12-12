@@ -1,7 +1,15 @@
 import { FlashList, type FlashListRef, type ListRenderItem } from '@shopify/flash-list';
 import { onlineManager, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { Keyboard, Linking, Platform, ScrollView, View } from 'react-native';
 import {
@@ -62,7 +70,6 @@ type Sheet =
 // Position keys: a local question takes its server ID after the reply, and a new key would lose the scroll anchor.
 const messageKey = (message: Message, index: number) => `${message.role}-${index}`;
 const messageType = (message: Message) => message.role;
-// Old chats open at their end. No autoscroll: a reply grows under the question the user just sent.
 const subscribeOnline = (notify: () => void) => onlineManager.subscribe(notify);
 const isOnline = () => onlineManager.isOnline();
 const WATCH_TOOLS = new Set(['create_watch', 'cancel_watch']);
@@ -174,7 +181,12 @@ export function WappiWorkspace({ home }: { home: Home }) {
   const blankSpace = useSharedValue(0);
   const viewport = useRef(0);
   const contentHeight = useRef(0);
-  const anchor = useRef<{ before: number; scrolled: boolean } | null>(null);
+  // The sent question's row; its laid-out top is read from the list (rows above can shrink on send).
+  const anchor = useRef<{ index: number; scrolled: boolean } | null>(null);
+  const rowCount = useRef(0);
+  useLayoutEffect(() => {
+    rowCount.current = chat.messages.length;
+  });
   const [atEnd, setAtEnd] = useState(true);
   const [unseen, setUnseen] = useState(false);
   const scrollProps = useMemo(
@@ -190,22 +202,23 @@ export function WappiWorkspace({ home }: { home: Home }) {
     [tabBarSpace, blankSpace],
   );
 
-  // The first question mounts the list, so its height is known only after the send.
+  // Runs on content and list size changes: the first question mounts the list after the send.
   const fillBelow = useCallback(() => {
     const sent = anchor.current;
-    if (sent) blankSpace.set(Math.max(0, viewport.current - (contentHeight.current - sent.before)));
+    // Until the question's row renders, the list still holds a stale layout at that index.
+    if (!sent || sent.index >= rowCount.current) return;
+    const top = scroll.current?.getLayout(sent.index)?.y;
+    if (top === undefined) return;
+    blankSpace.set(Math.max(0, viewport.current - (contentHeight.current - top)));
+    if (!sent.scrolled) {
+      sent.scrolled = true;
+      scroll.current?.scrollToOffset({ offset: top, animated: true });
+    }
   }, [blankSpace]);
   const onContentSizeChange = useCallback(
     (_: number, height: number) => {
       contentHeight.current = height;
-      const sent = anchor.current;
-      if (!sent) return;
       fillBelow();
-      const turn = height - sent.before;
-      if (!sent.scrolled && turn > 0) {
-        sent.scrolled = true;
-        scroll.current?.scrollToOffset({ offset: sent.before, animated: true });
-      }
     },
     [fillBelow],
   );
@@ -241,8 +254,8 @@ export function WappiWorkspace({ home }: { home: Home }) {
   }
 
   function send(question: string, retry: boolean, typed: boolean) {
-    // An empty chat has no list yet: it starts at height 0.
-    anchor.current = { before: chat.messages.length ? contentHeight.current : 0, scrolled: false };
+    // A retry replaces the last turn's question; a new question goes after the last row.
+    anchor.current = { index: chat.messages.length - (retry ? 2 : 0), scrolled: false };
     blankSpace.set(viewport.current);
     void chat.send(question, lang, retry);
     // A tapped suggestion leaves what the user was typing.
@@ -474,8 +487,9 @@ export function WappiWorkspace({ home }: { home: Home }) {
           renderScrollComponent={KeyboardChatScrollView}
           overrideProps={scrollProps}
           onContentSizeChange={onContentSizeChange}
-          // An opened chat starts at its last row; startRenderingFromBottom would pad short content and hide the turn height.
-          initialScrollIndex={messages.length ? messages.length - 1 : undefined}
+          // An opened chat starts at its last row (startRenderingFromBottom would pad short content and
+          // hide the turn height); a list mounted by a first question is placed by the anchor instead.
+          initialScrollIndex={messages.length && !chat.isReplying ? messages.length - 1 : undefined}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
         />
