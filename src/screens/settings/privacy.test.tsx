@@ -320,6 +320,24 @@ test('closes the delete-chats dialog with a connection message when offline', as
   }
 });
 
+test('closes the erase dialog with a connection message when offline', async () => {
+  await renderScreen();
+  await fireEvent.press(await screen.findByRole('button', { name: /Erase history|Xoá lịch sử/i }));
+  await fireEvent.press(await screen.findByRole('tab', { name: /^(All|Tất cả)$/i }));
+  await fireEvent.press(screen.getByRole('button', { name: /^(Continue|Tiếp tục)$/i }));
+  await screen.findByText(/bills rebuilt|hoá đơn được tính lại/i);
+  onlineManager.setOnline(false);
+  try {
+    const confirm = screen.getAllByRole('button', { name: /^(Erase history|Xoá lịch sử)$/i });
+    await fireEvent.press(confirm[confirm.length - 1]);
+    await waitFor(() => expect(useSnackbarStore.getState().message).toBe(i18n.t('errors.network')));
+    expect(screen.queryByText(/bills rebuilt|hoá đơn được tính lại/i)).toBeNull();
+    expect(deleteHistoryMock).not.toHaveBeenCalled();
+  } finally {
+    onlineManager.setOnline(true);
+  }
+});
+
 test('formats the erase-before date for display while sending ISO to the API', async () => {
   await renderScreen();
   await fireEvent.press(await screen.findByRole('button', { name: /Erase history|Xoá lịch sử/i }));

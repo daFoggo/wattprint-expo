@@ -52,6 +52,9 @@ R1 (Opus, full) trên `f02901d`: must 0, should 2, minor 2.
 | 3 | minor | Key `now.today` không còn dùng: xoá ở en và vi. |
 | 4 | minor | `updateHome` ném `ZodError` thô. Đổi sang `safeParse` và ném `ContractError`, không gọi API; test. |
 
+R2 (scoped) trên `165552b`: bốn mục đã xử lý, verdict ship. Theo ghi chú của reviewer, test "hôm qua" kiểm thêm
+rằng dòng thiết bị cũ không hiện.
+
 ## F5 platform
 
 Base expo `f02901d`. R1 (Opus, full) trên `9dfab8c`: must 1, should 1, minor 2.
@@ -65,3 +68,6 @@ Base expo `f02901d`. R1 (Opus, full) trên `9dfab8c`: must 1, should 1, minor 2.
 
 Bỏ qua, như reviewer ghi: PLT-15 là quyết định sản phẩm (đã ghi ruling trong fix-F5.md). Dòng `offHint` chỉ đúng trên Android, mà
 hiện app chỉ nhắm Android.
+
+R2 (scoped) trên `68fceb6`: bốn mục đã xử lý, verdict ship. Theo ghi chú của reviewer, thêm test offline cho hộp
+thoại xoá lịch sử (trước chỉ có test cho xoá chat).

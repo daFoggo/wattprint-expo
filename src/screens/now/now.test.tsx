@@ -430,6 +430,8 @@ test('a bill cached yesterday does not price today', async () => {
   await mount({ seededAt: Date.now() - 86_400_000 });
   expect(screen.getByRole('header', { name: /Today’s use/ })).not.toHaveTextContent(/35,000/);
   expect(screen.getByRole('header', { name: /Today’s use/ })).toHaveTextContent(/12 kWh/);
+  // Yesterday's device rows are not today's shares either.
+  expect(screen.queryByText('By device')).toBeNull();
 });
 
 test('crossing midnight in Vietnam refetches the bill and the devices', async () => {
