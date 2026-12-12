@@ -37,6 +37,30 @@ const symbols: Readonly<Record<string, AndroidSymbol>> = {
   alert: 'notifications',
 };
 
+// Colour says how much power the kind of appliance draws: amber 1 kW and up, emerald under 100 W,
+// water blue for the rest. Red stays with severe alerts. A fixed table: no screen fetches anything.
+const highPower = new Set([
+  'ac',
+  'water_heater',
+  'electric_heater',
+  'electric_car',
+  'oven',
+  'microwave',
+  'toaster',
+  'kettle',
+  'tumble_dryer',
+  'washer_dryer',
+  'dishwasher',
+]);
+const lowPower = new Set(['router', 'lights', 'hifi', 'always_on']);
+
+const tones = (type: string) =>
+  highPower.has(type)
+    ? { tile: 'bg-weather-clear/15', tint: 'accent-weather-clear' }
+    : lowPower.has(type)
+      ? { tile: 'bg-primary/10', tint: 'accent-primary-strong' }
+      : { tile: 'bg-grid/15', tint: 'accent-grid' };
+
 // `on` fills the tile for a device that is running now; `color` tints the tile with a chart slice's colour, so the row reads as that slice.
 export function DeviceIcon({
   type,
@@ -61,7 +85,7 @@ export function DeviceIcon({
           : size === 'sm'
             ? 'size-8 rounded-lg'
             : 'size-12 rounded-2xl'
-      } ${color ? '' : on ? 'bg-primary-strong' : 'bg-muted'}`}
+      } ${color ? '' : on ? 'bg-primary-strong' : tones(type).tile}`}
     >
       {color ? (
         <View className="absolute inset-0 opacity-15" style={{ backgroundColor: color }} />
@@ -73,7 +97,7 @@ export function DeviceIcon({
         {...(color
           ? { tintColor: color }
           : {
-              tintColorClassName: on ? 'accent-primary-foreground' : 'accent-foreground',
+              tintColorClassName: on ? 'accent-primary-foreground' : tones(type).tint,
             })}
       />
     </View>

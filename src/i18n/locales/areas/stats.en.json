@@ -12,14 +12,14 @@
   },
   "power": {
     "average": {
-      "day": "Today's average",
+      "day": "Last 24 h average",
       "week": "7-day average",
       "month": "30-day average",
       "quarter": "90-day average"
     },
     "dailyAverage": "30-day daily average",
     "vsUsual": "{{pct}} vs usual",
-    "today": "Today",
+    "today": "Last 24 h",
     "usage": "Usage",
     "usual": "Usual",
     "unfinished": "The last reading covers an unfinished interval.",

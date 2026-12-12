@@ -121,7 +121,6 @@ function PowerChartCard({ data, range, locale, status }: PowerChartCardProps) {
             : undefined
         }
         comparison={data.usual ? { values: data.usual, style: 'dashed' } : undefined}
-        band={data.band ? { points: data.band, tone: 'neutral' } : undefined}
         formatY={(v) => `${formatNumber(Math.round(v), locale)} W`}
         xLabels={formatPowerXLabels(data.points, range, locale)}
         highlightIndex={data.points.length - 1}
@@ -138,7 +137,7 @@ function PowerChartCard({ data, range, locale, status }: PowerChartCardProps) {
             {t(range === 'day' ? 'stats.power.today' : 'stats.power.usage')}
           </Text>
         </View>
-        {data.band || data.usual ? (
+        {data.usual ? (
           <View className="flex-row items-center gap-2">
             <View className="bg-neutral h-2 w-3 rounded-sm opacity-40" />
             <Text size="xs" className="text-muted-foreground">

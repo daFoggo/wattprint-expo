@@ -7,7 +7,7 @@ export const actionsheetContentStyle = tva({
 });
 
 export const actionsheetItemStyle = tva({
-  base: 'min-h-14 w-full flex-row items-center gap-4 rounded-2xl px-6 data-[disabled=true]:opacity-40 data-[active=true]:bg-accent',
+  base: 'min-h-14 w-full flex-row items-center gap-4 px-6 data-[disabled=true]:opacity-40 data-[active=true]:bg-accent',
 });
 
 export const actionsheetItemTextStyle = tva({

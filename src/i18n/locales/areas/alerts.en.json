@@ -5,6 +5,20 @@
   "inbox": "Reported",
   "watching": "Watching",
   "unread": "Unread",
+  "wholeHome": "Whole home",
+  "signal": {
+    "daily": "Used more",
+    "long_run": "Ran long",
+    "odd_hour": "Odd hour",
+    "denser": "Ran often"
+  },
+  "compare": {
+    "section": "Unusual",
+    "now": "This time",
+    "usual": "Usually",
+    "long_run": "{{value}} min",
+    "daily": "{{value}} kWh"
+  },
   "resolved": "Cleared",
   "markSeen": "Mark as seen",
   "viewDevice": "View device",
@@ -224,7 +238,6 @@
   "automatic": "Automatic alerts",
   "device": {
     "title": "Alerts for this device",
-    "options": "Alert options",
     "on": "Alert when it turns on",
     "off": "Alert when it turns off",
     "active": "Watching · {{count}}"

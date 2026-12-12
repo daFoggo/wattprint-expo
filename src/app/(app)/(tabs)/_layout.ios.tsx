@@ -28,11 +28,11 @@ export default function TabsLayout() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="money">
         <NativeTabs.Trigger.Label hidden>{t('tabs.money')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon md="receipt_long" sf="receipt" />
+        <NativeTabs.Trigger.Icon md="account_balance_wallet" sf="wallet.bifold" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="devices">
         <NativeTabs.Trigger.Label hidden>{t('tabs.devices')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon md="power" sf="powerplug.fill" />
+        <NativeTabs.Trigger.Icon md="microwave" sf="microwave" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );

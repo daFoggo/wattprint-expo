@@ -1,4 +1,4 @@
-import { DAY, HOUR, localMidnight } from './days';
+import { DAY, HOUR } from './days';
 
 export type PowerRange = 'day' | 'week' | 'month' | 'quarter';
 export type PowerPoint = { ts: number; watts: number };
@@ -53,37 +53,16 @@ export function usualWatts(
   return out;
 }
 
-/**
- * Shaded P10–P90 usual range (W) under each chart step for `LineChart`'s `band` prop.
- * Returns null when no step matches an expected hour.
- */
-export function usualBand(
-  steps: readonly number[],
-  hours: readonly ExpectedHour[],
-): ({ low: number; high: number } | null)[] | null {
-  if (steps.length === 0 || hours.length === 0) return null;
-  const byHour = new Map(hours.map((h) => [h.ts, h]));
-  let matched = false;
-  const out = steps.map((ts) => {
-    const hour = byHour.get(Math.floor(ts / HOUR) * HOUR);
-    if (!hour) return null;
-    matched = true;
-    return { low: hour.p10 * 1000, high: hour.p90 * 1000 };
-  });
-  return matched ? out : null;
-}
-
-/** Today's measured kWh (local day) against what the model expected for those same hours; null without any. */
-export function todaySoFar(
+/** Measured kWh of the last 24 h (the day chart's window) against the model's for the same hours. */
+export function lastDaySoFar(
   hours: readonly ExpectedHour[],
   now: number,
 ): { actual: number; expected: number } | null {
-  const midnight = localMidnight(now);
-  const today = hours.filter((h) => h.ts >= midnight && h.ts < now && h.kwh !== null);
-  if (today.length === 0) return null;
+  const measured = hours.filter((h) => h.ts >= now - DAY && h.ts < now && h.kwh !== null);
+  if (measured.length === 0) return null;
   let actual = 0;
   let expected = 0;
-  for (const h of today) {
+  for (const h of measured) {
     actual += h.kwh ?? 0;
     expected += h.p50;
   }

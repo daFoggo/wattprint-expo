@@ -10,7 +10,6 @@ import { BarChart } from '@/components/bar-chart';
 import { DetailHeader } from '@/components/detail-header';
 import { DeviceIcon } from '@/components/device-icon';
 import { ListGroup, ListRow } from '@/components/list-group';
-import { RoundIconButton } from '@/components/round-icon-button';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
@@ -19,7 +18,7 @@ import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Heading } from '@/components/ui/heading';
-import { Icon, ThreeDotsIcon } from '@/components/ui/icon';
+import { AlertCircleIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { DeviceAnomalyAlerts } from '@/features/alerts/components/device-anomaly-alerts';
 import { deviceAlertsQuery, watchesQuery } from '@/features/alerts/queries';
@@ -183,18 +182,6 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
           title={device.name}
           backLabel={t('devices.back')}
           onBack={() => router.back()}
-          trailing={
-            canSetEvents ? (
-              <RoundIconButton
-                accessibilityLabel={t('alerts.device.options')}
-                onPress={() => setAlertSheet('options')}
-              >
-                <View className="rotate-90">
-                  <Icon as={ThreeDotsIcon} size="xl" />
-                </View>
-              </RoundIconButton>
-            ) : undefined
-          }
         />
       </View>
       <ScrollView
@@ -244,6 +231,21 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
             </View>
           </View>
         </Card>
+
+        {canWatchDevice ? (
+          <ListGroup>
+            <ListRow
+              icon={AlertCircleIcon}
+              title={t('alerts.device.title')}
+              subtitle={
+                activeWatches === undefined
+                  ? undefined
+                  : t('alerts.device.active', { count: activeWatches })
+              }
+              onPress={() => setAlertSheet(canSetEvents ? 'options' : 'add')}
+            />
+          </ListGroup>
+        ) : null}
 
         <DeviceAnomalyAlerts
           alerts={anomaly.data ?? []}
@@ -355,19 +357,6 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
           </ListGroup>
         ) : null}
 
-        {canWatchDevice ? (
-          <ListGroup>
-            <ListRow
-              title={t('alerts.device.title')}
-              subtitle={
-                activeWatches === undefined
-                  ? undefined
-                  : t('alerts.device.active', { count: activeWatches })
-              }
-              onPress={() => setAlertSheet('add')}
-            />
-          </ListGroup>
-        ) : null}
         {forecasts.isPending ? (
           <LoadingState className="flex-none p-2" />
         ) : forecasts.isError ? (

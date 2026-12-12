@@ -30,7 +30,7 @@
   "plan": {
     "title": "Kế hoạch tiết kiệm",
     "saved": "Đã tiết kiệm {{saved}} / {{target}} kWh",
-    "create": "Lập kế hoạch"
+    "forecast": "Cuối kỳ ~{{money}} · bậc {{tier}}"
   },
   "activity24": "24 giờ qua",
   "asUsual": "Như thường lệ",

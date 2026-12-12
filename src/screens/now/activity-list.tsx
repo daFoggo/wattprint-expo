@@ -5,7 +5,11 @@ import { View } from 'react-native';
 import { DeviceIcon } from '@/components/device-icon';
 import { ListGroup, ListRow } from '@/components/list-group';
 import { SectionLabel } from '@/components/section-label';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
+import { rowTitle, signalLabel } from '@/features/alerts/components/alert-sheet';
+import { alertTime, isModelAlert } from '@/features/alerts/presentation';
+import type { Alert } from '@/features/alerts/schemas';
 import type { Device } from '@/features/devices/schemas';
 import type { Activity } from '@/features/energy/schemas';
 import { formatNumber, formatVnDayLabel } from '@/lib/format';
@@ -39,35 +43,79 @@ export function ActivityRunRow({ run, type }: { run: Activity; type: string }) {
 export const deviceTypes = (devices: Device[]) =>
   new Map(devices.map((d) => [d.id, d.catalogType ?? d.type]));
 
-// The latest runs only; the whole day opens on its own screen (back closes it), so Now stays short.
-export function ActivityList({ activity, devices }: { activity: Activity[]; devices: Device[] }) {
-  const { t } = useTranslation();
+/** What happened lately in one list: the open alert first, then the latest runs. */
+export function ActivityList({
+  activity,
+  devices,
+  alert,
+  alertTitle,
+  daily,
+}: {
+  activity?: Activity[];
+  devices: Device[];
+  alert?: Alert;
+  alertTitle?: string;
+  daily: boolean;
+}) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? i18n.language;
   const types = deviceTypes(devices);
+  const openAlerts = () => router.push('/alerts');
+  // With nothing to list, the way into the alerts is the whole section.
+  if (!activity && !alert) {
+    return (
+      <ListGroup>
+        <ListRow title={t('alerts.title')} onPress={openAlerts} />
+      </ListGroup>
+    );
+  }
   return (
     <View className="gap-2">
-      <SectionLabel>{t('now.activity24')}</SectionLabel>
-      {activity.length ? (
-        <ListGroup>
-          {activity.slice(0, PREVIEW).map((run) => (
-            <ActivityRunRow
-              key={`${run.device}.${run.start}`}
-              run={run}
-              type={types.get(run.device) ?? 'unknown'}
-            />
-          ))}
-          {activity.length > PREVIEW ? (
-            <ListRow
-              title={t('now.allDay', { count: activity.length })}
-              titleWeight="regular"
-              onPress={() => router.push('/activity')}
-            />
-          ) : null}
-        </ListGroup>
-      ) : (
-        <Text size="sm" className="text-muted-foreground">
+      <View className="flex-row items-center justify-between">
+        <SectionLabel>{activity ? t('now.activity24') : t('alerts.title')}</SectionLabel>
+        {activity ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={openAlerts}
+            className="min-h-12 justify-center px-2"
+          >
+            <Text size="sm" className="text-primary-strong font-semibold">
+              {t('alerts.title')}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <ListGroup>
+        {alert && alertTitle ? (
+          <ListRow
+            leading={<DeviceIcon type={alert.device?.type ?? alert.kind} />}
+            title={rowTitle(alert, alertTitle, t)}
+            subtitle={isModelAlert(alert) ? signalLabel(alert, t) : undefined}
+            value={daily ? undefined : alertTime(alert.ts, locale)}
+            accessibilityLabel={alertTitle}
+            onPress={openAlerts}
+          />
+        ) : null}
+        {activity?.slice(0, PREVIEW).map((run) => (
+          <ActivityRunRow
+            key={`${run.device}.${run.start}`}
+            run={run}
+            type={types.get(run.device) ?? 'unknown'}
+          />
+        ))}
+        {activity && activity.length > PREVIEW ? (
+          <ListRow
+            title={t('now.allDay', { count: activity.length })}
+            titleWeight="regular"
+            onPress={() => router.push('/activity')}
+          />
+        ) : null}
+      </ListGroup>
+      {activity && !activity.length ? (
+        <Text size="sm" className="text-muted-foreground px-2">
           {t('now.noActivity')}
         </Text>
-      )}
+      ) : null}
     </View>
   );
 }

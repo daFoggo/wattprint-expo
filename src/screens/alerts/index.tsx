@@ -19,8 +19,12 @@ import { Button, ButtonText } from '@/components/ui/button';
 import { AddIcon, Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
-import { AlertFeedback } from '@/features/alerts/components/alert-feedback';
-import { useMarkSeen } from '@/features/alerts/hooks/use-alert-mutations';
+import {
+  AlertSheet,
+  excessMoney,
+  rowTitle,
+  signalLabel,
+} from '@/features/alerts/components/alert-sheet';
 import {
   alertCopy,
   alertTime,
@@ -81,7 +85,6 @@ function AlertsInbox({ home }: { home: Home }) {
   });
   const bill = useQuery(currentBillQuery());
   const price = cyclePrice(bill.data);
-  const seen = useMarkSeen(home.id);
   const query = tab === 'inbox' ? inbox : watches;
   const refresh = usePullRefresh(() => query.refetch(), {
     onError: () => showSnackbar(t('alerts.reload')),
@@ -89,6 +92,13 @@ function AlertsInbox({ home }: { home: Home }) {
   const refreshControl = (
     <RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />
   );
+  const selected = inbox.data?.pages
+    .flatMap((page) => page.alerts)
+    .find((alert) => alert.id === expanded);
+  const selectedWatch =
+    (selected?.kind === 'watch_hit' || selected?.kind === 'watch_broken') &&
+    watches.data?.filter(isWatched).find(({ id }) => id === selected.payload.watch_id);
+  const selectedDevice = selected?.device;
   const visibleWatches = (watches.data ?? []).filter(isWatched);
   const watch = visibleWatches.find((item) => item.id === watchId);
   const loadMore = () => {
@@ -160,7 +170,7 @@ function AlertsInbox({ home }: { home: Home }) {
         <SectionList
           key="inbox"
           sections={groupAlerts(inbox.data?.pages.flatMap((page) => page.alerts) ?? [])}
-          extraData={`${expanded ?? ''}:${watches.dataUpdatedAt}:${bill.dataUpdatedAt}:${seen.isPending}`}
+          extraData={bill.dataUpdatedAt}
           keyExtractor={(item) => item.id}
           stickySectionHeadersEnabled={false}
           contentContainerClassName="gap-2 px-4 pb-8"
@@ -199,98 +209,36 @@ function AlertsInbox({ home }: { home: Home }) {
                 month: 'short',
                 year: 'numeric',
               })}
+              {section.resolved ? ` · ${t('alerts.resolved')}` : ''}
             </Text>
           )}
           renderItem={({ item }) => {
             const copy = alertCopy(item, t, locale, daily, bill.data);
-            const model = isModelAlert(item);
-            const time = daily ? undefined : alertTime(item.ts, locale);
             const unread = item.status === 'open';
             const resolved = item.status === 'resolved';
-            const isExpanded = expanded === item.id;
-            const device = item.device;
-            const linkedWatch =
-              (item.kind === 'watch_hit' || item.kind === 'watch_broken') &&
-              visibleWatches.find(({ id }) => id === item.payload.watch_id);
-            const warning = item.severity !== 'info';
+            const time = daily ? undefined : alertTime(item.ts, locale);
             const iconType =
               item.device?.type ?? (homeAlertIcons.includes(item.kind) ? item.kind : 'alert');
             return (
-              <View className="bg-card overflow-hidden rounded-3xl">
+              <ListGroup>
                 <ListRow
-                  title={copy.title}
-                  subtitle={time}
+                  title={rowTitle(item, copy.title, t)}
+                  subtitle={[isModelAlert(item) && signalLabel(item, t), time]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  subtitleLines={1}
+                  value={excessMoney(item, locale)}
                   accessibilityLabel={[copy.title, time, unread && t('alerts.unread')]
                     .concat(resolved ? t('alerts.resolved') : '')
                     .filter(Boolean)
                     .join(', ')}
-                  onPress={() => setExpanded(isExpanded ? null : item.id)}
-                  leading={
-                    <View className={warning ? 'border-warning rounded-2xl border' : 'rounded-2xl'}>
-                      <DeviceIcon type={iconType} />
-                    </View>
-                  }
+                  onPress={() => setExpanded(item.id)}
+                  leading={<DeviceIcon type={iconType} />}
                   trailing={
-                    unread ? (
-                      <View className="bg-primary size-2 rounded-full" />
-                    ) : resolved ? (
-                      <Badge>
-                        <BadgeText>{t('alerts.resolved')}</BadgeText>
-                      </Badge>
-                    ) : (
-                      'chevron'
-                    )
+                    unread ? <View className="bg-primary size-2 rounded-full" /> : 'chevron'
                   }
                 />
-                {model || isExpanded ? (
-                  <View className="gap-2 px-4 pb-3">
-                    <Text size="sm" className="text-muted-foreground">
-                      {copy.body}
-                    </Text>
-                    {model ? (
-                      <AlertFeedback alert={item} homeId={home.id} canWrite={canWrite} />
-                    ) : null}
-                    {isExpanded ? (
-                      <View className="flex-row flex-wrap gap-2">
-                        {canWrite && unread ? (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            isDisabled={seen.isPending}
-                            onPress={() =>
-                              seen.mutate(item.id, {
-                                onError: () => showSnackbar(t('alerts.writeFailed')),
-                              })
-                            }
-                          >
-                            <ButtonText>{t('alerts.markSeen')}</ButtonText>
-                          </Button>
-                        ) : null}
-                        {device ? (
-                          <Button
-                            size="sm"
-                            variant="link"
-                            onPress={() =>
-                              router.push({ pathname: '/devices/[id]', params: { id: device.id } })
-                            }
-                          >
-                            <ButtonText>{t('alerts.viewDevice')}</ButtonText>
-                          </Button>
-                        ) : null}
-                        {linkedWatch ? (
-                          <Button
-                            size="sm"
-                            variant="link"
-                            onPress={() => setWatchId(linkedWatch.id)}
-                          >
-                            <ButtonText>{t('alerts.viewWatch')}</ButtonText>
-                          </Button>
-                        ) : null}
-                      </View>
-                    ) : null}
-                  </View>
-                ) : null}
-              </View>
+              </ListGroup>
             );
           }}
         />
@@ -335,6 +283,46 @@ function AlertsInbox({ home }: { home: Home }) {
         </ScrollView>
       )}
       {adding && canWrite ? <AddWatchSheet home={home} onClose={() => setAdding(false)} /> : null}
+      {selected ? (
+        <AlertSheet
+          alert={selected}
+          title={rowTitle(selected, alertCopy(selected, t, locale, daily, bill.data).title, t)}
+          meta={[
+            isModelAlert(selected) && signalLabel(selected, t),
+            daily ? '' : alertTime(selected.ts, locale),
+            excessMoney(selected, locale),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+          body={alertCopy(selected, t, locale, daily, bill.data).body}
+          homeId={home.id}
+          canWrite={canWrite}
+          onClose={() => setExpanded(null)}
+        >
+          {selectedDevice ? (
+            <Button
+              variant="link"
+              onPress={() => {
+                setExpanded(null);
+                router.push({ pathname: '/devices/[id]', params: { id: selectedDevice.id } });
+              }}
+            >
+              <ButtonText>{t('alerts.viewDevice')}</ButtonText>
+            </Button>
+          ) : null}
+          {selectedWatch ? (
+            <Button
+              variant="link"
+              onPress={() => {
+                setExpanded(null);
+                setWatchId(selectedWatch.id);
+              }}
+            >
+              <ButtonText>{t('alerts.viewWatch')}</ButtonText>
+            </Button>
+          ) : null}
+        </AlertSheet>
+      ) : null}
       {watch ? (
         <WatchDetailsSheet
           watch={watch}

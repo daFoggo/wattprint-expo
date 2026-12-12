@@ -5,6 +5,20 @@
   "inbox": "Đã báo",
   "watching": "Đang theo dõi",
   "unread": "Chưa xem",
+  "wholeHome": "Cả nhà",
+  "signal": {
+    "daily": "Dùng nhiều hơn",
+    "long_run": "Chạy quá lâu",
+    "odd_hour": "Chạy giờ lạ",
+    "denser": "Chạy dày hơn"
+  },
+  "compare": {
+    "section": "Bất thường",
+    "now": "Lần này",
+    "usual": "Thường lệ",
+    "long_run": "{{value}} phút",
+    "daily": "{{value}} kWh"
+  },
   "resolved": "Đã tự hết",
   "markSeen": "Đánh dấu đã xem",
   "viewDevice": "Xem thiết bị",
@@ -224,7 +238,6 @@
   "automatic": "Tự báo khi bất thường",
   "device": {
     "title": "Cảnh báo cho thiết bị này",
-    "options": "Tuỳ chọn cảnh báo",
     "on": "Báo khi bật",
     "off": "Báo khi tắt",
     "active": "Đang theo dõi · {{count}}"

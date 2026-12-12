@@ -12,14 +12,14 @@
   },
   "power": {
     "average": {
-      "day": "Trung bình hôm nay",
+      "day": "Trung bình 24 giờ qua",
       "week": "Trung bình 7 ngày",
       "month": "Trung bình 30 ngày",
       "quarter": "Trung bình 90 ngày"
     },
     "dailyAverage": "Trung bình 30 ngày",
     "vsUsual": "{{pct}} so với thường lệ",
-    "today": "Hôm nay",
+    "today": "24 giờ qua",
     "usage": "Mức sử dụng",
     "usual": "Thường lệ",
     "unfinished": "Khoảng đo cuối vẫn đang tiếp diễn.",

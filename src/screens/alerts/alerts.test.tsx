@@ -197,9 +197,11 @@ it('shows all device anomalies and only marks one seen from its explicit action'
       canWrite
     />,
   );
-  expect(screen.getAllByText('Washer used more than usual today')).toHaveLength(2);
-  expect(screen.getByText('Cleared')).toBeOnTheScreen();
+  const rows = screen.getAllByRole('button', { name: /Used more/ });
+  expect(rows).toHaveLength(2);
+  expect(screen.getByText(/· Cleared/)).toBeOnTheScreen();
   expect(request).not.toHaveBeenCalled();
+  await fireEvent.press(rows[0]!);
   await fireEvent.press(screen.getByRole('button', { name: 'Mark as seen' }));
   expect(request).toHaveBeenCalledWith(
     '/insights/alerts/alert',

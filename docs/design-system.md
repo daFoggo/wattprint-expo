@@ -31,7 +31,7 @@ and `bg-overlay/50` all exist (verified: `src/global.css`). `Uniwind.setTheme` s
 | `popover-foreground`     | 14 32 25        | 242 245 243     | Text on `popover` (defined; unused)                                            |
 | `primary`                | 10 155 84       | 22 160 90       | Bright green for shapes only: Switch track, Progress track tint, chart bars, cursor and spinner (`accent-primary`). Not for small text |
 | `primary-strong`         | 6 122 70        | 43 212 125      | Default Button and Badge fill, Progress fill, link text; the only green for small text |
-| `grid`                   | 101 142 208     | 139 170 224     | Blue chart segment and device icon |
+| `grid`                   | 101 142 208     | 139 170 224     | Blue chart segment and medium-power device icon |
 | `neutral`                | 134 141 137     | 110 117 113     | Grey chart segment |
 | `weather-<mood>`         | Tailwind 600    | Tailwind 400 (snow 300) | Weather card glyph (`accent-`) and its `/15` tint; moods clear, night, clouds, rain, storm, snow, mist, same palette as the web card (decorative, no text on it) |
 | `primary-foreground`     | 255 255 255     | 4 33 15         | Text and icons on `primary-strong`                                             |
@@ -350,7 +350,7 @@ the Skia canvas so they follow the font scale (opinion). Token colours are read 
 
 | Component | Parts and props | Usage |
 | --- | --- | --- |
-| `ListGroup` / `ListRow` | `icon?`, `title`, `titleWeight?`, `subtitle?`, `subtitleLines?`, `value?`, `trailing?: 'chevron' \| 'none' \| ReactNode`, `size?: 'default' \| 'tall'`, `tone?: 'default' \| 'danger'`, `onPress?`, `leading?` | Grouped rows in a `bg-card rounded-3xl` card with hairline `Divider`s; 56 dp (`tall` 64 dp), pressed `bg-accent`, `button` role when pressable. |
+| `ListGroup` / `ListRow` | `icon?`, `title`, `titleWeight?`, `subtitle?`, `subtitleLines?`, `value?`, `trailing?: 'chevron' \| 'none' \| ReactNode`, `size?: 'default' \| 'tall'`, `tone?: 'default' \| 'warning' \| 'danger'`, `onPress?`, `leading?` | Grouped rows in a `bg-card rounded-3xl` card with full-width soft `Divider`s (`bg-border/60`); 56 dp (`tall` 64 dp); the pressed `bg-accent` fill runs edge to edge (the card clips the corners), no inset or row radius; `button` role when pressable. |
 | `Avatar` | `initials`, `tone?: 'default' \| 'me'` | 40 dp circle (`bg-muted` default; `me` uses tinted primary). |
 | `Banner` | `tone: 'info' \| 'success' \| 'warning' \| 'error'`, `icon?`, `children` | Inline status strip (`rounded-2xl`). `error` uses solid `bg-destructive` and `role="alert"`; other tones use `accessibilityLiveRegion="polite"`. |
 | `FormField` | `label?`, `error?`, `hint?`, `children` | Wraps `Input` with label above and `selectable` `text-destructive` error (or `hint`) below, linking the error `nativeID` via `accessibilityHint`. |
@@ -375,7 +375,7 @@ A control that has a design-system part (segmented, switch, choice, list row, sh
 | `BarChart` | Relative heights with an optional dashed projection (`projected`), `used` fill, and optional `target` dashed reference line (bars exceeding `target` turn `warning`). Use `variant="actual"` to fill measured bars with `primary` alongside projected data. Pass translated labels and a chart summary. |
 | `LineChart` | `victory-native` line chart with subtle area fill, optional dashed `projected` continuation, `comparison` series, `band` (`neutral` or `primary`), dashed `reference` line, `highlightIndex` marker, outside `Text` axis labels, and an `accessibilityLabel` summary. |
 | `TierLadder` | Tariff tiers with used and forecast markers. Pass translated marker labels and a chart summary. |
-| `DeviceIcon` | A decorative Material symbol. Use `lg` on a detail screen and show the device name nearby. |
+| `DeviceIcon` | A decorative Material symbol. Use `lg` on a detail screen and show the device name nearby. The colour says how much power the appliance type draws, from a fixed table in the component (no fetch): `weather-clear` amber 1 kW and up, `primary-strong` under 100 W, `grid` blue for the rest. Red (`destructive`) is only for severe alerts. |
 
 (verified: `src/components/headline.tsx`, `src/components/eyebrow-card.tsx`, `src/components/section-label.tsx`, `src/components/segmented-control.tsx`,
 `src/components/stack-bar.tsx`, `src/components/bar-chart.tsx`, `src/components/line-chart.tsx`,

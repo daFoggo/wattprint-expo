@@ -31,7 +31,7 @@ it('keeps unresolved alerts first, groups Vietnam days and deduplicates pages', 
   expect(groupAlerts([olderDay, title, sameDay, title])).toEqual([
     expect.objectContaining({ title: '2026-12-11', data: [title] }),
     expect.objectContaining({ title: '2026-12-10', data: [olderDay] }),
-    expect.objectContaining({ title: '2026-12-11', data: [sameDay] }),
+    expect.objectContaining({ title: '2026-12-11', data: [sameDay], resolved: true }),
   ]);
   expect(watchEndDate('default', undefined, title.ts)).toBeUndefined();
   expect(watchEndDate('week', undefined, title.ts)).toBe('2026-12-18');

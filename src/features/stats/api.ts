@@ -6,8 +6,7 @@ import { apiClient } from '@/lib/session';
 import { buildDailySeries, DAY, HOUR, localMidnight, type BaselineDay, type Day } from './days';
 import {
   POWER_RANGES,
-  todaySoFar,
-  usualBand,
+  lastDaySoFar,
   usualWatts,
   type PowerPoint,
   type PowerRange,
@@ -31,7 +30,6 @@ export type PowerSeriesData = {
   coarsened: boolean;
   averageWatts: number | null;
   usual: number[] | null;
-  band: ({ low: number; high: number } | null)[] | null;
   deltaVsUsual: number | null;
 };
 
@@ -93,14 +91,13 @@ export async function fetchPowerSeries(
     points.length > 0 ? points.reduce((sum, p) => sum + p.watts, 0) / points.length : null;
   const steps = points.map((p) => p.ts);
   const usual = range === 'day' && expected.length > 0 ? usualWatts(steps, expected) : null;
-  const band = range === 'day' && expected.length > 0 ? usualBand(steps, expected) : null;
-  const compared = range === 'day' && expected.length > 0 ? todaySoFar(expected, now) : null;
+  const compared = range === 'day' && expected.length > 0 ? lastDaySoFar(expected, now) : null;
   const deltaVsUsual =
     compared && compared.expected > 0
       ? (compared.actual - compared.expected) / compared.expected
       : null;
 
-  return { range, now, points, coarsened, averageWatts, usual, band, deltaVsUsual };
+  return { range, now, points, coarsened, averageWatts, usual, deltaVsUsual };
 }
 
 export async function fetchDailyStats(

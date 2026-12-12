@@ -53,10 +53,6 @@ const powerDay: PowerSeriesData = {
   coarsened: true,
   averageWatts: 610,
   usual: [500, 600],
-  band: [
-    { low: 300, high: 700 },
-    { low: 400, high: 800 },
-  ],
   deltaVsUsual: 0.12,
 };
 
@@ -70,7 +66,6 @@ const powerWeek: PowerSeriesData = {
   coarsened: false,
   averageWatts: 500,
   usual: null,
-  band: null,
   deltaVsUsual: null,
 };
 
@@ -174,7 +169,7 @@ describe('StatsScreen', () => {
     expect(await screen.findByText('610 W')).toBeTruthy();
     expect(screen.getByText('+12% so với thường lệ')).toBeTruthy();
     expect(screen.getByText(/Gộp theo giờ/)).toBeTruthy();
-    expect(screen.getByText('Hôm nay')).toBeTruthy();
+    expect(screen.getByText('24 giờ qua')).toBeTruthy();
     expect(screen.getByText('Theo ngày, tuần, kỳ')).toBeTruthy();
     expect(screen.getByText('Nhà tương tự')).toBeTruthy();
     expect(screen.getByText('ít hơn 62% số nhà')).toBeTruthy();
@@ -184,7 +179,7 @@ describe('StatsScreen', () => {
 
     await fireEvent.press(screen.getByRole('tab', { name: '7 ngày' }));
     expect(await screen.findByText('500 W')).toBeTruthy();
-    expect(screen.queryByText('Hôm nay')).toBeNull();
+    expect(screen.queryByText('24 giờ qua')).toBeNull();
     expect(screen.getByText('Mức sử dụng')).toBeTruthy();
 
     await fireEvent.press(screen.getByTestId('stats-row-usage'));
@@ -317,7 +312,6 @@ describe('StatsScreen', () => {
         points: [],
         averageWatts: null,
         usual: null,
-        band: null,
         deltaVsUsual: null,
       },
       week: { ...powerWeek, points: [] },

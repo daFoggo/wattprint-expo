@@ -112,7 +112,6 @@ function buildRangeSeries(range: Exclude<PowerRange, 'day'>, spanDays: number): 
     coarsened: false,
     averageWatts,
     usual: null,
-    band: null,
     deltaVsUsual: null,
   };
 }
@@ -125,7 +124,6 @@ export const SAMPLE_POWER_SERIES: Record<PowerRange, PowerSeriesData> = {
     coarsened: false,
     averageWatts: DAY_WATTS.reduce((sum, w) => sum + w, 0) / DAY_WATTS.length,
     usual: [...DAY_USUAL],
-    band: DAY_USUAL.map((w) => ({ low: Math.round(w * 0.78), high: Math.round(w * 1.22) })),
     deltaVsUsual: -0.06,
   },
   week: buildRangeSeries('week', 7),

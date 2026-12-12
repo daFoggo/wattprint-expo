@@ -67,6 +67,7 @@ function mount({
   share,
   recent = [latest],
   plan,
+  forecast,
   cold = false,
   weatherUnset = false,
   usualReading = { actual: 11.2, expected: 10 },
@@ -81,6 +82,7 @@ function mount({
   share?: typeof devices;
   recent?: Alert[];
   plan?: Plan | null;
+  forecast?: { amount: number; tier: number; next: { tier: number } | null } | null;
   cold?: boolean;
   weatherUnset?: boolean;
   usualReading?: { actual: number; expected: number };
@@ -116,6 +118,7 @@ function mount({
     { updatedAt: seededAt },
   );
   if (plan !== undefined) client.setQueryData(planQuery(selected.id).queryKey, plan);
+  if (forecast !== undefined) client.setQueryData(billingKeys.forecast, forecast);
   client.setQueryData(alertsKeys.recent(selected.id, daily), {
     count: recent.length,
     recent,
@@ -359,11 +362,16 @@ test('the Now plan prices savings at the same tiers and VAT as the plan screen',
   expect(screen.getByRole('progressbar').props['aria-valuenow']).toBe(26);
 });
 
-test('with no plan, Now offers to create one', async () => {
-  await mount({ plan: null });
-  expect(screen.getByRole('header', { name: 'Savings plan' })).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: 'Create a plan' }));
+test('with no plan, Now says what is coming before offering one', async () => {
+  await mount({ plan: null, forecast: { amount: 355_000, tier: 2, next: { tier: 2 } } });
+  expect(screen.getByText(/355.*by period end · tier 2/)).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: /Make a plan to avoid tier 2/ }));
   expect(router.push).toHaveBeenCalledWith('/plan/new');
+});
+
+test('with no plan and no forecast, Now offers nothing', async () => {
+  await mount({ plan: null, forecast: null });
+  expect(screen.queryByText(/Make a .*plan|savings plan/i)).toBeNull();
 });
 
 test('an expected model 4xx leaves the energy headline visible', async () => {

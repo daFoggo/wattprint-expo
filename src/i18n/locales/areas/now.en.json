@@ -30,7 +30,7 @@
   "plan": {
     "title": "Savings plan",
     "saved": "Saved {{saved}} of {{target}} kWh",
-    "create": "Create a plan"
+    "forecast": "~{{money}} by period end · tier {{tier}}"
   },
   "activity24": "Last 24 hours",
   "asUsual": "As usual",

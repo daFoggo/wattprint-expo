@@ -41,9 +41,10 @@ export default function RootLayout() {
   }, [ready]);
 
   return (
-    <GluestackUIProvider mode={theme}>
-      <StatusBar style="auto" />
-      <QueryClientProvider client={queryClient}>
+    // Query sits above Gluestack: sheets render in its overlay portal and their hooks need the client.
+    <QueryClientProvider client={queryClient}>
+      <GluestackUIProvider mode={theme}>
+        <StatusBar style="auto" />
         {/* Wappi's chat list and composer follow the keyboard frame by frame through this. */}
         <KeyboardProvider>
           <ThemeProvider value={navTheme}>
@@ -59,7 +60,7 @@ export default function RootLayout() {
             ) : null}
           </ThemeProvider>
         </KeyboardProvider>
-      </QueryClientProvider>
-    </GluestackUIProvider>
+      </GluestackUIProvider>
+    </QueryClientProvider>
   );
 }

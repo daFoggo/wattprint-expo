@@ -14,9 +14,9 @@ const StyledImage = withUniwind(Image);
 
 const symbols: Readonly<Record<string, AndroidSymbol>> = {
   index: 'bolt',
-  money: 'receipt_long',
+  money: 'account_balance_wallet',
   stats: 'bar_chart',
-  devices: 'power',
+  devices: 'microwave',
 };
 const wappi = require('../../assets/images/wappi-idle.png');
 

@@ -12,7 +12,8 @@ const listGroupStyle = tva({
 });
 
 const listRowStyle = tva({
-  base: 'flex-row items-center gap-3 rounded-2xl px-4 py-2',
+  // Full bleed: the pressed fill runs edge to edge and the card clips its corners.
+  base: 'flex-row items-center gap-3 px-4 py-2',
   variants: {
     size: {
       default: 'min-h-14',
@@ -38,6 +39,7 @@ const listRowTitleStyle = tva({
   variants: {
     tone: {
       default: 'text-foreground',
+      warning: 'text-foreground',
       danger: 'text-destructive',
     },
     weight: {
@@ -56,7 +58,8 @@ const listRowIconStyle = tva({
   base: 'shrink-0',
   variants: {
     tone: {
-      default: 'text-muted-foreground',
+      default: 'text-primary-strong',
+      warning: 'text-warning-strong',
       danger: 'text-destructive',
     },
   },
@@ -88,7 +91,7 @@ export function ListGroup({ children, className, ...props }: ListGroupProps) {
     <View {...props} className={listGroupStyle({ class: className })}>
       {items.map((child, index) => (
         <Fragment key={index}>
-          {index > 0 ? <Divider testID="list-group-divider" /> : null}
+          {index > 0 ? <Divider testID="list-group-divider" className="bg-border/60" /> : null}
           {child}
         </Fragment>
       ))}
@@ -106,7 +109,7 @@ export type ListRowProps = {
   value?: ReactNode;
   trailing?: 'chevron' | 'none' | ReactNode;
   size?: 'default' | 'tall';
-  tone?: 'default' | 'danger';
+  tone?: 'default' | 'warning' | 'danger';
   onPress?: () => void;
   leading?: ReactNode;
   disabled?: boolean;

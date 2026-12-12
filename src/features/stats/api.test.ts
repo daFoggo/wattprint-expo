@@ -19,7 +19,7 @@ beforeEach(() => request.mockReset());
 describe('fetchPowerSeries', () => {
   const now = Date.parse('2026-11-21T04:30:00Z');
 
-  test('loads day power series with expected band, usual watts and today delta', async () => {
+  test('loads day power series with usual watts and the 24 h delta', async () => {
     request.mockImplementation((path: string, options: { schema: z.ZodType }) => {
       if (path.startsWith('/energy/series?')) {
         return reply(
@@ -65,10 +65,6 @@ describe('fetchPowerSeries', () => {
       { ts: Date.parse('2026-11-21T04:15:00Z'), watts: 1500 },
     ]);
     expect(data.usual).toEqual([800, 1200]);
-    expect(data.band).toEqual([
-      { low: 400, high: 1200 },
-      { low: 600, high: 1800 },
-    ]);
     // actual = 2.4, expected = 2.0 -> +20%
     expect(data.deltaVsUsual).toBeCloseTo(0.2);
   });
@@ -85,7 +81,6 @@ describe('fetchPowerSeries', () => {
     const data = await fetchPowerSeries('week', now);
     expect(request).toHaveBeenCalledTimes(1);
     expect(data.usual).toBeNull();
-    expect(data.band).toBeNull();
     expect(data.deltaVsUsual).toBeNull();
   });
 
@@ -102,7 +97,6 @@ describe('fetchPowerSeries', () => {
 
     const data = await fetchPowerSeries('day', now);
     expect(data.usual).toBeNull();
-    expect(data.band).toBeNull();
   });
 
   test('rethrows unexpected errors from /expected', async () => {

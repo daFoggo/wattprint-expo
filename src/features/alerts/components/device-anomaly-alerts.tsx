@@ -1,15 +1,15 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Banner } from '@/components/banner';
-import { Button, ButtonText } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
-import { useMarkSeen } from '@/features/alerts/hooks/use-alert-mutations';
-import { alertCopy } from '@/features/alerts/presentation';
+import { ListGroup, ListRow } from '@/components/list-group';
+import { SectionLabel } from '@/components/section-label';
+import { AlertCircleIcon, CheckCircleIcon } from '@/components/ui/icon';
+import { alertCopy, alertTime } from '@/features/alerts/presentation';
 import type { Alert } from '@/features/alerts/schemas';
-import { showSnackbar } from '@/stores/snackbar-store';
+import { formatVnDayLabel, vnDayKey } from '@/lib/format';
 
-import { AlertFeedback } from './alert-feedback';
+import { AlertSheet, excessMoney, signalOf } from './alert-sheet';
 
 export function DeviceAnomalyAlerts({
   alerts,
@@ -24,41 +24,50 @@ export function DeviceAnomalyAlerts({
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
-  const seen = useMarkSeen(homeId);
+  const [openId, setOpenId] = useState<string | null>(null);
   if (!alerts.length) return null;
 
+  const when = (alert: Alert) => {
+    // A daily home's stamp is when the batch ran, not when anything happened: the day alone.
+    if (daily)
+      return formatVnDayLabel(vnDayKey(alert.ts), locale, { day: 'numeric', month: 'short' });
+    const at = Date.parse(String(alert.payload.at));
+    return alertTime(Number.isFinite(at) ? at : alert.ts, locale);
+  };
+  const open = alerts.find((alert) => alert.id === openId);
+
   return (
-    <View className="gap-3">
-      {alerts.map((alert) => {
-        const copy = alertCopy(alert, t, locale, daily);
-        const resolved = alert.status === 'resolved';
-        return (
-          <View key={alert.id} className="gap-2">
-            <Banner tone={resolved ? 'success' : 'warning'}>{copy.title}</Banner>
-            <Text size="sm" className="text-muted-foreground">
-              {copy.body}
-            </Text>
-            {resolved ? (
-              <Text size="sm" className="text-muted-foreground">
-                {t('alerts.resolved')}
-              </Text>
-            ) : null}
-            <AlertFeedback alert={alert} homeId={homeId} canWrite={canWrite} />
-            {canWrite && alert.status === 'open' ? (
-              <Button
-                size="sm"
-                variant="outline"
-                isDisabled={seen.isPending}
-                onPress={() =>
-                  seen.mutate(alert.id, { onError: () => showSnackbar(t('alerts.writeFailed')) })
-                }
-              >
-                <ButtonText>{t('alerts.markSeen')}</ButtonText>
-              </Button>
-            ) : null}
-          </View>
-        );
-      })}
+    <View className="gap-2">
+      <SectionLabel>{t('alerts.compare.section')}</SectionLabel>
+      <ListGroup>
+        {alerts.map((alert) => {
+          const resolved = alert.status === 'resolved';
+          return (
+            <ListRow
+              key={alert.id}
+              icon={resolved ? CheckCircleIcon : AlertCircleIcon}
+              tone={resolved ? undefined : 'warning'}
+              title={t(`alerts.signal.${signalOf(alert)}`)}
+              subtitle={resolved ? `${when(alert)} · ${t('alerts.resolved')}` : when(alert)}
+              subtitleLines={1}
+              value={excessMoney(alert, locale)}
+              onPress={() => setOpenId(alert.id)}
+            />
+          );
+        })}
+      </ListGroup>
+
+      {open ? (
+        <AlertSheet
+          alert={open}
+          title={t(`alerts.signal.${signalOf(open)}`)}
+          meta={[when(open), excessMoney(open, locale)].filter(Boolean).join(' · ')}
+          body={alertCopy(open, t, locale, daily).body}
+          homeId={homeId}
+          canWrite={canWrite}
+          onClose={() => setOpenId(null)}
+        />
+      ) : null}
     </View>
   );
 }

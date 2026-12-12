@@ -6,19 +6,17 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { Banner } from '@/components/banner';
 import { Headline, HeadlineEm } from '@/components/headline';
-import { ListGroup, ListRow } from '@/components/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { LoadingState } from '@/components/states/loading-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
-import { ChevronRightIcon, Icon } from '@/components/ui/icon';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { alertCopy } from '@/features/alerts/presentation';
 import { recentAlertsQuery } from '@/features/alerts/queries';
 import { useVietnamDay } from '@/features/billing/hooks/use-billing-day';
-import { billingKeys, runningBillQuery } from '@/features/billing/queries';
+import { billingKeys, billForecastQuery, runningBillQuery } from '@/features/billing/queries';
 import { devicesKeys, devicesQuery } from '@/features/devices/queries';
 import { activityQuery, overviewQuery, todayUsualQuery } from '@/features/energy/queries';
 import { usualDelta } from '@/features/energy/usual';
@@ -71,6 +69,8 @@ function NowContent() {
   const activity = useQuery({ ...activityQuery(id), enabled: enabled && !daily });
   const alerts = useQuery({ ...recentAlertsQuery(id, daily), enabled });
   const plan = useQuery({ ...planQuery(id), enabled });
+  // Only the offer to start a plan needs the forecast.
+  const forecast = useQuery({ ...billForecastQuery(), enabled: enabled && plan.data === null });
   const weather = useQuery({
     ...weatherQuery(id, locale.startsWith('vi') ? 'vi' : 'en', home.data?.province),
     enabled,
@@ -202,33 +202,18 @@ function NowContent() {
         {deviceRows && (readingsReady || deviceRows.length > 0) ? (
           <DeviceMix key={`mix-${id}`} devices={deviceRows} />
         ) : null}
-        {latestCopy && latest ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={latestCopy.title}
-            onPress={() => router.push('/alerts')}
-          >
-            <Banner tone={latest.severity === 'info' ? 'info' : 'warning'}>
-              <View className="flex-row items-center gap-2">
-                <Text size="sm" bold className="flex-1" numberOfLines={2}>
-                  {latestCopy.title}
-                </Text>
-                <Icon as={ChevronRightIcon} size="md" className="text-muted-foreground" />
-              </View>
-            </Banner>
-          </Pressable>
-        ) : null}
         {/* The plan is an extra like the weather: shown once loaded, never an error on Now. */}
-        {plan.data !== undefined ? <PlanCard plan={plan.data} bill={runningBill} /> : null}
-        {/* One way into the alerts: the banner, or this row when there is nothing to announce. */}
-        {latestCopy ? null : (
-          <ListGroup>
-            <ListRow title={t('alerts.title')} onPress={() => router.push('/alerts')} />
-          </ListGroup>
-        )}
-        {!daily && overview.data?.watts != null && activity.data ? (
-          <ActivityList key={id} activity={activity.data} devices={deviceRows ?? []} />
+        {plan.data !== undefined ? (
+          <PlanCard plan={plan.data} bill={runningBill} forecast={forecast.data} />
         ) : null}
+        <ActivityList
+          key={id}
+          activity={!daily && overview.data?.watts != null ? activity.data : undefined}
+          devices={deviceRows ?? []}
+          alert={latest}
+          alertTitle={latestCopy?.title}
+          daily={daily}
+        />
       </View>
       <View style={{ height: tabBarInset }} />
     </ScrollView>

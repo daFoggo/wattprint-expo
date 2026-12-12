@@ -392,7 +392,20 @@ describe('DeviceDetailScreen (5.11)', () => {
     await wrap(<DeviceDetailScreen deviceId="ac-id" />, client);
 
     expect(screen.getByText(i18n.t('alerts.device.title'))).toBeTruthy();
-    expect(screen.queryByRole('button', { name: i18n.t('alerts.device.options') })).toBeNull();
+  });
+
+  test('opens the on/off switches from the alerts row under the device card', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(devicesKeys.list, sampleDevices);
+    client.setQueryData(devicesKeys.detail('ac-id'), sampleDetail);
+    client.setQueryData(alertsKeys.device(home.id, 'ac-id'), []);
+    client.setQueryData(alertsKeys.watches(home.id), []);
+
+    await wrap(<DeviceDetailScreen deviceId="ac-id" />, client);
+    await fireEvent.press(screen.getByRole('button', { name: i18n.t('alerts.device.title') }));
+
+    expect(screen.getByText(i18n.t('alerts.device.on'))).toBeTruthy();
   });
 
   test('lists every anomaly of this device, cleared ones included, with mark-seen on open ones', async () => {
@@ -423,8 +436,17 @@ describe('DeviceDetailScreen (5.11)', () => {
 
     await wrap(<DeviceDetailScreen deviceId="ac-id" />, client);
 
-    expect(screen.getAllByText(i18n.t('alerts.markSeen'))).toHaveLength(1);
-    expect(screen.getByText(i18n.t('alerts.resolved'))).toBeTruthy();
+    // One compact row each; the figures and actions wait in the row's sheet.
+    const rows = screen.getAllByRole('button', { name: new RegExp(i18n.t('alerts.signal.daily')) });
+    expect(rows).toHaveLength(2);
+    expect(screen.getByText(new RegExp(i18n.t('alerts.resolved')))).toBeTruthy();
+    expect(screen.queryByText(i18n.t('alerts.markSeen'))).toBeNull();
+
+    await fireEvent.press(rows[0]!);
+
+    expect(screen.getByText(i18n.t('alerts.markSeen'))).toBeTruthy();
+    expect(screen.getByText('6 kWh')).toBeTruthy();
+    expect(screen.getByText('2 kWh')).toBeTruthy();
   });
 
   test('shows tariff message for tariff_not_found instead of the 7-day readings message', async () => {

@@ -2,26 +2,48 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { EyebrowCard } from '@/components/eyebrow-card';
-import { Button, ButtonText } from '@/components/ui/button';
+import { ListGroup, ListRow } from '@/components/list-group';
+import { CalendarDaysIcon } from '@/components/ui/icon';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
-import type { RunningBill } from '@/features/billing/schemas';
+import type { BillForecast, RunningBill } from '@/features/billing/schemas';
 import { planProgress } from '@/features/plan/presentation';
 import type { Plan } from '@/features/plan/schemas';
-import { formatCurrency, formatNumber } from '@/lib/format';
+import { formatCurrency, formatMoneyShort, formatNumber } from '@/lib/format';
 import { planTariff } from '@/lib/pricing';
 
 /** The savings plan as a goal on Now: progress when one runs, a way to start one when none does. */
-export function PlanCard({ plan, bill }: { plan: Plan | null; bill?: RunningBill | null }) {
+export function PlanCard({
+  plan,
+  bill,
+  forecast,
+}: {
+  plan: Plan | null;
+  bill?: RunningBill | null;
+  forecast?: BillForecast | null;
+}) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
+  // Without a plan there is something to say only when the forecast gives a reason to start one.
   if (!plan) {
+    if (!forecast) return null;
     return (
-      <EyebrowCard eyebrow={t('now.plan.title')}>
-        <Button variant="secondary" onPress={() => router.push('/plan/new')}>
-          <ButtonText>{t('now.plan.create')}</ButtonText>
-        </Button>
-      </EyebrowCard>
+      <ListGroup>
+        <ListRow
+          icon={CalendarDaysIcon}
+          title={
+            forecast.next
+              ? t('plan.createAvoidTier', { tier: forecast.next.tier })
+              : t('plan.createSavings')
+          }
+          subtitle={t('now.plan.forecast', {
+            money: formatMoneyShort(forecast.amount, locale),
+            tier: forecast.tier,
+          })}
+          subtitleLines={1}
+          onPress={() => router.push('/plan/new')}
+        />
+      </ListGroup>
     );
   }
   const progress = planProgress(plan.days, plan.actions, planTariff(bill, plan.forecastKwh));

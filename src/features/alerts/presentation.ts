@@ -118,7 +118,7 @@ export function groupAlerts(alerts: readonly Alert[]) {
   }
   return [...days.values()]
     .sort((a, b) => Number(a.resolved) - Number(b.resolved) || b.title.localeCompare(a.title))
-    .map(({ key, title, data }) => ({ key, title, data: data.sort((a, b) => b.ts - a.ts) }));
+    .map((group) => ({ ...group, data: group.data.sort((a, b) => b.ts - a.ts) }));
 }
 
 export type WatchEnd = 'default' | 'cycle' | 'week' | 'month';
