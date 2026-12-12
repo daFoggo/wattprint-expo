@@ -177,11 +177,11 @@ test('shows today’s cost, usual level and linked device shares', async () => {
   expect(screen.getByText('By device')).toBeTruthy();
 });
 
-test('opens weather and expands the initially five-row activity list', async () => {
+test('opens weather and sends the full 24 hours to its own screen', async () => {
   await mount();
   expect(screen.queryByText('Run 6')).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: 'Show all 24 hours' }));
-  expect(screen.getByText('Run 6')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'See all 24 hours (6)' }));
+  expect(router.push).toHaveBeenCalledWith('/activity');
   await fireEvent.press(screen.getByRole('button', { name: '28°C · Sunny' }));
   expect(await screen.findByText('20% rain')).toBeTruthy();
   // The summary names the wettest slot, not the first or the last.
