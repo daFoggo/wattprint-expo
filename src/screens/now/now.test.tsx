@@ -304,7 +304,7 @@ test('ranks Other as its own slice and describes the unmatched share', async () 
     share: weekly.map((d, i) => (i === 0 ? { ...d, catalogType: 'other', weekKwh: 40 } : d)),
   });
   await showWeek();
-  expect(screen.getByText('59% not matched to a device')).toBeTruthy();
+  expect(screen.getByText(/59% not matched to a device/)).toBeTruthy();
   expect(
     screen.getByRole('switch', { name: new RegExp(devices[0].name + ', 40 kWh') }),
   ).toBeTruthy();

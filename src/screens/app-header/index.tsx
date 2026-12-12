@@ -27,6 +27,7 @@ export function BellButton() {
 
   return (
     <RoundIconButton
+      bare
       accessibilityLabel={t(hasUnread ? 'header.notificationsUnread' : 'header.notifications')}
       onPress={() => router.push('/notifications')}
     >
@@ -61,7 +62,7 @@ export function SettingsAvatarButton() {
       onPress={() => router.push('/settings')}
       className="min-h-12 min-w-12 items-center justify-center rounded-full"
     >
-      <Avatar initials={initialsOf(displayName, 'K')} tone="me" size="lg" />
+      <Avatar initials={initialsOf(displayName, 'K')} tone="me" />
     </Pressable>
   );
 }
@@ -80,7 +81,7 @@ export function AppHeader({ title }: AppHeaderProps) {
         <Text size="md" numberOfLines={1} className="text-foreground flex-1 font-semibold">
           {home.data?.name ?? ''}
         </Text>
-        <View className="flex-row items-center gap-1">
+        <View className="flex-row items-center gap-2">
           <BellButton />
           <SettingsAvatarButton />
         </View>

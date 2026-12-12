@@ -38,7 +38,6 @@
   "plan": {
     "title": "Savings plan",
     "saved": "Saved {{saved}} of {{target}} kWh",
-    "pitch": "Pick a few small changes and Wappi tracks what they save.",
     "create": "Create a plan"
   },
   "activity24": "Last 24 hours",

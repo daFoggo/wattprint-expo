@@ -38,7 +38,6 @@
   "plan": {
     "title": "Kế hoạch tiết kiệm",
     "saved": "Đã tiết kiệm {{saved}} / {{target}} kWh",
-    "pitch": "Chọn vài thay đổi nhỏ, Wappi sẽ theo dõi xem tiết kiệm được bao nhiêu.",
     "create": "Lập kế hoạch"
   },
   "activity24": "24 giờ qua",

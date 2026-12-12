@@ -184,7 +184,7 @@ function MoneyContent() {
             to: formatVnDayLabel(running.periodEnd, locale),
           })}
         </Text>
-        <Text size="3xl" bold className="text-foreground tabular-nums">
+        <Text size="3xl" bold className="text-primary-strong tabular-nums">
           {formatCurrency(running.amountTotal, locale, 'VND')}
         </Text>
         <Progress

@@ -96,14 +96,9 @@ export function DeviceMix({ devices }: { devices: Device[] }) {
   return (
     <EyebrowCard eyebrow={t('now.mix.title')} href="/stats">
       {slices.length ? (
-        <View className="gap-1">
-          <Text size="sm" bold>
-            {t(`now.mix.confidence.${confidence}`)}
-          </Text>
-          <Text size="sm" className="text-muted-foreground">
-            {t('now.mix.unmatched', { percent: percent(unmatched) })}
-          </Text>
-        </View>
+        <Text size="sm" className="text-muted-foreground">
+          {`${t(`now.mix.confidence.${confidence}`)} · ${t('now.mix.unmatched', { percent: percent(unmatched) })}`}
+        </Text>
       ) : (
         <Text size="lg" bold>
           {t('now.noDevices')}

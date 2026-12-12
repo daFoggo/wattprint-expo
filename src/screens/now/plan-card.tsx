@@ -18,9 +18,6 @@ export function PlanCard({ plan, bill }: { plan: Plan | null; bill?: RunningBill
   if (!plan) {
     return (
       <EyebrowCard eyebrow={t('now.plan.title')}>
-        <Text size="sm" className="text-muted-foreground">
-          {t('now.plan.pitch')}
-        </Text>
         <Button variant="secondary" onPress={() => router.push('/plan/new')}>
           <ButtonText>{t('now.plan.create')}</ButtonText>
         </Button>

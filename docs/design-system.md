@@ -23,7 +23,7 @@ and `bg-overlay/50` all exist (verified: `src/global.css`). `Uniwind.setTheme` s
 
 | Token                    | Light RGB       | Dark RGB        | Intended use (and where it is used today)                                      |
 | ------------------------ | --------------- | --------------- | ------------------------------------------------------------------------------ |
-| `background`             | 244 244 244     | 15 20 18        | Page, grey so white cards stand out (`bg-background` on every screen root, states) |
+| `background`             | 244 244 244     | 15 20 18        | Page, grey so white cards stand out (`bg-background` on every screen root; loading, empty and error states have none of their own) |
 | `foreground`             | 14 32 25        | 242 245 243     | Primary text (`text-foreground`)                                               |
 | `card`                   | 255 255 255     | 24 31 28        | Flat raised surface: Card, list rows (`bg-card`, no border, no shadow)         |
 | `card-foreground`        | 14 32 25        | 242 245 243     | Text on `card` (defined; no class uses it yet, `text-foreground` is equal)     |
@@ -267,7 +267,7 @@ The tab bar follows the iOS 26 floating bar (verified: `src/app/(app)/(tabs)/_la
   props, read with `useCSSVariable` like `use-nav-theme`. Not run on a device yet (no iOS build).
 - **Android:** Material has no floating tab bar, so the layout uses expo-router JS `Tabs` with `FloatingTabBar`
   (`src/components/floating-tab-bar.tsx`): a `bg-card` capsule 296 x 52 dp with a shadow, icons only, the selected tab
-  on a `bg-muted` capsule 40 dp tall, centred at `max(safe-area bottom, 16)` dp. Nothing is drawn behind it, so content
+  on a `bg-muted` capsule 40 dp tall that slides there in 150 ms (not under reduced motion), centred at `max(safe-area bottom, 16)` dp. Nothing is drawn behind it, so content
   scrolls visibly under and around it, and it does not change while scrolling. It is hidden while the keyboard is up.
 
 The tabs are Now, Stats, Wappi, Money and Devices. The Wappi tab uses a static PNG with original colours. Everywhere
