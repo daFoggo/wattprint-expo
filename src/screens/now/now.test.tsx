@@ -317,13 +317,13 @@ test('a legend row takes its slice out of the total', async () => {
   expect(screen.getByText('28 kWh')).toBeTruthy();
 });
 
-test('touching a slice puts its share in the centre', async () => {
+test('touching a bubble puts its share and name in the headline', async () => {
   await mount({ share: weekly });
   await showWeek();
-  await fireEvent.press(screen.getByTestId('donut'), {
-    nativeEvent: { locationX: 110, locationY: 20 },
-  });
-  expect(screen.getByText('22%')).toBeTruthy();
+  const headline = screen.getByTestId('mix-headline');
+  expect(headline).not.toHaveTextContent(new RegExp(devices[0].name));
+  await fireEvent.press(screen.getByTestId(`bubble-${devices[0].id}`));
+  expect(headline).toHaveTextContent(new RegExp(`\\d+% · ${devices[0].name}`));
 });
 
 test('keeps alerts accessible when there are no readings', async () => {
