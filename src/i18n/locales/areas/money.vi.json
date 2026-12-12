@@ -23,6 +23,7 @@
   "tierChartNoForecast": "Đang ở bậc {{tier}}, đã dùng {{used}} kWh",
   "tierLabel": "Bậc {{tier}}",
   "forecastEyebrow": "Dự kiến cuối kỳ",
+  "thisCycleEyebrow": "Kỳ này",
   "forecastHeadlineNext": "<em>~{{money}}</em> cuối kỳ · bậc {{tier}}",
   "forecastHeadline": "<em>~{{money}}</em> cuối kỳ",
   "needSevenDays": "Cần ít nhất 7 ngày đủ số liệu để dự kiến",

@@ -5,7 +5,7 @@
   "send": "Gửi",
   "replying": "Wappi đang đọc dữ liệu nhà bạn",
   "aiNote": "Nội dung do AI tạo từ dữ liệu nhà bạn, có thể chưa chính xác.",
-  "notice": "Câu hỏi và số liệu cần để trả lời được gửi tới OpenRouter (ngoài Việt Nam).",
+  "notice": "Câu hỏi và số liệu gửi tới OpenRouter (ngoài Việt Nam).",
   "cancel": "Huỷ",
   "save": "Lưu",
   "jump": {

@@ -5,7 +5,7 @@
   "send": "Send",
   "replying": "Wappi is reading your home's data",
   "aiNote": "AI-generated from your home's data; it may be inaccurate.",
-  "notice": "Your question and the figures needed to answer it go to OpenRouter (outside Vietnam).",
+  "notice": "Questions and figures go to OpenRouter (outside Vietnam).",
   "cancel": "Cancel",
   "save": "Save",
   "jump": {

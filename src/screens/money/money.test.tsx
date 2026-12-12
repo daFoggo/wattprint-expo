@@ -151,7 +151,7 @@ test('shows current bill, tier ladder, forecast card, and latest past bill with 
   expect(screen.getByText('Kỳ 10/2026')).toBeOnTheScreen();
   expect(screen.getByText('+6%')).toBeOnTheScreen();
 
-  await fireEvent.press(screen.getByRole('button', { name: 'Dự kiến cuối kỳ' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Kỳ này' }));
   expect(router.push).toHaveBeenCalledWith('/money/forecast');
 
   await fireEvent.press(
@@ -199,7 +199,7 @@ test('shows the full-days requirement without counting from the cycle start', as
     await renderMoney({ forecast: null });
     expect(await screen.findByText(i18n.t('money.needSevenDays'))).toBeOnTheScreen();
     expect(screen.queryByText(/~0/)).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Dự kiến cuối kỳ' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Kỳ này' })).toBeNull();
   } finally {
     spy.mockRestore();
   }
@@ -209,7 +209,7 @@ test('shows a sample forecast preview inside the card when forecast is unavailab
   await renderMoney({ forecast: null });
   expect(await screen.findByText(i18n.t('money.needSevenDays'))).toBeOnTheScreen();
   expect(screen.getByTestId('preview-sample')).toBeOnTheScreen();
-  expect(screen.queryByRole('button', { name: i18n.t('money.forecastEyebrow') })).toBeNull();
+  expect(screen.queryByRole('button', { name: i18n.t('money.thisCycleEyebrow') })).toBeNull();
 });
 
 test('retries a failed first history load from the past bills block', async () => {

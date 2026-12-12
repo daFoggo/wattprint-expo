@@ -23,6 +23,7 @@
   "tierChartNoForecast": "In tier {{tier}}, {{used}} kWh used so far",
   "tierLabel": "Tier {{tier}}",
   "forecastEyebrow": "End-of-cycle forecast",
+  "thisCycleEyebrow": "This cycle",
   "forecastHeadlineNext": "<em>~{{money}}</em> at cycle end · tier {{tier}}",
   "forecastHeadline": "<em>~{{money}}</em> at cycle end",
   "needSevenDays": "At least 7 full days of readings are needed to forecast",

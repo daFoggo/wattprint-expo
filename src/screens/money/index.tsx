@@ -14,6 +14,7 @@ import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Divider } from '@/components/ui/divider';
 import { CalendarDaysIcon } from '@/components/ui/icon';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
@@ -174,7 +175,10 @@ function MoneyContent() {
       ) : null}
       {warningMessage ? <Banner tone="warning">{warningMessage}</Banner> : null}
 
-      <Card>
+      <EyebrowCard
+        eyebrow={t('money.thisCycleEyebrow')}
+        href={forecastData ? '/money/forecast' : undefined}
+      >
         <Text size="sm" className="text-muted-foreground tabular-nums">
           {t('money.cycleProgress', { day: cycle.day, total: cycle.total })}
         </Text>
@@ -187,6 +191,12 @@ function MoneyContent() {
         <Text size="3xl" bold className="text-foreground tabular-nums">
           {formatCurrency(running.amountTotal, locale, 'VND')}
         </Text>
+        <Progress
+          value={(cycle.day / cycle.total) * 100}
+          accessibilityLabel={t('money.cycleProgress', { day: cycle.day, total: cycle.total })}
+        >
+          <ProgressFilledTrack />
+        </Progress>
         <Text size="sm" className="text-muted-foreground tabular-nums">
           {t('money.usedAndDaily', {
             kwh: usedLabel,
@@ -196,7 +206,45 @@ function MoneyContent() {
         <Text size="sm" className="text-muted-foreground tabular-nums">
           {t('money.todayBill', { kwh: kwh(running.todayKwh), money: vnd(running.todayAmount) })}
         </Text>
-      </Card>
+        <Divider />
+        {forecastData === undefined && forecast.isError ? (
+          <ErrorState
+            className="flex-none p-2"
+            error={forecast.error}
+            onRetry={() => void forecast.refetch()}
+          />
+        ) : forecastData === undefined ? (
+          forecast.fetchStatus === 'paused' ? (
+            <OfflineState className="flex-none p-2" />
+          ) : forecast.isFetching || forecast.isPending ? (
+            <LoadingState className="flex-none p-2" />
+          ) : (
+            <EmptyState className="flex-none p-2" title={t('money.forecastCycleMismatch')} />
+          )
+        ) : forecastData === null ? (
+          <PreviewState title={t('money.needSevenDays')}>
+            <ForecastOverview forecast={SAMPLE_FORECAST} vsLast={SAMPLE_FORECAST_VS_LAST} />
+          </PreviewState>
+        ) : (
+          <ForecastOverview forecast={forecastData} vsLast={forecastVsLast} />
+        )}
+        {activePlan ??
+          (forecastData && plan.data === null ? (
+            <Button onPress={() => router.push('/plan/new')}>
+              <ButtonText>
+                {forecastData.next
+                  ? t('plan.createAvoidTier', { tier: forecastData.next.tier })
+                  : t('plan.createSavings')}
+              </ButtonText>
+            </Button>
+          ) : plan.isError ? (
+            <ErrorState
+              className="flex-none p-2"
+              error={plan.error}
+              onRetry={() => void plan.refetch()}
+            />
+          ) : null)}
+      </EyebrowCard>
 
       <EyebrowCard eyebrow={t('money.tiersEyebrow')}>
         <Headline>
@@ -280,49 +328,6 @@ function MoneyContent() {
           <ListRow title={t('money.how.total')} value={vnd(running.amountTotal)} />
         </ListGroup>
       </Card>
-
-      <EyebrowCard
-        eyebrow={t('money.forecastEyebrow')}
-        href={forecastData ? '/money/forecast' : undefined}
-      >
-        {forecastData === undefined && forecast.isError ? (
-          <ErrorState
-            className="flex-none p-2"
-            error={forecast.error}
-            onRetry={() => void forecast.refetch()}
-          />
-        ) : forecastData === undefined ? (
-          forecast.fetchStatus === 'paused' ? (
-            <OfflineState className="flex-none p-2" />
-          ) : forecast.isFetching || forecast.isPending ? (
-            <LoadingState className="flex-none p-2" />
-          ) : (
-            <EmptyState className="flex-none p-2" title={t('money.forecastCycleMismatch')} />
-          )
-        ) : forecastData === null ? (
-          <PreviewState title={t('money.needSevenDays')}>
-            <ForecastOverview forecast={SAMPLE_FORECAST} vsLast={SAMPLE_FORECAST_VS_LAST} />
-          </PreviewState>
-        ) : (
-          <ForecastOverview forecast={forecastData} vsLast={forecastVsLast} />
-        )}
-        {activePlan ??
-          (forecastData && plan.data === null ? (
-            <Button onPress={() => router.push('/plan/new')}>
-              <ButtonText>
-                {forecastData.next
-                  ? t('plan.createAvoidTier', { tier: forecastData.next.tier })
-                  : t('plan.createSavings')}
-              </ButtonText>
-            </Button>
-          ) : plan.isError ? (
-            <ErrorState
-              className="flex-none p-2"
-              error={plan.error}
-              onRetry={() => void plan.refetch()}
-            />
-          ) : null)}
-      </EyebrowCard>
 
       {past.data === undefined && past.isError ? (
         <Card>
