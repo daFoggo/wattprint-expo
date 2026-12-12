@@ -22,12 +22,12 @@ export function JumpToLatest({
       entering={FadeIn.duration(200).reduceMotion(motion)}
       exiting={FadeOut.duration(150).reduceMotion(motion)}
       layout={LinearTransition.duration(300).reduceMotion(motion)}
-      style={{ position: 'absolute', bottom: 8, alignSelf: 'center' }}
+      className="absolute bottom-2 self-center"
     >
       <Button
         size={label ? 'sm' : 'icon'}
         variant="outline"
-        className="bg-background rounded-full"
+        className="rounded-full"
         accessibilityLabel={label || t('wappi.jump.latest')}
         onPress={onPress}
       >

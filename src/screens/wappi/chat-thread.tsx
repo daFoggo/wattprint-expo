@@ -32,7 +32,7 @@ export const ChatBubble = memo(function ChatBubble({
   return (
     <Animated.View
       entering={enter ? FadeIn.duration(280).reduceMotion(ReduceMotion.System) : undefined}
-      style={{ alignSelf: 'flex-end', maxWidth: '82%' }}
+      className="max-w-[82%] self-end"
     >
       <View className="bg-muted rounded-3xl rounded-br-md px-4 py-2">
         <Text selectable>{message.text}</Text>
@@ -116,6 +116,7 @@ export const AnswerCard = memo(function AnswerCard({
     const copied = await Clipboard.setStringAsync(plainText(message.text)).catch(() => false);
     if (copied) {
       setCopiedId(message.id);
+      setTimeout(() => setCopiedId((id) => (id === message.id ? undefined : id)), 2000);
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
     showSnackbar(t(copied ? 'wappi.clipboard.copied' : 'wappi.clipboard.failed'));
@@ -166,9 +167,7 @@ export const AnswerCard = memo(function AnswerCard({
           <Text className="font-mono text-xs text-muted-foreground">{duration}</Text>
         </View>
       ) : null}
-      {message.text ? (
-        <StreamingText segments={segments} phase={phase} onCitation={openSources} />
-      ) : null}
+      {message.text ? <StreamingText segments={segments} phase={phase} /> : null}
       {phase === 'stopped' ? <Text size="sm">{t('wappi.stopped')}</Text> : null}
       {cited.length || reply?.sql ? (
         <View className="flex-row flex-wrap gap-2">
@@ -216,7 +215,7 @@ export const AnswerCard = memo(function AnswerCard({
       {phase === 'done' && (reply || read) ? (
         <Animated.View
           entering={FadeIn.duration(320).delay(60).reduceMotion(ReduceMotion.System)}
-          style={{ flexDirection: 'row', flexWrap: 'wrap' }}
+          className="flex-row flex-wrap"
         >
           {message.text ? (
             <Button
@@ -300,7 +299,7 @@ export const AnswerCard = memo(function AnswerCard({
               entering={FadeIn.duration(320)
                 .delay(120 + index * 60)
                 .reduceMotion(ReduceMotion.System)}
-              style={{ marginRight: 6 }}
+              className="mr-1.5"
             >
               <Button size="sm" variant="outline" onPress={() => followUp(item)}>
                 <ButtonText>{item}</ButtonText>

@@ -55,7 +55,7 @@ export function Composer({
             <Button
               size="sm"
               variant="outline"
-              isDisabled={cannotSend}
+              isDisabled={cannotSend || personal.text.length > 2000}
               onPress={() => {
                 tap();
                 send(personal.text);

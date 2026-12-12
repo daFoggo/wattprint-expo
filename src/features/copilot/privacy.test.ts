@@ -1,4 +1,4 @@
-import { hasPersonalData, redactPersonal, redactPersonalData } from './privacy';
+import { redactPersonal, redactPersonalData } from './privacy';
 
 test('redacts repeated contacts, lists unique kinds, and preserves the label preceding an account number', () => {
   expect(redactPersonalData('Email a@b.com and a@b.com, account number 123456', 'en')).toBe(
@@ -19,7 +19,7 @@ test.each([
   'STK 0011 0045 6789 tại VCB',
   'Thẻ 4111 1111 1111 1111',
 ])('detects personal data in %s', (question) => {
-  expect(hasPersonalData(question)).toBe(true);
+  expect(redactPersonal(question, 'en').found.length).toBeGreaterThan(0);
 });
 
 test.each([
@@ -27,5 +27,5 @@ test.each([
   'Hóa đơn 1234567890123 có đúng không?',
   'So sánh 19/11/2026 với 0 giờ hôm qua, công tơ 123456789.',
 ])('allows energy data in %s', (question) => {
-  expect(hasPersonalData(question)).toBe(false);
+  expect(redactPersonal(question, 'en').found).toEqual([]);
 });

@@ -196,8 +196,6 @@
   "noHome": "Set up a home to use Wappi.",
   "steps": {
     "title": "Steps",
-    "count_one": "{{count}} step",
-    "count_other": "{{count}} steps",
     "worked_one": "Used {{count}} tool",
     "worked_other": "Used {{count}} tools",
     "seconds": "{{seconds}}s"

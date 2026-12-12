@@ -13,12 +13,10 @@ const Paragraph = memo(
   function Paragraph({
     segments,
     tail,
-    onCitation,
   }: {
     segments: AnswerSegment[];
     signature: string;
     tail: boolean;
-    onCitation: () => void;
   }) {
     const { t } = useTranslation();
     return (
@@ -42,9 +40,7 @@ const Paragraph = memo(
             <Text
               key={i}
               className="bg-muted font-mono text-xs text-primary-strong"
-              accessibilityRole="button"
               accessibilityLabel={t('wappi.source.citation', { count: segment.label })}
-              onPress={onCitation}
             >
               {' '}
               {segment.label}{' '}
@@ -59,18 +55,10 @@ const Paragraph = memo(
       </Text>
     );
   },
-  (a, b) => a.signature === b.signature && a.tail === b.tail && a.onCitation === b.onCitation,
+  (a, b) => a.signature === b.signature && a.tail === b.tail,
 );
 
-export function StreamingText({
-  segments,
-  phase,
-  onCitation,
-}: {
-  segments: AnswerSegment[];
-  phase: string;
-  onCitation: () => void;
-}) {
+export function StreamingText({ segments, phase }: { segments: AnswerSegment[]; phase: string }) {
   const paragraphs = toParagraphs(segments);
   return (
     <View className="gap-2" accessibilityLiveRegion={phase === 'done' ? 'polite' : 'none'}>
@@ -80,7 +68,6 @@ export function StreamingText({
           segments={paragraph}
           signature={JSON.stringify(paragraph)}
           tail={phase === 'streaming' && index === paragraphs.length - 1}
-          onCitation={onCitation}
         />
       ))}
     </View>

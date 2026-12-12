@@ -168,8 +168,7 @@ test.each([
   expect(screen.getByRole('button', { name: 'Tap to talk' })).toBeTruthy();
 });
 
-test('plays the stored answer when the live player finishes without reporting playback', async () => {
-  returnTranscript('How much energy did I use?');
+function streamAnswer() {
   const text = 'You used seven kilowatt-hours.';
   const events = [
     ['meta', { conversation_id: 'thread', message_id: 'answer' }],
@@ -201,19 +200,16 @@ test('plays the stored answer when the live player finishes without reporting pl
       controller.close();
     },
   });
-  const mp3 = (byte: number) => ({
-    body: null,
-    headers: new Headers({ 'Content-Type': 'audio/mpeg' }),
-    bytes: async () => new Uint8Array([byte]),
-  });
-  jest
-    .mocked(apiClient.stream)
-    .mockResolvedValueOnce({
-      body,
-      headers: new Headers({ 'Content-Type': 'text/event-stream' }),
-    } as Awaited<ReturnType<typeof apiClient.stream>>)
-    .mockResolvedValueOnce(mp3(1) as Awaited<ReturnType<typeof apiClient.stream>>)
-    .mockResolvedValueOnce(mp3(2) as Awaited<ReturnType<typeof apiClient.stream>>);
+  return body;
+}
+
+const mp3 = (byte: number) => ({
+  body: null,
+  headers: new Headers({ 'Content-Type': 'audio/mpeg' }),
+  bytes: async () => new Uint8Array([byte]),
+});
+
+function stubPlayer(afterPlays: number) {
   const played: number[] = [];
   jest.mocked(createAudioPlayer).mockImplementation((uri) => {
     let update: (status: Partial<AudioStatus>) => void;
@@ -224,13 +220,27 @@ test('plays the stored answer when the live player finishes without reporting pl
       },
       play: () => {
         played.push(new File(uri as string).bytesSync()[0]);
-        if (played.length === 2) update({ playing: true });
+        if (played.length === afterPlays) update({ playing: true });
         update({ didJustFinish: true });
       },
       pause: () => {},
       remove: () => {},
     } as unknown as ReturnType<typeof createAudioPlayer>;
   });
+  return played;
+}
+
+test('plays the stored answer when the live player finishes without reporting playback', async () => {
+  returnTranscript('How much energy did I use?');
+  jest
+    .mocked(apiClient.stream)
+    .mockResolvedValueOnce({
+      body: streamAnswer(),
+      headers: new Headers({ 'Content-Type': 'text/event-stream' }),
+    } as Awaited<ReturnType<typeof apiClient.stream>>)
+    .mockResolvedValueOnce(mp3(1) as Awaited<ReturnType<typeof apiClient.stream>>)
+    .mockResolvedValueOnce(mp3(2) as Awaited<ReturnType<typeof apiClient.stream>>);
+  const played = stubPlayer(2);
   await open();
   await press('Tap to talk');
   await finishSpokenTurn();
@@ -239,4 +249,21 @@ test('plays the stored answer when the live player finishes without reporting pl
     expect.objectContaining({ headers: { Accept: 'audio/mpeg' } }),
   );
   expect(played).toEqual([1, 2]);
+});
+
+test('still plays the whole answer when a spoken part fails to load', async () => {
+  returnTranscript('How much energy did I use?');
+  jest
+    .mocked(apiClient.stream)
+    .mockResolvedValueOnce({
+      body: streamAnswer(),
+      headers: new Headers({ 'Content-Type': 'text/event-stream' }),
+    } as Awaited<ReturnType<typeof apiClient.stream>>)
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(mp3(2) as Awaited<ReturnType<typeof apiClient.stream>>);
+  const played = stubPlayer(1);
+  await open();
+  await press('Tap to talk');
+  await finishSpokenTurn();
+  expect(played).toEqual([2]);
 });

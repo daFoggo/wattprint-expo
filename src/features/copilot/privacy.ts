@@ -68,10 +68,6 @@ export function redactPersonal(
   return { text: next, found: [...found].sort() };
 }
 
-export function hasPersonalData(text: string) {
-  return redactPersonal(text, 'en').found.length > 0;
-}
-
 export function redactPersonalData(text: string, lang: 'en' | 'vi') {
   return redactPersonal(text, lang).text;
 }

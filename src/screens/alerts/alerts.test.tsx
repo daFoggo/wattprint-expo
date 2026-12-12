@@ -25,9 +25,10 @@ import { DeviceAlertOptions } from './device-alert-options';
 import AlertsScreen from './index';
 
 jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+let mockParams: { watch?: string } = {};
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => mockParams,
 }));
 
 const alert: Alert = {
@@ -65,6 +66,7 @@ async function openAlerts(home: Home, total = 1) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockParams = {};
   jest.mocked(apiClient.request).mockReset();
   usePushPromptStore.getState().reset();
 });
@@ -80,6 +82,12 @@ it('lets a demo guest open an alert device without issuing a write', async () =>
   await fireEvent.press(screen.getByRole('button', { name: 'View device' }));
   expect(router.push).toHaveBeenCalledWith({ pathname: '/devices/[id]', params: { id: 'washer' } });
   expect(apiClient.request).not.toHaveBeenCalled();
+});
+
+it('opens the Watching tab when a Wappi watch card links to a watch', async () => {
+  mockParams = { watch: 'w1' };
+  await openAlerts(viewerHome);
+  expect(screen.getByRole('tab', { name: 'Watching', selected: true })).toBeOnTheScreen();
 });
 
 it('keeps the loaded inbox and retries a failed next page from its footer', async () => {

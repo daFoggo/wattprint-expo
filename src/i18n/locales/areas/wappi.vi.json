@@ -196,8 +196,6 @@
   "noHome": "Hãy thiết lập nhà để dùng Wappi.",
   "steps": {
     "title": "Các bước",
-    "count_one": "{{count}} bước",
-    "count_other": "{{count}} bước",
     "worked_one": "Đã dùng {{count}} công cụ",
     "worked_other": "Đã dùng {{count}} công cụ",
     "seconds": "{{seconds}}s"

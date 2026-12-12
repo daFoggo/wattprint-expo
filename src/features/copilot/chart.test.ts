@@ -47,6 +47,12 @@ test('formats ISO axis labels and table cells in Vietnam time', () => {
     '23:00 5/12',
     '01:00 6/12',
   ]);
+  // 17:00Z is midnight in Vietnam: a day label, not "00:00 6/12".
+  expect(axisLabels(['2026-12-05T17:00:00Z', '2026-12-06T17:00:00Z'], 'vi')).toEqual([
+    '6/12',
+    '7/12',
+  ]);
+  expect(tableCell('2026-12-05T17:00:00Z', 'vi')).toBe('06/12/2026');
   expect(tableCell('2026-12-05', 'vi')).toBe('05/12/2026');
   expect(tableCell('2026-12-05T01:30:00Z', 'vi')).toBe('08:30 05/12/2026');
   expect(tableCell(null, 'vi')).toBe('');

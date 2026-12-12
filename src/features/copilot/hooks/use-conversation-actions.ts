@@ -46,7 +46,7 @@ export function useConversationActions(homeId: string) {
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const forget = (id: string) =>
     setDeleting((current) => new Set([...current].filter((row) => row !== id)));
-  const { mutate: removeNow } = remove;
+  const { mutateAsync: removeNow } = remove;
 
   // Leaving Wappi sends the deletes still waiting, as the web does on pagehide.
   useEffect(() => {
@@ -72,7 +72,10 @@ export function useConversationActions(homeId: string) {
       id,
       setTimeout(() => {
         timers.current.delete(id);
-        removeNow(id, { onSettled: () => forget(id) });
+        // Per call, not mutate's callback: TanStack skips that one when a later delete has started.
+        removeNow(id)
+          .catch(() => {})
+          .finally(() => forget(id));
       }, UNDO_MS),
     );
   }

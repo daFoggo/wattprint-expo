@@ -100,9 +100,11 @@ function VoiceConversation({
   const conversation = useRef(initialId ?? copilotThreads.getActive(homeId));
   const submitNow = useRef(false);
   const speaking = useRef<AbortController | null>(null);
+  const interrupted = useRef(false);
 
   async function speakTurn(question: string, signal: AbortSignal) {
     const speech = new AbortController();
+    interrupted.current = false;
     speaking.current = speech;
     const stopSpeech = () => speech.abort();
     signal.addEventListener('abort', stopSpeech, { once: true });
@@ -154,14 +156,23 @@ function VoiceConversation({
         }
       }
       await queue.end();
-      // Interrupt stops only the speech: the next turn starts listening.
-      if (!played && messageId && !signal.aborted && !speech.signal.aborted) {
-        await playMp3(await readAnswer(messageId, lang, signal), signal, onPlaying);
+      // Interrupt stops only the speech: the next turn starts listening. A failed part also aborts `speech`
+      // (the queue gives up), but that is not an interrupt: the whole answer still plays, and Interrupt cuts it.
+      if (!played && messageId && !signal.aborted && !interrupted.current) {
+        const whole = new AbortController();
+        speaking.current = whole;
+        const stopWhole = () => whole.abort();
+        signal.addEventListener('abort', stopWhole, { once: true });
+        try {
+          await playMp3(await readAnswer(messageId, lang, whole.signal), whole.signal, onPlaying);
+        } finally {
+          signal.removeEventListener('abort', stopWhole);
+        }
       }
     } finally {
       stopSpeech();
       signal.removeEventListener('abort', stopSpeech);
-      if (speaking.current === speech) speaking.current = null;
+      speaking.current = null;
     }
   }
 
@@ -233,7 +244,10 @@ function VoiceConversation({
           submit={() => {
             submitNow.current = true;
           }}
-          interrupt={() => speaking.current?.abort()}
+          interrupt={() => {
+            interrupted.current = true;
+            speaking.current?.abort();
+          }}
           end={() => {
             voice.stop();
             back();

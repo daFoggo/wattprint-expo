@@ -41,10 +41,21 @@ export function chartView(chart: Chart): ChartView {
 }
 
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+const ZONED = /(Z|[+-]\d{2}:?\d{2})$/;
+const vnClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: VN_TIMEZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+// A label with a zone (17:00Z) is Vietnam midnight when it reads 00:00 there; a bare one already is Vietnam time.
+const isMidnight = (label: string) =>
+  (ZONED.test(label) ? vnClock.format(new Date(label)) : label.slice(11, 16)) === '00:00';
 
 export function axisLabels(labels: string[], locale: string): string[] {
   if (!labels.length || !labels.every((label) => ISO.test(label))) return labels;
-  const days = labels.every((label) => label.slice(11, 16) === '00:00');
+  const days = labels.every(isMidnight);
   const day = new Intl.DateTimeFormat(locale, {
     timeZone: VN_TIMEZONE,
     day: 'numeric',
@@ -71,7 +82,7 @@ export function tableCell(value: string | number | null, locale: string): string
   }
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
   if (!dateOnly && !ISO.test(value)) return value;
-  const midnight = dateOnly || value.slice(11, 16) === '00:00';
+  const midnight = dateOnly || isMidnight(value);
   const date = new Date(value);
   const day = new Intl.DateTimeFormat(locale, {
     timeZone: VN_TIMEZONE,
