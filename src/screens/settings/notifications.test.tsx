@@ -14,7 +14,7 @@ import '@/i18n';
 import { useAuthStore } from '@/stores/auth-store';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 
-import { NotificationsSettingsScreen } from './notifications';
+import { NotificationsSettingsScreen } from './notifications-screen';
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: jest.fn() }),

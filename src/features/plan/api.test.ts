@@ -1,5 +1,5 @@
 import { ContractError, ApiError } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 import {
   createPlan,
   fetchPlan,
@@ -9,7 +9,7 @@ import {
   stopPlan,
 } from './api';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 const request = jest.mocked(apiClient.request);
 const id = 'd456fac8-48dc-4b71-ac23-dae3f7971280';
 const action = {

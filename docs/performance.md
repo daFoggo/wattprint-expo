@@ -101,7 +101,7 @@ search with a small debounce hook plus `keepPreviousData`, no mirrored query dat
   <https://reactnative.dev/docs/hermes>). `app.json` has no `jsEngine` override (verified: file).
 - **React Compiler:** `experiments.reactCompiler: true` in `app.json` (verified: file). On SDK 54 and later Babel is configured
   automatically, no extra package is needed (verified: <https://docs.expo.dev/guides/react-compiler/>). The repo has no
-  `babel.config.js`, and `scripts/config-guard.test.ts` forbids one (verified). `babel-plugin-react-compiler` 1.0.0 is installed
+  `babel.config.js`, and `tests/guards/config-guard.test.ts` forbids one (verified). `babel-plugin-react-compiler` 1.0.0 is installed
   in `node_modules` and `babel-preset-expo` reads a `react-compiler` option (verified: `node_modules`). The docs say
   `eslint-config-expo` includes the compiler's rules from SDK 55 (verified: same page), so `pnpm lint` covers them.
   **Not verified:** that the compiler transformed our files in a build . Check with `EXPO_ATLAS=true` output or a compiled-output inspection before relying on automatic memoization.
@@ -145,7 +145,7 @@ search with a small debounce hook plus `keepPreviousData`, no mirrored query dat
 
 - Judging speed from a dev build, or from one run.
 - Using `inverted` for the Wappi thread. The FlashList uses `maintainVisibleContentPosition` with
-  `startRenderingFromBottom` (verified: `src/screens/wappi/workspace.tsx`).
+  `startRenderingFromBottom` (verified: `src/screens/wappi/components/workspace.tsx`).
 - `key={...}` on items inside a FlashList row.
 - `console.log` in render or in the request path.
 - Reporting a percentage without the sample size and range.

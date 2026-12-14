@@ -17,10 +17,10 @@ import { buildDailySeries } from '@/features/stats/days';
 import { statsKeys } from '@/features/stats/queries';
 import { i18n } from '@/i18n';
 
-import MoneyForecast from './forecast';
-import { ForecastOverview } from './forecast-summary';
+import MoneyForecast from './forecast-screen';
+import { ForecastOverview } from '@/screens/money/components/forecast-summary';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 
 const runningBill: RunningBill = {

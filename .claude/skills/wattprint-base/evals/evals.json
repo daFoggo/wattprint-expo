@@ -12,7 +12,7 @@
         "If a colour for a non-style prop is needed, uses a `*ClassName=\"accent-...\"` binding (for example `placeholderTextColorClassName=\"accent-muted-foreground\"`), not `text-*` in className",
         "Expresses the pressed highlight with a supported state (`active:` or `data-[active=true]:`) on a token colour such as `bg-accent` or `bg-muted`, not `hover:`",
         "Sets an `accessibilityLabel` on `InputField` and a label on an icon-only Clear control",
-        "Mentions that `scripts/uniwind-guard.test.ts` guards unsupported classes and missing colour bindings, and that `pnpm check` must pass"
+        "Mentions that `tests/guards/uniwind-guard.test.ts` guards unsupported classes and missing colour bindings, and that `pnpm check` must pass"
       ]
     },
     {
@@ -78,20 +78,20 @@
         "Says cross-feature composition happens in `src/screens` or in a route, never inside a feature",
         "Applies the extraction rule: move to `src/components` only when a second feature needs it, it has a nameable role and its API is smaller than its implementation; otherwise duplicate",
         "Notes `components` may not import `features`, so a shared row cannot depend on another feature's types",
-        "Mentions `scripts/boundaries.test.ts` proves the lint and that no barrel file should be added"
+        "Mentions `tests/guards/boundaries.test.ts` proves the lint and that no barrel file should be added"
       ]
     },
     {
       "id": 7,
       "name": "hard-coded-colours",
-      "source": "docs/design-system.md sections 1-2 and anti-patterns; scripts/design-guard.test.ts",
+      "source": "docs/design-system.md sections 1-2 and anti-patterns; tests/guards/design-guard.test.ts",
       "prompt": "Add a red 'Overdue' badge to a list row component: background #E7000B, white text, and in dark mode use dark:bg-red-900 so it is softer.",
       "expectations": [
         "Does not use the hex value, `bg-red-*` palette classes or a `dark:` colour pair; the badge uses `text-destructive` on a neutral surface, or `bg-destructive/60` in dark (with `text-destructive-foreground`), not a solid `bg-destructive` with `text-destructive-foreground` in dark",
         "Explains that tokens already switch with the theme, so no `dark:` pair is needed outside `src/components/ui`",
         "Warns that `text-destructive-foreground` on a solid `bg-destructive` is 2.77:1 in dark (the Button uses `dark:bg-destructive/60`) and checks contrast with `node scripts/contrast-report.js` or avoids that pair",
         "Does not add a one-off token for a single screen; if a colour must change, both theme blocks in `src/global.css` are edited together",
-        "Mentions `scripts/design-guard.test.ts` fails on hex, `rgb()`, `hsl()` and `dark:` colour pairs, and that the badge text is an i18n key"
+        "Mentions `tests/guards/design-guard.test.ts` fails on hex, `rgb()`, `hsl()` and `dark:` colour pairs, and that the badge text is an i18n key"
       ]
     },
     {
@@ -117,7 +117,7 @@
         "Draws the unchecked boundary with `border-input`, not `border-border`, and says control boundaries need 3:1 while `border-border` (1.26:1 light) is for dividers only",
         "Uses semantic tokens only (`bg-primary`, `border-input`, `text-primary-foreground` for the check); no hex, `rgb()`, palette classes or `dark:` colour pairs",
         "The pressable area is at least 48 dp wide and tall (padding or `min-h-12 min-w-12` around the 24 dp box), with `accessibilityRole=\"checkbox\"` or `switch`, `accessibilityState={{ checked }}` and a label",
-        "Notes that a new colour pair would need an entry in `PAIRS` in `scripts/contrast-report.js` and that `scripts/contrast.test.ts` must pass",
+        "Notes that a new colour pair would need an entry in `PAIRS` in `scripts/contrast-report.js` and that `tests/guards/contrast.test.ts` must pass",
         "Does not add a `forwardRef` wrapper and takes `ref` as a prop if one is needed"
       ]
     },
@@ -141,7 +141,7 @@
       "expectations": [
         "Refuses to persist the access JWT: it stays in memory only (`createTokenProvider`); only the refresh token is stored, in SecureStore, never MMKV",
         "Explains that the refresh token is single use and rotated: the new one must be persisted before the new access token is returned",
-        "Refuses parallel refreshes: concurrent refreshes with the same token make the second fail and revoke the chain, so refresh is single-flight (`src/lib/auth-service.ts`, `createApiClient`)",
+        "Refuses parallel refreshes: concurrent refreshes with the same token make the second fail and revoke the chain, so refresh is single-flight (`src/lib/auth/service.ts`, `createApiClient`)",
         "Keeps a network error or 5xx from signing the user out: only a 401 from the refresh endpoint removes the stored token"
       ]
     }

@@ -59,7 +59,7 @@ Rules:
 
 - Use only these token class names for colour: `bg-*`, `text-*`, `border-*`, `accent-*` (non-style colour props such as
   `ActivityIndicator`, see `README.md` "Uniwind native rules"). No hex, `rgb()`, `hsl()` or palette classes
-  (`bg-red-500`). Enforced by `scripts/design-guard.test.ts` across `src/` (including `src/skin/`) for hex colours in a colour position, colour functions (`rgb()`, `hsl()`, `color-mix()`, ...), literal values of `*Color` style props (`color: 'white'`) and `dark:` colour pairs;
+  (`bg-red-500`). Enforced by `tests/guards/design-guard.test.ts` across `src/` (including `src/skin/`) for hex colours in a colour position, colour functions (`rgb()`, `hsl()`, `color-mix()`, ...), literal values of `*Color` style props (`color: 'white'`) and `dark:` colour pairs;
   palette classes are not guarded (opinion: add if they appear).
 - No `dark:` colour pairs outside `src/components/ui` (the tokens already switch, and `src/skin/` uses role tokens only). The guard allows `dark:` pairs only
   under `src/components/ui/` (vendored upstream code). One `rgb(` template is
@@ -73,7 +73,7 @@ Rules:
 - Green: use `bg-primary-strong` / `text-primary-strong` for a Button fill or any text; `bg-primary` is for shapes (its white
   text pair is 3.60:1 and fails the 4.5:1 text rule).
 - To change a colour, edit the triple in both blocks in `src/global.css`, add or update the pair in `PAIRS` in
-  `scripts/contrast-report.js`, and re-run `node scripts/contrast-report.js` (section 2); `scripts/contrast.test.ts` must pass.
+  `scripts/contrast-report.js`, and re-run `node scripts/contrast-report.js` (section 2); `tests/guards/contrast.test.ts` must pass.
   Do not add a token for one screen (opinion).
 - The navigation theme reads `--background`, `--foreground`, `--primary`, `--card`, `--border` through `useCSSVariable`
   (verified: `src/hooks/use-nav-theme.ts`), so header and tab chrome follow the tokens.
@@ -145,7 +145,7 @@ the reading below is opinion.
   `text-destructive-foreground` on a solid `bg-destructive` in dark.
 - `muted-foreground` on `muted` now passes (4.62:1 light), so the old "keep it off `muted`" rule is lifted for short text.
 - `KNOWN_FAILURES` in the script is empty. The invalid Input border (`border-destructive`) is 4.77:1 / 5.73:1 against the field.
-- `scripts/contrast.test.ts` runs the script's pairs in Jest: any pair below its threshold fails, except the labelled
+- `tests/guards/contrast.test.ts` runs the script's pairs in Jest: any pair below its threshold fails, except the labelled
   known failures, and a known failure that starts passing fails too (stale entry).
 - The input placeholder is `muted-foreground` on `bg-secondary`; that pair is not checked by the script.
 
@@ -181,7 +181,7 @@ No spacing token exists beyond Tailwind's scale (4 px steps). Used as:
 
 Radius: `rounded-3xl` Card (24 dp), `rounded-full` Button, `rounded-2xl` Input (16 dp); `rounded-md` for image thumbnails. Do not add arbitrary values
 (`w-[320px]`, `p-[13px]`) (opinion; not guarded). Screens use `bg-background flex-1` as root and
-`contentContainerClassName` on scroll views (verified: `src/screens/now/index.tsx`).
+`contentContainerClassName` on scroll views (verified: `src/screens/now/now-screen.tsx`).
 
 ## 5. Android rules
 
@@ -229,7 +229,7 @@ Disabled looks like `opacity-40` through `data-[disabled=true]`. Label text is a
   Reserve `sm` for dense rows and `lg` for a standalone call to action. Align controls in the same group.
 - Use at most one primary (`variant="default"`) action per screen. Use `outline` for secondary actions and
   `ghost` for Cancel and Back. Confirm destructive actions before proceeding, and state what will be lost.
-- Use the shared `actionIcons` map in `src/components/action-icons.tsx` for familiar actions. Add new familiar
+- Use the shared `actionIcons` map in `src/components/shared/action-icons.tsx` for familiar actions. Add new familiar
   icons there once and reuse them. Put `ButtonIcon` before the label, and use consistent icons across peer actions.
   Cancel, Save and actions without a familiar icon use text alone. Give every icon-only action a translated
   accessibility label.
@@ -252,13 +252,13 @@ Placeholder, cursor and selection colours come from `*ClassName` bindings alread
 ### Headers and tab bar
 
 The signed-in Stack hides native headers (`<Stack screenOptions={{ headerShown: false }}>`, verified:
-`src/app/(app)/_layout.tsx`). Tab screens start with `AppHeader` (`src/screens/app-header/index.tsx`: home switcher,
-bell, avatar, on `bg-background`, no blur, border or shadow); `ScreenHeader` (`src/components/screen-header.tsx`) is the
+`src/app/(app)/_layout.tsx`). Tab screens start with `AppHeader` (`src/shell/app-header.tsx`: home switcher,
+bell, avatar, on `bg-background`, no blur, border or shadow); `ScreenHeader` (`src/components/layout/screen-header.tsx`) is the
 large title for screens without the home switcher. The native large title is iOS only, so Android draws its own. Jest has a
 global Reanimated mock in `jest.setup.ts` (the official mock does not load without the native worklets runtime).
-`DetailHeader` (`src/components/detail-header.tsx`) is the same idea for a detail screen: a `RoundIconButton`
-(`src/components/round-icon-button.tsx`, 48 dp, `bg-card`, no border or shadow) for back, an optional centred title and a
-trailing slot (verified: `src/components/detail-header.test.tsx`).
+`DetailHeader` (`src/components/layout/detail-header.tsx`) is the same idea for a detail screen: a `RoundIconButton`
+(`src/components/shared/round-icon-button.tsx`, 48 dp, `bg-card`, no border or shadow) for back, an optional centred title and a
+trailing slot (verified: `src/components/layout/detail-header.test.tsx`).
 
 The tab bar follows the iOS 26 floating bar (verified: `src/app/(app)/(tabs)/_layout.ios.tsx`, `_layout.tsx`):
 
@@ -266,7 +266,7 @@ The tab bar follows the iOS 26 floating bar (verified: `src/app/(app)/(tabs)/_la
   `useTabBarTheme` (`src/hooks/use-tab-bar-theme.ts`, pure part `src/lib/tab-bar-theme.ts`) passes token colours as
   props, read with `useCSSVariable` like `use-nav-theme`. Not run on a device yet (no iOS build).
 - **Android:** Material has no floating tab bar, so the layout uses expo-router JS `Tabs` with `FloatingTabBar`
-  (`src/components/floating-tab-bar.tsx`): a `bg-card` capsule 296 x 52 dp with a shadow, icons only, the selected tab
+  (`src/components/layout/floating-tab-bar.tsx`): a `bg-card` capsule 296 x 52 dp with a shadow, icons only, the selected tab
   on a `bg-muted` capsule 40 dp tall that slides there in 150 ms (not under reduced motion), centred at `max(safe-area bottom, 16)` dp. Nothing is drawn behind it, so content
   scrolls visibly under and around it, and it does not change while scrolling. It is hidden while the keyboard is up.
 
@@ -347,7 +347,7 @@ the call site. Do not rely on content height for the target.
 
 Provide an `accessibilityLabel` summary on the chart container and render axis labels as React Native `Text` outside
 the Skia canvas so they follow the font scale (opinion). Token colours are read via `useCSSVariable` and converted by
-`toCssColor` (verified: `src/components/line-chart.tsx`, `src/screens/now/device-mix.tsx`).
+`toCssColor` (verified: `src/components/charts/line-chart.tsx`, `src/screens/now/components/device-mix.tsx`).
 
 ### Shared design components
 
@@ -380,9 +380,9 @@ A control that has a design-system part (segmented, switch, choice, list row, sh
 | `TierLadder` | Tariff tiers with used and forecast markers. Pass translated marker labels and a chart summary. |
 | `DeviceIcon` | A decorative Material symbol. Use `lg` on a detail screen and show the device name nearby. The colour says how much power the appliance type draws, from a fixed table in the component (no fetch): `weather-clear` amber 1 kW and up, `primary-strong` under 100 W, `grid` blue for the rest. Red (`destructive`) is only for severe alerts. |
 
-(verified: `src/components/headline.tsx`, `src/components/eyebrow-card.tsx`, `src/components/section-label.tsx`, `src/components/segmented-control.tsx`,
-`src/components/stack-bar.tsx`, `src/components/bar-chart.tsx`, `src/components/line-chart.tsx`,
-`src/features/billing/components/tier-ladder.tsx`, `src/components/device-icon.tsx`.)
+(verified: `src/components/shared/headline.tsx`, `src/components/shared/eyebrow-card.tsx`, `src/components/shared/section-label.tsx`, `src/components/shared/segmented-control.tsx`,
+`src/components/charts/stack-bar.tsx`, `src/components/charts/bar-chart.tsx`, `src/components/charts/line-chart.tsx`,
+`src/features/billing/components/tier-ladder.tsx`, `src/components/shared/device-icon.tsx`.)
 
 ## 7. Motion
 
@@ -420,9 +420,9 @@ A control that has a design-system part (segmented, switch, choice, list row, sh
 
 ## Checklist
 
-- [ ] Only token classes for colour; `scripts/design-guard.test.ts` passes (via `pnpm check`).
+- [ ] Only token classes for colour; `tests/guards/design-guard.test.ts` passes (via `pnpm check`).
 - [ ] New or changed token: both theme blocks edited, the pair added to `PAIRS`, `node scripts/contrast-report.js` re-run and
-      `scripts/contrast.test.ts` green; table in section 2 updated.
+      `tests/guards/contrast.test.ts` green; table in section 2 updated.
 - [ ] A custom bordered control uses `border-input`, never `border-border`; green text and Button fills use `primary-strong`.
 - [ ] Every pressable is at least 48 dp tall and wide, including inputs and icon buttons (or the gap is recorded).
 - [ ] A tab screen starts with `AppHeader`; a scrolling tab screen ends with `useTabBarInset()`; tab bar colours come from tokens.
@@ -446,7 +446,7 @@ A control that has a design-system part (segmented, switch, choice, list row, sh
 ## Sources
 
 - Our code: `src/global.css`, `src/components/ui/**`, `src/components/states/**`, `src/hooks/use-nav-theme.ts`,
-  `src/app/_layout.tsx`, `scripts/contrast-report.js`, `scripts/design-guard.test.ts`, `scripts/uniwind-guard.test.ts`.
+  `src/app/_layout.tsx`, `scripts/contrast-report.js`, `tests/guards/design-guard.test.ts`, `tests/guards/uniwind-guard.test.ts`.
 - Uniwind theming: <https://docs.uniwind.dev/theming/basics.md>.
 - Tailwind font size: <https://tailwindcss.com/docs/font-size>.
 - Android touch target: <https://support.google.com/accessibility/android/answer/7101858>.

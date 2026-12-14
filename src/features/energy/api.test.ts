@@ -1,7 +1,7 @@
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 import { fetchActivity, fetchOverview, fetchTodayUsual } from './api';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 const request = jest.mocked(apiClient.request);
 const now = Date.parse('2026-12-10T18:00:00Z');
 const id = 'd456fac8-48dc-4b71-ac23-dae3f7971280';

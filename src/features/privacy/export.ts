@@ -1,6 +1,6 @@
 import { File, Paths } from 'expo-file-system';
 
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
 import { orNoHome } from '@/lib/errors';
 

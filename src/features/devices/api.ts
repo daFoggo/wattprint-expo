@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
 import {
   deviceDetailReadSchema,

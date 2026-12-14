@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Banner } from '@/components/banner';
+import { Banner } from '@/components/shared/banner';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { VoiceIssue } from '@/features/copilot/voice-errors';

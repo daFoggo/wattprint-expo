@@ -15,19 +15,19 @@ import type { Cohort } from '@/features/stats/schemas';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 import { vnDayKey } from '@/lib/format';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
-import { StatsScreen } from './index';
-import { StatsPeersScreen } from './peers';
-import { StatsRoomsScreen } from './rooms';
-import { StatsStandbyScreen } from './standby';
+import { StatsScreen } from './stats-screen';
+import { StatsPeersScreen } from './peers-screen';
+import { StatsRoomsScreen } from './rooms-screen';
+import { StatsStandbyScreen } from './standby-screen';
 import { SAMPLE_POWER_SERIES } from './sample';
-import { StatsUsageScreen } from './usage';
+import { StatsUsageScreen } from './usage-screen';
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },
   useRouter: jest.fn(),

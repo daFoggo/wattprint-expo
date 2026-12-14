@@ -1,5 +1,5 @@
 import { ApiError, errorCode } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
 import { toWeather, weatherReadSchema } from './schemas';
 

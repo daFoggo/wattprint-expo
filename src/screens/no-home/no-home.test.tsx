@@ -11,7 +11,7 @@ import { useViewDemoHome } from '@/features/household/hooks/use-view-demo-home';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 
-import { NoHome } from './index';
+import { NoHome } from './no-home-screen';
 
 jest.mock('expo-router', () => ({ useRouter: jest.fn() }));
 jest.mock('@/features/auth/hooks/use-sign-out', () => ({ useSignOut: jest.fn() }));

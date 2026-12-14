@@ -1,4 +1,4 @@
-import type { Bar } from '@/components/bar-chart';
+import type { Bar } from '@/components/charts/bar-chart';
 
 import type {
   DeviceDay,

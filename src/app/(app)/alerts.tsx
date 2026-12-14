@@ -1,1 +1,1 @@
-export { default } from '@/screens/alerts';
+export { default } from '@/screens/alerts/alerts-screen';

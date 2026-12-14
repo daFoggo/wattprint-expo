@@ -12,13 +12,13 @@ import { dailyHome, home } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
-import { DeviceDetailScreen } from './detail';
-import { DevicesScreen } from './index';
-import { DeviceRunsScreen } from './runs';
+import { DeviceDetailScreen } from './device-detail-screen';
+import { DevicesScreen } from './devices-screen';
+import { DeviceRunsScreen } from './device-runs-screen';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() },
 }));

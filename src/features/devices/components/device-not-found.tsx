@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { DetailHeader } from '@/components/detail-header';
+import { DetailHeader } from '@/components/layout/detail-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { Button, ButtonText } from '@/components/ui/button';
 

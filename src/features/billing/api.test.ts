@@ -2,12 +2,12 @@ import { QueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
 
 import { ApiError } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
 import { fetchBillForecast, fetchBillHistory, fetchDeviceForecasts, fetchRunningBill } from './api';
 import { currentBillQuery, runningBillQuery } from './queries';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 const request = apiClient.request as jest.Mock;
 
 const tiers = [1, 2, 3, 4, 5, 6].map((n) => ({

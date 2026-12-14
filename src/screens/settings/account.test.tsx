@@ -23,12 +23,12 @@ import { profileKeys } from '@/features/profile/queries';
 import type { Account, Me } from '@/features/profile/schemas';
 import { i18n } from '@/i18n';
 import { ApiError, NetworkError } from '@/lib/errors';
-import { signOutAndClear } from '@/lib/session';
+import { signOutAndClear } from '@/lib/auth/session';
 import { useAuthStore } from '@/stores/auth-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 
-import AccountScreen from './account';
+import AccountScreen from './account-screen';
 
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn() },
@@ -52,7 +52,7 @@ jest.mock('@/features/profile/api', () => ({
   deleteMe: jest.fn(),
 }));
 
-jest.mock('@/lib/session', () => ({
+jest.mock('@/lib/auth/session', () => ({
   signOutAndClear: jest.fn(),
   primeAccessToken: jest.fn(),
   apiClient: { request: jest.fn() },

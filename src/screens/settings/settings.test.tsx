@@ -15,7 +15,7 @@ import { ApiError } from '@/lib/errors';
 import { useAuthStore } from '@/stores/auth-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
 
-import SettingsScreen from './index';
+import SettingsScreen from './settings-screen';
 
 jest.mock('@/features/profile/hooks/use-my-picture', () => ({ useMyPicture: () => null }));
 jest.mock('expo-router', () => ({

@@ -7,11 +7,11 @@ import { home } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
 import { statsKeys } from '@/features/stats/queries';
 import { i18n } from '@/i18n';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
-import { StatsRoomsScreen } from './rooms';
+import { StatsRoomsScreen } from './rooms-screen';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), push: jest.fn() }) }));
 
 test.each([false, true])(

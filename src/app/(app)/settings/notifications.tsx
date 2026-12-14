@@ -1,1 +1,1 @@
-export { default } from '@/screens/settings/notifications';
+export { default } from '@/screens/settings/notifications-screen';

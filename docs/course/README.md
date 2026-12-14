@@ -6,7 +6,7 @@ Nhóm phát triển ứng dụng Android WattPrint bằng Expo và React Native.
 
 Ứng dụng gọi API qua cổng Envoy tại `https://api-wattprint.ript.vn/api/v1`. Keycloak xác thực người dùng tại `https://auth-wattprint.ript.vn/realms/wattprint`. Hai địa chỉ mặc định nằm trong `src/env.ts`.
 
-- Ứng dụng đăng nhập qua Keycloak bằng OIDC Authorization Code kèm PKCE. Ứng dụng lưu refresh token trong `expo-secure-store` và giữ access token trong bộ nhớ. Client HTTP thử làm mới phiên khi nhận mã 401. Màn đăng nhập có chức năng quên mật khẩu và mở nhà demo. Nguồn: `src/lib/auth-service.ts` và `src/lib/http.ts`.
+- Ứng dụng đăng nhập qua Keycloak bằng OIDC Authorization Code kèm PKCE. Ứng dụng lưu refresh token trong `expo-secure-store` và giữ access token trong bộ nhớ. Client HTTP thử làm mới phiên khi nhận mã 401. Màn đăng nhập có chức năng quên mật khẩu và mở nhà demo. Nguồn: `src/lib/auth/service.ts` và `src/lib/http.ts`.
 - Expo Router dùng `Stack.Protected` để bảo vệ nhóm màn hình yêu cầu đăng nhập. Người dùng chưa có nhà thấy màn `NoHome`. Thanh điều hướng có năm tab: Đang dùng, Thống kê, Wappi, Tiền và Thiết bị. Nguồn: `src/app`.
 
 ## Công nghệ sử dụng
@@ -78,8 +78,8 @@ Mỗi tính năng lấy dữ liệu qua mô-đun API tương ứng.
 
 | Tính năng | Dữ liệu và thao tác | Nguồn |
 | --- | --- | --- |
-| Đăng nhập | Đăng nhập, làm mới và thu hồi phiên, mở phiên khách, quên mật khẩu | `src/lib/auth-service.ts`, `src/features/auth/hooks/use-forgot-password.ts` |
-| Tài khoản | Hồ sơ, mật khẩu, email, phiên đăng nhập, Google, xác thực hai yếu tố và xóa tài khoản. Thao tác nhạy cảm yêu cầu xác minh lại. | `src/features/profile/api.ts`, `src/screens/settings/account.tsx` |
+| Đăng nhập | Đăng nhập, làm mới và thu hồi phiên, mở phiên khách, quên mật khẩu | `src/lib/auth/service.ts`, `src/features/auth/hooks/use-forgot-password.ts` |
+| Tài khoản | Hồ sơ, mật khẩu, email, phiên đăng nhập, Google, xác thực hai yếu tố và xóa tài khoản. Thao tác nhạy cảm yêu cầu xác minh lại. | `src/features/profile/api.ts`, `src/screens/settings/account-screen.tsx` |
 | Nhà | Nhà đang chọn, thành viên, mã mời, tỉnh thành và nhà demo | `src/features/household/api.ts` |
 | Quyền riêng tư | Đồng ý dùng AI, nhật ký gửi dữ liệu, thời hạn lưu, xóa lịch sử và xuất JSON | `src/features/privacy/api.ts` |
 | Đang dùng | Tổng quan hôm nay, mức tiêu thụ thường lệ, số liệu hôm qua và hoạt động thiết bị | `src/features/energy/api.ts` |

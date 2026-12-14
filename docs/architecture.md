@@ -32,7 +32,7 @@ src/
 
 ## Rules
 
-The first three are enforced by `eslint.boundaries.js` (proved by `scripts/boundaries.test.ts`); the rest are conventions checked in review. `src/env.ts` is covered for alias imports only.
+The first three are enforced by `eslint.boundaries.js` (proved by `tests/guards/boundaries.test.ts`); the rest are conventions checked in review. `src/env.ts` is covered for alias imports only.
 
 - A feature never imports `@/app`, `@/screens` or another feature; no `../` inside a feature (use `./` or `@/features/<self>/...`).
 - `lib`, `stores`, `hooks`, `i18n`, `env.ts` never import `components`, `features`, `screens`, `app`.
@@ -50,7 +50,7 @@ a flat route (verified: `src/app/(app)/(tabs)/_layout.tsx`). Feature data comes 
 data can render labeled samples through `PreviewState` (verified: `src/screens/money`, `src/screens/stats`,
 `src/screens/devices`, `src/screens/plan`). Tests import their own fixtures from `src/features/<name>/fixtures.ts`.
 
-`auth` holds sign-in, guest and reset hooks. The Keycloak flow is in `src/lib/auth-service.ts`.
+`auth` holds sign-in, guest and reset hooks. The Keycloak flow is in `src/lib/auth/service.ts`.
 `profile` owns profile reads, native account settings and step-up verification.
 
 Billing, devices, alerts, stats, energy, weather and plan use FastAPI. The Now screen composes those reads

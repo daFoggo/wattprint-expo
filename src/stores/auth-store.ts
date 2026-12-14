@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import type { AuthUser } from '@/lib/auth-service';
+import type { AuthUser } from '@/lib/auth/service';
 
 export type AuthStatus = 'unknown' | 'signedIn' | 'signedOut';
 

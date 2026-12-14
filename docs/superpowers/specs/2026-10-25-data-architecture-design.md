@@ -19,7 +19,7 @@ src/
   stores/             app-wide stores (preferences, session)      hooks/ i18n/ env.ts
 ```
 
-Rules: a feature never imports `@/app`, `@/screens` or another feature. `lib/ stores/ hooks/ i18n/ env.ts` never import UI, features, screens or app. `components/` never imports features/screens/app. Inside a feature use `./` or `@/features/<self>/...`, never `../`. No barrel files in features (Metro evaluates all re-exports at startup, O: verify with Atlas). Extract to shared only when a second feature needs it. Enforce with core `no-restricted-imports` using `regex` patterns, one block per scope (later blocks replace earlier ones, so each lists everything), per-feature blocks generated from `src/features/*`; prove with `scripts/boundaries.test.ts` using `new ESLint().lintText(code, {filePath})` (confirm ESLint supports `regex`).
+Rules: a feature never imports `@/app`, `@/screens` or another feature. `lib/ stores/ hooks/ i18n/ env.ts` never import UI, features, screens or app. `components/` never imports features/screens/app. Inside a feature use `./` or `@/features/<self>/...`, never `../`. No barrel files in features (Metro evaluates all re-exports at startup, O: verify with Atlas). Extract to shared only when a second feature needs it. Enforce with core `no-restricted-imports` using `regex` patterns, one block per scope (later blocks replace earlier ones, so each lists everything), per-feature blocks generated from `src/features/*`; prove with `tests/guards/boundaries.test.ts` using `new ESLint().lintText(code, {filePath})` (confirm ESLint supports `regex`).
 
 ## G3 gaps (fix list)
 
@@ -66,7 +66,7 @@ Builds: dev build for functional + re-render counts only (Profiler disabled in p
 
 ## Execution order (each step has a check: pnpm check, format:check, expo-doctor, emulator + logcat no E)
 
-1 G3 gaps 3-8. 2 lib/errors + lib/http + query defaults. 3 expo-network + online manager (native rebuild; airplane-mode check). 4 state components + boundary lint + `scripts/boundaries.test.ts`. 5 lab feature (FlashList, expo-image). 6 benchmarks (since removed). 7 lock `docs/architecture.md`, `docs/data-fetching.md`, README note, AGENTS.md rules; Opus review. 8 persistence decision from numbers.
+1 G3 gaps 3-8. 2 lib/errors + lib/http + query defaults. 3 expo-network + online manager (native rebuild; airplane-mode check). 4 state components + boundary lint + `tests/guards/boundaries.test.ts`. 5 lab feature (FlashList, expo-image). 6 benchmarks (since removed). 7 lock `docs/architecture.md`, `docs/data-fetching.md`, README note, AGENTS.md rules; Opus review. 8 persistence decision from numbers.
 
 ## Sources
 

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { SheetHeader } from '@/components/sheet-header';
+import { SheetHeader } from '@/components/shared/sheet-header';
 import {
   Actionsheet,
   ActionsheetBackdrop,

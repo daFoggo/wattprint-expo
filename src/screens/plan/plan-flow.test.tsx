@@ -10,15 +10,15 @@ import { householdKeys } from '@/features/household/queries';
 import { planKeys } from '@/features/plan/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
-import { PlanHistory } from './history';
-import { CurrentPlan } from './index';
-import { NewPlan } from './new';
+import { PlanHistory } from './plan-history-screen';
+import { CurrentPlan } from './current-plan-screen';
+import { NewPlan } from './new-plan-screen';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), dismissTo: jest.fn() } }));
-jest.mock('@/components/line-chart', () => ({ LineChart: () => null }));
+jest.mock('@/components/charts/line-chart', () => ({ LineChart: () => null }));
 
 const deviceId = 'd456fac8-48dc-4b71-ac23-dae3f7971280';
 const planId = '73d82d53-b578-460e-b5e0-be66b705d8cf';

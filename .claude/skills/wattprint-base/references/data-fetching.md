@@ -17,7 +17,7 @@ Use for any request to the FastAPI backend, query keys, cache timing, or a data 
 | Screen states         | `src/components/states`: loading, empty, error and offline. Use `PreviewState` for labeled samples when a successful response has insufficient data.                    |
 | Long lists            | FlashList v2 from a few hundred rows; row images use `expo-image` with `recyclingKey`                                                                                   |
 | Login or refresh call | `auth: false`: no token sent, never triggers a refresh                                                                                                                  |
-| Auth tokens           | `src/lib/auth-service.ts` (Keycloak OIDC + PKCE): refresh token in SecureStore (a rotated one persisted before use), one refresh in flight; access token in memory only |
+| Auth tokens           | `src/lib/auth/service.ts` (Keycloak OIDC + PKCE): refresh token in SecureStore (a rotated one persisted before use), one refresh in flight; access token in memory only |
 
 ## Never do
 

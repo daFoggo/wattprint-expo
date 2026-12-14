@@ -7,7 +7,7 @@ import { useNavTheme } from '@/hooks/use-nav-theme';
 import { useSessionGate } from '@/hooks/use-session-gate';
 import { initOnlineManager } from '@/lib/online-manager';
 import { queryClient } from '@/lib/query-client';
-import { RouteError } from '@/screens/route-error';
+import { RouteError } from '@/screens/route-error/route-error-screen';
 import { usePreferencesStore } from '@/stores/preferences-store';
 
 import { QueryClientProvider } from '@tanstack/react-query';

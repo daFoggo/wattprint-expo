@@ -2,13 +2,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import { authService } from '@/lib/auth-client';
-import { primeAccessToken } from '@/lib/session';
+import { authService } from '@/lib/auth/client';
+import { primeAccessToken } from '@/lib/auth/session';
 
 import { useReauthenticate } from './use-reauthenticate';
 
-jest.mock('@/lib/auth-client', () => ({ authService: { reauthenticate: jest.fn() } }));
-jest.mock('@/lib/session', () => ({ primeAccessToken: jest.fn() }));
+jest.mock('@/lib/auth/client', () => ({ authService: { reauthenticate: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ primeAccessToken: jest.fn() }));
 
 const reauthenticate = authService.reauthenticate as unknown as jest.Mock;
 const client = new QueryClient({

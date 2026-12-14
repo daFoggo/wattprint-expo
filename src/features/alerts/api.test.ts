@@ -1,11 +1,11 @@
 import { QueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
 import { ContractError } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 import { cancelWatch, createWatch, fetchAlerts, fetchWatches, markSeen, sendFeedback } from './api';
 import { deviceAlertsQuery, nextAlertOffset } from './queries';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 const request = jest.mocked(apiClient.request);
 const id = '01234567-89ab-4def-a123-456789abcdef';
 const ts = '2026-12-10T18:00:00+00:00';

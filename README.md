@@ -78,14 +78,14 @@ docs/performance.md             lists, images, startup, Hermes/React Compiler, b
 docs/design-system/             v2 mock: screens (index.html), gallery, DESIGN.md (Vietnamese)
 docs/superpowers/               HANDOFF.md (gates, standing rules), specs/, reports/, backlog/
 plugins/with-android-cmake-dir.js   config plugin, see Windows long-path workaround
-scripts/boundaries.test.ts       proves the import-boundary lint (eslint.boundaries.js)
-scripts/uniwind-guard.test.ts   guards Uniwind native pitfalls
-scripts/design-guard.test.ts    guards hard-coded colours and dark: colour pairs
-scripts/guard-utils.ts          file walker and source scanner shared by the guard tests
+tests/guards/boundaries.test.ts       proves the import-boundary lint (eslint.boundaries.js)
+tests/guards/uniwind-guard.test.ts   guards Uniwind native pitfalls
+tests/guards/design-guard.test.ts    guards hard-coded colours and dark: colour pairs
+tests/guards/guard-utils.ts          file walker and source scanner shared by the guard tests
 scripts/contrast-report.js      prints WCAG contrast ratios for the tokens in src/global.css
-scripts/contrast.test.ts        runs those contrast pairs in Jest
-scripts/docs-links.test.ts      guards docs: relative links, backticked repo paths, skills named in AGENTS.md
-scripts/config-guard.test.ts    guards config (no web, no template leftovers, Metro/Uniwind wiring)
+tests/guards/contrast.test.ts        runs those contrast pairs in Jest
+tests/guards/docs-links.test.ts      guards docs: relative links, backticked repo paths, skills named in AGENTS.md
+tests/guards/config-guard.test.ts    guards config (no web, no template leftovers, Metro/Uniwind wiring)
 scripts/app-identity.js|.test.ts  env => application id suffix; eas.json assertions (app-config.test.ts covers app.config.ts)
 src/app/                        routes only: _layout.tsx (ErrorBoundary, auth guard), +not-found.tsx, (auth) sign-in and forgot-password, (app) Stack for detail routes and flat (tabs) routes
 src/skin/                       design-system `tva` style definitions for the 13 vendored gluestack parts (role tokens only, no `dark:` pairs)
@@ -100,7 +100,7 @@ src/screens/route-error/        error screen (used by the root ErrorBoundary)
 src/hooks/                      shared hooks
 src/components/states/          loading, empty, error, offline and sample preview components
 src/lib/                        wiring: http + errors, auth + session, query-client, online-manager, nav and tab bar themes, storage (MMKV), format
-eslint.boundaries.js            import boundary rules (tested by scripts/boundaries.test.ts)
+eslint.boundaries.js            import boundary rules (tested by tests/guards/boundaries.test.ts)
 src/stores/                     Zustand stores (preferences, persisted; auth status, in memory)
 src/i18n/                       i18next setup and locales/{en,vi}.json
 src/env.ts                      zod-validated EXPO_PUBLIC_* env
@@ -155,7 +155,7 @@ Uniwind skips, without any warning, every class it cannot translate on native. P
 - Unsupported variants are silently ignored: `placeholder:`, `hover:`, `focus-visible:`, `before:`/`after:`, `web:`, `group-*` (Pro), `data-[hover=true]`. Use `data-[focus|active|disabled|invalid=true]:` states.
 - Non-style colour props (TextInput placeholder/cursor/selection, ActivityIndicator `color`, Switch track and thumb, and Svg/Lucide icons used directly) need the `{prop}ClassName` binding with an `accent-` class, e.g. `placeholderTextColorClassName="accent-muted-foreground"`; `text-*` in `className` does not reach them. The gluestack `Icon`/`ButtonIcon` take their colour from `text-*` (verified on device).
 - A third-party component needs `withUniwind` once, in one file, then is reused (`StyledUIIcon` in `src/components/ui/icon`).
-- `scripts/uniwind-guard.test.ts` fails on unsupported classes inside string literals, on missing colour bindings on `ActivityIndicator`, `TextInput` and the gluestack `UISwitch` (track; the vendored `Switch` also binds the off track and thumb), and on importing `Switch` from `react-native` outside `src/components/ui`. It does not check Svg/Lucide icons.
+- `tests/guards/uniwind-guard.test.ts` fails on unsupported classes inside string literals, on missing colour bindings on `ActivityIndicator`, `TextInput` and the gluestack `UISwitch` (track; the vendored `Switch` also binds the off track and thumb), and on importing `Switch` from `react-native` outside `src/components/ui`. It does not check Svg/Lucide icons.
 
 ## Decisions and recorded deviations
 
@@ -207,14 +207,14 @@ with the error screen. Per-tab `ErrorBoundary` exports in the tab layouts are a 
 `android/` exists (it then classifies the app as a library; gluestack's docs support `--uniwind`, so this is not a deliberate Uniwind gap: the CLI misclassified this project, cause not found; verified: <https://gluestack.io/ui/docs/home/getting-started/cli> and this history) and installs alpha `core`/`utils`, downgrades
 uniwind, tailwindcss and safe-area-context, and rewrites Metro/Babel config. All of that was reverted. The
 components (provider, icon, button, input, modal) were hand-copied from the CLI's cached Uniwind template with
-stable `@gluestack-ui/core` 5.0.16 and `@gluestack-ui/utils` 5.0.6; web variants were not copied. Later added from the same template: card, switch, badge, progress, heading, text, pressable, divider (`heading` needs `@expo/html-elements`; `box`, `hstack`, `vstack`, `avatar` and alpha parts were not copied; the copied files were converted from CRLF to LF and formatted with Prettier; duplicate imports from `@gluestack-ui/utils/nativewind-utils` were merged for lint). Deviations from upstream: `switch` drops `web:cursor-pointer`, `disabled:cursor-not-allowed` and the `ring-indicator-primary` class (no such token) and binds `trackColorOnClassName="accent-primary"`, `trackColorOffClassName="accent-input"`, `thumbColorClassName="accent-switch-thumb"` on the native Switch (token `--switch-thumb`, white in both themes, registered in `src/global.css`; ratios in `docs/design-system.md` section 2) (Uniwind types it as `className?: never`); `badge` destructive text and icon use `text-destructive-foreground` (upstream `text-white`) and reuse `StyledUIIcon` from `@/components/ui/icon`; `heading` and `text` drop the `highlight` variant (`bg-yellow-500`, a palette class) and `text` `isTruncated` uses `line-clamp-1` (upstream `web:truncate`; Uniwind maps it to `numberOfLines` through `WebkitLineClamp`, `truncate` would be a no-op on native; verified: `node_modules/uniwind/dist/common/components/native/Text.js`). `heading` and `text` use `font-heading`, `font-body` and `tracking-sm`, which are not defined in `src/global.css`, so Uniwind drops them (verified: grep of `src/global.css` and `src/components/ui`); `pressable` base is `data-[disabled=true]:opacity-40` only (`data-[focus-visible=true]` classes are banned by `scripts/uniwind-guard.test.ts`). `divider` is unchanged; `card` and `progress` were restyled on 2026-10-26 (`bg-card rounded-3xl`, `bg-primary-strong`). Of the vendored boolean props our code passes only `bold`. For the original five parts, three edits: `Input` is `min-h-12` (upstream `min-h-9`) and is a filled `bg-secondary rounded-2xl` field with a transparent `border-2` (see `docs/design-system.md`); every `Button` size has at least `min-h-12` (48 dp Android touch target; upstream uses `min-h-8`/`min-h-9`/`min-h-10`/none, see the
+stable `@gluestack-ui/core` 5.0.16 and `@gluestack-ui/utils` 5.0.6; web variants were not copied. Later added from the same template: card, switch, badge, progress, heading, text, pressable, divider (`heading` needs `@expo/html-elements`; `box`, `hstack`, `vstack`, `avatar` and alpha parts were not copied; the copied files were converted from CRLF to LF and formatted with Prettier; duplicate imports from `@gluestack-ui/utils/nativewind-utils` were merged for lint). Deviations from upstream: `switch` drops `web:cursor-pointer`, `disabled:cursor-not-allowed` and the `ring-indicator-primary` class (no such token) and binds `trackColorOnClassName="accent-primary"`, `trackColorOffClassName="accent-input"`, `thumbColorClassName="accent-switch-thumb"` on the native Switch (token `--switch-thumb`, white in both themes, registered in `src/global.css`; ratios in `docs/design-system.md` section 2) (Uniwind types it as `className?: never`); `badge` destructive text and icon use `text-destructive-foreground` (upstream `text-white`) and reuse `StyledUIIcon` from `@/components/ui/icon`; `heading` and `text` drop the `highlight` variant (`bg-yellow-500`, a palette class) and `text` `isTruncated` uses `line-clamp-1` (upstream `web:truncate`; Uniwind maps it to `numberOfLines` through `WebkitLineClamp`, `truncate` would be a no-op on native; verified: `node_modules/uniwind/dist/common/components/native/Text.js`). `heading` and `text` use `font-heading`, `font-body` and `tracking-sm`, which are not defined in `src/global.css`, so Uniwind drops them (verified: grep of `src/global.css` and `src/components/ui`); `pressable` base is `data-[disabled=true]:opacity-40` only (`data-[focus-visible=true]` classes are banned by `tests/guards/uniwind-guard.test.ts`). `divider` is unchanged; `card` and `progress` were restyled on 2026-10-26 (`bg-card rounded-3xl`, `bg-primary-strong`). Of the vendored boolean props our code passes only `bold`. For the original five parts, three edits: `Input` is `min-h-12` (upstream `min-h-9`) and is a filled `bg-secondary rounded-2xl` field with a transparent `border-2` (see `docs/design-system.md`); every `Button` size has at least `min-h-12` (48 dp Android touch target; upstream uses `min-h-8`/`min-h-9`/`min-h-10`/none, see the
 comment in `src/components/ui/button/index.tsx`); and `opacity: 0` removed from the modal `ZoomIn` `withInitialValues`: Reanimated builds ZoomIn's initial values from transform keys only, so the `opacity` key was ignored (and `tsc` rejected the type); removing it is a runtime no-op. Do not run
 `gluestack-ui add` or `init` blindly, and use no alpha components (Tabs, Table, BottomSheet, Calendar,
 DateTimePicker, Skeleton, Grid, Liquid Glass, Image Viewer).
 
 **Skin layer deviation (vendored UI).** All `tva` style definitions for the 13 vendored gluestack parts live in
 `src/skin/<part>.ts` (button, input, text, heading, card, badge, switch, progress, modal, actionsheet, divider,
-pressable, icon) using role tokens only (no `dark:` colour pairs; scanned by `scripts/design-guard.test.ts`). The
+pressable, icon) using role tokens only (no `dark:` colour pairs; scanned by `tests/guards/design-guard.test.ts`). The
 one recorded deviation in vendored `src/components/ui/<part>/index.tsx` is importing its styles (and `buttonHitSlop`
 for 40 dp visible / 48 dp touch-target buttons) from `@/skin/<part>` instead of defining `tva` blocks inline.
 Upgrading a vendored part is a re-copy plus replacing the inline `tva` blocks with the `@/skin/<part>` import.
@@ -224,7 +224,7 @@ peers (
 eact-native-web: gluestack core/utils;
 eact-dom: react-native-web) and `npx expo-doctor` flags
 them otherwise. Recorded exception: they are never imported under `src/` (guarded by
-`scripts/config-guard.test.ts`) and there is no web config, script or output.
+`tests/guards/config-guard.test.ts`) and there is no web config, script or output.
 
 **Other kept or added items.** `expo-symbols` is kept (SDK 58 NativeTabs needs it for `md` icons, and the Android `FloatingTabBar` draws its icons with it).
 
@@ -267,7 +267,7 @@ run; it is informational output, not a warning.
 **EAS and identifiers.** `eas.json` has `development` / `preview` / `production` profiles, each setting
 `EXPO_PUBLIC_APP_ENV` and pinning `node` (22.23.3, equals `.nvmrc`) and `pnpm` (12.14.0, equals `packageManager`);
 both are documented build-profile fields (docs.expo.dev/eas/json). No build has been run and no credentials
-exist. `eas.json` assertions live in `scripts/app-identity.test.ts`.
+exist. `eas.json` assertions live in `tests/guards/app-identity.test.ts`.
 
 Identifiers: the base identifier is `com.dafoggo.wattprint`, chosen as `com.<owner>.wattprint` (owner `dafoggo`).
 It is cheap to change only until the first `eas build` / credentials exist. `app.json` holds the production id

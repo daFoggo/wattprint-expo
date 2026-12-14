@@ -1,11 +1,11 @@
 import { act, renderHook } from '@testing-library/react-native';
 
-import { bootstrapAuth, clearUserScope } from '@/lib/session';
+import { bootstrapAuth, clearUserScope } from '@/lib/auth/session';
 import { useAuthStore } from '@/stores/auth-store';
 
 import { SESSION_WAIT_MS, useSessionGate } from './use-session-gate';
 
-jest.mock('@/lib/session', () => ({ clearUserScope: jest.fn(), bootstrapAuth: jest.fn() }));
+jest.mock('@/lib/auth/session', () => ({ clearUserScope: jest.fn(), bootstrapAuth: jest.fn() }));
 
 const mockClear = clearUserScope as unknown as jest.Mock;
 const mockBootstrap = bootstrapAuth as unknown as jest.Mock;

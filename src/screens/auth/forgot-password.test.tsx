@@ -6,7 +6,7 @@ import { useForgotPassword } from '@/features/auth/hooks/use-forgot-password';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 
-import { ForgotPasswordScreen } from './forgot-password';
+import { ForgotPasswordScreen } from './forgot-password-screen';
 
 jest.mock('expo-router', () => ({
   router: { back: jest.fn() },

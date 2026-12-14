@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { userSchema } from '@/lib/auth-service';
+import { userSchema } from '@/lib/auth/service';
 
 export const meSchema = userSchema;
 export type Me = z.output<typeof meSchema>;

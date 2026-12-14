@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { ListGroup, ListRow } from '@/components/list-group';
-import { SectionLabel } from '@/components/section-label';
+import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { SectionLabel } from '@/components/shared/section-label';
 import { AlertCircleIcon, CheckCircleIcon } from '@/components/ui/icon';
 import { alertCopy, alertTime } from '@/features/alerts/presentation';
 import type { Alert } from '@/features/alerts/schemas';

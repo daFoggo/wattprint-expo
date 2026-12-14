@@ -7,7 +7,7 @@ import { i18n } from '@/i18n';
 
 import { AlertSheet } from './alert-sheet';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 
 const anomaly = (payload: Alert['payload']): Alert => ({
   id: '01234567-89ab-4def-a123-456789abcdef',

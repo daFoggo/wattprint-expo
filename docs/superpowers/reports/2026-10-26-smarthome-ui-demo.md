@@ -93,7 +93,7 @@ for this report, by the user's instruction.
 
 `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/architecture.md`, `docs/components.md`, `docs/design-system.md`, `docs/client-state.md`,
 `docs/data-fetching.md`, `docs/performance.md`, `docs/superpowers/HANDOFF.md`, the skill `.claude/skills/wattprint-base` (SKILL, references,
-a new eval "device-row-with-switch"), `scripts/docs-links.test.ts`, `docs/superpowers/reports/README.md` and the three backlog files above. The fix wave also updated
+a new eval "device-row-with-switch"), `tests/guards/docs-links.test.ts`, `docs/superpowers/reports/README.md` and the three backlog files above. The fix wave also updated
 `docs/design-system.md` (Switch thumb token and its limit, home title, pressable row sentence), `README.md` (gluestack deviations) and
 added the review backlog file.
 The global `gluestack-ui-v5` skill was not touched: no rule it states changed (this repo's hand-copy rules live in `AGENTS.md` and `README.md`).

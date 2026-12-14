@@ -13,11 +13,11 @@ import type { Plan } from '@/features/plan/schemas';
 import { profileKeys } from '@/features/profile/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
-import { Money } from './index';
+import { Money } from './money-screen';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 
 const tiers = [

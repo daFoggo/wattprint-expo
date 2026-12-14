@@ -14,7 +14,7 @@ Use before installing a package, touching gluestack, reading env vars, verifying
 | Alpha components                | None: Tabs, Table, BottomSheet, Calendar, DateTimePicker, Skeleton, Grid, Liquid Glass, Image Viewer                                                         |
 | Skia and victory-native         | Skia is Expo's pin (2.14.0); victory-native stays 42.0.1 until Expo bumps Skia to 2.15.1 or later (`backlog/2026-10-26-victory-native-43-upgrade.md`)        |
 | Edit a vendored file            | Record the deviation in `README.md` (three edits are there: `Input` `min-h-12` plus `border-input`, `Button` `min-h-12` sizes, the modal `ZoomIn` `opacity`) |
-| `react-native-web`, `react-dom` | Required peers only; never import under `src/` (`scripts/config-guard.test.ts`)                                                                              |
+| `react-native-web`, `react-dom` | Required peers only; never import under `src/` (`tests/guards/config-guard.test.ts`)                                                                         |
 | Env value                       | Static `process.env.EXPO_PUBLIC_X` in `src/env.ts`; destructuring is not inlined; never a secret                                                             |
 | UI strings                      | i18n keys, same keys in `en` and `vi`; error text `selectable`                                                                                               |
 | Commit                          | Conventional (commitlint, 100 chars); hooks run; never bypass                                                                                                |
@@ -31,6 +31,6 @@ environment (Skia). Report real output, failures included.
 
 ## Docs and this skill
 
-Change the rule, its doc, `README.md` and this skill in one commit. `scripts/docs-links.test.ts` fails on a broken relative link, a
+Change the rule, its doc, `README.md` and this skill in one commit. `tests/guards/docs-links.test.ts` fails on a broken relative link, a
 backticked repo path that does not exist, or a skill in the AGENTS.md routing table that is neither under `.claude/skills` nor listed as
 global in that test. `.claude/skills` is tracked; only `.claude/worktrees/` and `.claude/settings.local.json` are git-ignored.

@@ -1,1 +1,1 @@
-export { default } from '@/screens/settings/sessions';
+export { default } from '@/screens/settings/sessions-screen';

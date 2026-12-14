@@ -1,9 +1,9 @@
 import { ContractError } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
 import { readAnswer, speakPart } from './api';
 
-jest.mock('@/lib/session', () => ({ apiClient: { stream: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { stream: jest.fn() } }));
 
 test.each([
   ['text/html', new Uint8Array([1]), 'Expected MP3 audio'],

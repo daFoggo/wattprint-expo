@@ -7,7 +7,7 @@ import { cohortQuery, dailyStatsQuery, roomDevicesQuery } from '@/features/stats
 
 import { usePrefetchTabs } from './use-prefetch-tabs';
 
-jest.mock('@/lib/session', () => ({
+jest.mock('@/lib/auth/session', () => ({
   apiClient: { request: jest.fn(() => new Promise(() => {})) },
 }));
 

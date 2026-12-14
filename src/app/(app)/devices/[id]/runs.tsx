@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { DeviceRunsScreen } from '@/screens/devices/runs';
+import { DeviceRunsScreen } from '@/screens/devices/device-runs-screen';
 
 export default function DeviceRunsRoute() {
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();

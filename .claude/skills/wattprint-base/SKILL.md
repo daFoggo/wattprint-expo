@@ -44,12 +44,12 @@ Read the digest for the pattern, then the doc section for the rule and the reaso
 
 1. **Doc first.** Open the doc for the area before editing ([routing table][agents-route]).
 2. **Feature slices.** A feature never imports `@/app`, `@/screens`, another feature or `../`; duplicate until a second feature
-   needs it (`eslint.boundaries.js`, `scripts/boundaries.test.ts`).
+   needs it (`eslint.boundaries.js`, `tests/guards/boundaries.test.ts`).
 3. **Throw, never fake.** HTTP only through `createApiClient` with a Zod schema; failures are `ApiError`, `NetworkError` or
    `ContractError`, never fallback data. Default `staleTime` is 30 s; never default it to 0.
 4. **Tokens only.** Colour from semantic tokens; Uniwind silently drops unsupported variants (`placeholder:`, `hover:`,
    `focus-visible:`, `web:`, `group-*`). Custom bordered controls use `border-input`, `border-border` is for dividers; green text and Button fills use `primary-strong` (`primary` is for shapes)
-   (`scripts/design-guard.test.ts`, `scripts/uniwind-guard.test.ts`, `scripts/contrast.test.ts`).
+   (`tests/guards/design-guard.test.ts`, `tests/guards/uniwind-guard.test.ts`, `tests/guards/contrast.test.ts`).
 5. **Own components take `ref` as a prop**, never `forwardRef` or `useContext`; vendored `src/components/ui/**` keeps upstream.
    Use `variant` or `size`, never call-site size or colour overrides, never boolean look props.
 6. **48 dp touch targets.** `Button` (`default`/`sm` 40 dp visible + 4 dp vertical `hitSlop`; `lg`/`icon` `min-h-12`) and `Input` (`min-h-12`) enforce 48 dp targets; `InputSlot` has no minimum size.
@@ -57,7 +57,7 @@ Read the digest for the pattern, then the doc section for the rule and the reaso
    `gluestack-ui add` or `init`; no alpha components.
 8. **State has one home.** Query data is not store state; no tokens in MMKV; one store per concern.
 9. **Done means evidence.** Run the gates, report real output, failures included. Never `eas build` unasked.
-10. **Doc, rule and skill change together**; `scripts/docs-links.test.ts` keeps links and paths real.
+10. **Doc, rule and skill change together**; `tests/guards/docs-links.test.ts` keeps links and paths real.
 
 ## 3. Doc index
 

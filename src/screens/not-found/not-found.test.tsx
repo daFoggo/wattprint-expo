@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import '@/i18n';
 import en from '@/i18n/locales/en.json';
 
-import { NotFound } from './index';
+import { NotFound } from './not-found-screen';
 
 jest.mock('expo-router', () => ({ router: { replace: jest.fn() } }));
 

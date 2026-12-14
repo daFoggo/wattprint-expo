@@ -7,9 +7,9 @@ import { billingKeys } from '@/features/billing/queries';
 import type { PastBill } from '@/features/billing/schemas';
 import { i18n } from '@/i18n';
 
-import MoneyBills from './bills';
+import MoneyBills from './bills-screen';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 
 const bills: PastBill[] = [

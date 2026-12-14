@@ -27,7 +27,7 @@ eight rules; the skill's examples use `TextInput`, so it covers React Native, an
 | 8   | `react19-no-forwardref`               | `ref` is a prop and `use()` replaces `useContext()` in our own code       | 7       |
 
 The shared `SegmentedControl` leaves the selected value with its caller and reports presses through `onChange`
-(verified: `src/components/segmented-control.tsx`). Vendored parts such as `Progress` share styling state through
+(verified: `src/components/shared/segmented-control.tsx`). Vendored parts such as `Progress` share styling state through
 gluestack's `withStyleContext` and `useStyleContext` (verified: `src/components/ui/progress/index.tsx`).
 
 ## 2. Compound parts
@@ -132,7 +132,7 @@ like `EmptyState` (opinion).
 
 A render prop is right when the parent produces a value the child needs per call (skill rule 7).
 Use `renderItem` for FlashList or FlatList because the list supplies the row's `item` and `index`
-(verified: `src/screens/wappi/workspace.tsx`).
+(verified: `src/screens/wappi/components/workspace.tsx`).
 
 Do not add `renderHeader`, `renderFooter`, `renderIcon` to our own components; accept children. A value-in, value-out wrapper
 (`value`, `onChangeText`, `label`, `placeholder`) has no slots because it has one job.
@@ -198,14 +198,14 @@ These vendored parts use `forwardRef` (verified: `rg -l forwardRef src/component
 | `src/components/ui/text/index.tsx`    | `Text`                                                                                                |
 
 Vendored `Text` and `Heading` expose typography props such as `bold`, `italic`, `underline` and `isTruncated`.
-For example, `Headline` passes `bold` as a weight toggle (verified: `src/components/headline.tsx`). Keep the upstream
+For example, `Headline` passes `bold` as a weight toggle (verified: `src/components/shared/headline.tsx`). Keep the upstream
 API for clean re-copies. Add new files under `src/components/ui` for vendored gluestack parts only.
 
 **Skin layer (`src/skin/`).** Visual styling (`tva` blocks and `buttonHitSlop`) for the 13 vendored parts lives in
 `src/skin/<part>.ts` (verified: `src/skin/skin.test.ts`). Each vendored `src/components/ui/<part>/index.tsx` imports
 its styles from `@/skin/<part>` as its single recorded deviation (see `README.md` "Decisions and recorded deviations").
 `eslint.boundaries.js` allows `src/components` to import `src/skin`, while `src/skin` imports nothing from app layers
-(verified: `scripts/boundaries.test.ts`). `scripts/design-guard.test.ts` scans `src/skin` with no hex colours and no
+(verified: `tests/guards/boundaries.test.ts`). `tests/guards/design-guard.test.ts` scans `src/skin` with no hex colours and no
 `dark:` colour pairs.
 
 ## 8. When to extract a component
@@ -229,13 +229,13 @@ was removed 2026-10-26.
 
 ### Shared chart, badge and refresh building blocks
 
-Shared pieces reused across multiple feature stages (verified: `src/components/line-chart.tsx`,
-`src/components/bar-chart.tsx`, `src/skin/badge.ts`, `src/hooks/use-pull-refresh.ts`):
+Shared pieces reused across multiple feature stages (verified: `src/components/charts/line-chart.tsx`,
+`src/components/charts/bar-chart.tsx`, `src/skin/badge.ts`, `src/hooks/use-pull-refresh.ts`):
 
 | Part | File | Role and key props |
 | --- | --- | --- |
-| `LineChart` | `src/components/line-chart.tsx` | `victory-native` line chart (`series`, optional `projected`, `comparison`, `band`, `reference`, `highlightIndex`); `accessibilityLabel` summary and RN `Text` `xLabels` and `formatY` (top and bottom of the scale) outside the canvas. |
-| `BarChart` | `src/components/bar-chart.tsx` | Relative bars (`bars`, `accessibilityLabel`) with optional dashed `projected` outline, `used` fill, and optional `target` dashed reference line (bars over `target` turn `warning`). `variant="actual"` uses the primary fill for measured bars. |
+| `LineChart` | `src/components/charts/line-chart.tsx` | `victory-native` line chart (`series`, optional `projected`, `comparison`, `band`, `reference`, `highlightIndex`); `accessibilityLabel` summary and RN `Text` `xLabels` and `formatY` (top and bottom of the scale) outside the canvas. |
+| `BarChart` | `src/components/charts/bar-chart.tsx` | Relative bars (`bars`, `accessibilityLabel`) with optional dashed `projected` outline, `used` fill, and optional `target` dashed reference line (bars over `target` turn `warning`). `variant="actual"` uses the primary fill for measured bars. |
 | `Badge` (`success`, `warning`) | `src/skin/badge.ts` | Status pill variants using `bg-primary/15` + `text-primary-strong` (`success`) and `bg-warning/15` + `text-warning` (`warning`), matching `Banner`. |
 | `usePullRefresh` | `src/hooks/use-pull-refresh.ts` | `RefreshControl` `{ refreshing, onRefresh }` around one or more query `refetch` tasks; spinner runs only for user pulls, optional `onError` callback fires once on rejection or `{ isError: true }`. |
 
@@ -267,5 +267,5 @@ Shared pieces reused across multiple feature stages (verified: `src/components/l
 - React `forwardRef`: <https://react.dev/reference/react/forwardRef>; React `use`: <https://react.dev/reference/react/use>.
 - gluestack-ui v5 / Uniwind (project decisions): `README.md` "Decisions and recorded deviations".
 - Our code: `src/components/ui/**`, `src/skin/**`, `src/components/states/**`,
-  `src/components/segmented-control.tsx`, `src/components/bar-chart.tsx`, `src/components/line-chart.tsx`,
+  `src/components/shared/segmented-control.tsx`, `src/components/charts/bar-chart.tsx`, `src/components/charts/line-chart.tsx`,
   `src/hooks/use-pull-refresh.ts`, `src/features/billing/components/tier-ladder.tsx`.

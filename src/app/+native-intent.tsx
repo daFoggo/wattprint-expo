@@ -1,4 +1,4 @@
-import { redirectAuthReturn } from '@/lib/auth-redirect';
+import { redirectAuthReturn } from '@/lib/auth/redirect';
 
 export function redirectSystemPath({ path, initial }: { path: string; initial: boolean }): string {
   return redirectAuthReturn(path, initial);

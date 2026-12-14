@@ -6,7 +6,7 @@ import { billingKeys } from '@/features/billing/queries';
 
 import { useBillingCycleRefresh, useVietnamDay } from './use-billing-day';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 
 test('updates the Vietnam calendar day while the screen remains mounted', async () => {
   jest.useFakeTimers();

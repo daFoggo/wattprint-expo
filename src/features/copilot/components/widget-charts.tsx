@@ -3,9 +3,9 @@ import { ScrollView, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useCSSVariable } from 'uniwind';
 
-import { BarChart } from '@/components/bar-chart';
-import { LineChart } from '@/components/line-chart';
-import { Legend, type Tone } from '@/components/stack-bar';
+import { BarChart } from '@/components/charts/bar-chart';
+import { LineChart } from '@/components/charts/line-chart';
+import { Legend, type Tone } from '@/components/charts/stack-bar';
 import { Text } from '@/components/ui/text';
 import { axisLabels, chartView, tableCell } from '@/features/copilot/chart';
 import type { Widget } from '@/features/copilot/schemas';

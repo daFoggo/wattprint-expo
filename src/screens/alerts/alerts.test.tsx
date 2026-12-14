@@ -16,15 +16,15 @@ import type { Home } from '@/features/household/schemas';
 import { statsKeys } from '@/features/stats/queries';
 import { i18n } from '@/i18n';
 import { ApiError, NetworkError } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 
-import { AddWatchSheet } from './add-watch-sheet';
-import { DeviceAlertOptions } from './device-alert-options';
-import AlertsScreen from './index';
+import { AddWatchSheet } from '@/shell/add-watch-sheet';
+import { DeviceAlertOptions } from '@/screens/devices/components/device-alert-options';
+import AlertsScreen from './alerts-screen';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 let mockParams: { watch?: string } = {};
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },

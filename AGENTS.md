@@ -42,7 +42,7 @@ Work records: `docs/superpowers/HANDOFF.md` (gates, standing rules), `specs/`, `
 - Doc conventions: header with the versions it was written against and links to related docs; claims labelled
   `(verified: <file, command or URL>)` or `(opinion)`; measured numbers keep their caveats and come from a committed script or a dated record (never from memory);
   no invented numbers; end with Checklist, Anti-patterns, Sources. Lines near 110 characters (`docs/` is not checked by Prettier).
-- `scripts/docs-links.test.ts` fails on a broken relative link, a backticked repo path that does not exist, or a skill in the
+- `tests/guards/docs-links.test.ts` fails on a broken relative link, a backticked repo path that does not exist, or a skill in the
   routing table above that is neither under `.claude/skills` nor listed as global in that test. Fenced code blocks, URLs, globs and
   `<placeholders>` and historical plans are ignored. Keep `wattprint-base` in step with the docs.
 - Open items go to `docs/superpowers/backlog/` (facts versus ideas), finished chunks to `docs/superpowers/reports/`.
@@ -56,23 +56,23 @@ Work records: `docs/superpowers/HANDOFF.md` (gates, standing rules), `specs/`, `
   include alphas); never `expo install` or upgrade them blindly. On Windows, add dev
   deps with `pnpm add -D` (`npx expo install ... -- --dev` misplaces them). Never type versions from memory.
 - Style with Uniwind classes and semantic tokens only (`bg-background`, `text-foreground`, ...); no
-  hard-coded colours (`scripts/design-guard.test.ts` fails on hex, `rgb()`/`hsl()`, literal `*Color` values and `dark:`
+  hard-coded colours (`tests/guards/design-guard.test.ts` fails on hex, `rgb()`/`hsl()`, literal `*Color` values and `dark:`
   colour pairs outside `src/components/ui`). Not NativeWind.
 - Uniwind ignores unsupported variants silently (`placeholder:`, `hover:`, `focus-visible:`, `web:`,
   `group-*`); non-style colour props need `*ClassName="accent-..."`; wrap third-party components with
-  `withUniwind` once. `scripts/uniwind-guard.test.ts` enforces this.
+  `withUniwind` once. `tests/guards/uniwind-guard.test.ts` enforces this.
 - gluestack-ui: never run `gluestack-ui add/init` blindly (the CLI forces NativeWind when `android/` exists
   and installs alpha packages). Hand-copy from the Uniwind template, stable packages only. No alpha
   components (Tabs, Table, BottomSheet, Calendar, DateTimePicker, Skeleton, Grid, Liquid Glass, Image Viewer).
 - `react-native-web` and `react-dom` are required peers only; never import them under `src/`
-  (`scripts/config-guard.test.ts` fails).
+  (`tests/guards/config-guard.test.ts` fails).
 - Env: read `EXPO_PUBLIC_*` only by static `process.env.EXPO_PUBLIC_X` access (see `src/env.ts`), and never put
   secrets in them (they are inlined in the bundle).
 - Data layer: all HTTP goes through `createApiClient` (`src/lib/http.ts`) with a Zod `schema`; throw `ApiError`,
   `NetworkError`, `ContractError` (`src/lib/errors.ts`), never return fallback data. Retry only
   `isRetryable` errors (network, 5xx); query defaults live in `src/lib/query-client.ts`. Connectivity comes from
   `initOnlineManager` (expo-network). Data screens render a skeleton per section (`components/states/skeleton`) and `components/states/{empty,error}-state` (paused uses `OfflineState`, built on `EmptyState`).
-- Import boundaries (`eslint.boundaries.js`, proved by `scripts/boundaries.test.ts`): `src/features/<name>` never
+- Import boundaries (`eslint.boundaries.js`, proved by `tests/guards/boundaries.test.ts`): `src/features/<name>` never
   imports `@/app`, `@/screens`, another feature or `../` (use `./` or `@/features/<name>/...`); `lib`, `stores`,
   `hooks`, `i18n`, `env.ts` never import `components`, `features`, `screens`, `app`; `components` never imports
   `features`, `screens`, `app`; `screens` never imports `app`. Per-feature rules are generated from the folders in `src/features`.

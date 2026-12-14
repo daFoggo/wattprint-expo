@@ -10,7 +10,7 @@ Template colours and one component fall short of the guidelines the docs now sta
 
 ## Done (branch `fix/a11y-contrast-input`, 2026-10-25)
 
-Ratios from `node scripts/contrast-report.js`; Jest guards them in `scripts/contrast.test.ts`.
+Ratios from `node scripts/contrast-report.js`; Jest guards them in `tests/guards/contrast.test.ts`.
 
 - `Input` is `min-h-12` (48 dp), tested in `input.test.tsx`. No call site overrides it.
 - `Input` border is `border-input`; `--input` is 148 light / 100 dark (was 229 / 46): 3.03:1 / 3.35:1 on `background`, 3.03:1 /

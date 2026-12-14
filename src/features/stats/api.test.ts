@@ -2,13 +2,13 @@ import { QueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
 
 import { ApiError } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
 import { fetchCohort, fetchDailyStats, fetchPowerSeries, fetchRoomDevices } from './api';
 import { powerRangesQuery } from './queries';
 import { buildRoomSpending } from './rooms';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 const request = apiClient.request as jest.Mock;
 
 const reply = (body: unknown, { schema }: { schema: z.ZodType }) =>

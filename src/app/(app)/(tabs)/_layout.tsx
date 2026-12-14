@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { useTranslation } from 'react-i18next';
 
-import { FloatingTabBar } from '@/components/floating-tab-bar';
+import { FloatingTabBar } from '@/components/layout/floating-tab-bar';
 
 // Android (and web): JS tabs drawing the floating capsule of the v2 mock. iOS uses the system bar (`_layout.ios.tsx`).
 export default function TabsLayout() {

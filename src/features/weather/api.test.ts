@@ -1,8 +1,8 @@
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 import { ApiError } from '@/lib/errors';
 import { fetchWeather } from './api';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 
 test('requests the display language and converts weather seconds to milliseconds', async () => {
   const request = jest.mocked(apiClient.request);

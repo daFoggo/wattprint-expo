@@ -7,7 +7,7 @@ import type { AccountSession } from '@/features/profile/schemas';
 import { i18n } from '@/i18n';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 
-import SessionsScreen from './sessions';
+import SessionsScreen from './sessions-screen';
 
 jest.mock('expo-router', () => ({
   router: { back: jest.fn() },

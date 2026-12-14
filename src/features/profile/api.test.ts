@@ -19,7 +19,7 @@ import {
 const mockFetch = jest.fn();
 global.fetch = mockFetch as unknown as typeof fetch;
 
-jest.mock('@/lib/session', () => {
+jest.mock('@/lib/auth/session', () => {
   const { createApiClient } = jest.requireActual<typeof import('@/lib/http')>('@/lib/http');
   return {
     apiClient: createApiClient({

@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { z } from 'zod';
 
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
 const emptySchema = z.undefined();
 

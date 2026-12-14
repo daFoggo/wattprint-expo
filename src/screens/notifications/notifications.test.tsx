@@ -15,9 +15,9 @@ import { useAuthStore } from '@/stores/auth-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 
-import { NotificationsScreen } from './index';
+import { NotificationsScreen } from './notifications-screen';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },

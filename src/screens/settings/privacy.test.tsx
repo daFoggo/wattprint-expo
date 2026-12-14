@@ -20,7 +20,7 @@ import { ApiError } from '@/lib/errors';
 import { formatVnDayLabel } from '@/lib/format';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 
-import { PrivacySettingsScreen } from './privacy';
+import { PrivacySettingsScreen } from './privacy-screen';
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: jest.fn() }),

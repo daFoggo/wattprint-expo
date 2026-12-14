@@ -1,3 +1,3 @@
-import { WappiVoice } from '@/screens/wappi/voice';
+import { WappiVoice } from '@/screens/wappi/voice-screen';
 
 export default WappiVoice;

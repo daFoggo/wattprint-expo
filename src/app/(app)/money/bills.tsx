@@ -1,1 +1,1 @@
-export { default } from '@/screens/money/bills';
+export { default } from '@/screens/money/bills-screen';

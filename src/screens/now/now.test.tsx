@@ -18,11 +18,11 @@ import { profileKeys } from '@/features/profile/queries';
 import { weatherQuery } from '@/features/weather/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
-import { Now } from './index';
+import { Now } from './now-screen';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() }, useFocusEffect: jest.fn() }));
 
 const bill: RunningBill = {

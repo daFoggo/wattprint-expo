@@ -1,6 +1,6 @@
 # Data fetching
 
-Backend: external FastAPI (no Expo `+api` routes). Every feature calls it through its own `src/features/<name>/api.ts`; the demo guest and Keycloak token endpoints live in `src/lib/auth-service.ts`. Fixtures (`src/features/<name>/fixtures.ts`) are for tests only. Backend refusals carry a stable `code` next to `detail`: read it with `errorCode` (`src/lib/errors.ts`), never match the English text. Sources and claim labels: `docs/superpowers/specs/2026-10-25-data-architecture-design.md`.
+Backend: external FastAPI (no Expo `+api` routes). Every feature calls it through its own `src/features/<name>/api.ts`; the demo guest and Keycloak token endpoints live in `src/lib/auth/service.ts`. Fixtures (`src/features/<name>/fixtures.ts`) are for tests only. Backend refusals carry a stable `code` next to `detail`: read it with `errorCode` (`src/lib/errors.ts`), never match the English text. Sources and claim labels: `docs/superpowers/specs/2026-10-25-data-architecture-design.md`.
 
 ## Rules
 
@@ -9,21 +9,21 @@ Backend: external FastAPI (no Expo `+api` routes). Every feature calls it throug
 - Wappi's `streamChat` opens an SSE response. `useChat` renders events as they arrive and aborts the request when the thread
   changes. After a reply completes, the hook invalidates the thread and conversation queries. Voice requests share the API
   client (verified: `src/features/copilot/api.ts`, `src/features/copilot/hooks/use-chat.ts`).
-- Auth: Keycloak issues the tokens (`src/lib/auth-service.ts`: authorization code + PKCE, the browser step is injected from
-  `src/lib/auth-client.ts` with `expo-auth-session`; realm URL `EXPO_PUBLIC_KEYCLOAK_URL`, default
+- Auth: Keycloak issues the tokens (`src/lib/auth/service.ts`: authorization code + PKCE, the browser step is injected from
+  `src/lib/auth/client.ts` with `expo-auth-session`; realm URL `EXPO_PUBLIC_KEYCLOAK_URL`, default
   `https://auth-wattprint.ript.vn/realms/wattprint` (the API's issuer); redirect `<scheme>://auth`, one scheme per build
   (`wattprint`, `wattprint-dev`, `wattprint-preview`: `scripts/app-identity.js`),
   kept out of the router by `src/app/+native-intent.tsx`). The access token (RS256, 15 min) is the Bearer token for FastAPI
   (`EXPO_PUBLIC_API_URL`); the API client gets it from `fetchApiToken` (the service's `refreshAccessToken`) through
-  `createTokenProvider` (`src/lib/auth-token.ts`: in memory, replaced 30 s before expiry, one fetch shared by concurrent
-  callers). `src/lib/session.ts` builds the app's `apiClient` from it: a 401 triggers a refresh, and `onSessionExpired` makes one
+  `createTokenProvider` (`src/lib/auth/token.ts`: in memory, replaced 30 s before expiry, one fetch shared by concurrent
+  callers). `src/lib/auth/session.ts` builds the app's `apiClient` from it: a 401 triggers a refresh, and `onSessionExpired` makes one
   more refresh through the provider (its token stays cached) and signs the user out only when Keycloak rejected the refresh token
   (null); a network failure or 5xx keeps the user signed in; a refresh that throws (offline, timeout) never fires
   `onSessionExpired` nor a second refresh. Sign-in primes the provider with its access token (verified:
-  `src/lib/auth-service.test.ts`, `src/lib/session.test.ts`). The token calls use form bodies outside `createApiClient` (they are
+  `src/lib/auth/service.test.ts`, `src/lib/auth/session.test.ts`). The token calls use form bodies outside `createApiClient` (they are
   the auth calls themselves). Sign-in sends `kc_idp_hint=google` only from the Google button (the email button shows Keycloak's
   own page: sign-in, register, reset, verify) and always `ui_locales` = the app language (verified:
-  `src/lib/auth-client.test.ts`). Native account settings (`src/features/profile`) use the account service routes directly with `X-Step-Up` (or a fresh browser re-sign-in via `authService.reauthenticate` for TOTP users), keeping only 2FA setup (`CONFIGURE_TOTP`) and Google linking (`idp_link:google`) on `kc_action`; forgot password calls `POST /users/password-reset` with `auth: false`. A 409 with `code: account_deleting` has its own message
+  `src/lib/auth/client.test.ts`). Native account settings (`src/features/profile`) use the account service routes directly with `X-Step-Up` (or a fresh browser re-sign-in via `authService.reauthenticate` for TOTP users), keeping only 2FA setup (`CONFIGURE_TOTP`) and Google linking (`idp_link:google`) on `kc_action`; forgot password calls `POST /users/password-reset` with `auth: false`. A 409 with `code: account_deleting` has its own message
   (`src/features/auth/auth-error.ts`). FastAPI errors use `{detail}`; Keycloak's `{error, error_description}` is mapped to `ApiError`.
 - Errors (`src/lib/errors.ts`): `ApiError` (FastAPI `{detail}` string or 422 list), `NetworkError`, `ContractError` (never retried). Throw; never return fallback data. `isRetryable` = network or 5xx.
 - One `<feature>/api.ts` calls the client and parses; `<feature>/queries.ts` holds the key factory and `queryOptions`; the key contains every variable `queryFn` uses.
@@ -33,7 +33,7 @@ Backend: external FastAPI (no Expo `+api` routes). Every feature calls it throug
 - Connectivity: `initOnlineManager` (expo-network); focus: `useAppStateFocus`; gate screen polling with `subscribed: useIsFocused()` when needed.
 - Loading is a skeleton per section (`src/components/states/skeleton.tsx`, `.claude/rules/ui.md`): each section waits for its own `useQuery`. Not `useSuspenseQuery`: queries in one component then run in serial, and `enabled` and `placeholderData` do not exist there (verified: <https://tanstack.com/query/latest/docs/framework/react/guides/suspense>). Use the shared empty, error and offline states in `src/components/states`. A failed refresh keeps cached data visible
   with a banner. When a successful response has too little data to draw the screen, use `PreviewState` for labeled samples.
-  Keep the sample out of the query cache (verified: `src/screens/stats/index.tsx`).
+  Keep the sample out of the query cache (verified: `src/screens/stats/stats-screen.tsx`).
 - Long lists (a few hundred rows or more): FlashList v2. FlatList is acceptable around ~100 rows. (opinion: an earlier text-only emulator comparison favoured FlashList at 500 and 1000 rows; that data was removed and not repeated. Measure with image rows on a device.)
 - Images in recycled lists: `expo-image` with `recyclingKey`.
 

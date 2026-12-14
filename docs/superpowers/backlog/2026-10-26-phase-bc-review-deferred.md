@@ -7,7 +7,7 @@ Four review points were judged not worth the demo's time; each is small but coul
 
 ## Facts (measured or verified)
 - Three hand-written segmented-choice blocks existed in the v1 demo (`EnergyRangeSwitch`, the
-  Settings theme buttons, the Home scenes) with the same selected-state pattern (v1 screens were removed in the 2026-12-08 redesign; shared `SegmentedControl` now lives in `src/components/segmented-control.tsx`).
+  Settings theme buttons, the Home scenes) with the same selected-state pattern (v1 screens were removed in the 2026-12-08 redesign; shared `SegmentedControl` now lives in `src/components/shared/segmented-control.tsx`).
 - The v1 Settings screen drew an in-page title that repeated the Stack header title (resolved when v1 Settings was removed).
 - Top-device names in the energy mock repeat the device names and ids of the devices mock by hand; no test links them
   (verified: src/features/energy/mock-data.ts, src/features/devices/mock-data.ts).

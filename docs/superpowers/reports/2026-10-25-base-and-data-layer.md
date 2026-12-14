@@ -17,14 +17,14 @@ other sessions' worktrees) is now ignored by git, ESLint, Prettier, Jest and the
 - App shell: Expo SDK 58 / React Native 0.88 Android dev build; Expo Router with `NativeTabs` (`(home)`, `lab`,
   `(settings)`), a Stack per tab, root `ErrorBoundary`, `+not-found` (`src/app`).
 - Styling: Uniwind with semantic tokens (`src/global.css`), hand-copied gluestack v5 `button`, `input`, `modal`, `icon`,
-  provider (`src/components/ui`), guards `scripts/uniwind-guard.test.ts`.
+  provider (`src/components/ui`), guards `tests/guards/uniwind-guard.test.ts`.
 - Data layer: `src/lib/http.ts` (`createApiClient`, Zod schema per call, timeout, single-flight 401 refresh),
   `src/lib/errors.ts`, `src/lib/query-client.ts` (`staleTime` 30 s, retry only retryable), `src/lib/online-manager.ts`
   (expo-network), state components `src/components/states`.
 - Client state: `src/stores/preferences-store.ts` (Zustand + MMKV through `src/lib/storage.ts`), SecureStore base check,
   i18n en and vi (`src/i18n`), validated env (`src/env.ts`).
 - Architecture: feature slices (`docs/architecture.md`), boundary lint (`eslint.boundaries.js`, proved by
-  `scripts/boundaries.test.ts`), the `lab` trial feature (`src/features/lab`: products list and detail; the whole feature was removed on 2026-10-26).
+  `tests/guards/boundaries.test.ts`), the `lab` trial feature (`src/features/lab`: products list and detail; the whole feature was removed on 2026-10-26).
 - Tooling: lint with zero warnings, `no-deprecated` in `src`, typecheck, jest-expo and RNTL, Husky, lint-staged,
   commitlint, EAS config with three application ids (`scripts/app-identity.js`), GitHub Actions CI.
 - Docs: `README.md`, `AGENTS.md`, `docs/architecture.md`, `docs/data-fetching.md`, `docs/superpowers/` (specs, plans, this report, backlog, HANDOFF).
@@ -53,7 +53,7 @@ other sessions' worktrees) is now ignored by git, ESLint, Prettier, Jest and the
 - "My call" items (the user was asleep and opted out of questions): recorded in the specs under "my calls".
 - Not written: there is no routing or providers doc (`docs/architecture.md` and `AGENTS.md` cover part of it).
 - Documentation pass (this branch): `docs/components.md`, `design-system.md`, `client-state.md`, `performance.md`, the routing
-  table in `AGENTS.md`, `scripts/design-guard.test.ts` and `scripts/contrast-report.js`.
+  table in `AGENTS.md`, `tests/guards/design-guard.test.ts` and `scripts/contrast-report.js`.
 
 ## Deferred
 

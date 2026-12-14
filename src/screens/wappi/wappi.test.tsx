@@ -14,12 +14,12 @@ import { homeQuery } from '@/features/household/queries';
 import { consentsQuery } from '@/features/privacy/queries';
 import { i18n } from '@/i18n';
 import labels from '@/i18n/locales/areas/wappi.en.json';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 
-import { Wappi } from './index';
+import { Wappi } from './wappi-screen';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn(), stream: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn(), stream: jest.fn() } }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
   useFocusEffect: jest.requireActual('react').useEffect,

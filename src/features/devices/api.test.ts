@@ -1,11 +1,11 @@
 import type { z } from 'zod';
 
 import { ApiError } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
 import { fetchDevice, fetchDevices } from './api';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 const request = apiClient.request as jest.Mock;
 
 const parseWithSchema =

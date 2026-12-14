@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 
-import { authService } from '@/lib/auth-client';
-import type { AuthProvider } from '@/lib/auth-service';
-import { primeAccessToken } from '@/lib/session';
+import { authService } from '@/lib/auth/client';
+import type { AuthProvider } from '@/lib/auth/service';
+import { primeAccessToken } from '@/lib/auth/session';
 import { useAuthStore } from '@/stores/auth-store';
 
 export type SignInInput =

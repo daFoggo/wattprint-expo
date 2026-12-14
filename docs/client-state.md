@@ -18,10 +18,10 @@ Pick the first row that fits.
 | ----------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------- |
 | Data read from FastAPI                                           | TanStack Query cache                 | profile and device data (verified: `src/features/profile/queries.ts`, `src/features/devices/queries.ts`) |
 | Which item or filter a screen shows, and must survive a deep link | Route params, `useLocalSearchParams` | route parameters read in `src/app` |
-| Draft or toggle used by one component tree                        | `useState` / `useReducer`            | Sheet visibility and chat draft (verified: `src/screens/wappi/workspace.tsx`) |
+| Draft or toggle used by one component tree                        | `useState` / `useReducer`            | Sheet visibility and chat draft (verified: `src/screens/wappi/components/workspace.tsx`) |
 | App-wide transient state shared across screens                    | Non-persisted Zustand store          | auth status, push prompt (verified: `src/stores/auth-store.ts`, `src/stores/push-prompt-store.ts`) |
 | Client preference that must survive app restarts, read by several screens | Zustand + MMKV              | `src/stores/preferences-store.ts` (theme, language, `watchPushPrompt`)        |
-| Secret or device token (refresh token, API key, FCM token)        | `expo-secure-store`                  | Keycloak refresh token, guest flag and Android FCM token (verified: `src/lib/auth-client.ts`, `src/lib/session.ts`) |
+| Secret or device token (refresh token, API key, FCM token)        | `expo-secure-store`                  | Keycloak refresh token, guest flag and Android FCM token (verified: `src/lib/auth/client.ts`, `src/lib/auth/session.ts`) |
 
 Notes:
 
@@ -197,8 +197,8 @@ Auth is Keycloak (OIDC authorization code + PKCE in the system browser, public c
 `wattprint-fastapi/keycloak/realm`); FastAPI verifies the access token and serves `/users/me`. Session and push
 device state lives in:
 
-- **Refresh token**: SecureStore, one key `wattprint.refresh-token`, written only by `src/lib/auth-service.ts` through the
-  storage built in `src/lib/auth-client.ts`. The realm has rotation on; a rotated token is saved
+- **Refresh token**: SecureStore, one key `wattprint.refresh-token`, written only by `src/lib/auth/service.ts` through the
+  storage built in `src/lib/auth/client.ts`. The realm has rotation on; a rotated token is saved
   before the new access token is returned (kept in memory and rewritten later if the save fails), and refreshes are single-flight. A 400 `invalid_grant` from the token endpoint
   removes it; a network error or 5xx keeps it.
 - **Demo guest flag**: SecureStore key `wattprint.refresh-token-guest`, next to the token. A guest's refresh token belongs to
@@ -206,24 +206,24 @@ device state lives in:
   tokens), every other one to Keycloak; the flag picks the endpoint, also after a restart. A guest is recognised in the UI by its
   email domain `guest.wattprint.local` (`isGuestEmail`, verified: `src/features/auth/guest.ts`, `src/features/auth/guest.test.ts`), like the web dashboard.
 - **Push device token** (Android only): SecureStore key `wattprint.fcm-token`, written by `pushDevice` in
-  `src/lib/session.ts` (through `src/lib/push-device.ts`) before `PUT /notifications/devices` and removed on
+  `src/lib/auth/session.ts` (through `src/lib/push-device.ts`) before `PUT /notifications/devices` and removed on
   `DELETE /notifications/devices` or local revocation. `wattprint.fcm-revoke` marks a local revocation that has not
   succeeded yet (offline); it is retried at launch, on foreground and before the next registration.
 - **Account actions** (`kc_action`: edit profile, password, 2FA): a new browser round trip without `prompt=login`; the new
   tokens are kept only when their `sub` equals the current session's, otherwise they are revoked (`runAction`).
-- **Access token** (15 min, Keycloak): memory only, in `createTokenProvider` (`src/lib/auth-token.ts`); never persisted or logged.
+- **Access token** (15 min, Keycloak): memory only, in `createTokenProvider` (`src/lib/auth/token.ts`); never persisted or logged.
 - **Session status**: `src/stores/auth-store.ts`, an in-memory Zustand store (`unknown | signedIn | signedOut`, optional user),
-  never persisted. `bootstrapAuth` (`src/lib/session.ts`, started by `useSessionGate`) sets `signedIn` when a refresh token is
+  never persisted. `bootstrapAuth` (`src/lib/auth/session.ts`, started by `useSessionGate`) sets `signedIn` when a refresh token is
   stored, without asking the server (works offline), else `signedOut`; the route guard in `src/app/_layout.tsx` reads
   `useSessionGate` (`src/hooks/use-session-gate.ts`).
 
-Sign-out is `signOutAndClear` (`src/lib/session.ts`): on Android it first deletes the FCM device registration
+Sign-out is `signOutAndClear` (`src/lib/auth/session.ts`): on Android it first deletes the FCM device registration
 (`DELETE /notifications/devices`, each Firebase and API step capped at 5 s, aborting any queued `PUT`; if the delete fails, it revokes the
 device token locally with `unregisterForNotificationsAsync()` and removes `wattprint.fcm-token`) and clears the
 Android notification tray while the access token is still valid. Then `endSession` runs `clearUserScope()` (dropping
 the cached JWT, clearing the query cache, and resetting `usePushPromptStore` and `pushDevice`), sets `signedOut`, and
 runs the service sign-out (best-effort Keycloak `logout` with the refresh token; the stored refresh token is always
-removed) (verified: `src/lib/session.test.ts`, `src/lib/push-device.test.ts`). When a session expires
+removed) (verified: `src/lib/auth/session.test.ts`, `src/lib/push-device.test.ts`). When a session expires
 (`handleSessionExpired`) or hits a non-network refresh error on Android, it also revokes the local FCM token with
 `unregisterForNotificationsAsync()` and clears the tray, since the server can no longer accept an authenticated
 `DELETE`. `beforeAccountDeletion` unregisters the device before `DELETE /users/me` and restores it if account

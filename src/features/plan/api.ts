@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { ApiError, ContractError, errorCode } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
 import {
   planBasisReadSchema,

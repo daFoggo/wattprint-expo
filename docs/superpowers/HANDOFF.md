@@ -53,13 +53,13 @@ Guards inside gate 2 (each has self-tests that fail first when you break the rul
 
 | Test                            | Catches                                                                                      |
 | ------------------------------- | -------------------------------------------------------------------------------------------- |
-| `scripts/boundaries.test.ts`    | import boundaries (`eslint.boundaries.js`)                                                   |
-| `scripts/uniwind-guard.test.ts` | classes Uniwind ignores on native, missing `*ClassName` colour bindings                      |
-| `scripts/contrast.test.ts`      | a token pair below its contrast threshold                                                    |
-| `scripts/design-guard.test.ts`  | hex and `rgb()`/`hsl()` literals, `dark:` colour pairs outside `src/components/ui`            |
-| `scripts/docs-links.test.ts`    | broken relative doc links, backticked repo paths that do not exist, routing-table skills that are neither project nor listed global |
-| `scripts/config-guard.test.ts`  | web imports, NativeWind or template leftovers, Metro and Uniwind wiring                      |
-| `scripts/app-identity.test.ts`, `scripts/app-config.test.ts` | application ids per env, `eas.json` assertions            |
+| `tests/guards/boundaries.test.ts`    | import boundaries (`eslint.boundaries.js`)                                                   |
+| `tests/guards/uniwind-guard.test.ts` | classes Uniwind ignores on native, missing `*ClassName` colour bindings                      |
+| `tests/guards/contrast.test.ts`      | a token pair below its contrast threshold                                                    |
+| `tests/guards/design-guard.test.ts`  | hex and `rgb()`/`hsl()` literals, `dark:` colour pairs outside `src/components/ui`            |
+| `tests/guards/docs-links.test.ts`    | broken relative doc links, backticked repo paths that do not exist, routing-table skills that are neither project nor listed global |
+| `tests/guards/config-guard.test.ts`  | web imports, NativeWind or template leftovers, Metro and Uniwind wiring                      |
+| `tests/guards/app-identity.test.ts`, `tests/guards/app-config.test.ts` | application ids per env, `eas.json` assertions            |
 
 Rules for you: stay inside the task; copy the nearest existing file instead of inventing; TDD where possible (test red first);
 no new dependency unless the task names it (install with `npx expo install`, see `AGENTS.md`); never run `eas build`.
@@ -75,7 +75,7 @@ item), Next. Reference report: `reports/2026-10-25-base-and-data-layer.md`.
 - **G1 to G5 done and merged to `main`** (Uniwind native compatibility, data-fetching research, validation with the Expo skills,
   benchmarks (data removed on 2026-10-26), architecture). Details: `reports/2026-10-25-base-and-data-layer.md`.
 - **Documentation pass** (branch `docs/base-documentation`): `docs/components.md`, `design-system.md`, `client-state.md`,
-  `performance.md`, the routing table in `AGENTS.md`, `scripts/design-guard.test.ts`, reports and backlog folders.
+  `performance.md`, the routing table in `AGENTS.md`, `tests/guards/design-guard.test.ts`, reports and backlog folders.
 - The [feature inventory](../architecture.md#current-features) lists the API-backed screen areas.
 - **Open items** (each a file in `backlog/`): query persistence spike, per-tab
   ErrorBoundary, production-env build check, first-frame theme flash in a release build, design-system findings (contrast, Input

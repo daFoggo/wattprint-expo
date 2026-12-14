@@ -1,4 +1,4 @@
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 import { vnDayKey } from '@/lib/format';
 
 import { activityReadSchema, expectedReadSchema, overviewReadSchema, toActivity } from './schemas';

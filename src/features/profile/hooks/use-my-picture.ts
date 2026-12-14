@@ -1,8 +1,8 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { profileKeys } from '@/features/profile/queries';
-import { getAccessToken } from '@/lib/session';
-import { pictureFrom } from '@/lib/token-picture';
+import { getAccessToken } from '@/lib/auth/session';
+import { pictureFrom } from '@/features/profile/token-picture';
 
 // Here, not in queries.ts: the session pulls in the auth client, which every importer of the keys would load.
 /** From the access token, so it changes only with a new sign-in. */

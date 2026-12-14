@@ -2,15 +2,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import { authService } from '@/lib/auth-client';
+import { authService } from '@/lib/auth/client';
 import { ApiError } from '@/lib/errors';
-import { primeAccessToken } from '@/lib/session';
+import { primeAccessToken } from '@/lib/auth/session';
 import { useAuthStore } from '@/stores/auth-store';
 
 import { useSignInGuest } from './use-sign-in-guest';
 
-jest.mock('@/lib/auth-client', () => ({ authService: { signInGuest: jest.fn() } }));
-jest.mock('@/lib/session', () => ({ primeAccessToken: jest.fn() }));
+jest.mock('@/lib/auth/client', () => ({ authService: { signInGuest: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ primeAccessToken: jest.fn() }));
 
 const signInGuest = authService.signInGuest as unknown as jest.Mock;
 const user = {

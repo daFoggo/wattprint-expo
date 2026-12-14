@@ -9,10 +9,10 @@ import { home } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
 import { i18n } from '@/i18n';
 
-import { ActivityScreen } from './index';
+import { ActivityScreen } from './activity-screen';
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 
 const HOUR = 3_600_000;
 const base = Math.floor(Date.now() / HOUR) * HOUR;

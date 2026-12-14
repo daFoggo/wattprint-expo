@@ -4,15 +4,18 @@ import type { ReactNode } from 'react';
 
 import { ApiError } from '@/lib/errors';
 
-import { authService } from '@/lib/auth-client';
-import { primeAccessToken, signOutAndClear } from '@/lib/session';
+import { authService } from '@/lib/auth/client';
+import { primeAccessToken, signOutAndClear } from '@/lib/auth/session';
 import { useAuthStore } from '@/stores/auth-store';
 
 import { useSignIn } from './use-sign-in';
 import { useSignOut } from './use-sign-out';
 
-jest.mock('@/lib/auth-client', () => ({ authService: { signIn: jest.fn() } }));
-jest.mock('@/lib/session', () => ({ signOutAndClear: jest.fn(), primeAccessToken: jest.fn() }));
+jest.mock('@/lib/auth/client', () => ({ authService: { signIn: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({
+  signOutAndClear: jest.fn(),
+  primeAccessToken: jest.fn(),
+}));
 
 const signIn = authService.signIn as unknown as jest.Mock;
 const mockSignOut = signOutAndClear as unknown as jest.Mock;

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View, type ViewProps } from 'react-native';
 
-import { actionIcons } from '@/components/action-icons';
+import { actionIcons } from '@/components/shared/action-icons';
 import { Button, ButtonIcon, ButtonText } from '@/components/ui/button';
 import { errorMessage } from '@/lib/errors';
 

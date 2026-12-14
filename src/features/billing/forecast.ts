@@ -1,4 +1,4 @@
-import type { LineBandPoint } from '@/components/line-chart';
+import type { LineBandPoint } from '@/components/charts/line-chart';
 
 import type {
   BillForecast,

@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { authService } from '@/lib/auth-client';
-import type { AccountAction } from '@/lib/auth-service';
-import { primeAccessToken } from '@/lib/session';
+import { authService } from '@/lib/auth/client';
+import type { AccountAction } from '@/lib/auth/service';
+import { primeAccessToken } from '@/lib/auth/session';
 
 // Turn 2FA on or link Google at Keycloak. The new access token reflects the change, so the cached
 // token is replaced and profile/account queries are reloaded.

@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 import { alertsKeys, alertsQuery, recentAlertsQuery } from './queries';
 
 test('scopes the alert inbox cache by home and detail permission', () => {
@@ -8,7 +8,7 @@ test('scopes the alert inbox cache by home and detail permission', () => {
   expect(alertsQuery('home', true).queryKey).not.toEqual(alertsQuery('other', true).queryKey);
 });
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 const id = 'd456fac8-48dc-4b71-ac23-dae3f7971280';
 
 test('reads only the first five open rows, keeps the API total and shows known daily alerts', async () => {

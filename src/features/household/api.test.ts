@@ -1,5 +1,5 @@
 import { ApiError, ContractError, NetworkError } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
 import {
   acceptInvite,
@@ -11,7 +11,7 @@ import {
 } from './api';
 import { memberReadSchema } from './schemas';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 const request = apiClient.request as jest.Mock;
 
 const read = {

@@ -21,7 +21,7 @@ import { ApiError } from '@/lib/errors';
 import { useAuthStore } from '@/stores/auth-store';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 
-import { HomeSettingsScreen } from './home';
+import { HomeSettingsScreen } from './home-screen';
 
 jest.mock('@/features/weather/api', () => ({ fetchWeather: jest.fn() }));
 

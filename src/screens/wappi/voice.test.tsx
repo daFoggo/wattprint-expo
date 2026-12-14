@@ -13,12 +13,12 @@ import { homeQuery } from '@/features/household/queries';
 import { consentsQuery } from '@/features/privacy/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
-import { Wappi } from './index';
-import { WappiVoice } from './voice';
+import { Wappi } from './wappi-screen';
+import { WappiVoice } from './voice-screen';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn(), stream: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn(), stream: jest.fn() } }));
 jest.mock('expo-audio', () => ({
   AudioModule: {
     AudioRecorder: class {
@@ -82,7 +82,10 @@ async function open(initialUrl = '/voice') {
   client.setQueryData(consentsQuery().queryKey, [{ purpose: 'wappi', granted: true }]);
   client.setQueryData(conversationsQuery(home.id).queryKey, []);
   jest.useFakeTimers();
-  const routes: Record<string, ComponentType> = { './index.tsx': Wappi, './voice.tsx': WappiVoice };
+  const routes: Record<string, ComponentType> = {
+    './index.tsx': Wappi,
+    './voice.tsx': WappiVoice,
+  };
   const context = Object.assign((key: string) => ({ default: routes[key] }), {
     keys: () => Object.keys(routes),
     resolve: (key: string) => key,

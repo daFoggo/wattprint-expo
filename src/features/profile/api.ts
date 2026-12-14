@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { apiClient, beforeAccountDeletion } from '@/lib/session';
+import { apiClient, beforeAccountDeletion } from '@/lib/auth/session';
 
 import {
   accountSchema,

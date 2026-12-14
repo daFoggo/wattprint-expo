@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import '@/i18n';
 import en from '@/i18n/locales/en.json';
 
-import { RouteError } from './index';
+import { RouteError } from './route-error-screen';
 
 describe('RouteError', () => {
   it('shows a selectable error message and retries', async () => {

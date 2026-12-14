@@ -3,13 +3,13 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import { ApiError } from '@/lib/errors';
-import { signOutAndClear } from '@/lib/session';
+import { signOutAndClear } from '@/lib/auth/session';
 
 import { deleteMe } from '@/features/profile/api';
 import { useDeleteAccount } from './use-delete-account';
 
 jest.mock('@/features/profile/api', () => ({ deleteMe: jest.fn() }));
-jest.mock('@/lib/session', () => ({ signOutAndClear: jest.fn() }));
+jest.mock('@/lib/auth/session', () => ({ signOutAndClear: jest.fn() }));
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider

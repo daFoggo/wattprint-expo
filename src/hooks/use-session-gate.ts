@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { bootstrapAuth, clearUserScope } from '@/lib/session';
+import { bootstrapAuth, clearUserScope } from '@/lib/auth/session';
 import { useAuthStore } from '@/stores/auth-store';
 
 // How long the splash waits for the stored session to be read (SecureStore) before giving up.

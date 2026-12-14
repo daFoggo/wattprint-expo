@@ -2,7 +2,7 @@ import { File } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
 import { ApiError } from '@/lib/errors';
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
 import { exportMyData, fetchMyData } from './export';
 
@@ -15,7 +15,7 @@ const mockFile = {
 };
 jest.mock('expo-file-system', () => ({ File: jest.fn(() => mockFile), Paths: { cache: 'cache' } }));
 jest.mock('expo-sharing', () => ({ shareAsync: jest.fn() }));
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 
 const uuid = '11111111-1111-4111-8111-111111111111';
 const home = {

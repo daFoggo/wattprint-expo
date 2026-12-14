@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { DeviceDetailScreen } from '@/screens/devices/detail';
+import { DeviceDetailScreen } from '@/screens/devices/device-detail-screen';
 
 export default function DeviceDetailRoute() {
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();

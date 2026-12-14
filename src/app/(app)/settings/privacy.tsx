@@ -1,1 +1,1 @@
-export { default } from '@/screens/settings/privacy';
+export { default } from '@/screens/settings/privacy-screen';

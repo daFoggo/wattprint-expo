@@ -1,4 +1,4 @@
-import { apiClient } from '@/lib/session';
+import { apiClient } from '@/lib/auth/session';
 
 import {
   fetchInbox,
@@ -7,7 +7,7 @@ import {
   patchNotificationPreferences,
 } from './api';
 
-jest.mock('@/lib/session', () => ({ apiClient: { request: jest.fn() } }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 const request = apiClient.request as jest.Mock;
 
 const prefs = { notify_anomaly: true, notify_tier: false, weekly_summary: true };

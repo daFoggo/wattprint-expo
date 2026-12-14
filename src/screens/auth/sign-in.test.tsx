@@ -11,7 +11,7 @@ import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 import { usePreferencesStore } from '@/stores/preferences-store';
 
-import { SignInScreen } from './sign-in';
+import { SignInScreen } from './sign-in-screen';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('@/features/auth/hooks/use-sign-in', () => ({ useSignIn: jest.fn() }));
