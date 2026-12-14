@@ -76,13 +76,9 @@ const HISTORICAL = [
   'docs/superpowers/plans/',
   'docs/superpowers/reports/2026-10-25-vercel-rn-audit.md',
   'docs/superpowers/reports/2026-10-26-smarthome-ui-demo.md',
-  'docs/work/2026-12-05-mobile-auth-parity/',
-  'docs/work/2026-12-05-mobile-full-mock/',
-  'docs/work/2026-12-05-mobile-native-auth/',
-  'docs/work/2026-12-06-mobile-auth-stage2-3/',
   // Audit snapshots and worker briefs: cite the web repo (`W/`) and the app (`A/`) by shorthand at a fixed commit.
-  'docs/work/2026-12-12-fe-logic-audit/report-',
-  'docs/work/2026-12-12-fe-logic-audit/brief-',
+  // Dated work records describe the tree as it was on that day.
+  'docs/work/',
 ];
 export const isHistorical = (file: string) => HISTORICAL.some((h) => file.startsWith(h));
 

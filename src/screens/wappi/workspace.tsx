@@ -32,7 +32,7 @@ import { AddIcon, ClockIcon, Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { alertsKeys, watchesQuery } from '@/features/alerts/queries';
 import { isWatched } from '@/features/alerts/schemas';
-import { copilotThreads } from '@/features/copilot/active-thread';
+import { copilotThreads } from '@/stores/copilot-thread-store';
 import { readAnswer, speakPart, transcribe } from '@/features/copilot/api';
 import { playMp3, recordAudio } from '@/features/copilot/audio';
 import { RecordingBar } from '@/features/copilot/components/recording-bar';

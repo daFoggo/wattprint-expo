@@ -12,6 +12,7 @@ import { removeLegacyAuthKeys } from '@/lib/legacy-auth-storage';
 import { createPushDevice, PUSH_DEVICE_TIMEOUT_MS } from '@/lib/push-device';
 import { queryClient } from '@/lib/query-client';
 import { useAuthStore } from '@/stores/auth-store';
+import { copilotThreads } from '@/stores/copilot-thread-store';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
 
 const tokens = createTokenProvider({
@@ -32,11 +33,12 @@ export function primeAccessToken(token: string): void {
   tokens.prime(token);
 }
 
-// Forget everything that belongs to the current user: the cached JWT, query cache and push state.
+// Forget everything that belongs to the current user: the cached JWT, query cache, chat drafts and push state.
 export function clearUserScope(): void {
   tokens.clear();
   queryClient.clear();
   usePushPromptStore.getState().reset();
+  copilotThreads.reset();
   pushDevice.reset();
 }
 

@@ -1,4 +1,4 @@
-import { createCopilotThreadStore } from './active-thread';
+import { createCopilotThreadStore } from './copilot-thread-store';
 
 test('preserves drafts per conversation and moves the new-chat draft when the server assigns an ID', () => {
   const store = createCopilotThreadStore();

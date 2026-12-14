@@ -7,7 +7,7 @@ import { AccessibilityInfo } from 'react-native';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { alertsKeys } from '@/features/alerts/queries';
 import * as widgets from '@/features/copilot/components/widget-view';
-import { copilotThreads } from '@/features/copilot/active-thread';
+import { copilotThreads } from '@/stores/copilot-thread-store';
 import { conversationsQuery, messagesQuery } from '@/features/copilot/queries';
 import { home, viewerHome } from '@/features/household/fixtures';
 import { homeQuery } from '@/features/household/queries';

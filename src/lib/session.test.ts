@@ -25,6 +25,7 @@ import {
   pushDevice,
   signOutAndClear,
 } from './session';
+import { copilotThreads } from '@/stores/copilot-thread-store';
 
 jest.mock('@/lib/auth-client', () => ({
   authService: { signOut: jest.fn(), hasStoredSession: jest.fn() },
@@ -163,6 +164,18 @@ describe('handleSessionExpired', () => {
       { headers: Record<string, string> },
     ];
     expect(init.headers.Authorization).toBe(`Bearer ${fresh}`);
+  });
+});
+
+describe('clearUserScope', () => {
+  it('forgets the Wappi thread and draft of the previous user', () => {
+    copilotThreads.setActive('home-1', 'thread-a');
+    copilotThreads.setDraft('home-1', 'thread-a', 'private question');
+
+    clearUserScope();
+
+    expect(copilotThreads.getActive('home-1')).toBeNull();
+    expect(copilotThreads.getDraft('home-1', 'thread-a')).toBe('');
   });
 });
 

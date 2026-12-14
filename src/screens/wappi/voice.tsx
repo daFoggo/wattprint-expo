@@ -15,7 +15,7 @@ import { playMp3, recordAudio } from '@/features/copilot/audio';
 import { VoiceMode, type VoicePhase } from '@/features/copilot/components/voice-mode';
 import { useVoiceTask } from '@/features/copilot/hooks/use-voice-task';
 import { createSpeechQueue, speechEnd } from '@/features/copilot/live-speech';
-import { copilotThreads } from '@/features/copilot/active-thread';
+import { copilotThreads } from '@/stores/copilot-thread-store';
 import { answerState } from '@/features/copilot/moods';
 import { redactPersonalData } from '@/features/copilot/privacy';
 import { copilotKeys } from '@/features/copilot/queries';
