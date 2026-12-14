@@ -1,6 +1,6 @@
-import type { Activity } from './schemas';
+import { HOUR_MS } from '@/lib/time';
 
-const HOUR = 3_600_000;
+import type { Activity } from './schemas';
 
 export type ActivityHour = { hour: number; runs: Activity[]; kwh: number };
 
@@ -11,7 +11,7 @@ export type ActivityHour = { hour: number; runs: Activity[]; kwh: number };
 export function activityByHour(activity: Activity[]): ActivityHour[] {
   const hours: ActivityHour[] = [];
   for (const run of activity) {
-    const hour = run.at - (run.at % HOUR);
+    const hour = run.at - (run.at % HOUR_MS);
     let group = hours.at(-1);
     if (group?.hour !== hour) {
       group = { hour, runs: [], kwh: 0 };

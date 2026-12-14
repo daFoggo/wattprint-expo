@@ -16,8 +16,8 @@ import homeEn from './locales/areas/home.en.json';
 import homeVi from './locales/areas/home.vi.json';
 import moneyEn from './locales/areas/money.en.json';
 import moneyVi from './locales/areas/money.vi.json';
-import noHomeEn from './locales/areas/noHome.en.json';
-import noHomeVi from './locales/areas/noHome.vi.json';
+import noHomeEn from './locales/areas/no-home.en.json';
+import noHomeVi from './locales/areas/no-home.vi.json';
 import notificationsEn from './locales/areas/notifications.en.json';
 import notificationsVi from './locales/areas/notifications.vi.json';
 import nowEn from './locales/areas/now.en.json';
@@ -37,6 +37,11 @@ import vi from './locales/vi.json';
 
 export const SUPPORTED_LANGUAGES = ['en', 'vi'] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+// Each language is named in itself, so these labels are the same in both locales.
+export const LANGUAGE_LABELS: Readonly<Record<SupportedLanguage, string>> = {
+  en: 'English',
+  vi: 'Tiếng Việt',
+};
 
 export function resolveLanguage(codes: readonly (string | null)[]): SupportedLanguage {
   for (const code of codes) {

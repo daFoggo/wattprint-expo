@@ -24,19 +24,20 @@ import {
   percentChange,
   sortDeviceForecasts,
 } from '@/features/billing/forecast';
-import { useBillingCycleRefresh, useVietnamDay } from '@/features/billing/hooks/use-billing-day';
+import { useBillingCycleRefresh } from '@/features/billing/hooks/use-billing-day';
+import { useVietnamDay } from '@/hooks/use-vietnam-day';
 import {
   billForecastQuery,
   deviceForecastsQuery,
   pastBillsQuery,
-  runningBillQuery,
+  currentBillQuery,
 } from '@/features/billing/queries';
 import type { DeviceForecast } from '@/features/billing/schemas';
 import { homeQuery } from '@/features/household/queries';
-import { dailyStatsQuery } from '@/features/stats/queries';
+import { dailyStatsQuery } from '@/features/energy/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
-import { formatMoneyShort, formatNumber } from '@/lib/format';
+import { formatMoneyShort, formatNumber, formatVnTime } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { DeviceForecastSheet } from '@/screens/money/components/device-forecast-sheet';
@@ -47,7 +48,6 @@ import {
   ForecastHeadlineCard,
   ForecastHeadlineSkeleton,
 } from '@/screens/money/components/forecast-summary';
-import { formatVnTime } from './format-helpers';
 import { HowForecastSheet } from '@/screens/money/components/how-forecast-sheet';
 import {
   SAMPLE_FORECAST,
@@ -106,7 +106,7 @@ export default function MoneyForecast() {
   const home = useQuery(homeQuery());
   const hasHome = Boolean(home.data);
   const daily = home.data?.detail === 'daily';
-  const bill = useQuery(runningBillQuery());
+  const bill = useQuery(currentBillQuery());
   const today = useVietnamDay();
   useBillingCycleRefresh(today, bill.data?.periodEnd);
   const forecast = useQuery(billForecastQuery());
@@ -117,7 +117,7 @@ export default function MoneyForecast() {
     deviceForecasts.data.data.periodEnd === bill.data?.periodEnd
       ? deviceForecasts.data.data
       : null;
-  const dailyStats = useQuery({ ...dailyStatsQuery(daily), enabled: hasHome });
+  const dailyStats = useQuery({ ...dailyStatsQuery(home.data?.id ?? '', daily), enabled: hasHome });
 
   const { refreshing, onRefresh } = usePullRefresh(
     [
@@ -127,7 +127,7 @@ export default function MoneyForecast() {
       () => deviceForecasts.refetch(),
       ...(hasHome ? [() => dailyStats.refetch()] : []),
     ],
-    { onError: () => showSnackbar(t('money.refreshFailed')) },
+    { onError: () => showSnackbar(t('errors.refreshFailed')) },
   );
 
   const retry = () => {

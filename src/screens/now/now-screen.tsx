@@ -15,8 +15,8 @@ import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { alertCopy } from '@/features/alerts/presentation';
 import { recentAlertsQuery } from '@/features/alerts/queries';
-import { useVietnamDay } from '@/features/billing/hooks/use-billing-day';
-import { billingKeys, billForecastQuery, runningBillQuery } from '@/features/billing/queries';
+import { useVietnamDay } from '@/hooks/use-vietnam-day';
+import { billingKeys, billForecastQuery, currentBillQuery } from '@/features/billing/queries';
 import { devicesKeys, devicesQuery } from '@/features/devices/queries';
 import { activityQuery, overviewQuery, todayUsualQuery } from '@/features/energy/queries';
 import { usualDelta } from '@/features/energy/usual';
@@ -74,7 +74,7 @@ function NowContent() {
     void queryClient.invalidateQueries({ queryKey: devicesKeys.list });
   }, [day, queryClient]);
 
-  const bill = useQuery({ ...runningBillQuery(), enabled });
+  const bill = useQuery({ ...currentBillQuery(), enabled });
   const devices = useQuery({ ...devicesQuery(), enabled });
   const overview = useQuery({ ...overviewQuery(id, daily, day), enabled });
   const usual = useQuery({ ...todayUsualQuery(id, day), enabled: enabled && !daily });
@@ -104,7 +104,7 @@ function NowContent() {
           },
         ]
       : [home.refetch],
-    { onError: () => showSnackbar(t('money.refreshFailed')) },
+    { onError: () => showSnackbar(t('errors.refreshFailed')) },
   );
   const rawError = queries.find((query) => query.isError)?.error;
   const loadingHome = queries.some((query) => isHomeStillLoading(query.error));
@@ -180,7 +180,7 @@ function NowContent() {
                 <Headline>
                   <Trans
                     i18nKey={withCost ? 'now.todayMoney' : 'now.todayEnergy'}
-                    components={{ em: <HeadlineEm large /> }}
+                    components={{ em: <HeadlineEm size="lg" /> }}
                     values={{
                       money: withCost ? formatCurrency(cost, locale, 'VND') : '',
                       kwh: t('plan.kwh', {

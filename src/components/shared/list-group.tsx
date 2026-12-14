@@ -1,5 +1,5 @@
 import { tva } from '@gluestack-ui/utils/nativewind-utils';
-import { Children, Fragment, type ElementType, type ReactNode } from 'react';
+import { Children, Fragment, isValidElement, type ElementType, type ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 
 import { Divider } from '@/components/ui/divider';
@@ -90,7 +90,7 @@ export function ListGroup({ children, className, ...props }: ListGroupProps) {
   return (
     <View {...props} className={listGroupStyle({ class: className })}>
       {items.map((child, index) => (
-        <Fragment key={index}>
+        <Fragment key={isValidElement(child) && child.key != null ? child.key : index}>
           {index > 0 ? <Divider testID="list-group-divider" className="bg-border/60" /> : null}
           {child}
         </Fragment>

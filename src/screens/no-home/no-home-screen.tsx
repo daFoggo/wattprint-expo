@@ -2,23 +2,20 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { withUniwind } from 'uniwind';
 
 import { Banner } from '@/components/shared/banner';
+import { SafeArea } from '@/components/shared/safe-area';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Heading } from '@/components/ui/heading';
 import { Text } from '@/components/ui/text';
 import { useSignOut } from '@/features/auth/hooks/use-sign-out';
-import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
+import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
 import { useAcceptInvite } from '@/features/household/hooks/use-accept-invite';
 import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
 import { useViewDemoHome } from '@/features/household/hooks/use-view-demo-home';
 import { DemoHomesSheet } from '@/features/household/components/demo-homes-sheet';
 
 import { InviteForm } from '@/features/household/components/invite-form';
-
-const SafeArea = withUniwind(SafeAreaView);
 
 export function NoHome() {
   const { t } = useTranslation();

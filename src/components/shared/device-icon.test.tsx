@@ -64,3 +64,13 @@ test.each([
     screen.getByTestId('device-symbol', { includeHiddenElements: true }).props.tintColorClassName,
   ).toBe(tint);
 });
+
+test('fills the tile when state is active', async () => {
+  await render(<DeviceIcon type="ac" state="active" />);
+  expect(
+    screen.getByTestId('device-icon', { includeHiddenElements: true }).props.className,
+  ).toContain('bg-primary-strong');
+  expect(
+    screen.getByTestId('device-symbol', { includeHiddenElements: true }).props.tintColorClassName,
+  ).toBe('accent-primary-foreground');
+});

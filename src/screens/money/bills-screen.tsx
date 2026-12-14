@@ -13,9 +13,9 @@ import { PreviewState } from '@/components/states/preview-state';
 import { pastBillsQuery } from '@/features/billing/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
+import { formatVnTime } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
 
-import { formatVnTime } from './format-helpers';
 import { PastBillsSkeleton, PastBillsView } from '@/screens/money/components/past-bills-view';
 import { SAMPLE_PAST_BILLS } from './sample';
 
@@ -26,7 +26,7 @@ export default function MoneyBills() {
   const [selectedStart, setSelectedStart] = useState<string | null>(null);
 
   const { refreshing, onRefresh } = usePullRefresh(() => past.refetch(), {
-    onError: () => showSnackbar(t('money.refreshFailed')),
+    onError: () => showSnackbar(t('errors.refreshFailed')),
   });
 
   const renderBody = () => {

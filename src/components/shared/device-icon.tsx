@@ -1,8 +1,8 @@
-import { SymbolView, type AndroidSymbol } from 'expo-symbols';
+import { tva } from '@gluestack-ui/utils/nativewind-utils';
+import type { AndroidSymbol } from 'expo-symbols';
 import { View } from 'react-native';
-import { withUniwind } from 'uniwind';
 
-const StyledSymbol = withUniwind(SymbolView);
+import { StyledSymbol } from '@/components/shared/styled-symbol';
 
 const symbols: Readonly<Record<string, AndroidSymbol>> = {
   always_on: 'outlet',
@@ -61,44 +61,50 @@ const tones = (type: string) =>
       ? { tile: 'bg-primary/10', tint: 'accent-primary-strong' }
       : { tile: 'bg-grid/15', tint: 'accent-grid' };
 
-// `on` fills the tile for a device that is running now; `color` tints the tile with a chart slice's colour, so the row reads as that slice.
+const deviceIconTileStyle = tva({
+  base: 'items-center justify-center overflow-hidden',
+  variants: {
+    size: {
+      sm: 'size-8 rounded-lg',
+      md: 'size-12 rounded-2xl',
+      lg: 'size-20 rounded-2xl',
+    },
+    state: {
+      idle: '',
+      active: 'bg-primary-strong',
+    },
+  },
+  defaultVariants: {
+    size: 'md',
+    state: 'idle',
+  },
+});
+
+// `state="active"` fills the tile for a device that is running now.
 export function DeviceIcon({
   type,
   size = 'md',
-  color,
-  on,
+  state = 'idle',
 }: {
   type: string;
   size?: 'sm' | 'md' | 'lg';
-  color?: string;
-  on?: boolean;
+  state?: 'idle' | 'active';
 }) {
   const symbol = Object.hasOwn(symbols, type) ? symbols[type] : 'more_horiz';
+  const active = state === 'active';
+  const tone = tones(type);
   return (
     <View
       testID="device-icon"
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
-      className={`items-center justify-center overflow-hidden ${
-        size === 'lg'
-          ? 'size-20 rounded-2xl'
-          : size === 'sm'
-            ? 'size-8 rounded-lg'
-            : 'size-12 rounded-2xl'
-      } ${color ? '' : on ? 'bg-primary-strong' : tones(type).tile}`}
+      className={deviceIconTileStyle({ size, state, class: active ? undefined : tone.tile })}
     >
-      {color ? (
-        <View className="absolute inset-0 opacity-15" style={{ backgroundColor: color }} />
-      ) : null}
       <StyledSymbol
         testID="device-symbol"
         name={{ android: symbol }}
         size={size === 'lg' ? 40 : size === 'sm' ? 18 : 24}
-        {...(color
-          ? { tintColor: color }
-          : {
-              tintColorClassName: on ? 'accent-primary-foreground' : tones(type).tint,
-            })}
+        tintColorClassName={active ? 'accent-primary-foreground' : tone.tint}
       />
     </View>
   );

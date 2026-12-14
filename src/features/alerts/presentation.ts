@@ -1,9 +1,25 @@
 import type { TFunction } from 'i18next';
 
 import { ApiError, NetworkError, errorCode } from '@/lib/errors';
-import { formatNumber, formatVnDayLabel, vnDayKey } from '@/lib/format';
+import { formatCurrency, formatNumber, formatVnDayLabel, vnDayKey } from '@/lib/format';
+import { DAY_MS } from '@/lib/time';
 
-import { formatFigure, metricUnit, type Alert, type Watch, type WatchMetric } from './schemas';
+import { metricUnit, type Alert, type Watch, type WatchMetric } from './schemas';
+
+export function formatFigure(value: number, unit: string, locale: string) {
+  if (unit === 'vnd') return formatCurrency(value, locale, 'VND');
+  if (unit === 'min') {
+    return formatNumber(value, locale, {
+      style: 'unit',
+      unit: 'minute',
+      unitDisplay: 'long',
+      maximumFractionDigits: 0,
+    });
+  }
+  const number = formatNumber(value, locale, { maximumFractionDigits: unit === 'w' ? 0 : 2 });
+  const suffix = unit === 'kwh' ? 'kWh' : unit === 'w' ? 'W' : unit;
+  return suffix ? `${number} ${suffix}` : number;
+}
 
 const DEVICE_SIGNALS = ['daily', 'long_run', 'odd_hour', 'denser'] as const;
 const SAVE_CODES = [
@@ -42,7 +58,7 @@ export function alertCopy(
   bill?: { tier: number; periodStart: string } | null,
 ) {
   const { kind, payload, device } = alert;
-  const signal = DEVICE_SIGNALS.find((item) => item === payload.signal) ?? 'daily';
+  const signal = signalOf(alert);
   const key =
     kind === 'device_anomaly' ? `alerts.copy.device_anomaly.${signal}` : `alerts.copy.${kind}`;
   const timedAt =
@@ -149,7 +165,7 @@ export function watchReading(watch: Watch, locale: string, price: number | null)
 
 export function watchEndDate(end: WatchEnd, billingDay?: number, now = Date.now()) {
   if (end === 'default') return undefined;
-  if (end !== 'cycle') return vnDayKey(now + (end === 'week' ? 7 : 30) * 86_400_000);
+  if (end !== 'cycle') return vnDayKey(now + (end === 'week' ? 7 : 30) * DAY_MS);
   if (billingDay === undefined) return undefined;
   const [year, month, day] = vnDayKey(now).split('-').map(Number);
   const nextCycleMonth = day >= billingDay ? month : month - 1;
@@ -174,3 +190,18 @@ export function saveError(error: unknown, metric: WatchMetric, t: TFunction, loc
 export function cancelError(error: unknown, t: TFunction) {
   return t(errorCode(error) === 'home_read_only' ? 'alerts.watch.readOnly' : 'alerts.writeFailed');
 }
+
+export const signalOf = (alert: Alert) =>
+  DEVICE_SIGNALS.find((signal) => signal === alert.payload.signal) ?? 'daily';
+
+export const signalLabel = (alert: Alert, t: TFunction) =>
+  t(`alerts.signal.${alert.kind === 'device_anomaly' ? signalOf(alert) : 'daily'}`);
+
+/** A model alert's sentence is its whole title: a row names what it is about instead. */
+export const rowTitle = (alert: Alert, title: string, t: TFunction) =>
+  isModelAlert(alert) ? (alert.device?.name ?? t('alerts.wholeHome')) : title;
+
+export const excessMoney = (alert: Alert, locale: string) => {
+  const vnd = Number(alert.payload.excess_vnd);
+  return vnd > 0 ? `+${formatNumber(Math.round(vnd), locale)} ₫` : undefined;
+};

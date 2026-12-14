@@ -3,7 +3,6 @@
   "close": "Đóng",
   "today": "Hôm nay",
   "periodEnd": "Cuối kỳ",
-  "refreshFailed": "Chưa tải lại được",
   "offlineCached": "Ngoại tuyến · số lúc {{time}}",
   "emptyTitle": "Chưa tính được tiền điện",
   "emptyDescription": "Cài biểu giá và ngày chốt công tơ để xem tiền điện kỳ này.",

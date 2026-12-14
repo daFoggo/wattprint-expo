@@ -1,30 +1,10 @@
 import { z } from 'zod';
 
 import { formatVnDayLabel, vnDayKey } from '@/lib/format';
+import { notificationRoute, type NotificationRoute } from '@/lib/feature-routes';
+import { DAY_MS } from '@/lib/time';
 
 import type { InboxNotification } from './schemas';
-
-export type KnownNotificationRoute = '/alerts' | '/money' | '/plan' | '/stats';
-export type NotificationRoute = KnownNotificationRoute | '/notifications';
-
-export function knownNotificationRoute(target: unknown): KnownNotificationRoute | null {
-  switch (target) {
-    case 'alerts':
-      return '/alerts';
-    case 'bill':
-      return '/money';
-    case 'plan':
-      return '/plan';
-    case 'stats':
-      return '/stats';
-    default:
-      return null;
-  }
-}
-
-export function notificationRoute(target: unknown): NotificationRoute {
-  return knownNotificationRoute(target) ?? '/notifications';
-}
 
 const pushTap = z.object({ notification_id: z.uuid(), target: z.unknown() });
 
@@ -54,7 +34,7 @@ export function formatNotificationTime(
 
 export function notificationGroups(rows: InboxNotification[], now = Date.now()) {
   const today = vnDayKey(now);
-  const yesterday = vnDayKey(now - 86_400_000);
+  const yesterday = vnDayKey(now - DAY_MS);
   const groups: Record<'today' | 'yesterday' | 'older', InboxNotification[]> = {
     today: [],
     yesterday: [],

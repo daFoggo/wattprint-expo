@@ -1,4 +1,4 @@
-import { formatFigure } from './schemas';
+import { formatFigure } from './presentation';
 import { alertSources, lineScale, toKwh } from './sources';
 
 const days = [

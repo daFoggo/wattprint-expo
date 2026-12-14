@@ -1,7 +1,4 @@
-import { SymbolView } from 'expo-symbols';
-import { withUniwind } from 'uniwind';
-
-const StyledSymbol = withUniwind(SymbolView);
+import { StyledSymbol } from '@/components/shared/styled-symbol';
 
 const icons = {
   record: { android: 'mic', ios: 'mic.fill' },

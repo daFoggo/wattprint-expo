@@ -1,17 +1,17 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 
 import { Banner } from '@/components/shared/banner';
-import { DetailHeader } from '@/components/layout/detail-header';
+import { DetailScreen } from '@/components/layout/detail-screen';
 import { FormField } from '@/components/shared/form-field';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { useForgotPassword } from '@/features/auth/hooks/use-forgot-password';
-import { emailInputSchema } from '@/features/profile/schemas';
 import { ApiError, errorCode, errorMessage } from '@/lib/errors';
+import { emailInputSchema } from '@/lib/validation';
 
 export function ForgotPasswordScreen() {
   const { t } = useTranslation();
@@ -37,15 +37,11 @@ export function ForgotPasswordScreen() {
     : null;
 
   return (
-    <View className="bg-background flex-1">
-      <View className="px-4">
-        <DetailHeader
-          title={t('auth.forgotPassword.title')}
-          backLabel={t('auth.forgotPassword.back')}
-          onBack={() => router.back()}
-        />
-      </View>
-
+    <DetailScreen
+      title={t('auth.forgotPassword.title')}
+      backLabel={t('auth.forgotPassword.back')}
+      onBack={() => router.back()}
+    >
       <ScrollView
         className="flex-1"
         contentContainerClassName="gap-4 px-6 pt-4 pb-8"
@@ -97,6 +93,6 @@ export function ForgotPasswordScreen() {
           <ButtonText>{t('auth.forgotPassword.submit')}</ButtonText>
         </Button>
       </ScrollView>
-    </View>
+    </DetailScreen>
   );
 }

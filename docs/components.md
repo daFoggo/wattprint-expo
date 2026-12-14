@@ -268,4 +268,4 @@ Shared pieces reused across multiple feature stages (verified: `src/components/c
 - gluestack-ui v5 / Uniwind (project decisions): `README.md` "Decisions and recorded deviations".
 - Our code: `src/components/ui/**`, `src/skin/**`, `src/components/states/**`,
   `src/components/shared/segmented-control.tsx`, `src/components/charts/bar-chart.tsx`, `src/components/charts/line-chart.tsx`,
-  `src/hooks/use-pull-refresh.ts`, `src/features/billing/components/tier-ladder.tsx`.
+  `src/hooks/use-pull-refresh.ts`, `src/screens/money/components/tier-ladder.tsx`.

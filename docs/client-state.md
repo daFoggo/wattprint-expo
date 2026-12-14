@@ -204,7 +204,7 @@ device state lives in:
 - **Demo guest flag**: SecureStore key `wattprint.refresh-token-guest`, next to the token. A guest's refresh token belongs to
   the account service (`POST /demo/guest/refresh` and `/demo/guest/logout`, which hold the client secret and refuse non-guest
   tokens), every other one to Keycloak; the flag picks the endpoint, also after a restart. A guest is recognised in the UI by its
-  email domain `guest.wattprint.local` (`isGuestEmail`, verified: `src/features/auth/guest.ts`, `src/features/auth/guest.test.ts`), like the web dashboard.
+  email domain `guest.wattprint.local` (`isGuestEmail`, verified: `src/lib/guest.ts`, `src/lib/guest.test.ts`), like the web dashboard.
 - **Push device token** (Android only): SecureStore key `wattprint.fcm-token`, written by `pushDevice` in
   `src/lib/auth/session.ts` (through `src/lib/push-device.ts`) before `PUT /notifications/devices` and removed on
   `DELETE /notifications/devices` or local revocation. `wattprint.fcm-revoke` marks a local revocation that has not

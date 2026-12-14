@@ -84,6 +84,18 @@ describe('SignInScreen', () => {
     expect(signIn.mutate).not.toHaveBeenCalled();
   });
 
+  it('blocks an email longer than 320 characters to match forgot-password validation', async () => {
+    const signIn = makeMutation();
+    mockUseSignIn.mockReturnValue(signIn);
+
+    await renderScreen(<SignInScreen />);
+    await fireEvent.changeText(screen.getByLabelText('Email'), `${'a'.repeat(310)}@example.com`);
+    await fireEvent.press(screen.getByRole('button', { name: 'Tiếp tục' }));
+
+    expect(await screen.findByText('Nhập địa chỉ email hợp lệ.')).toBeTruthy();
+    expect(signIn.mutate).not.toHaveBeenCalled();
+  });
+
   it('submits a valid trimmed email with loginHint', async () => {
     const signIn = makeMutation();
     mockUseSignIn.mockReturnValue(signIn);

@@ -58,3 +58,20 @@ test('uses primary tint fill and check badge when selected, never a border', asy
     1,
   );
 });
+
+test('supports controlled ChoiceGroup value and onChange via context', async () => {
+  const onChange = jest.fn();
+  await render(
+    <GluestackUIProvider>
+      <ChoiceGroup value="apt" onChange={onChange} accessibilityLabel="Home type">
+        <ChoiceItem value="apt" label="Apartment" />
+        <ChoiceItem value="house" label="Townhouse" />
+      </ChoiceGroup>
+    </GluestackUIProvider>,
+  );
+
+  expect(screen.getByRole('radio', { name: 'Apartment', checked: true })).toBeOnTheScreen();
+  const house = screen.getByRole('radio', { name: 'Townhouse', checked: false });
+  await fireEvent.press(house);
+  expect(onChange).toHaveBeenCalledWith('house');
+});

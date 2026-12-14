@@ -10,14 +10,8 @@ import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-  ActionsheetScrollView,
-} from '@/components/ui/actionsheet';
+import { ActionsheetScrollView } from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Icon, LockIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { demoHomesQuery } from '@/features/household/queries';
@@ -30,7 +24,7 @@ type DemoHomesSheetProps = {
   isPending?: boolean;
 };
 
-function initialsOf(name: string): string {
+function homeInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length >= 2) {
     const lastTwo = words.slice(-2);
@@ -102,7 +96,7 @@ export function DemoHomesSheet({
               <ListRow
                 key={home.key}
                 size="tall"
-                leading={<Avatar initials={initialsOf(home.name)} />}
+                leading={<Avatar initials={homeInitials(home.name)} />}
                 title={home.name}
                 subtitle={subtitle}
                 value={
@@ -125,21 +119,20 @@ export function DemoHomesSheet({
   }
 
   return (
-    <Actionsheet isOpen={isOpen} onClose={onClose}>
-      <ActionsheetBackdrop />
-      <ActionsheetContent accessibilityLabel={t('auth.demo.title')} className="pb-4">
-        <ActionsheetDragIndicatorWrapper>
-          <ActionsheetDragIndicator />
-        </ActionsheetDragIndicatorWrapper>
-        <View className="w-full">
-          <SheetHeader
-            title={t('auth.demo.title')}
-            closeLabel={t('auth.demo.close')}
-            onClose={onClose}
-          />
-        </View>
-        {body}
-      </ActionsheetContent>
-    </Actionsheet>
+    <BottomSheet
+      open={isOpen}
+      onClose={onClose}
+      accessibilityLabel={t('auth.demo.title')}
+      contentClassName="pb-4"
+    >
+      <View className="w-full">
+        <SheetHeader
+          title={t('auth.demo.title')}
+          closeLabel={t('auth.demo.close')}
+          onClose={onClose}
+        />
+      </View>
+      {body}
+    </BottomSheet>
   );
 }

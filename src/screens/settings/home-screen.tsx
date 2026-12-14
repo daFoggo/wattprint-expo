@@ -17,13 +17,7 @@ import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Divider } from '@/components/ui/divider';
@@ -31,9 +25,8 @@ import { EditIcon, Icon, ShareIcon, TrashIcon } from '@/components/ui/icon';
 import { Pressable } from '@/components/ui/pressable';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
-import { isGuestEmail } from '@/features/auth/guest';
 import { useAcceptInvite } from '@/features/household/hooks/use-accept-invite';
-import { useMe } from '@/features/profile/hooks/use-me';
+import { useCurrentAccount } from '@/features/profile/hooks/use-current-account';
 import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
 import {
   useCreateInvite,
@@ -47,7 +40,6 @@ import type { Member } from '@/features/household/schemas';
 import { errorCode } from '@/lib/errors';
 import { formatVnDayLabel } from '@/lib/format';
 import { initialsOf } from '@/lib/initials';
-import { useAuthStore } from '@/stores/auth-store';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { InviteForm } from '@/features/household/components/invite-form';
@@ -104,10 +96,7 @@ export function HomeSettingsScreen() {
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
-  const authUser = useAuthStore((s) => s.user);
-  const me = useMe();
-  const myId = me.data?.id ?? authUser?.id;
-  const email = me.data?.email ?? authUser?.email;
+  const { id: myId, email, guest } = useCurrentAccount();
   const homeErrorText = useHomeErrorText();
 
   const home = useQuery(homeQuery());
@@ -279,7 +268,7 @@ export function HomeSettingsScreen() {
 
         {currentHome.isDemo ? <Banner tone="info">{t('home.demoReadOnly')}</Banner> : null}
 
-        {currentHome.role === 'viewer' && email && !isGuestEmail(email) ? (
+        {currentHome.role === 'viewer' && email && !guest ? (
           <Card className="gap-3">
             <InviteForm acceptInvite={acceptInvite} onJoined={() => router.replace('/')} />
           </Card>
@@ -444,55 +433,49 @@ export function HomeSettingsScreen() {
         <HomeEditSheet open={editOpen} home={currentHome} onClose={() => setEditOpen(false)} />
       ) : null}
 
-      <Actionsheet isOpen={selectedMember !== null} onClose={() => setSelectedMember(null)}>
-        <ActionsheetBackdrop />
-        <ActionsheetContent>
-          <ActionsheetDragIndicatorWrapper>
-            <ActionsheetDragIndicator />
-          </ActionsheetDragIndicatorWrapper>
-          {selectedMember ? (
-            <>
-              <SheetHeader
-                title={t('home.memberSheet.title', {
-                  name: selectedMember.name || t('home.unnamed'),
-                })}
-                onClose={() => setSelectedMember(null)}
-                closeLabel={t('home.close')}
+      <BottomSheet open={selectedMember !== null} onClose={() => setSelectedMember(null)}>
+        {selectedMember ? (
+          <>
+            <SheetHeader
+              title={t('home.memberSheet.title', {
+                name: selectedMember.name || t('home.unnamed'),
+              })}
+              onClose={() => setSelectedMember(null)}
+              closeLabel={t('home.close')}
+            />
+            <View className="w-full pb-6">
+              <RadioRow
+                title={t('home.memberSheet.hourly')}
+                subtitle={t('home.memberSheet.hourlyDesc')}
+                selected={selectedMember.detail === 'hourly'}
+                onPress={() => void handleChangeDetail(selectedMember, 'hourly')}
               />
-              <View className="w-full pb-6">
-                <RadioRow
-                  title={t('home.memberSheet.hourly')}
-                  subtitle={t('home.memberSheet.hourlyDesc')}
-                  selected={selectedMember.detail === 'hourly'}
-                  onPress={() => void handleChangeDetail(selectedMember, 'hourly')}
-                />
-                <Divider />
-                <RadioRow
-                  title={t('home.memberSheet.daily')}
-                  subtitle={t('home.memberSheet.dailyDesc')}
-                  selected={selectedMember.detail === 'daily'}
-                  onPress={() => {
-                    if (selectedMember.detail === 'hourly') setDowngradeTarget(selectedMember);
-                    setSelectedMember(null);
-                  }}
-                />
-                <Divider />
-                <ListRow
-                  icon={TrashIcon}
-                  tone="danger"
-                  title={t('home.memberSheet.remove')}
-                  trailing="none"
-                  onPress={() => {
-                    const target = selectedMember;
-                    setSelectedMember(null);
-                    setRemoveTarget(target);
-                  }}
-                />
-              </View>
-            </>
-          ) : null}
-        </ActionsheetContent>
-      </Actionsheet>
+              <Divider />
+              <RadioRow
+                title={t('home.memberSheet.daily')}
+                subtitle={t('home.memberSheet.dailyDesc')}
+                selected={selectedMember.detail === 'daily'}
+                onPress={() => {
+                  if (selectedMember.detail === 'hourly') setDowngradeTarget(selectedMember);
+                  setSelectedMember(null);
+                }}
+              />
+              <Divider />
+              <ListRow
+                icon={TrashIcon}
+                tone="danger"
+                title={t('home.memberSheet.remove')}
+                trailing="none"
+                onPress={() => {
+                  const target = selectedMember;
+                  setSelectedMember(null);
+                  setRemoveTarget(target);
+                }}
+              />
+            </View>
+          </>
+        ) : null}
+      </BottomSheet>
 
       <ConfirmDialog
         open={downgradeTarget !== null}

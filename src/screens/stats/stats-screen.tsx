@@ -1,3 +1,4 @@
+import { devicesQuery } from '@/features/devices/queries';
 import { useQuery } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
 import { useState, type ReactNode } from 'react';
@@ -18,42 +19,32 @@ import { PreviewState } from '@/components/states/preview-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
-import { sharesRoom } from '@/features/stats/rooms';
+import { selectRoomDevices, sharesRoom } from '@/features/energy/rooms';
 import { homeQuery } from '@/features/household/queries';
-import type { PowerSeriesData } from '@/features/stats/api';
-import { peerSummary } from '@/features/stats/cohort';
+import type { PowerSeriesData } from '@/features/energy/schemas';
+import { peerSummary } from '@/features/energy/cohort';
 import {
   backgroundLoad,
   buildDailyTrend,
   dayLabel,
   type DailyTrendData,
-} from '@/features/stats/days';
+} from '@/features/energy/days';
 import {
   hasUnfinishedPowerBucket,
   startRange,
   type PowerPoint,
   type PowerRange,
-} from '@/features/stats/expected';
-import {
-  cohortQuery,
-  dailyStatsQuery,
-  powerRangesQuery,
-  roomDevicesQuery,
-} from '@/features/stats/queries';
+} from '@/features/energy/expected';
+import { cohortQuery, dailyStatsQuery, powerRangesQuery } from '@/features/energy/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { errorMessage } from '@/lib/errors';
-import { formatNumber, formatVnDayLabel, VN_TIMEZONE } from '@/lib/format';
+import { formatNumber, formatSignedPercent, formatVnDayLabel, formatVnTime } from '@/lib/format';
 import { AppHeader } from '@/shell/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { SAMPLE_POWER_SERIES, SAMPLE_USAGE_TREND } from './sample';
-import {
-  PeersIcon,
-  RoomsIcon,
-  StandbyIcon,
-  UsageIcon,
-} from '@/screens/stats/components/stats-icons';
+import { PeersIcon, RoomsIcon, StandbyIcon, UsageIcon } from '@/components/shared/icons';
 
 const RANGE_OPTIONS: readonly PowerRange[] = ['day', 'week', 'month', 'quarter'];
 
@@ -67,26 +58,11 @@ function formatPowerXLabels(
     points.length >= 3
       ? [0, Math.floor((points.length - 1) / 2), points.length - 1]
       : points.map((_, i) => i);
-  const formatPoint = (ts: number) => {
-    if (range === 'day') {
-      return new Intl.DateTimeFormat(locale, {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-        timeZone: VN_TIMEZONE,
-      }).format(ts);
-    }
-    return formatVnDayLabel(ts, locale, { day: 'numeric', month: 'numeric' });
-  };
+  const formatPoint = (ts: number) =>
+    range === 'day'
+      ? formatVnTime(ts, locale)
+      : formatVnDayLabel(ts, locale, { day: 'numeric', month: 'numeric' });
   return indices.map((index) => formatPoint(points[index].ts));
-}
-
-function formatSignedPercent(ratio: number, locale: string): string {
-  const formatted = formatNumber(Math.abs(ratio), locale, {
-    style: 'percent',
-    maximumFractionDigits: 0,
-  });
-  return ratio > 0 ? `+${formatted}` : ratio < 0 ? `−${formatted}` : formatted;
 }
 
 type PowerChartCardProps = {
@@ -245,9 +221,9 @@ function StatsContent() {
   const daily = home.data?.detail === 'daily';
 
   const power = useQuery({ ...powerRangesQuery(home.data?.id ?? ''), enabled: hasHome && !daily });
-  const dailyStats = useQuery({ ...dailyStatsQuery(daily), enabled: hasHome });
-  const cohort = useQuery({ ...cohortQuery(), enabled: hasHome });
-  const devices = useQuery({ ...roomDevicesQuery(), enabled: hasHome });
+  const dailyStats = useQuery({ ...dailyStatsQuery(home.data?.id ?? '', daily), enabled: hasHome });
+  const cohort = useQuery({ ...cohortQuery(home.data?.id ?? ''), enabled: hasHome });
+  const devices = useQuery({ ...devicesQuery(), select: selectRoomDevices, enabled: hasHome });
   // The link is named after what the screen it opens will list: rooms when two devices share one.
   const byRoom = sharesRoom(devices.data ?? []);
 

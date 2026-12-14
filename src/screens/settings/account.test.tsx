@@ -19,7 +19,7 @@ import {
   unlinkGoogle,
   verifyStepUp,
 } from '@/features/profile/api';
-import { profileKeys } from '@/features/profile/queries';
+import { profileKeys } from '@/lib/profile-keys';
 import type { Account, Me } from '@/features/profile/schemas';
 import { i18n } from '@/i18n';
 import { ApiError, NetworkError } from '@/lib/errors';

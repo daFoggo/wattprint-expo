@@ -1,9 +1,6 @@
-import {
-  buildPowerChartData,
-  cycleDurationMinutes,
-  formatVnTime,
-  sortCyclesNewestFirst,
-} from './power-runs';
+import { formatVnTime } from '@/lib/format';
+
+import { buildPowerChartData, cycleDurationMinutes, sortCyclesNewestFirst } from './power-runs';
 import type { DeviceCycle, PowerStep } from './schemas';
 
 const baseMs = Date.parse('2026-12-10T00:00:00+07:00');

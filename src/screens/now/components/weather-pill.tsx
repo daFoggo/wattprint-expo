@@ -1,25 +1,19 @@
-import { SymbolView, type AndroidSymbol } from 'expo-symbols';
+import type { AndroidSymbol } from 'expo-symbols';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { withUniwind } from 'uniwind';
 
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { SheetHeader } from '@/components/shared/sheet-header';
+import { StyledSymbol } from '@/components/shared/styled-symbol';
 import { EmptyState } from '@/components/states/empty-state';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetScrollView,
-} from '@/components/ui/actionsheet';
+import { ActionsheetScrollView } from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { weatherMood, type WeatherMood } from '@/features/weather/mood';
 import type { Weather } from '@/features/weather/schemas';
 import { formatNumber, formatVnDayLabel } from '@/lib/format';
-
-const StyledSymbol = withUniwind(SymbolView);
 
 // One colour per sky, as on the web card: the tint fills the card, the ink draws the glyph. Literal classes for Uniwind.
 const MOODS: Record<WeatherMood, { symbol: AndroidSymbol; tint: string; ink: string }> = {
@@ -72,68 +66,65 @@ export function WeatherPill({ weather }: { weather: Weather }) {
           </Text>
         </View>
       </Pressable>
-      <Actionsheet isOpen={open} onClose={() => setOpen(false)}>
-        <ActionsheetBackdrop />
-        <ActionsheetContent>
-          <SheetHeader
-            title={t('now.weather')}
-            closeLabel={t('plan.close')}
-            onClose={() => setOpen(false)}
-          />
-          <ActionsheetScrollView className="w-full" contentContainerClassName="gap-3 px-4 pb-6">
-            <View className="px-1">
-              <Text size="md" className="text-foreground font-semibold">
-                {`${temp(weather.temperature)}°C · ${sentence(weather.description)}`}
-              </Text>
-              <Text size="sm" className="text-muted-foreground">
-                {t('now.weatherConditions', {
-                  feels: temp(weather.feelsLike),
-                  humidity: formatNumber(weather.humidity / 100, locale, { style: 'percent' }),
-                  wind: formatNumber(weather.windSpeed, locale, {
-                    minimumFractionDigits: 1,
-                    maximumFractionDigits: 1,
-                  }),
+      <BottomSheet open={open} onClose={() => setOpen(false)} handle="hidden">
+        <SheetHeader
+          title={t('now.weather')}
+          closeLabel={t('plan.close')}
+          onClose={() => setOpen(false)}
+        />
+        <ActionsheetScrollView className="w-full" contentContainerClassName="gap-3 px-4 pb-6">
+          <View className="px-1">
+            <Text size="md" className="text-foreground font-semibold">
+              {`${temp(weather.temperature)}°C · ${sentence(weather.description)}`}
+            </Text>
+            <Text size="sm" className="text-muted-foreground">
+              {t('now.weatherConditions', {
+                feels: temp(weather.feelsLike),
+                humidity: formatNumber(weather.humidity / 100, locale, { style: 'percent' }),
+                wind: formatNumber(weather.windSpeed, locale, {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                }),
+              })}
+            </Text>
+            <Text size="sm" className="text-muted-foreground">
+              {t('now.weatherSource', {
+                place: weather.province,
+                time: hour(weather.observedAt),
+                source: weather.source === 'era5' ? 'ERA5' : 'OpenWeather',
+              })}
+            </Text>
+            {wettest ? (
+              <Text size="sm" className="text-muted-foreground tabular-nums">
+                {t('now.rainAt', {
+                  percent: formatNumber(wettest.rainChance, locale, { style: 'percent' }),
+                  time: hour(wettest.at),
                 })}
               </Text>
-              <Text size="sm" className="text-muted-foreground">
-                {t('now.weatherSource', {
-                  place: weather.province,
-                  time: hour(weather.observedAt),
-                  source: weather.source === 'era5' ? 'ERA5' : 'OpenWeather',
-                })}
-              </Text>
-              {wettest ? (
-                <Text size="sm" className="text-muted-foreground tabular-nums">
-                  {t('now.rainAt', {
-                    percent: formatNumber(wettest.rainChance, locale, { style: 'percent' }),
-                    time: hour(wettest.at),
-                  })}
-                </Text>
-              ) : null}
-            </View>
-            {next.length ? (
-              <ListGroup>
+            ) : null}
+          </View>
+          {next.length ? (
+            <ListGroup>
+              <ListRow
+                title={t('now.next24')}
+                value={`${temp(Math.min(...temperatures))}–${temp(Math.max(...temperatures))}°C`}
+              />
+              {next.map((slot) => (
                 <ListRow
-                  title={t('now.next24')}
-                  value={`${temp(Math.min(...temperatures))}–${temp(Math.max(...temperatures))}°C`}
+                  key={slot.at}
+                  title={hour(slot.at)}
+                  subtitle={t('now.rain', {
+                    percent: formatNumber(slot.rainChance, locale, { style: 'percent' }),
+                  })}
+                  value={t('now.temperature', { temp: temp(slot.temperature) })}
                 />
-                {next.map((slot) => (
-                  <ListRow
-                    key={slot.at}
-                    title={hour(slot.at)}
-                    subtitle={t('now.rain', {
-                      percent: formatNumber(slot.rainChance, locale, { style: 'percent' }),
-                    })}
-                    value={t('now.temperature', { temp: temp(slot.temperature) })}
-                  />
-                ))}
-              </ListGroup>
-            ) : (
-              <EmptyState title={t('now.noWeatherAhead')} />
-            )}
-          </ActionsheetScrollView>
-        </ActionsheetContent>
-      </Actionsheet>
+              ))}
+            </ListGroup>
+          ) : (
+            <EmptyState title={t('now.noWeatherAhead')} />
+          )}
+        </ActionsheetScrollView>
+      </BottomSheet>
     </>
   );
 }

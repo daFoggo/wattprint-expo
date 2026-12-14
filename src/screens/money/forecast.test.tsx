@@ -12,9 +12,9 @@ import type {
 } from '@/features/billing/schemas';
 import { home } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
-import type { DailyStatsData } from '@/features/stats/api';
-import { buildDailySeries } from '@/features/stats/days';
-import { statsKeys } from '@/features/stats/queries';
+import type { DailyStatsData } from '@/features/energy/schemas';
+import { buildDailySeries } from '@/features/energy/days';
+import { energyKeys } from '@/features/energy/queries';
 import { i18n } from '@/i18n';
 
 import MoneyForecast from './forecast-screen';
@@ -187,7 +187,7 @@ function renderForecast(
       ? { status: 'available', data: devices }
       : { status: 'unavailable', reason: 'forecast_unavailable' },
   );
-  client.setQueryData(statsKeys.daily(false), 'daily' in seed ? seed.daily : dailyStats);
+  client.setQueryData(energyKeys.daily(home.id, false), 'daily' in seed ? seed.daily : dailyStats);
   return render(
     <QueryClientProvider client={client}>
       <GluestackUIProvider>

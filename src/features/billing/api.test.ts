@@ -5,7 +5,7 @@ import { ApiError } from '@/lib/errors';
 import { apiClient } from '@/lib/auth/session';
 
 import { fetchBillForecast, fetchBillHistory, fetchDeviceForecasts, fetchRunningBill } from './api';
-import { currentBillQuery, runningBillQuery } from './queries';
+import { currentBillQuery } from './queries';
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 const request = apiClient.request as jest.Mock;
@@ -131,7 +131,7 @@ test('refreshing the running bill updates the bill read by Now', async () => {
       reply({ ...current, kwh: 320 }, options),
     );
   await client.query(currentBillQuery());
-  await client.query(runningBillQuery());
+  await client.query(currentBillQuery());
 
   expect(client.getQueryData(currentBillQuery().queryKey)).toMatchObject({ kwh: 320 });
   expect(request.mock.calls.map(([path]) => path)).toEqual([

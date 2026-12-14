@@ -13,18 +13,16 @@ import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { SwitchRow } from '@/components/shared/switch-row';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Text } from '@/components/ui/text';
 import { NumberStepper } from '@/components/shared/number-stepper';
 import { useAddWatch, useSetDeviceEvent } from '@/features/alerts/hooks/use-alert-mutations';
-import { saveError, watchEndDate, type WatchEnd } from '@/features/alerts/presentation';
-import { formatFigure } from '@/features/alerts/schemas';
+import {
+  formatFigure,
+  saveError,
+  watchEndDate,
+  type WatchEnd,
+} from '@/features/alerts/presentation';
 import { alertSources } from '@/features/alerts/sources';
 import {
   activeDeviceDays,
@@ -37,12 +35,11 @@ import {
   type Template,
 } from '@/features/alerts/templates';
 import { currentBillQuery, pastBillsQuery } from '@/features/billing/queries';
-import { isUnmatchedDevice } from '@/features/devices/pricing';
+import { isUnmatchedDevice } from '@/features/devices/device-helpers';
 import { deviceQuery, devicesQuery } from '@/features/devices/queries';
 import type { Device } from '@/features/devices/schemas';
 import type { Home } from '@/features/household/schemas';
-import { overviewQuery } from '@/features/energy/queries';
-import { dailyStatsQuery, powerSeriesQuery } from '@/features/stats/queries';
+import { overviewQuery, dailyStatsQuery, powerSeriesQuery } from '@/features/energy/queries';
 import { cyclePrice } from '@/lib/pricing';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
 import { showSnackbar } from '@/stores/snackbar-store';
@@ -114,7 +111,7 @@ export function AddWatchSheet({
   const setDeviceEvent = useSetDeviceEvent(home.id);
   const event = choice?.key === 'device_on' || choice?.key === 'device_off' ? choice.key : null;
   const save = event ? setDeviceEvent : addWatch;
-  const days = useQuery({ ...dailyStatsQuery(daily), enabled: forHome });
+  const days = useQuery({ ...dailyStatsQuery(home.id, daily), enabled: forHome });
   const bills = useQuery({ ...pastBillsQuery(), enabled: forHome });
   const bill = useQuery(currentBillQuery());
   const power = useQuery({ ...powerSeriesQuery(home.id, 'week'), enabled: forHome && !daily });
@@ -228,199 +225,193 @@ export function AddWatchSheet({
     : t('alerts.add.title');
   const devicePreview = Boolean(run || level || event);
   return (
-    <Actionsheet
-      isOpen
+    <BottomSheet
+      open
       onClose={() => {
         if (!save.isPending) onClose();
       }}
     >
-      <ActionsheetBackdrop />
-      <ActionsheetContent>
-        <ActionsheetDragIndicatorWrapper>
-          <ActionsheetDragIndicator />
-        </ActionsheetDragIndicatorWrapper>
-        <SheetHeader
-          title={chooser ? t(`alerts.add.${chooser}`) : templateTitle}
-          onClose={close}
-          closeLabel={t(template || chooser ? 'alerts.back' : 'alerts.close')}
-          onConfirm={canSave ? persist : undefined}
-          confirmLabel={t('alerts.add.save')}
-          busy={save.isPending}
-        />
-        <ScrollView
-          className="w-full"
-          contentContainerClassName="gap-3 px-4 pb-6"
-          keyboardShouldPersistTaps="handled"
-        >
-          {chooser === 'device' ? (
-            <ListGroup>
-              {choices.map((item) => (
-                <RadioRow
-                  key={item.id}
-                  title={item.name}
-                  selected={item.id === selectedDevice?.id}
-                  onPress={() => {
-                    setDeviceId(item.id);
-                    setChooser(null);
-                  }}
-                />
-              ))}
-            </ListGroup>
-          ) : chooser === 'minutes' ? (
-            <ListGroup>
-              {RUN_MINUTES.map((minutes) => (
-                <RadioRow
-                  key={minutes}
-                  title={formatFigure(minutes, 'min', locale)}
-                  selected={minutes === value}
-                  onPress={() => {
-                    setValue(minutes);
-                    setChooser(null);
-                  }}
-                />
-              ))}
-            </ListGroup>
-          ) : chooser === 'ends' ? (
-            <ListGroup>
-              {endChoices.map((item) => (
-                <RadioRow
-                  key={item}
-                  title={t(`alerts.add.${item}`)}
-                  selected={item === ends}
-                  onPress={() => {
-                    setEnds(item);
-                    setChooser(null);
-                  }}
-                />
-              ))}
-            </ListGroup>
-          ) : template ? (
-            <>
-              {save.isError ? (
-                <Banner tone="error">{saveError(save.error, template.metric, t, locale)}</Banner>
-              ) : null}
-              {event && deviceDetail.data ? (
-                <Text size="sm" className="text-muted-foreground">
-                  {t('alerts.add.ran', {
-                    device: selectedDevice?.name,
-                    count: activeDeviceDays(deviceDetail.data.days, openedAt),
-                  })}
-                </Text>
-              ) : null}
-              {template.unit ? (
-                <>
-                  {run ? (
-                    <ListGroup>
-                      <ListRow
-                        title={t('alerts.add.minutes')}
-                        value={figure}
-                        onPress={() => setChooser('minutes')}
-                      />
-                    </ListGroup>
-                  ) : (
-                    <NumberStepper
-                      value={value}
-                      label={figure}
-                      step={template.step}
-                      onChange={setValue}
+      <SheetHeader
+        title={chooser ? t(`alerts.add.${chooser}`) : templateTitle}
+        onClose={close}
+        closeLabel={t(template || chooser ? 'alerts.back' : 'alerts.close')}
+        onConfirm={canSave ? persist : undefined}
+        confirmLabel={t('alerts.add.save')}
+        busy={save.isPending}
+      />
+      <ScrollView
+        className="w-full"
+        contentContainerClassName="gap-3 px-4 pb-6"
+        keyboardShouldPersistTaps="handled"
+      >
+        {chooser === 'device' ? (
+          <ListGroup>
+            {choices.map((item) => (
+              <RadioRow
+                key={item.id}
+                title={item.name}
+                selected={item.id === selectedDevice?.id}
+                onPress={() => {
+                  setDeviceId(item.id);
+                  setChooser(null);
+                }}
+              />
+            ))}
+          </ListGroup>
+        ) : chooser === 'minutes' ? (
+          <ListGroup>
+            {RUN_MINUTES.map((minutes) => (
+              <RadioRow
+                key={minutes}
+                title={formatFigure(minutes, 'min', locale)}
+                selected={minutes === value}
+                onPress={() => {
+                  setValue(minutes);
+                  setChooser(null);
+                }}
+              />
+            ))}
+          </ListGroup>
+        ) : chooser === 'ends' ? (
+          <ListGroup>
+            {endChoices.map((item) => (
+              <RadioRow
+                key={item}
+                title={t(`alerts.add.${item}`)}
+                selected={item === ends}
+                onPress={() => {
+                  setEnds(item);
+                  setChooser(null);
+                }}
+              />
+            ))}
+          </ListGroup>
+        ) : template ? (
+          <>
+            {save.isError ? (
+              <Banner tone="error">{saveError(save.error, template.metric, t, locale)}</Banner>
+            ) : null}
+            {event && deviceDetail.data ? (
+              <Text size="sm" className="text-muted-foreground">
+                {t('alerts.add.ran', {
+                  device: selectedDevice?.name,
+                  count: activeDeviceDays(deviceDetail.data.days, openedAt),
+                })}
+              </Text>
+            ) : null}
+            {template.unit ? (
+              <>
+                {run ? (
+                  <ListGroup>
+                    <ListRow
+                      title={t('alerts.add.minutes')}
+                      value={figure}
+                      onPress={() => setChooser('minutes')}
                     />
-                  )}
-                  {devicePreview && deviceDetail.isError && !deviceDetail.data ? (
-                    <ErrorState
-                      className="flex-none"
-                      error={deviceDetail.error}
-                      onRetry={() => void deviceDetail.refetch()}
-                    />
-                  ) : devicePreview &&
-                    deviceDetail.fetchStatus === 'paused' &&
-                    !deviceDetail.data ? (
-                    <OfflineState />
-                  ) : devicePreview && deviceDetail.isPending ? (
-                    <DevicePreviewSkeleton />
-                  ) : (
-                    <>
-                      <BarChart
-                        bars={bars}
-                        target={value}
-                        accessibilityLabel={t('alerts.add.chart', { value: figure })}
-                      />
-                      <Text size="sm" className="text-muted-foreground">
-                        {hits === null
-                          ? t('alerts.add.noPreview')
-                          : t('alerts.add.preview', {
-                              hits,
-                              period: t(`alerts.add.period.${template.key}`),
-                            })}
-                      </Text>
-                    </>
-                  )}
-                </>
-              ) : null}
-              {event && deviceDetail.isError && !deviceDetail.data ? (
-                <Banner tone="info">{t('alerts.add.noPreview')}</Banner>
-              ) : null}
-              <ListGroup>
-                {template.group === 'device' ? (
-                  <ListRow
-                    title={t('alerts.add.device')}
-                    value={selectedDevice?.name}
-                    onPress={initialDevice ? undefined : () => setChooser('device')}
-                  />
-                ) : null}
-                {template.group !== 'device' ? (
-                  <SwitchRow
-                    title={t('alerts.add.repeat')}
-                    value={repeat}
-                    onValueChange={setRepeat}
-                  />
-                ) : null}
-                {event ? null : (
-                  <ListRow
-                    title={t('alerts.add.ends')}
-                    value={t(`alerts.add.${ends}`)}
-                    onPress={() => setChooser('ends')}
+                  </ListGroup>
+                ) : (
+                  <NumberStepper
+                    value={value}
+                    label={figure}
+                    step={template.step}
+                    decreaseLabel={t('alerts.add.decrease')}
+                    increaseLabel={t('alerts.add.increase')}
+                    onChange={setValue}
                   />
                 )}
-              </ListGroup>
-            </>
-          ) : failed ? (
-            <ErrorState
-              className="flex-none"
-              error={failed.error}
-              onRetry={() => {
-                for (const read of reads) if (read.isError) void read.refetch();
-              }}
-            />
-          ) : paused ? (
-            <OfflineState />
-          ) : pending ? (
-            <TemplatesSkeleton />
-          ) : templates.length === 0 ? (
-            <EmptyState className="flex-none" title={t('alerts.emptyWatches')} />
-          ) : (
-            groups.map((group) => {
-              const items = templates.filter((item) => item.group === group);
-              return items.length ? (
-                <View className="gap-1" key={group}>
-                  <Text size="sm" bold className="text-muted-foreground" accessibilityRole="header">
-                    {t(`alerts.add.groups.${group}`)}
-                  </Text>
-                  <ListGroup>
-                    {items.map((item) => (
-                      <ListRow
-                        key={item.key}
-                        title={t(`alerts.add.templates.${item.key}.title`)}
-                        subtitle={t(`alerts.add.templates.${item.key}.hint`)}
-                        onPress={() => pickTemplate(item)}
-                      />
-                    ))}
-                  </ListGroup>
-                </View>
-              ) : null;
-            })
-          )}
-        </ScrollView>
-      </ActionsheetContent>
-    </Actionsheet>
+                {devicePreview && deviceDetail.isError && !deviceDetail.data ? (
+                  <ErrorState
+                    className="flex-none"
+                    error={deviceDetail.error}
+                    onRetry={() => void deviceDetail.refetch()}
+                  />
+                ) : devicePreview && deviceDetail.fetchStatus === 'paused' && !deviceDetail.data ? (
+                  <OfflineState />
+                ) : devicePreview && deviceDetail.isPending ? (
+                  <DevicePreviewSkeleton />
+                ) : (
+                  <>
+                    <BarChart
+                      bars={bars}
+                      target={value}
+                      accessibilityLabel={t('alerts.add.chart', { value: figure })}
+                    />
+                    <Text size="sm" className="text-muted-foreground">
+                      {hits === null
+                        ? t('alerts.add.noPreview')
+                        : t('alerts.add.preview', {
+                            hits,
+                            period: t(`alerts.add.period.${template.key}`),
+                          })}
+                    </Text>
+                  </>
+                )}
+              </>
+            ) : null}
+            {event && deviceDetail.isError && !deviceDetail.data ? (
+              <Banner tone="info">{t('alerts.add.noPreview')}</Banner>
+            ) : null}
+            <ListGroup>
+              {template.group === 'device' ? (
+                <ListRow
+                  title={t('alerts.add.device')}
+                  value={selectedDevice?.name}
+                  onPress={initialDevice ? undefined : () => setChooser('device')}
+                />
+              ) : null}
+              {template.group !== 'device' ? (
+                <SwitchRow
+                  title={t('alerts.add.repeat')}
+                  value={repeat}
+                  onValueChange={setRepeat}
+                />
+              ) : null}
+              {event ? null : (
+                <ListRow
+                  title={t('alerts.add.ends')}
+                  value={t(`alerts.add.${ends}`)}
+                  onPress={() => setChooser('ends')}
+                />
+              )}
+            </ListGroup>
+          </>
+        ) : failed ? (
+          <ErrorState
+            className="flex-none"
+            error={failed.error}
+            onRetry={() => {
+              for (const read of reads) if (read.isError) void read.refetch();
+            }}
+          />
+        ) : paused ? (
+          <OfflineState />
+        ) : pending ? (
+          <TemplatesSkeleton />
+        ) : templates.length === 0 ? (
+          <EmptyState className="flex-none" title={t('alerts.emptyWatches')} />
+        ) : (
+          groups.map((group) => {
+            const items = templates.filter((item) => item.group === group);
+            return items.length ? (
+              <View className="gap-1" key={group}>
+                <Text size="sm" bold className="text-muted-foreground" accessibilityRole="header">
+                  {t(`alerts.add.groups.${group}`)}
+                </Text>
+                <ListGroup>
+                  {items.map((item) => (
+                    <ListRow
+                      key={item.key}
+                      title={t(`alerts.add.templates.${item.key}.title`)}
+                      subtitle={t(`alerts.add.templates.${item.key}.hint`)}
+                      onPress={() => pickTemplate(item)}
+                    />
+                  ))}
+                </ListGroup>
+              </View>
+            ) : null;
+          })
+        )}
+      </ScrollView>
+    </BottomSheet>
   );
 }

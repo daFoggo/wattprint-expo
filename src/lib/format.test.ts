@@ -3,7 +3,10 @@ import {
   formatCurrency,
   formatMoneyShort,
   formatNumber,
+  formatSignedCurrency,
+  formatSignedPercent,
   formatVnDayLabel,
+  formatVnTime,
   vnDayKey,
 } from './format';
 
@@ -51,5 +54,21 @@ describe('Asia/Ho_Chi_Minh date helpers', () => {
     expect(
       formatVnDayLabel('2026-12-11', 'vi', { day: 'numeric', month: 'numeric', year: 'numeric' }),
     ).toBe('11/12/2026');
+  });
+
+  it('formats signed percents without ever outputting −0% or +0%', () => {
+    expect(formatSignedPercent(0.06, 'en')).toBe('+6%');
+    expect(formatSignedPercent(-0.04, 'en')).toBe('−4%');
+    expect(formatSignedPercent(0, 'en')).toBe('0%');
+    expect(formatSignedPercent(-0, 'en')).toBe('0%');
+    expect(formatSignedPercent(-0.001, 'en')).toBe('0%');
+    expect(formatSignedPercent(0.001, 'vi')).toBe('0%');
+  });
+
+  it('formats signed currency and Vietnam HH:mm times', () => {
+    expect(formatSignedCurrency(15_000, 'en')).toBe('+₫15,000');
+    expect(formatSignedCurrency(-15_000, 'en')).toBe('−₫15,000');
+    expect(formatSignedCurrency(0, 'en')).toBe('₫0');
+    expect(formatVnTime(Date.parse('2026-12-11T02:05:00Z'), 'en')).toBe('09:05');
   });
 });

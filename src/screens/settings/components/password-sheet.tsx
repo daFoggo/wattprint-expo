@@ -5,13 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { Banner } from '@/components/shared/banner';
 import { FormField } from '@/components/shared/form-field';
 import { SheetHeader } from '@/components/shared/sheet-header';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { EyeIcon, EyeOffIcon } from '@/components/ui/icon';
 import { Input, InputField, InputIcon } from '@/components/ui/input';
@@ -98,62 +92,53 @@ function PasswordSheetBody({ hasPassword, totp, onClose, onSaved }: PasswordShee
 
   return (
     <>
-      <Actionsheet isOpen={!stepUpOpen} onClose={onClose}>
-        <ActionsheetBackdrop />
-        <ActionsheetContent>
-          <ActionsheetDragIndicatorWrapper>
-            <ActionsheetDragIndicator />
-          </ActionsheetDragIndicatorWrapper>
-          <View className="w-full pb-6">
-            <SheetHeader title={title} closeLabel={t('settings.close')} onClose={onClose} />
-            <ScrollView
-              className="w-full"
-              contentContainerClassName="gap-4 px-4 pt-2"
-              keyboardShouldPersistTaps="handled"
-            >
-              {submitError ? <Banner tone="error">{submitError}</Banner> : null}
-              <FormField
-                label={t('account.passwordSheet.newLabel')}
-                error={fieldError ?? undefined}
-              >
-                <Input isInvalid={fieldError !== null} isDisabled={changePassword.isPending}>
-                  <InputField
-                    value={password}
-                    onChangeText={(value) => {
-                      setPassword(value);
-                      if (fieldError) setFieldError(null);
-                    }}
-                    secureTextEntry={!revealed}
-                    textContentType="newPassword"
-                    autoComplete="password-new"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    placeholder={t('account.passwordSheet.newPlaceholder')}
-                    aria-label={t('account.passwordSheet.newLabel')}
-                    accessibilityLabel={t('account.passwordSheet.newLabel')}
-                    returnKeyType="done"
-                    onSubmitEditing={handleSubmit}
-                  />
-                  <Pressable
-                    className="min-h-12 min-w-12 items-center justify-center"
-                    accessibilityRole="button"
-                    accessibilityLabel={t(
-                      revealed ? 'account.passwordSheet.hide' : 'account.passwordSheet.show',
-                    )}
-                    onPress={() => setRevealed(!revealed)}
-                  >
-                    <InputIcon as={revealed ? EyeOffIcon : EyeIcon} />
-                  </Pressable>
-                </Input>
-              </FormField>
-              <Button size="lg" isDisabled={changePassword.isPending} onPress={handleSubmit}>
-                {changePassword.isPending ? <ButtonSpinner /> : null}
-                <ButtonText>{saveLabel}</ButtonText>
-              </Button>
-            </ScrollView>
-          </View>
-        </ActionsheetContent>
-      </Actionsheet>
+      <BottomSheet open={!stepUpOpen} onClose={onClose}>
+        <View className="w-full pb-6">
+          <SheetHeader title={title} closeLabel={t('settings.close')} onClose={onClose} />
+          <ScrollView
+            className="w-full"
+            contentContainerClassName="gap-4 px-4 pt-2"
+            keyboardShouldPersistTaps="handled"
+          >
+            {submitError ? <Banner tone="error">{submitError}</Banner> : null}
+            <FormField label={t('account.passwordSheet.newLabel')} error={fieldError ?? undefined}>
+              <Input isInvalid={fieldError !== null} isDisabled={changePassword.isPending}>
+                <InputField
+                  value={password}
+                  onChangeText={(value) => {
+                    setPassword(value);
+                    if (fieldError) setFieldError(null);
+                  }}
+                  secureTextEntry={!revealed}
+                  textContentType="newPassword"
+                  autoComplete="password-new"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  placeholder={t('account.passwordSheet.newPlaceholder')}
+                  aria-label={t('account.passwordSheet.newLabel')}
+                  accessibilityLabel={t('account.passwordSheet.newLabel')}
+                  returnKeyType="done"
+                  onSubmitEditing={handleSubmit}
+                />
+                <Pressable
+                  className="min-h-12 min-w-12 items-center justify-center"
+                  accessibilityRole="button"
+                  accessibilityLabel={t(
+                    revealed ? 'account.passwordSheet.hide' : 'account.passwordSheet.show',
+                  )}
+                  onPress={() => setRevealed(!revealed)}
+                >
+                  <InputIcon as={revealed ? EyeOffIcon : EyeIcon} />
+                </Pressable>
+              </Input>
+            </FormField>
+            <Button size="lg" isDisabled={changePassword.isPending} onPress={handleSubmit}>
+              {changePassword.isPending ? <ButtonSpinner /> : null}
+              <ButtonText>{saveLabel}</ButtonText>
+            </Button>
+          </ScrollView>
+        </View>
+      </BottomSheet>
 
       <StepUpSheet
         purpose="password"

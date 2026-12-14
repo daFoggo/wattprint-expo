@@ -13,13 +13,17 @@ import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import { Input, InputField } from '@/components/ui/input';
 import { currentBillQuery } from '@/features/billing/queries';
-import { formatVnTime } from '@/features/devices/power-runs';
-import { filterDevices, isUnmatchedDevice, sortDevicesForList } from '@/features/devices/pricing';
+import {
+  filterDevices,
+  isUnmatchedDevice,
+  sortDevicesForList,
+} from '@/features/devices/device-helpers';
 import { devicesQuery } from '@/features/devices/queries';
 import { homeQuery } from '@/features/household/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { errorMessage } from '@/lib/errors';
+import { formatVnTime } from '@/lib/format';
 import { pricePerKwh } from '@/lib/pricing';
 import { AppHeader } from '@/shell/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';

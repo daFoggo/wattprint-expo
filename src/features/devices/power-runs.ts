@@ -1,5 +1,4 @@
 import type { LineBandPoint } from '@/components/charts/line-chart';
-import { VN_TIMEZONE } from '@/lib/format';
 
 import type { DeviceCycle, PowerStep } from './schemas';
 
@@ -58,13 +57,4 @@ export function cycleDurationMinutes(cycle: DeviceCycle, nowMs: number): number 
 
 export function sortCyclesNewestFirst(cycles: readonly DeviceCycle[]): DeviceCycle[] {
   return [...cycles].sort((a, b) => (b.end ?? b.start) - (a.end ?? a.start));
-}
-
-export function formatVnTime(epochMs: number, locale: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-    timeZone: VN_TIMEZONE,
-  }).format(epochMs);
 }

@@ -14,7 +14,7 @@ Use when writing or changing a component, a variant, a ref, or anything under `s
 | A ref to a TextInput or Pressable        | `ref` is a regular prop: `function Field({ ref, ...props }: Props & { ref?: React.Ref<TextInput> })`                                                                            |
 | Reading context                          | `use(Context)`, not `useContext`                                                                                                                                                |
 | Several parts share state                | A provider owns it (`useState`, a store or a query); parts read `{ state, actions, meta }`. A controlled component like `SegmentedControl` takes the value and reports changes. |
-| A data chart                             | Container with an `accessibilityLabel` summary; axis labels use RN `Text`. See `src/components/charts/bar-chart.tsx` and `src/features/billing/components/tier-ladder.tsx`.     |
+| A data chart                             | Container with an `accessibilityLabel` summary; axis labels use RN `Text`. See `src/components/charts/bar-chart.tsx` and `src/screens/money/components/tier-ladder.tsx`.        |
 | A wrapper over a third-party component   | `withUniwind` once in one file                                                                                                                                                  |
 | Memoisation                              | None by habit: React Compiler is on                                                                                                                                             |
 

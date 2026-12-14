@@ -6,9 +6,9 @@ import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { VoiceIssue } from '@/features/copilot/voice-errors';
 
-import { MOODS } from '@/features/copilot/moods';
+import { MOODS } from '@/components/shared/wappi-avatar/moods';
 
-import { WappiAvatar } from './wappi-avatar';
+import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
 
 export type VoicePhase = 'idle' | 'starting' | 'listening' | 'thinking' | 'speaking';
 

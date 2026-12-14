@@ -1,15 +1,14 @@
 import { vnDayKey } from '@/lib/format';
+import { DAY_MS } from '@/lib/time';
 
 import { saving, type Tier, verdict, weekOf } from './math';
 import type { PlanDay } from './schemas';
 
-export const DAY = 86_400_000;
-
 export function planStartOptions(earliest: string, end: string, now: number) {
   const today = vnDayKey(now);
   const latest = Math.min(Date.parse(today), Date.parse(end));
-  const length = Math.max(0, Math.round((latest - Date.parse(earliest)) / DAY) + 1);
-  return Array.from({ length }, (_, i) => vnDayKey(latest - i * DAY));
+  const length = Math.max(0, Math.round((latest - Date.parse(earliest)) / DAY_MS) + 1);
+  return Array.from({ length }, (_, i) => vnDayKey(latest - i * DAY_MS));
 }
 
 export function planWeeklyOutcomes(days: PlanDay[], start: string, sigma: number | null) {

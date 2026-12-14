@@ -9,6 +9,8 @@ import { useSnackbarStore } from '@/stores/snackbar-store';
 
 import { usePushPermission } from './use-push-permission';
 
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
+
 const originalOs = Platform.OS;
 const originalVersion = Platform.Version;
 

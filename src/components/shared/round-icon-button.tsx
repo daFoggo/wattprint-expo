@@ -1,21 +1,31 @@
+import { tva } from '@gluestack-ui/utils/nativewind-utils';
 import type { ComponentProps } from 'react';
 
 import { Pressable } from '@/components/ui/pressable';
 
+const roundIconButtonStyle = tva({
+  base: 'h-12 w-12 items-center justify-center rounded-full data-[active=true]:bg-muted',
+  variants: {
+    variant: {
+      default: 'bg-card',
+      ghost: '',
+    },
+  },
+  defaultVariants: {
+    variant: 'default',
+  },
+});
+
 type Props = Omit<ComponentProps<typeof Pressable>, 'accessibilityRole' | 'className'> & {
   accessibilityLabel: string;
-  /** No circle behind the icon, for a header where it sits beside the avatar. */
-  bare?: boolean;
+  /** `ghost` drops the card circle behind the icon, e.g. beside the header avatar. */
+  variant?: 'default' | 'ghost';
 };
 
 // A flat 48 dp circle on the card surface (no border, no shadow), like the back and settings buttons in Sense.
-export function RoundIconButton({ children, bare, ...props }: Props) {
+export function RoundIconButton({ children, variant = 'default', ...props }: Props) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      className={`h-12 w-12 items-center justify-center rounded-full data-[active=true]:bg-muted ${bare ? '' : 'bg-card'}`}
-      {...props}
-    >
+    <Pressable accessibilityRole="button" className={roundIconButtonStyle({ variant })} {...props}>
       {children}
     </Pressable>
   );

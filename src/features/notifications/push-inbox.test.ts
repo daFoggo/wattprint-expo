@@ -11,6 +11,8 @@ import { ApiError, NetworkError } from '@/lib/errors';
 
 import { watchPushInbox } from './push-inbox';
 
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
+
 const id = '2d04044a-24e0-4c66-a2ef-8ba865680343';
 
 function makeResponse(

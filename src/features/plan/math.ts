@@ -1,4 +1,5 @@
 import { vnDayKey as localDate } from '@/lib/format';
+import { DAY_MS } from '@/lib/time';
 
 /** A tariff tier as `GET /billing/current` gives it: it prices the kWh in (from_kwh, to_kwh]. */
 export type Tier = {
@@ -6,8 +7,6 @@ export type Tier = {
   to_kwh: number | null;
   price_per_kwh: number;
 };
-
-const DAY = 86_400_000;
 
 /** A cycle's amount with VAT (VND) for `kwh`, priced tier by tier as the backend does. */
 export function billFor(kwh: number, tiers: Tier[], vat: number) {
@@ -92,7 +91,7 @@ export function verdict(cumulative: number, s: number | null, n: number) {
 
 /** The 7-day block from `start` a local date falls in, 0 first. */
 export const weekOf = (start: string, date: string) =>
-  Math.floor((Date.parse(date) - Date.parse(start)) / DAY / 7);
+  Math.floor((Date.parse(date) - Date.parse(start)) / DAY_MS / 7);
 
 /** A device's mean kWh a day over the local dates in [from, to); null with none. */
 export function meanKwh(days: { date: string; kwh: number }[], from: string, to: string) {
@@ -119,9 +118,7 @@ export function outcomeOf(p: {
     verdict: verdict(saved, p.sigma, p.days.length),
     band: p.sigma === null ? null : 2 * p.sigma * Math.sqrt(p.days.length),
     whole: stoppedOn === null || stoppedOn > p.end_on,
-    ranDays: stoppedOn
-      ? Math.round((Date.parse(stoppedOn) - Date.parse(p.start_on)) / 86_400_000)
-      : 0,
+    ranDays: stoppedOn ? Math.round((Date.parse(stoppedOn) - Date.parse(p.start_on)) / DAY_MS) : 0,
   };
 }
 

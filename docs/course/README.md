@@ -84,7 +84,7 @@ Mỗi tính năng lấy dữ liệu qua mô-đun API tương ứng.
 | Quyền riêng tư | Đồng ý dùng AI, nhật ký gửi dữ liệu, thời hạn lưu, xóa lịch sử và xuất JSON | `src/features/privacy/api.ts` |
 | Đang dùng | Tổng quan hôm nay, mức tiêu thụ thường lệ, số liệu hôm qua và hoạt động thiết bị | `src/features/energy/api.ts` |
 | Thời tiết | Điều kiện hiện tại và dự báo trên màn Đang dùng | `src/features/weather/api.ts` |
-| Thống kê | Công suất, điện theo ngày, điện chờ, phòng và so sánh với các hộ khác | `src/features/stats/api.ts` |
+| Thống kê | Công suất, điện theo ngày, điện chờ, phòng và so sánh với các hộ khác | `src/features/energy/api.ts` |
 | Tiền | Hóa đơn hiện tại, dự báo, lịch sử hóa đơn và dự báo theo thiết bị | `src/features/billing/api.ts` |
 | Thiết bị | Danh sách, điện tiêu thụ và lượt chạy chi tiết | `src/features/devices/api.ts` |
 | Cảnh báo | Hộp thư cảnh báo, đánh dấu đã xem, phản hồi và theo dõi | `src/features/alerts/api.ts` |

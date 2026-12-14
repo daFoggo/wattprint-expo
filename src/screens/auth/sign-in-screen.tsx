@@ -1,15 +1,12 @@
-import { onlineManager } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Fragment, useState, useSyncExternalStore } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { withUniwind } from 'uniwind';
-import { z } from 'zod';
 
 import { Banner } from '@/components/shared/banner';
 import { FormField } from '@/components/shared/form-field';
+import { SafeArea } from '@/components/shared/safe-area';
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
 import { GlobeIcon } from '@/components/ui/icon';
@@ -20,28 +17,21 @@ import { env } from '@/env';
 import { authErrorKey } from '@/features/auth/auth-error';
 import { useSignIn } from '@/features/auth/hooks/use-sign-in';
 import { useSignInGuest } from '@/features/auth/hooks/use-sign-in-guest';
-import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
+import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
+import { useOnline } from '@/hooks/use-online';
+import { LANGUAGE_LABELS } from '@/i18n';
 import { errorMessage } from '@/lib/errors';
+import { emailInputSchema } from '@/lib/validation';
 import { usePreferencesStore } from '@/stores/preferences-store';
 
 import { DemoHomesSheet } from '@/features/household/components/demo-homes-sheet';
 import { GoogleMark } from '@/screens/auth/components/google-mark';
 
-const SafeArea = withUniwind(SafeAreaView);
-const emailSchema = z.string().trim().pipe(z.email());
 const LEGAL = ['terms', 'privacy'] as const;
-// Each language is named in itself, so these labels are the same in both locales.
-const LANGUAGES = [
-  { value: 'en', label: 'English' },
-  { value: 'vi', label: 'Tiếng Việt' },
-] as const;
-
-const subscribeOnline = (onStoreChange: () => void) => onlineManager.subscribe(onStoreChange);
-const getOnlineSnapshot = () => onlineManager.isOnline();
 
 export function SignInScreen() {
   const { t, i18n } = useTranslation();
-  const isOnline = useSyncExternalStore(subscribeOnline, getOnlineSnapshot, () => true);
+  const isOnline = useOnline();
   const signIn = useSignIn();
   const signInGuest = useSignInGuest();
   const setLanguage = usePreferencesStore((s) => s.setLanguage);
@@ -51,7 +41,10 @@ export function SignInScreen() {
   const [demoOpen, setDemoOpen] = useState(false);
   const [openFailed, setOpenFailed] = useState(false);
 
-  const otherLanguage = LANGUAGES[i18n.language === 'en' ? 1 : 0];
+  const otherLanguage =
+    i18n.language === 'en'
+      ? { value: 'vi' as const, label: LANGUAGE_LABELS.vi }
+      : { value: 'en' as const, label: LANGUAGE_LABELS.en };
 
   const isPending = signIn.isPending || signInGuest.isPending;
   const isDisabled = isPending || !isOnline;
@@ -80,7 +73,7 @@ export function SignInScreen() {
 
   const handleEmail = () => {
     setOpenFailed(false);
-    const parsed = emailSchema.safeParse(email);
+    const parsed = emailInputSchema.safeParse(email);
     if (!parsed.success) {
       setEmailError(t('auth.signIn.emailInvalid'));
       return;

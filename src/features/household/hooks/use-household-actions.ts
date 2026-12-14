@@ -6,10 +6,9 @@ import {
   removeMember,
   setMemberDetail,
   updateHome,
-  type HomePatch,
 } from '@/features/household/api';
+import type { HomePatch, Home } from '@/features/household/schemas';
 import { householdKeys } from '@/features/household/queries';
-import type { Home } from '@/features/household/schemas';
 
 export function useUpdateHome() {
   const client = useQueryClient();

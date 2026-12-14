@@ -1,4 +1,4 @@
-import { VN_TIMEZONE } from '@/lib/format';
+import { formatNumber, getDateTimeFormatter, VN_TIMEZONE } from '@/lib/format';
 
 import type { Widget } from './schemas';
 
@@ -56,13 +56,13 @@ const isMidnight = (label: string) =>
 export function axisLabels(labels: string[], locale: string): string[] {
   if (!labels.length || !labels.every((label) => ISO.test(label))) return labels;
   const days = labels.every(isMidnight);
-  const day = new Intl.DateTimeFormat(locale, {
+  const day = getDateTimeFormatter(locale, {
     timeZone: VN_TIMEZONE,
     day: 'numeric',
     month: 'numeric',
   });
   if (days) return labels.map((label) => day.format(new Date(label)));
-  const time = new Intl.DateTimeFormat(locale, {
+  const time = getDateTimeFormatter(locale, {
     timeZone: VN_TIMEZONE,
     hour: '2-digit',
     minute: '2-digit',
@@ -78,20 +78,20 @@ export function axisLabels(labels: string[], locale: string): string[] {
 export function tableCell(value: string | number | null, locale: string): string {
   if (value === null) return '';
   if (typeof value === 'number') {
-    return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
+    return formatNumber(value, locale, { maximumFractionDigits: 2 });
   }
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
   if (!dateOnly && !ISO.test(value)) return value;
   const midnight = dateOnly || isMidnight(value);
   const date = new Date(value);
-  const day = new Intl.DateTimeFormat(locale, {
+  const day = getDateTimeFormatter(locale, {
     timeZone: VN_TIMEZONE,
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
   }).format(date);
   if (midnight) return day;
-  const time = new Intl.DateTimeFormat(locale, {
+  const time = getDateTimeFormatter(locale, {
     timeZone: VN_TIMEZONE,
     hour: '2-digit',
     minute: '2-digit',
@@ -102,7 +102,7 @@ export function tableCell(value: string | number | null, locale: string): string
 
 // Backend sets watch expiry at 00:00 ICT of the next day; subtract 1 ms to display the last active day.
 export function formatWatchUntil(endsAt: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, {
+  return getDateTimeFormatter(locale, {
     timeZone: VN_TIMEZONE,
     day: 'numeric',
     month: 'numeric',

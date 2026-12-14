@@ -1,9 +1,13 @@
+import { devicesQuery } from '@/features/devices/queries';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook } from '@testing-library/react-native';
+import { act, renderHook } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import { billForecastQuery, pastBillsQuery } from '@/features/billing/queries';
-import { cohortQuery, dailyStatsQuery, roomDevicesQuery } from '@/features/stats/queries';
+import { cohortQuery, dailyStatsQuery } from '@/features/energy/queries';
+
+import { home } from '@/features/household/fixtures';
+import { useSetActiveHome } from '@/features/household/hooks/use-set-active-home';
 
 import { usePrefetchTabs } from './use-prefetch-tabs';
 
@@ -31,11 +35,39 @@ it('waits for Now to have data, then loads the other tabs once', async () => {
   for (const { queryKey } of [
     billForecastQuery(),
     pastBillsQuery(),
-    dailyStatsQuery(false),
-    roomDevicesQuery(),
-    cohortQuery(),
+    dailyStatsQuery('home', false),
+    devicesQuery(),
+    cohortQuery('home'),
   ]) {
     expect(client.getQueryState(queryKey)).toBeDefined();
   }
+  client.clear();
+});
+
+it('clears the old home figures and prefetches under the new home keys', async () => {
+  const client = new QueryClient();
+  const next = { ...home, id: 'next-home' };
+  const oldDaily = dailyStatsQuery(home.id, false).queryKey;
+  client.setQueryData(oldDaily, { now: 0, byDay: false, days: [], baseline: [], today: null });
+
+  const { result, rerender } = await renderHook(
+    ({ homeId }: { homeId: string }) => {
+      usePrefetchTabs(homeId, false, true);
+      return useSetActiveHome();
+    },
+    {
+      initialProps: { homeId: home.id },
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    },
+  );
+
+  await act(() => result.current(next));
+  await rerender({ homeId: next.id });
+
+  expect(client.getQueryData(oldDaily)).toBeUndefined();
+  expect(client.getQueryState(dailyStatsQuery(next.id, false).queryKey)).toBeDefined();
+  expect(client.getQueryState(cohortQuery(next.id).queryKey)).toBeDefined();
   client.clear();
 });

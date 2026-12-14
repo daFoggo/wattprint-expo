@@ -1,3 +1,4 @@
+import { profileKeys } from '@/lib/profile-keys';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { authService } from '@/lib/auth/client';
@@ -14,8 +15,8 @@ export function useAccountAction() {
       if (result.status === 'success') {
         primeAccessToken(result.accessToken);
         await Promise.all([
-          client.invalidateQueries({ queryKey: ['profile', 'me'] }),
-          client.invalidateQueries({ queryKey: ['profile', 'account'] }),
+          client.invalidateQueries({ queryKey: profileKeys.me }),
+          client.invalidateQueries({ queryKey: profileKeys.account }),
         ]);
       }
       return result.status;

@@ -13,16 +13,9 @@ import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { SwitchRow } from '@/components/shared/switch-row';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { InboxIcon, MailIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { isGuestEmail } from '@/features/auth/guest';
 import { usePushPermission } from '@/features/notifications/hooks/use-push-permission';
 import { useUpdateNotificationPreference } from '@/features/notifications/hooks/use-update-notification-preference';
 import { notificationKeys, notificationQuery } from '@/features/notifications/queries';
@@ -30,11 +23,10 @@ import type { NotificationPreferencesPatch } from '@/features/notifications/sche
 import { useSetConsent } from '@/features/privacy/hooks/use-privacy-actions';
 import { privacyErrorKey } from '@/features/privacy/privacy-error';
 import { consentsQuery } from '@/features/privacy/queries';
-import { useMe } from '@/features/profile/hooks/use-me';
-import { useAuthStore } from '@/stores/auth-store';
+import { useCurrentAccount } from '@/features/profile/hooks/use-current-account';
 import { showSnackbar } from '@/stores/snackbar-store';
 
-import { SettingsQueryState } from '@/components/states/query-state';
+import { QueryState } from '@/components/states/query-state';
 
 const preferenceMutation = { mutationKey: notificationKeys.preferences(), exact: true };
 
@@ -82,10 +74,7 @@ export function NotificationsSettingsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
-  const authUser = useAuthStore((s) => s.user);
-  const me = useMe();
-  const email = me.data?.email ?? authUser?.email;
-  const isGuest = isGuestEmail(email);
+  const { email, guest: isGuest } = useCurrentAccount();
   const { permission, enable, requestOnToggle } = usePushPermission(Boolean(email) && !isGuest);
   const showDeviceRow = Platform.OS === 'android';
 
@@ -204,7 +193,7 @@ export function NotificationsSettingsScreen() {
         ) : null}
 
         {consents.data === undefined ? (
-          <SettingsQueryState query={consents} skeleton={null} />
+          <QueryState className="flex-none" query={consents} skeleton={null} />
         ) : !isGuest && !emailGranted ? (
           <Banner tone="info">{t('notifications.email.offHint')}</Banner>
         ) : null}
@@ -255,35 +244,29 @@ export function NotificationsSettingsScreen() {
         </View>
       </ScrollView>
 
-      <Actionsheet
-        isOpen={emailSheetOpen && consents.data !== undefined}
+      <BottomSheet
+        open={emailSheetOpen && consents.data !== undefined}
         onClose={() => setEmailSheetOpen(false)}
       >
-        <ActionsheetBackdrop />
-        <ActionsheetContent>
-          <ActionsheetDragIndicatorWrapper>
-            <ActionsheetDragIndicator />
-          </ActionsheetDragIndicatorWrapper>
-          <SheetHeader
-            title={t('notifications.email.sheetTitle')}
-            onClose={() => setEmailSheetOpen(false)}
-            closeLabel={t('notifications.close')}
-          />
-          <View className="w-full gap-3 px-4 pb-6">
-            <Text size="sm" className="text-muted-foreground">
-              {t('notifications.email.sheetDesc')}
-            </Text>
-            <ListGroup>
-              <SwitchRow
-                title={t('notifications.email.allow')}
-                value={emailGranted}
-                disabled={isGuest || setConsent.isPending}
-                onValueChange={handleToggleEmail}
-              />
-            </ListGroup>
-          </View>
-        </ActionsheetContent>
-      </Actionsheet>
+        <SheetHeader
+          title={t('notifications.email.sheetTitle')}
+          onClose={() => setEmailSheetOpen(false)}
+          closeLabel={t('notifications.close')}
+        />
+        <View className="w-full gap-3 px-4 pb-6">
+          <Text size="sm" className="text-muted-foreground">
+            {t('notifications.email.sheetDesc')}
+          </Text>
+          <ListGroup>
+            <SwitchRow
+              title={t('notifications.email.allow')}
+              value={emailGranted}
+              disabled={isGuest || setConsent.isPending}
+              onValueChange={handleToggleEmail}
+            />
+          </ListGroup>
+        </View>
+      </BottomSheet>
     </View>
   );
 }

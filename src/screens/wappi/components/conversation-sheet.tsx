@@ -10,14 +10,8 @@ import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-  ActionsheetScrollView,
-} from '@/components/ui/actionsheet';
+import { ActionsheetScrollView } from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Button, ButtonText } from '@/components/ui/button';
 import { EditIcon, Icon, StarIcon, TrashIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
@@ -25,7 +19,7 @@ import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { historyGroups } from '@/features/copilot/history';
 import type { Conversation } from '@/features/copilot/schemas';
-import { VN_TIMEZONE } from '@/lib/format';
+import { getDateTimeFormatter, VN_TIMEZONE } from '@/lib/format';
 
 function SheetFrame({
   title,
@@ -38,16 +32,10 @@ function SheetFrame({
 }) {
   const { t } = useTranslation();
   return (
-    <Actionsheet isOpen onClose={close}>
-      <ActionsheetBackdrop />
-      <ActionsheetContent>
-        <ActionsheetDragIndicatorWrapper>
-          <ActionsheetDragIndicator />
-        </ActionsheetDragIndicatorWrapper>
-        <SheetHeader title={title} onClose={close} closeLabel={t('wappi.close')} />
-        {children}
-      </ActionsheetContent>
-    </Actionsheet>
+    <BottomSheet open onClose={close}>
+      <SheetHeader title={title} onClose={close} closeLabel={t('wappi.close')} />
+      {children}
+    </BottomSheet>
   );
 }
 
@@ -156,7 +144,7 @@ export function ConversationSheet({
   const groupTitle = (group: string) => {
     if (!/^\d+-\d+$/.test(group)) return t(`wappi.history.groups.${group}`);
     const [year, month] = group.split('-').map(Number);
-    return new Intl.DateTimeFormat(locale, {
+    return getDateTimeFormatter(locale, {
       timeZone: VN_TIMEZONE,
       month: 'long',
       year: year === new Date(now).getFullYear() ? undefined : 'numeric',

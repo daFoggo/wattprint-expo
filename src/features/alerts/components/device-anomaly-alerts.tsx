@@ -5,11 +5,11 @@ import { View } from 'react-native';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { SectionLabel } from '@/components/shared/section-label';
 import { AlertCircleIcon, CheckCircleIcon } from '@/components/ui/icon';
-import { alertCopy, alertTime } from '@/features/alerts/presentation';
+import { alertCopy, alertTime, excessMoney, signalOf } from '@/features/alerts/presentation';
 import type { Alert } from '@/features/alerts/schemas';
 import { formatVnDayLabel, vnDayKey } from '@/lib/format';
 
-import { AlertSheet, excessMoney, signalOf } from './alert-sheet';
+import { AlertSheet } from './alert-sheet';
 
 export function DeviceAnomalyAlerts({
   alerts,

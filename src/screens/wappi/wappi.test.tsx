@@ -23,6 +23,7 @@ jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn(), stream
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
   useFocusEffect: jest.requireActual('react').useEffect,
+  useIsFocused: () => true,
 }));
 jest.mock('@/hooks/use-tab-bar-inset', () => ({ useTabBarInset: () => 84 }));
 jest.mock('expo-audio', () => ({

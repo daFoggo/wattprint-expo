@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -5,6 +6,12 @@ import type { SupportedLanguage } from '@/i18n';
 import { zustandStorage } from '@/lib/storage';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
+
+const persistedPreferencesSchema = z.object({
+  theme: z.enum(['system', 'light', 'dark']).optional(),
+  language: z.enum(['en', 'vi']).optional(),
+  watchPushPrompt: z.union([z.number(), z.literal('answered')]).optional(),
+});
 
 type PreferencesState = {
   theme: ThemePreference;
@@ -27,8 +34,19 @@ export const usePreferencesStore = create<PreferencesState>()(
     {
       name: 'preferences',
       version: 2,
+      partialize: ({ theme, language, watchPushPrompt }) => ({ theme, language, watchPushPrompt }),
       // Earlier shapes omit language or the watch permission choice.
       migrate: (persisted) => persisted as PreferencesState,
+      merge: (persisted, current) => {
+        const parsed = persistedPreferencesSchema.safeParse(persisted);
+        if (!parsed.success) return current;
+        return {
+          ...current,
+          theme: parsed.data.theme ?? current.theme,
+          language: parsed.data.language,
+          watchPushPrompt: parsed.data.watchPushPrompt,
+        };
+      },
       storage: createJSONStorage(() => zustandStorage),
     },
   ),

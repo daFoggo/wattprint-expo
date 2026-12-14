@@ -1,3 +1,4 @@
+import { QueryState } from '@/components/states/query-state';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/shared/banner';
 import { BarChart } from '@/components/charts/bar-chart';
-import { DetailHeader } from '@/components/layout/detail-header';
+import { DetailScreen } from '@/components/layout/detail-screen';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
@@ -16,8 +17,8 @@ import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { currentBillQuery } from '@/features/billing/queries';
 import { homeQuery } from '@/features/household/queries';
-import { backgroundLoad, dayLabel, type BaselineDay } from '@/features/stats/days';
-import { dailyStatsQuery } from '@/features/stats/queries';
+import { backgroundLoad, dayLabel, type BaselineDay } from '@/features/energy/days';
+import { dailyStatsQuery } from '@/features/energy/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, vnDayKey } from '@/lib/format';
@@ -130,7 +131,10 @@ export function StatsStandbyScreen() {
   const hasHome = Boolean(home.data);
   const daily = home.data?.detail === 'daily';
 
-  const dailyStats = useQuery({ ...dailyStatsQuery(daily), enabled: hasHome && !daily });
+  const dailyStats = useQuery({
+    ...dailyStatsQuery(home.data?.id ?? '', daily),
+    enabled: hasHome && !daily,
+  });
   const bill = useQuery({ ...currentBillQuery(), enabled: hasHome && !daily });
 
   const { refreshing, onRefresh } = usePullRefresh(
@@ -140,11 +144,8 @@ export function StatsStandbyScreen() {
 
   const renderBody = () => {
     if (home.data === null) return <EmptyState title={t('stats.noHome')} />;
-    if (!home.data) {
-      if (home.isError) {
-        return <ErrorState error={home.error} onRetry={() => void home.refetch()} />;
-      }
-      if (home.fetchStatus === 'paused') return <OfflineState />;
+    if (!home.data && (home.isError || home.fetchStatus === 'paused')) {
+      return <QueryState query={home} skeleton={null} />;
     }
 
     if (daily) {
@@ -212,15 +213,12 @@ export function StatsStandbyScreen() {
   };
 
   return (
-    <View className="bg-background flex-1">
-      <View className="px-4">
-        <DetailHeader
-          title={t('stats.standby.title')}
-          backLabel={t('stats.back')}
-          onBack={() => router.back()}
-        />
-      </View>
+    <DetailScreen
+      title={t('stats.standby.title')}
+      backLabel={t('stats.back')}
+      onBack={() => router.back()}
+    >
       {renderBody()}
-    </View>
+    </DetailScreen>
   );
 }

@@ -2,11 +2,8 @@ import { DarkTheme, DefaultTheme, type Theme } from 'expo-router';
 import { useColorScheme } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
-import { buildNavTheme, resolveScheme } from '@/lib/nav-theme';
+import { asTokenString, buildNavTheme, resolveScheme } from '@/lib/nav-theme';
 import { usePreferencesStore } from '@/stores/preferences-store';
-
-const asString = (value: string | number | undefined) =>
-  typeof value === 'string' ? value : undefined;
 
 // Navigation theme from the stored preference (not only the system scheme) and the design tokens.
 export function useNavTheme(): Theme {
@@ -22,11 +19,11 @@ export function useNavTheme(): Theme {
   return buildNavTheme(
     resolveScheme(preference, system),
     {
-      background: asString(background),
-      foreground: asString(foreground),
-      primary: asString(primary),
-      card: asString(card),
-      border: asString(border),
+      background: asTokenString(background),
+      foreground: asTokenString(foreground),
+      primary: asTokenString(primary),
+      card: asTokenString(card),
+      border: asTokenString(border),
     },
     { light: DefaultTheme, dark: DarkTheme },
   );

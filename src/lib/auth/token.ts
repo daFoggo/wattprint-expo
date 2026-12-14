@@ -1,3 +1,5 @@
+import { decodeJwtPayload } from './jwt';
+
 export type TokenProviderOptions = {
   // The JWT for the API, null when the server rejected the session. Throws on network failure.
   fetchToken: () => Promise<string | null>;
@@ -11,15 +13,8 @@ const DEFAULT_MARGIN_MS = 30_000;
 // Reads `exp` (ms) from the JWT payload without verifying it; the server does the verifying.
 // A token without a readable expiry counts as already expired, so it is never reused.
 function expiryMs(token: string): number {
-  try {
-    const payload = token.split('.')[1] ?? '';
-    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
-    const claims: unknown = JSON.parse(atob(base64));
-    const exp = (claims as { exp?: unknown }).exp;
-    return typeof exp === 'number' ? exp * 1000 : 0;
-  } catch {
-    return 0;
-  }
+  const exp = decodeJwtPayload(token)?.exp;
+  return typeof exp === 'number' ? exp * 1000 : 0;
 }
 
 // Keeps the API JWT in memory only. Never persist it: only the refresh token lives in SecureStore (auth-client).

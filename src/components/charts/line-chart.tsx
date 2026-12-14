@@ -5,7 +5,7 @@ import { useCSSVariable } from 'uniwind';
 import { Area, AreaRange, CartesianChart, Line, Scatter, type PointsArray } from 'victory-native';
 
 import { Text } from '@/components/ui/text';
-import { toCssColor } from '@/lib/nav-theme';
+import { asCssColor } from '@/lib/nav-theme';
 
 export type LineBandPoint = {
   low: number;
@@ -67,9 +67,6 @@ type YKey = Exclude<keyof ChartDatum, 'x'>;
 const Y_KEYS: YKey[] = ['y', 'projected', 'comparison', 'bandLow', 'bandHigh'];
 const DEFAULT_HEIGHT = 160;
 
-const asColor = (token: string | number | undefined) =>
-  typeof token === 'string' ? toCssColor(token) : undefined;
-
 const finiteOrNull = (value: number | null | undefined): number | null =>
   typeof value === 'number' && Number.isFinite(value) ? value : null;
 
@@ -122,7 +119,7 @@ export function LineChart({
     '--neutral',
     '--warning',
     '--card',
-  ]).map(asColor);
+  ]).map(asCssColor);
 
   const count = Math.max(
     series.length,
@@ -224,7 +221,7 @@ export function LineChart({
                 <>
                   {bandSegments.map((segment, index) => (
                     <AreaRange
-                      key={getMappingKey(index, index)}
+                      key={getMappingKey(segment.upper[0]?.xValue ?? index, index)}
                       upperPoints={segment.upper}
                       lowerPoints={segment.lower}
                       color={bandColor}

@@ -107,3 +107,6 @@ export const inviteSchema = z.object({
 
 export const provinceSchema = z.object({ code: z.string(), name: z.string() });
 export type Province = z.infer<typeof provinceSchema>;
+
+// Backend HomeUpdate: omitted fields stay unchanged and null clears optional fields.
+export type HomePatch = z.infer<typeof homePatchSchema>;

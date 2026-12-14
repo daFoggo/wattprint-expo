@@ -9,6 +9,8 @@ import { useSnackbarStore } from '@/stores/snackbar-store';
 
 import SessionsScreen from './sessions-screen';
 
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
+
 jest.mock('expo-router', () => ({
   router: { back: jest.fn() },
 }));

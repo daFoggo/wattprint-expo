@@ -3,19 +3,18 @@ import { queryOptions } from '@tanstack/react-query';
 import { fetchBillForecast, fetchBillHistory, fetchDeviceForecasts, fetchRunningBill } from './api';
 
 export const billingKeys = {
+  all: ['billing'] as const,
   current: ['billing', 'current'] as const,
   forecast: ['billing', 'forecast'] as const,
   past: ['billing', 'past'] as const,
   deviceForecasts: ['billing', 'device-forecasts'] as const,
 };
 
-export const runningBillQuery = () =>
+export const currentBillQuery = () =>
   queryOptions({
     queryKey: billingKeys.current,
     queryFn: ({ signal }) => fetchRunningBill(signal),
   });
-
-export const currentBillQuery = runningBillQuery;
 
 export const billForecastQuery = () =>
   queryOptions({

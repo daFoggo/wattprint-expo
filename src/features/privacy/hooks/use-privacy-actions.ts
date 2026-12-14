@@ -27,24 +27,12 @@ export function useSetAiDetail() {
 }
 
 // `before` undefined erases everything.
-export function useEraseHistory() {
+export function useEraseHistory(resetErasedQueries: (homeId: string) => Promise<void>) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ before }: { homeId: string; before?: string }) => deleteHistory(before),
     onSuccess: async (_, { homeId }) => {
-      // A stale result would still display readings that were just erased.
-      await client.resetQueries({
-        predicate: ({ queryKey: [area, scope, statsHomeId] }) =>
-          (area === 'energy' && scope === homeId) ||
-          // The erase also deletes the home's alerts and trims its plan's days (backend erase.py).
-          (area === 'plan' && scope === homeId) ||
-          (area === 'alerts' && scope === 'inbox' && statsHomeId === homeId) ||
-          // Billing, devices and most stats queries are scoped to the current home by the API.
-          area === 'billing' ||
-          area === 'devices' ||
-          (area === 'stats' &&
-            ((scope !== 'power' && scope !== 'power-ranges') || statsHomeId === homeId)),
-      });
+      await resetErasedQueries(homeId);
       void client.invalidateQueries({ queryKey: privacyKeys.kept() });
     },
   });

@@ -23,18 +23,21 @@ import { Text } from '@/components/ui/text';
 import { DeviceAnomalyAlerts } from '@/features/alerts/components/device-anomaly-alerts';
 import { deviceAlertsQuery, watchesQuery } from '@/features/alerts/queries';
 import { currentBillQuery, deviceForecastsQuery } from '@/features/billing/queries';
-import { DeviceForecastCard } from '@/features/devices/components/device-forecast-card';
+import { DeviceForecastCard } from '@/screens/devices/components/device-forecast-card';
 import { DeviceNotFound } from '@/features/devices/components/device-not-found';
-import { DeviceTipCard } from '@/features/devices/components/device-tip-card';
+import { DeviceTipCard } from '@/screens/devices/components/device-tip-card';
 import { buildDeviceDailyBars, deviceMonthDays } from '@/features/devices/forecast-math';
-import { formatVnTime } from '@/features/devices/power-runs';
-import { annualDeviceCost, isDeviceNotFound, isUnmatchedDevice } from '@/features/devices/pricing';
+import {
+  annualDeviceCost,
+  isDeviceNotFound,
+  isUnmatchedDevice,
+} from '@/features/devices/device-helpers';
 import { deviceQuery, devicesQuery } from '@/features/devices/queries';
 import type { Device } from '@/features/devices/schemas';
 import { homeQuery } from '@/features/household/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
-import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
+import { formatCurrency, formatNumber, formatVnDayLabel, formatVnTime } from '@/lib/format';
 import { pricePerKwh } from '@/lib/pricing';
 import { AddWatchSheet } from '@/shell/add-watch-sheet';
 import { DeviceAlertOptions } from '@/screens/devices/components/device-alert-options';

@@ -10,28 +10,21 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { SheetHeader } from '@/components/shared/sheet-header';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Button, ButtonText } from '@/components/ui/button';
-import { markInboxRead } from '@/features/notifications/api';
+import { useAuthStore } from '@/stores/auth-store';
 import { usePushPermission } from '@/features/notifications/hooks/use-push-permission';
 import { watchPushInbox } from '@/features/notifications/push-inbox';
 import { notificationKeys } from '@/features/notifications/queries';
 import { shouldOfferPushPermission } from '@/lib/push-device';
 import { pushDevice } from '@/lib/auth/session';
-import { useAuthStore } from '@/stores/auth-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
 
-import { useNotificationAccount } from './use-notification-account';
+import { useCurrentAccount } from '@/features/profile/hooks/use-current-account';
 
 export function PushNotifications() {
-  const { id, ready } = useNotificationAccount();
+  const { notificationId: id, ready } = useCurrentAccount();
   const { t } = useTranslation();
   const client = useQueryClient();
   const { supported, permission, checkedAt, enable } = usePushPermission(Boolean(id));
@@ -61,7 +54,6 @@ export function PushNotifications() {
     const stop = watchPushInbox({
       active,
       refresh: () => void client.invalidateQueries({ queryKey: notificationKeys.inbox() }),
-      markRead: markInboxRead,
       open: (path, notificationId) => {
         if (path === '/notifications') {
           router.navigate({ pathname: path, params: { notificationId } });
@@ -104,31 +96,25 @@ export function PushNotifications() {
   const defer = () => finish(Date.now());
 
   return (
-    <Actionsheet isOpen onClose={defer}>
-      <ActionsheetBackdrop />
-      <ActionsheetContent accessibilityLabel={t('notifications.push.watchTitle')}>
-        <ActionsheetDragIndicatorWrapper>
-          <ActionsheetDragIndicator />
-        </ActionsheetDragIndicatorWrapper>
-        <SheetHeader
-          title={t('notifications.push.watchTitle')}
-          onClose={defer}
-          closeLabel={t('notifications.close')}
-        />
-        <View className="w-full gap-2 px-4 pb-6">
-          <Button
-            onPress={() => {
-              finish('answered');
-              enable();
-            }}
-          >
-            <ButtonText>{t('notifications.push.enableTitle')}</ButtonText>
-          </Button>
-          <Button variant="ghost" onPress={defer}>
-            <ButtonText>{t('notifications.push.later')}</ButtonText>
-          </Button>
-        </View>
-      </ActionsheetContent>
-    </Actionsheet>
+    <BottomSheet open onClose={defer} accessibilityLabel={t('notifications.push.watchTitle')}>
+      <SheetHeader
+        title={t('notifications.push.watchTitle')}
+        onClose={defer}
+        closeLabel={t('notifications.close')}
+      />
+      <View className="w-full gap-2 px-4 pb-6">
+        <Button
+          onPress={() => {
+            finish('answered');
+            enable();
+          }}
+        >
+          <ButtonText>{t('notifications.push.enableTitle')}</ButtonText>
+        </Button>
+        <Button variant="ghost" onPress={defer}>
+          <ButtonText>{t('notifications.push.later')}</ButtonText>
+        </Button>
+      </View>
+    </BottomSheet>
   );
 }

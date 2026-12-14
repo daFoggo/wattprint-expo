@@ -1,9 +1,8 @@
+import { knownNotificationRoute, notificationRoute } from '@/lib/feature-routes';
 import {
   formatNotificationTime,
   isTierWarningNotification,
-  knownNotificationRoute,
   notificationGroups,
-  notificationRoute,
   parsePushTap,
 } from './inbox';
 import { inboxSchema } from './schemas';

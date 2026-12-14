@@ -1,13 +1,12 @@
-import type { Conversation } from './schemas';
+import { DAY_MS, VN_OFFSET_MS } from '@/lib/time';
 
-const DAY = 86_400_000;
-const ICT = 7 * 3_600_000;
+import type { Conversation } from './schemas';
 
 export type HistoryGroup =
   'pinned' | 'today' | 'yesterday' | 'week' | 'month' | `${number}-${number}`;
 
 // The day number in Vietnam time, so groups turn over at local midnight.
-const vnDay = (ms: number) => Math.floor((ms + ICT) / DAY);
+const vnDay = (ms: number) => Math.floor((ms + VN_OFFSET_MS) / DAY_MS);
 
 /** Groups chats like the web history: pinned, then by age; older chats by month (YYYY-M, Vietnam time). */
 export function historyGroups(rows: readonly Conversation[], now: number) {
@@ -18,7 +17,7 @@ export function historyGroups(rows: readonly Conversation[], now: number) {
   );
   for (const row of sorted) {
     const days = today - vnDay(row.updatedAt);
-    const local = new Date(row.updatedAt + ICT);
+    const local = new Date(row.updatedAt + VN_OFFSET_MS);
     const group: HistoryGroup = row.pinned
       ? 'pinned'
       : days <= 0

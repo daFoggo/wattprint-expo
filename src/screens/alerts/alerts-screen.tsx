@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, SectionList, View } from 'react-native';
@@ -18,20 +18,18 @@ import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonText } from '@/components/ui/button';
 import { AddIcon, Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
+import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
 import {
-  AlertSheet,
   excessMoney,
   rowTitle,
   signalLabel,
-} from '@/features/alerts/components/alert-sheet';
-import {
   alertCopy,
   alertTime,
   groupAlerts,
   isModelAlert,
   watchReading,
 } from '@/features/alerts/presentation';
+import { AlertSheet } from '@/features/alerts/components/alert-sheet';
 import { alertsQuery, watchesQuery } from '@/features/alerts/queries';
 import { isWatched, type Watch } from '@/features/alerts/schemas';
 import { currentBillQuery } from '@/features/billing/queries';
@@ -135,17 +133,24 @@ function AlertsPendingBody({ tab, canWrite }: { tab: Tab; canWrite: boolean }) {
   );
 }
 
-function AlertsInbox({ home, initialTab }: { home: Home; initialTab: Tab }) {
+function AlertsInbox({
+  home,
+  initialTab,
+  linkedWatch,
+}: {
+  home: Home;
+  initialTab: Tab;
+  linkedWatch?: string;
+}) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const daily = home.detail === 'daily';
   const canWrite = home.role !== 'viewer';
   // A Wappi watch card links here with its ID: open the Watching tab on it.
-  const { watch: linked } = useLocalSearchParams<{ watch?: string }>();
   const [tab, setTab] = useState<Tab>(initialTab);
   const [adding, setAdding] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [watchId, setWatchId] = useState<string | null>(linked ?? null);
+  const [watchId, setWatchId] = useState<string | null>(linkedWatch ?? null);
   const inbox = useInfiniteQuery(alertsQuery(home.id, daily));
   const expandedWatchId = inbox.data?.pages
     .flatMap((page) => page.alerts)
@@ -404,13 +409,15 @@ function AlertsInbox({ home, initialTab }: { home: Home; initialTab: Tab }) {
   );
 }
 
-export default function AlertsScreen() {
+export default function AlertsScreen({ linkedWatch }: { linkedWatch?: string }) {
   const { t } = useTranslation();
   const home = useQuery(homeQuery());
-  const { watch: linked } = useLocalSearchParams<{ watch?: string }>();
   // Kept here too, so a tab picked while the home loads stays picked.
-  const [tab, setTab] = useState<Tab>(linked ? 'watching' : 'inbox');
-  if (home.data) return <AlertsInbox key={home.data.id} home={home.data} initialTab={tab} />;
+  const [tab, setTab] = useState<Tab>(linkedWatch ? 'watching' : 'inbox');
+  if (home.data)
+    return (
+      <AlertsInbox key={home.data.id} home={home.data} initialTab={tab} linkedWatch={linkedWatch} />
+    );
   if (home.isError) return <ErrorState error={home.error} onRetry={() => void home.refetch()} />;
   if (home.fetchStatus === 'paused') return <OfflineState />;
   return (

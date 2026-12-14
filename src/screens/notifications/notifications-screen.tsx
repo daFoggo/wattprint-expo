@@ -1,13 +1,14 @@
+import { knownNotificationRoute } from '@/lib/feature-routes';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Path } from 'react-native-svg';
 
 import { Banner } from '@/components/shared/banner';
 import { DetailHeader } from '@/components/layout/detail-header';
+import { DoneAllIcon } from '@/components/shared/icons';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { RoundIconButton } from '@/components/shared/round-icon-button';
 import { EmptyState } from '@/components/states/empty-state';
@@ -21,10 +22,9 @@ import {
   CalendarDaysIcon,
   Icon,
   SettingsIcon,
-  createIcon,
 } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
+import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
 import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
@@ -33,38 +33,13 @@ import { usePushPermission } from '@/features/notifications/hooks/use-push-permi
 import {
   formatNotificationTime,
   isTierWarningNotification,
-  knownNotificationRoute,
   notificationGroups,
 } from '@/features/notifications/inbox';
 import { inboxQuery } from '@/features/notifications/queries';
 import type { InboxNotification } from '@/features/notifications/schemas';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
-import { useNotificationAccount } from '@/shell/use-notification-account';
+import { useCurrentAccount } from '@/features/profile/hooks/use-current-account';
 import { showSnackbar } from '@/stores/snackbar-store';
-
-const DoneAllIcon = createIcon({
-  viewBox: '0 0 24 24',
-  path: (
-    <>
-      <Path
-        d="M18 7 9.5 15.5 6 12"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <Path
-        d="m22 7-8.5 8.5L12 14"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </>
-  ),
-});
 
 const groupOrder = ['today', 'yesterday', 'older'] as const;
 
@@ -116,7 +91,7 @@ export function NotificationsScreen({ initialExpandedId }: NotificationsScreenPr
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const { bottom } = useSafeAreaInsets();
-  const { id, guest, me } = useNotificationAccount();
+  const { notificationId: id, guest, me } = useCurrentAccount();
   const { supported, permission, enable } = usePushPermission(Boolean(id));
   const inbox = useQuery(inboxQuery(Boolean(id)));
   const markRead = useMarkNotificationRead();

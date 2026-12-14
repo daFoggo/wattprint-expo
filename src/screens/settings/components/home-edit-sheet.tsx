@@ -9,22 +9,20 @@ import { FormField } from '@/components/shared/form-field';
 import { ListRow } from '@/components/shared/list-group';
 import { RadioRow } from '@/components/shared/radio-row';
 import { SheetHeader } from '@/components/shared/sheet-header';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Divider } from '@/components/ui/divider';
 import { CalendarDaysIcon, GlobeIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
-import type { HomePatch } from '@/features/household/api';
+import {
+  type HomePatch,
+  homePatchSchema,
+  type Home,
+  type HomeProfile,
+} from '@/features/household/schemas';
 import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
 import { useUpdateHome } from '@/features/household/hooks/use-household-actions';
 import { provincesQuery } from '@/features/household/queries';
-import { homePatchSchema, type Home, type HomeProfile } from '@/features/household/schemas';
 import { weatherKeys } from '@/features/weather/queries';
 import { showSnackbar } from '@/stores/snackbar-store';
 
@@ -102,160 +100,141 @@ function HomeEditSheetBody({ home, onClose }: { home: Home; onClose: () => void 
 
   return (
     <>
-      <Actionsheet isOpen={picker === null} onClose={onClose}>
-        <ActionsheetBackdrop />
-        <ActionsheetContent>
-          <ActionsheetDragIndicatorWrapper>
-            <ActionsheetDragIndicator />
-          </ActionsheetDragIndicatorWrapper>
-          <SheetHeader
-            title={t('home.edit.title')}
-            onClose={onClose}
-            closeLabel={t('home.close')}
-            onConfirm={canSave ? () => void handleSave() : undefined}
-            confirmLabel={t('home.edit.saveLabel')}
-          />
-          <ScrollView className="w-full" contentContainerClassName="gap-4 pb-6">
-            <View className="gap-4 px-4">
-              {saveError ? <Banner tone="error">{saveError}</Banner> : null}
-              <FormField error={!nameValid ? t('home.edit.nameRequired') : undefined}>
-                <Input isInvalid={!nameValid}>
-                  <InputField
-                    value={name}
-                    onChangeText={setName}
-                    placeholder={t('home.edit.namePlaceholder')}
-                    accessibilityLabel={t('home.edit.namePlaceholder')}
-                    maxLength={255}
-                  />
-                </Input>
-              </FormField>
+      <BottomSheet open={picker === null} onClose={onClose}>
+        <SheetHeader
+          title={t('home.edit.title')}
+          onClose={onClose}
+          closeLabel={t('home.close')}
+          onConfirm={canSave ? () => void handleSave() : undefined}
+          confirmLabel={t('home.edit.saveLabel')}
+        />
+        <ScrollView className="w-full" contentContainerClassName="gap-4 pb-6">
+          <View className="gap-4 px-4">
+            {saveError ? <Banner tone="error">{saveError}</Banner> : null}
+            <FormField error={!nameValid ? t('home.edit.nameRequired') : undefined}>
+              <Input isInvalid={!nameValid}>
+                <InputField
+                  value={name}
+                  onChangeText={setName}
+                  placeholder={t('home.edit.namePlaceholder')}
+                  accessibilityLabel={t('home.edit.namePlaceholder')}
+                  maxLength={255}
+                />
+              </Input>
+            </FormField>
 
-              <View className="gap-2">
-                <Text size="sm" className="text-foreground font-semibold">
-                  {t('home.edit.homeType')}
-                </Text>
-                <ChoiceGroup accessibilityLabel={t('home.edit.homeType')}>
-                  {HOME_TYPES.map((type) => (
-                    <ChoiceItem
-                      key={type}
-                      label={t(`home.edit.types.${type}`)}
-                      selected={homeType === type}
-                      onPress={() => setHomeType(type)}
-                    />
-                  ))}
-                </ChoiceGroup>
-              </View>
-
-              <FormField
-                label={t('home.edit.occupants')}
-                error={occupantsValid ? undefined : t('home.edit.occupantsInvalid')}
+            <View className="gap-2">
+              <Text size="sm" className="text-foreground font-semibold">
+                {t('home.edit.homeType')}
+              </Text>
+              <ChoiceGroup
+                value={homeType}
+                onChange={setHomeType}
+                accessibilityLabel={t('home.edit.homeType')}
               >
-                <Input isInvalid={!occupantsValid}>
-                  <InputField
-                    accessibilityLabel={t('home.edit.occupants')}
-                    inputMode="numeric"
-                    value={occupants}
-                    onChangeText={setOccupants}
-                  />
-                </Input>
-              </FormField>
-              <FormField
-                label={t('home.edit.area')}
-                error={areaValid ? undefined : t('home.edit.areaInvalid')}
-              >
-                <Input isInvalid={!areaValid}>
-                  <InputField
-                    accessibilityLabel={t('home.edit.area')}
-                    inputMode="decimal"
-                    value={area}
-                    onChangeText={setArea}
-                  />
-                </Input>
-              </FormField>
+                {HOME_TYPES.map((type) => (
+                  <ChoiceItem key={type} value={type} label={t(`home.edit.types.${type}`)} />
+                ))}
+              </ChoiceGroup>
             </View>
 
+            <FormField
+              label={t('home.edit.occupants')}
+              error={occupantsValid ? undefined : t('home.edit.occupantsInvalid')}
+            >
+              <Input isInvalid={!occupantsValid}>
+                <InputField
+                  accessibilityLabel={t('home.edit.occupants')}
+                  inputMode="numeric"
+                  value={occupants}
+                  onChangeText={setOccupants}
+                />
+              </Input>
+            </FormField>
+            <FormField
+              label={t('home.edit.area')}
+              error={areaValid ? undefined : t('home.edit.areaInvalid')}
+            >
+              <Input isInvalid={!areaValid}>
+                <InputField
+                  accessibilityLabel={t('home.edit.area')}
+                  inputMode="decimal"
+                  value={area}
+                  onChangeText={setArea}
+                />
+              </Input>
+            </FormField>
+          </View>
+
+          <Divider />
+
+          <View>
+            <ListRow
+              icon={CalendarDaysIcon}
+              title={t('home.edit.billingDay')}
+              value={t('home.edit.billingDayValue', { day: billingDay })}
+              onPress={() => setPicker('day')}
+            />
             <Divider />
+            <ListRow
+              icon={GlobeIcon}
+              title={t('home.edit.province')}
+              value={provinceName}
+              onPress={() => setPicker('province')}
+            />
+          </View>
+        </ScrollView>
+      </BottomSheet>
 
-            <View>
-              <ListRow
-                icon={CalendarDaysIcon}
-                title={t('home.edit.billingDay')}
-                value={t('home.edit.billingDayValue', { day: billingDay })}
-                onPress={() => setPicker('day')}
-              />
-              <Divider />
-              <ListRow
-                icon={GlobeIcon}
-                title={t('home.edit.province')}
-                value={provinceName}
-                onPress={() => setPicker('province')}
-              />
-            </View>
-          </ScrollView>
-        </ActionsheetContent>
-      </Actionsheet>
-
-      <Actionsheet isOpen={picker === 'day'} onClose={() => setPicker(null)}>
-        <ActionsheetBackdrop />
-        <ActionsheetContent>
-          <ActionsheetDragIndicatorWrapper>
-            <ActionsheetDragIndicator />
-          </ActionsheetDragIndicatorWrapper>
-          <SheetHeader
-            title={t('home.edit.billingDayTitle')}
-            onClose={() => setPicker(null)}
-            closeLabel={t('home.close')}
-          />
-          <ScrollView className="max-h-96 w-full" contentContainerClassName="pb-6">
-            {BILLING_DAYS.map((day) => (
-              <RadioRow
-                key={day}
-                title={t('home.edit.billingDayValue', { day })}
-                selected={billingDay === day}
-                onPress={() => {
-                  setBillingDay(day);
-                  setPicker(null);
-                }}
-              />
-            ))}
-          </ScrollView>
-        </ActionsheetContent>
-      </Actionsheet>
-
-      <Actionsheet isOpen={picker === 'province'} onClose={() => setPicker(null)}>
-        <ActionsheetBackdrop />
-        <ActionsheetContent>
-          <ActionsheetDragIndicatorWrapper>
-            <ActionsheetDragIndicator />
-          </ActionsheetDragIndicatorWrapper>
-          <SheetHeader
-            title={t('home.edit.provinceTitle')}
-            onClose={() => setPicker(null)}
-            closeLabel={t('home.close')}
-          />
-          <ScrollView className="max-h-96 w-full" contentContainerClassName="pb-6">
+      <BottomSheet open={picker === 'day'} onClose={() => setPicker(null)}>
+        <SheetHeader
+          title={t('home.edit.billingDayTitle')}
+          onClose={() => setPicker(null)}
+          closeLabel={t('home.close')}
+        />
+        <ScrollView className="max-h-96 w-full" contentContainerClassName="pb-6">
+          {BILLING_DAYS.map((day) => (
             <RadioRow
-              title={t('home.edit.provinceUnset')}
-              selected={provinceCode === null}
+              key={day}
+              title={t('home.edit.billingDayValue', { day })}
+              selected={billingDay === day}
               onPress={() => {
-                setProvinceCode(null);
+                setBillingDay(day);
                 setPicker(null);
               }}
             />
-            {(provinces.data ?? []).map((p) => (
-              <RadioRow
-                key={p.code}
-                title={p.name}
-                selected={provinceCode === p.code}
-                onPress={() => {
-                  setProvinceCode(p.code);
-                  setPicker(null);
-                }}
-              />
-            ))}
-          </ScrollView>
-        </ActionsheetContent>
-      </Actionsheet>
+          ))}
+        </ScrollView>
+      </BottomSheet>
+
+      <BottomSheet open={picker === 'province'} onClose={() => setPicker(null)}>
+        <SheetHeader
+          title={t('home.edit.provinceTitle')}
+          onClose={() => setPicker(null)}
+          closeLabel={t('home.close')}
+        />
+        <ScrollView className="max-h-96 w-full" contentContainerClassName="pb-6">
+          <RadioRow
+            title={t('home.edit.provinceUnset')}
+            selected={provinceCode === null}
+            onPress={() => {
+              setProvinceCode(null);
+              setPicker(null);
+            }}
+          />
+          {(provinces.data ?? []).map((p) => (
+            <RadioRow
+              key={p.code}
+              title={p.name}
+              selected={provinceCode === p.code}
+              onPress={() => {
+                setProvinceCode(p.code);
+                setPicker(null);
+              }}
+            />
+          ))}
+        </ScrollView>
+      </BottomSheet>
     </>
   );
 }

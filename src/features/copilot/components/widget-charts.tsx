@@ -9,10 +9,8 @@ import { Legend, type Tone } from '@/components/charts/stack-bar';
 import { Text } from '@/components/ui/text';
 import { axisLabels, chartView, tableCell } from '@/features/copilot/chart';
 import type { Widget } from '@/features/copilot/schemas';
-import { toCssColor } from '@/lib/nav-theme';
-
-const asColor = (token: string | number | undefined) =>
-  typeof token === 'string' ? toCssColor(token) : undefined;
+import { formatNumber } from '@/lib/format';
+import { asCssColor } from '@/lib/nav-theme';
 
 const donutTones: Tone[] = ['primary-strong', 'primary', 'grid', 'neutral', 'warning'];
 const donutTokens = donutTones.map((tone) => `--${tone}`);
@@ -20,7 +18,7 @@ export type DonutItem = { key: string; label: string; value: string; amount: num
 
 export function Donut({ items, label }: { items: DonutItem[]; label: string }) {
   const { getMappingKey } = useMappingHelper();
-  const colors = useCSSVariable(donutTokens).map(asColor);
+  const colors = useCSSVariable(donutTokens).map(asCssColor);
   const slices = items.map((item, index) => ({
     ...item,
     tone: item.tone ?? donutTones[index],
@@ -72,10 +70,9 @@ export function QueryChart({
   locale: string;
 }) {
   const { getMappingKey } = useMappingHelper();
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const title = widget.title ?? label;
   const format = (value: number, unit: string | null | undefined) =>
-    [number.format(value), unit].filter(Boolean).join(' ');
+    [formatNumber(value, locale, { maximumFractionDigits: 2 }), unit].filter(Boolean).join(' ');
   const axis = axisLabels(widget.labels, locale);
   const labels = axis.length > 1 ? [axis[0], axis[axis.length - 1]] : axis;
   const picked = chartView(widget);
@@ -96,7 +93,7 @@ export function QueryChart({
         <View>
           <View className="flex-row border-b border-border">
             {widget.columns.map((name, index) => (
-              <Text key={getMappingKey(index, index)} bold className="w-32 p-2">
+              <Text key={getMappingKey(name, index)} bold className="w-32 p-2">
                 {name}
               </Text>
             ))}
@@ -129,7 +126,7 @@ export function QueryChart({
   } else if (view.view === 'kpi') {
     // A KPI reads as its latest value, like the web.
     chart = view.series.map((row, index) => (
-      <Text key={getMappingKey(index, index)} size="lg" bold>
+      <Text key={getMappingKey(row.id, index)} size="lg" bold>
         {`${row.label} ${format(row.values.at(-1) ?? 0, widget.series[index]?.unit)}`}
       </Text>
     ));
@@ -149,7 +146,7 @@ export function QueryChart({
     );
   } else {
     chart = view.series.map((row, index) => (
-      <View key={getMappingKey(index, index)} className="gap-1">
+      <View key={getMappingKey(row.id, index)} className="gap-1">
         {row.label ? <Text size="sm">{row.label}</Text> : null}
         <LineChart
           accessibilityLabel={row.label || title}

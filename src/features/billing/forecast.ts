@@ -1,33 +1,18 @@
 import type { LineBandPoint } from '@/components/charts/line-chart';
+import { DAY_MS, monthBefore, vnMidnight } from '@/lib/time';
 
-import type {
-  BillForecast,
-  DeviceForecast,
-  DeviceForecastDay,
-  DeviceForecastExplain,
-  PastBill,
-  RunningBill,
-} from './schemas';
+import type { BillForecast, DeviceForecast, PastBill, RunningBill } from './schemas';
 
 export type ForecastConfidence = 'high' | 'medium' | 'low';
 
-export const CHANGE_PARTS = [
-  'used',
-  'weather',
-  'calendar',
-  'occupancy',
-  'trend',
-  'unexplained',
-] as const;
+const CHANGE_PARTS = ['used', 'weather', 'calendar', 'occupancy', 'trend', 'unexplained'] as const;
 export type ChangePart = (typeof CHANGE_PARTS)[number];
 
-const DAY_MS = 86_400_000;
 const CHANGE_MIN_VND = 10_000;
 const CHANGE_MIN_SHARE = 0.02;
 const MAX_PAST_BILLS = 12;
 
 const utcDay = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / DAY_MS;
-const vnMidnight = (date: string) => Date.parse(`${date}T00:00:00+07:00`);
 
 /** Where `now` falls in the cycle, on Vietnam calendar days: day 1 is the start, `left` whole days after today. */
 export function cycleDay(start: string, end: string, now: number) {
@@ -37,7 +22,7 @@ export function cycleDay(start: string, end: string, now: number) {
 }
 
 /** Share of the cycle behind the day the forecast was made (0 to 1). */
-export function cyclePassed(forecast: BillForecast): number {
+function cyclePassed(forecast: BillForecast): number {
   const span = Math.max(1, utcDay(forecast.periodEnd) - utcDay(forecast.periodStart) + 1);
   return (utcDay(forecast.asOf) - utcDay(forecast.periodStart)) / span;
 }
@@ -118,12 +103,6 @@ export type ForecastChartData = {
 const addIsoDays = (iso: string, offset: number): string =>
   new Date(Date.parse(`${iso}T00:00:00Z`) + offset * DAY_MS).toISOString().slice(0, 10);
 
-const monthBeforeIso = (iso: string): string => {
-  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
-  const last = new Date(Date.UTC(y, m - 1, 0)).getUTCDate();
-  return new Date(Date.UTC(y, m - 2, Math.min(d, last))).toISOString().slice(0, 10);
-};
-
 /**
  * Cumulative kWh trajectory across the billing cycle for `LineChart`:
  * real daily cumulative totals from `/energy/series`, never interpolated (days before the first
@@ -168,7 +147,7 @@ export function buildForecastChart(
 
   if (lastActualIndex < 0) return null;
 
-  const prevStart = lastBill?.periodStart ?? monthBeforeIso(bill.periodStart);
+  const prevStart = lastBill?.periodStart ?? monthBefore(bill.periodStart);
   const comparisonValues: (number | null)[] = [];
   let prevSum = 0;
   let hasComparison = false;
@@ -251,26 +230,4 @@ export function pastBillsSummary(bills: readonly PastBill[]): {
 
 export function sortDeviceForecasts(devices: readonly DeviceForecast[]): DeviceForecast[] {
   return [...devices].sort((a, b) => b.amount - a.amount);
-}
-
-/** Next 7 days kWh and VND totals across days that have a forecast. */
-export function weekTotals(days: readonly DeviceForecastDay[]): { kwh: number; amount: number } {
-  return days.reduce(
-    (acc, day) => ({
-      kwh: acc.kwh + (day.kwh ?? 0),
-      amount: acc.amount + (day.amount ?? 0),
-    }),
-    { kwh: 0, amount: 0 },
-  );
-}
-
-/** The week against usual: "up" or "down" by whole percent, or "same" within 5%. */
-export function versusUsual(explain: DeviceForecastExplain): {
-  dir: 'up' | 'down' | 'same';
-  pct: number;
-} {
-  if (explain.usualKwhDay <= 0) return { dir: 'same', pct: 0 };
-  const change = (explain.forecastKwhDay - explain.usualKwhDay) / explain.usualKwhDay;
-  const pct = Math.round(Math.abs(change) * 100);
-  return { dir: pct < 5 ? 'same' : change > 0 ? 'up' : 'down', pct };
 }

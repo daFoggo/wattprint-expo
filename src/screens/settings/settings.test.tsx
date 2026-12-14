@@ -8,7 +8,7 @@ import { householdKeys } from '@/features/household/queries';
 import type { Home, Member } from '@/features/household/schemas';
 import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 import { fetchMe } from '@/features/profile/api';
-import { profileKeys } from '@/features/profile/queries';
+import { profileKeys } from '@/lib/profile-keys';
 import type { Me } from '@/features/profile/schemas';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
@@ -16,6 +16,8 @@ import { useAuthStore } from '@/stores/auth-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
 
 import SettingsScreen from './settings-screen';
+
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 
 jest.mock('@/features/profile/hooks/use-my-picture', () => ({ useMyPicture: () => null }));
 jest.mock('expo-router', () => ({

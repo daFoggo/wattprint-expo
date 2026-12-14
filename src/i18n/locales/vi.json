@@ -12,6 +12,7 @@
     "notificationsUnread": "Thông báo, có tin chưa đọc"
   },
   "errors": {
+    "refreshFailed": "Chưa tải lại được",
     "title": "Đã xảy ra lỗi",
     "retry": "Thử lại",
     "network": "Không có kết nối. Kiểm tra mạng và thử lại."

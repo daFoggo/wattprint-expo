@@ -52,4 +52,14 @@ describe('preferences store', () => {
     usePreferencesStore.getState().setTheme('dark');
     expect(JSON.parse(zustandStorage.getItem('preferences') as string).state.theme).toBe('dark');
   });
+
+  it('falls back to current state when persisted values fail validation', async () => {
+    storage.set(
+      'preferences',
+      JSON.stringify({ state: { theme: 'neon', language: 42 }, version: 2 }),
+    );
+    await usePreferencesStore.persist.rehydrate();
+    expect(usePreferencesStore.getState().theme).toBe('system');
+    expect(usePreferencesStore.getState().language).toBeUndefined();
+  });
 });

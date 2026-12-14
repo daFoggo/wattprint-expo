@@ -10,25 +10,21 @@ import { Heading } from '@/components/ui/heading';
 import { InboxIcon, Icon } from '@/components/ui/icon';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
-import { isGuestEmail } from '@/features/auth/guest';
 import { homeQuery } from '@/features/household/queries';
 import { inboxQuery } from '@/features/notifications/queries';
 import { useMyPicture } from '@/features/profile/hooks/use-my-picture';
-import { useMe } from '@/features/profile/hooks/use-me';
+import { useCurrentAccount } from '@/features/profile/hooks/use-current-account';
 import { initialsOf } from '@/lib/initials';
-import { useAuthStore } from '@/stores/auth-store';
-
-import { useNotificationAccount } from './use-notification-account';
 
 export function InboxButton() {
   const { t } = useTranslation();
-  const { id } = useNotificationAccount();
+  const { notificationId: id } = useCurrentAccount();
   const inbox = useQuery(inboxQuery(Boolean(id)));
   const hasUnread = Boolean(inbox.data?.some((item) => item.read_at === null));
 
   return (
     <RoundIconButton
-      bare
+      variant="ghost"
       accessibilityLabel={t(hasUnread ? 'header.notificationsUnread' : 'header.notifications')}
       onPress={() => router.push('/notifications')}
     >
@@ -48,14 +44,8 @@ export function InboxButton() {
 export function SettingsAvatarButton() {
   const picture = useMyPicture();
   const { t } = useTranslation();
-  const authUser = useAuthStore((s) => s.user);
-  const me = useMe();
-
-  const email = me.data?.email ?? authUser?.email;
-  const guest = isGuestEmail(email);
-  const displayName = guest
-    ? t('settings.guest.name')
-    : me.data?.full_name?.trim() || authUser?.full_name?.trim() || email;
+  const { email, fullName, guest } = useCurrentAccount();
+  const displayName = guest ? t('settings.guest.name') : fullName || email;
 
   return (
     <Pressable

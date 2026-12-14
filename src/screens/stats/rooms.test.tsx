@@ -5,7 +5,7 @@ import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { billingKeys } from '@/features/billing/queries';
 import { home } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
-import { statsKeys } from '@/features/stats/queries';
+import { devicesKeys } from '@/features/devices/queries';
 import { i18n } from '@/i18n';
 import { apiClient } from '@/lib/auth/session';
 
@@ -23,8 +23,8 @@ test.each([false, true])(
     const request = jest.mocked(apiClient.request);
     request.mockRejectedValue(new Error('forecast offline'));
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.roomDevices, [
-      { id: 'ac', name: 'AC', type: 'ac', room: null, monthKwh: 10 },
+    client.setQueryData(devicesKeys.list, [
+      { id: 'ac', name: 'AC', type: 'ac', catalogType: 'ac', room: null, periodKwh: 10 },
     ]);
     client.setQueryData(billingKeys.current, {
       amountTotal: 300_000,
@@ -66,9 +66,16 @@ test('names the screen after rooms when devices share one', async () => {
     defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
   });
   client.setQueryData(householdKeys.home, home);
-  client.setQueryData(statsKeys.roomDevices, [
-    { id: 'ac', name: 'AC', type: 'ac', room: 'Bedroom', monthKwh: 10 },
-    { id: 'tv', name: 'TV', type: 'television', room: 'Bedroom', monthKwh: 5 },
+  client.setQueryData(devicesKeys.list, [
+    { id: 'ac', name: 'AC', type: 'ac', catalogType: 'ac', room: 'Bedroom', periodKwh: 10 },
+    {
+      id: 'tv',
+      name: 'TV',
+      type: 'television',
+      catalogType: 'television',
+      room: 'Bedroom',
+      periodKwh: 5,
+    },
   ]);
   client.setQueryData(billingKeys.current, {
     amountTotal: 300_000,

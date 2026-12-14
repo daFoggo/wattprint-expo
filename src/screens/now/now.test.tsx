@@ -14,7 +14,7 @@ import { dailyHome, home, viewerHome } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
 import { planQuery } from '@/features/plan/queries';
 import type { Plan } from '@/features/plan/schemas';
-import { profileKeys } from '@/features/profile/queries';
+import { profileKeys } from '@/lib/profile-keys';
 import { weatherQuery } from '@/features/weather/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';

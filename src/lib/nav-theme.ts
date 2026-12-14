@@ -28,6 +28,12 @@ export function toCssColor(value: string): string {
   return isTriple ? `rgb(${parts.join(', ')})` : value;
 }
 
+export const asTokenString = (value: string | number | undefined): string | undefined =>
+  typeof value === 'string' ? value : undefined;
+
+export const asCssColor = (token: string | number | undefined): string | undefined =>
+  typeof token === 'string' ? toCssColor(token) : undefined;
+
 // `bases` are expo-router's DefaultTheme/DarkTheme (fonts, dark flag); injected so this stays pure.
 export function buildNavTheme(
   scheme: Scheme,

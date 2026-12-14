@@ -1,6 +1,11 @@
-import { onlineManager, useQuery } from '@tanstack/react-query';
+import { alertsKeys } from '@/features/alerts/queries';
+import { billingKeys } from '@/features/billing/queries';
+import { devicesKeys } from '@/features/devices/queries';
+import { energyKeys } from '@/features/energy/queries';
+import { planKeys } from '@/features/plan/queries';
+import { onlineManager, useQuery, matchQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useMemo, useState, useSyncExternalStore, type ElementType } from 'react';
+import { useMemo, useState, type ElementType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,13 +21,7 @@ import { SheetHeader } from '@/components/shared/sheet-header';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { SwitchRow } from '@/components/shared/switch-row';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Button, ButtonText } from '@/components/ui/button';
 import { ClockIcon, DownloadIcon, GlobeIcon, TrashIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
@@ -38,17 +37,16 @@ import {
 import { privacyErrorKey } from '@/features/privacy/privacy-error';
 import { aiHomeQuery, consentsQuery, keptQuery, outboundQuery } from '@/features/privacy/queries';
 import type { AiDetail } from '@/features/privacy/schemas';
-import { ConsentSheet } from '@/screens/wappi/components/consent-sheet';
+import { ConsentSheet } from '@/features/privacy/components/consent-sheet';
 import { showSnackbar } from '@/stores/snackbar-store';
 
+import { useOnline } from '@/hooks/use-online';
 import { formatVnDayLabel, vnDayKey } from '@/lib/format';
 
 import { OutboundDataSheet, RetentionSheet } from '@/screens/settings/components/privacy-data';
 
-import { SettingsQueryState } from '@/components/states/query-state';
+import { QueryState } from '@/components/states/query-state';
 
-const subscribeOnline = (notify: () => void) => onlineManager.subscribe(notify);
-const isOnline = () => onlineManager.isOnline();
 const wappiDetails = ['daily', 'hourly'] as const;
 type EraseScope = 'before' | 'all';
 
@@ -125,7 +123,7 @@ export function PrivacySettingsScreen() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
-  const online = useSyncExternalStore(subscribeOnline, isOnline);
+  const online = useOnline();
 
   const home = useQuery(homeQuery());
   const consents = useQuery(consentsQuery());
@@ -135,7 +133,20 @@ export function PrivacySettingsScreen() {
 
   const setConsent = useSetConsent();
   const setAiDetail = useSetAiDetail();
-  const eraseHistory = useEraseHistory();
+  const client = useQueryClient();
+  const eraseHistory = useEraseHistory((homeId) => {
+    // Reset active queries so erased readings cannot display while the replacements load.
+    const keys = [
+      energyKeys.home(homeId),
+      planKeys.home(homeId),
+      alertsKeys.inbox(homeId),
+      billingKeys.all,
+      devicesKeys.all,
+    ];
+    return client.resetQueries({
+      predicate: (query) => keys.some((queryKey) => matchQuery({ queryKey }, query)),
+    });
+  });
   const exportData = useExportData();
   const { remove: deleteChats } = useConversationActions(home.data?.id ?? '');
 
@@ -268,7 +279,7 @@ export function PrivacySettingsScreen() {
             {t('privacy.wappiSection')}
           </Text>
           {consents.data === undefined ? (
-            <SettingsQueryState query={consents} skeleton={<PermissionSkeleton />} />
+            <QueryState className="flex-none" query={consents} skeleton={<PermissionSkeleton />} />
           ) : (
             <ListGroup>
               <SwitchRow
@@ -280,10 +291,12 @@ export function PrivacySettingsScreen() {
             </ListGroup>
           )}
           {aiHome.data === undefined ? (
-            <SettingsQueryState query={aiHome} skeleton={<DetailLevelsSkeleton />} />
+            <QueryState className="flex-none" query={aiHome} skeleton={<DetailLevelsSkeleton />} />
           ) : aiDetail ? (
             <>
-              {home.data === undefined ? <SettingsQueryState query={home} skeleton={null} /> : null}
+              {home.data === undefined ? (
+                <QueryState className="flex-none" query={home} skeleton={null} />
+              ) : null}
               <ListGroup>
                 {wappiDetails.map((level) => (
                   <RadioRow
@@ -306,7 +319,8 @@ export function PrivacySettingsScreen() {
         </View>
 
         {outbound.data === undefined ? (
-          <SettingsQueryState
+          <QueryState
+            className="flex-none"
             query={outbound}
             skeleton={<SummaryRowSkeleton icon={GlobeIcon} title={t('privacy.outbound.title')} />}
           />
@@ -322,7 +336,8 @@ export function PrivacySettingsScreen() {
         )}
 
         {kept.data === undefined ? (
-          <SettingsQueryState
+          <QueryState
+            className="flex-none"
             query={kept}
             skeleton={<SummaryRowSkeleton icon={ClockIcon} title={t('privacy.kept.title')} />}
           />
@@ -439,51 +454,45 @@ export function PrivacySettingsScreen() {
         kept={kept.data ?? null}
       />
 
-      <Actionsheet isOpen={eraseSheetOpen} onClose={() => setEraseSheetOpen(false)}>
-        <ActionsheetBackdrop />
-        <ActionsheetContent>
-          <ActionsheetDragIndicatorWrapper>
-            <ActionsheetDragIndicator />
-          </ActionsheetDragIndicatorWrapper>
-          <SheetHeader
-            title={t('privacy.eraseHistory.sheetTitle')}
-            onClose={() => setEraseSheetOpen(false)}
-            closeLabel={t('privacy.close')}
+      <BottomSheet open={eraseSheetOpen} onClose={() => setEraseSheetOpen(false)}>
+        <SheetHeader
+          title={t('privacy.eraseHistory.sheetTitle')}
+          onClose={() => setEraseSheetOpen(false)}
+          closeLabel={t('privacy.close')}
+        />
+        <View className="w-full gap-4 px-4 pb-6">
+          <SegmentedControl
+            value={eraseScope}
+            options={[
+              { value: 'before', label: t('privacy.eraseHistory.before') },
+              { value: 'all', label: t('privacy.eraseHistory.all') },
+            ]}
+            onChange={(next) => {
+              setEraseScope(next);
+              setDateError(null);
+            }}
           />
-          <View className="w-full gap-4 px-4 pb-6">
-            <SegmentedControl
-              value={eraseScope}
-              options={[
-                { value: 'before', label: t('privacy.eraseHistory.before') },
-                { value: 'all', label: t('privacy.eraseHistory.all') },
-              ]}
-              onChange={(next) => {
-                setEraseScope(next);
-                setDateError(null);
-              }}
-            />
-            {eraseScope === 'before' ? (
-              <FormField hint={t('privacy.eraseHistory.dateHint')} error={dateError ?? undefined}>
-                <Input isInvalid={dateError !== null}>
-                  <InputField
-                    value={cutoffDate}
-                    onChangeText={(value) => {
-                      setCutoffDate(value);
-                      setDateError(null);
-                    }}
-                    placeholder={t('privacy.eraseHistory.datePlaceholder')}
-                    aria-label={t('privacy.eraseHistory.datePlaceholder')}
-                    accessibilityLabel={t('privacy.eraseHistory.datePlaceholder')}
-                  />
-                </Input>
-              </FormField>
-            ) : null}
-            <Button variant="destructive" onPress={handleContinueEraseHistory}>
-              <ButtonText>{t('privacy.eraseHistory.continue')}</ButtonText>
-            </Button>
-          </View>
-        </ActionsheetContent>
-      </Actionsheet>
+          {eraseScope === 'before' ? (
+            <FormField hint={t('privacy.eraseHistory.dateHint')} error={dateError ?? undefined}>
+              <Input isInvalid={dateError !== null}>
+                <InputField
+                  value={cutoffDate}
+                  onChangeText={(value) => {
+                    setCutoffDate(value);
+                    setDateError(null);
+                  }}
+                  placeholder={t('privacy.eraseHistory.datePlaceholder')}
+                  aria-label={t('privacy.eraseHistory.datePlaceholder')}
+                  accessibilityLabel={t('privacy.eraseHistory.datePlaceholder')}
+                />
+              </Input>
+            </FormField>
+          ) : null}
+          <Button variant="destructive" onPress={handleContinueEraseHistory}>
+            <ButtonText>{t('privacy.eraseHistory.continue')}</ButtonText>
+          </Button>
+        </View>
+      </BottomSheet>
 
       <ConfirmDialog
         open={confirmOpen}

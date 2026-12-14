@@ -229,7 +229,7 @@ Disabled looks like `opacity-40` through `data-[disabled=true]`. Label text is a
   Reserve `sm` for dense rows and `lg` for a standalone call to action. Align controls in the same group.
 - Use at most one primary (`variant="default"`) action per screen. Use `outline` for secondary actions and
   `ghost` for Cancel and Back. Confirm destructive actions before proceeding, and state what will be lost.
-- Use the shared `actionIcons` map in `src/components/shared/action-icons.tsx` for familiar actions. Add new familiar
+- Use the shared `actionIcons` map in `src/components/states/error-state.tsx` for familiar actions. Add new familiar
   icons there once and reuse them. Put `ButtonIcon` before the label, and use consistent icons across peer actions.
   Cancel, Save and actions without a familiar icon use text alone. Give every icon-only action a translated
   accessibility label.
@@ -253,7 +253,7 @@ Placeholder, cursor and selection colours come from `*ClassName` bindings alread
 
 The signed-in Stack hides native headers (`<Stack screenOptions={{ headerShown: false }}>`, verified:
 `src/app/(app)/_layout.tsx`). Tab screens start with `AppHeader` (`src/shell/app-header.tsx`: home switcher,
-bell, avatar, on `bg-background`, no blur, border or shadow); `ScreenHeader` (`src/components/layout/screen-header.tsx`) is the
+bell, avatar, on `bg-background`, no blur, border or shadow); `ScreenHeader` (`src/screens/wappi/components/screen-header.tsx`) is the
 large title for screens without the home switcher. The native large title is iOS only, so Android draws its own. Jest has a
 global Reanimated mock in `jest.setup.ts` (the official mock does not load without the native worklets runtime).
 `DetailHeader` (`src/components/layout/detail-header.tsx`) is the same idea for a detail screen: a `RoundIconButton`
@@ -271,7 +271,7 @@ The tab bar follows the iOS 26 floating bar (verified: `src/app/(app)/(tabs)/_la
   scrolls visibly under and around it, and it does not change while scrolling. It is hidden while the keyboard is up.
 
 The tabs are Now, Stats, Wappi, Money and Devices. The Wappi tab uses a static PNG with original colours. Everywhere
-else Wappi is animated: `src/features/copilot/components/wappi-avatar.tsx` draws the web's character file with
+else Wappi is animated: `src/components/shared/wappi-avatar/wappi-avatar.tsx` draws the web's character file with
 `@bible-strong/avatar-core` and react-native-svg, and `src/features/copilot/moods.ts` picks the state like the web does.
 A `live` avatar keeps moving, the others settle after 3 s; reduced motion shows one still face.
 
@@ -382,7 +382,7 @@ A control that has a design-system part (segmented, switch, choice, list row, sh
 
 (verified: `src/components/shared/headline.tsx`, `src/components/shared/eyebrow-card.tsx`, `src/components/shared/section-label.tsx`, `src/components/shared/segmented-control.tsx`,
 `src/components/charts/stack-bar.tsx`, `src/components/charts/bar-chart.tsx`, `src/components/charts/line-chart.tsx`,
-`src/features/billing/components/tier-ladder.tsx`, `src/components/shared/device-icon.tsx`.)
+`src/screens/money/components/tier-ladder.tsx`, `src/components/shared/device-icon.tsx`.)
 
 ## 7. Motion
 

@@ -1,3 +1,4 @@
+import { notificationKeys, pushPermissionQuery } from '@/features/notifications/queries';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform } from 'react-native';
@@ -5,7 +6,6 @@ import { Linking, Platform } from 'react-native';
 import { preparePushPermission } from '@/lib/push-device';
 import { showSnackbar } from '@/stores/snackbar-store';
 
-const permissionKey = ['notifications', 'device-permission'] as const;
 let requesting: Promise<void> | undefined;
 
 export function usePushPermission(accountEnabled: boolean) {
@@ -13,13 +13,7 @@ export function usePushPermission(accountEnabled: boolean) {
   const client = useQueryClient();
   const supported = Platform.OS === 'android' && accountEnabled;
   const channel = t('notifications.title');
-  const read = useQuery({
-    queryKey: permissionKey,
-    queryFn: () => preparePushPermission(channel, Number(Platform.Version)),
-    enabled: supported,
-    networkMode: 'always',
-    refetchOnWindowFocus: 'always',
-  });
+  const read = useQuery({ ...pushPermissionQuery(channel), enabled: supported });
 
   function runRequest(openSettingsIfBlocked: boolean) {
     if (!supported || requesting) return;
@@ -37,7 +31,7 @@ export function usePushPermission(accountEnabled: boolean) {
       .catch(() => showSnackbar(t('notifications.push.enableFailed')))
       .finally(() => {
         requesting = undefined;
-        void client.invalidateQueries({ queryKey: permissionKey });
+        void client.invalidateQueries({ queryKey: notificationKeys.devicePermission() });
       });
   }
 

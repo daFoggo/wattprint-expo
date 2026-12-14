@@ -4,6 +4,8 @@ paths:
   - 'src/lib/storage.ts'
   - 'src/stores/auth-store.ts'
   - 'src/features/auth/**'
+  - 'src/lib/guest.ts'
+  - 'src/lib/guest.test.ts'
   - 'src/env.ts'
 ---
 

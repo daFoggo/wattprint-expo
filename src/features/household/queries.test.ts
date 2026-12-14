@@ -9,7 +9,7 @@ jest.mock('./api', () => ({ fetchCurrentHome: jest.fn() }));
 test('drops cached detailed data once the server confirms reduced access for the same home', async () => {
   const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
   const oldReading = ['devices', 'detail', 'example'];
-  const oldSeries = ['stats', 'power', 'day'];
+  const oldSeries = ['energy', home.id, 'power', 'day'];
   client.setQueryData(householdKeys.home, home);
   client.setQueryData(oldReading, { watts: 560 });
   client.setQueryData(oldSeries, [560]);

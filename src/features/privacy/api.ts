@@ -5,6 +5,10 @@ import { apiClient } from '@/lib/auth/session';
 
 import {
   aiHomeSchema,
+  exportHomeSchema,
+  exportProfileSchema,
+  exportPreferencesSchema,
+  exportConsentsSchema,
   consentSchema,
   consentsSchema,
   membersSchema,
@@ -59,3 +63,15 @@ export const deleteHistory = (before?: string) =>
 
 export const fetchMembers = (signal?: AbortSignal) =>
   apiClient.request('/homes/current/members', { schema: membersSchema, signal });
+
+export const fetchExportHome = () =>
+  orNoHome(apiClient.request('/homes/current', { schema: exportHomeSchema }));
+
+export const fetchExportProfile = () =>
+  apiClient.request('/users/me', { schema: exportProfileSchema });
+
+export const fetchExportPreferences = () =>
+  apiClient.request('/users/me/preferences', { schema: exportPreferencesSchema });
+
+export const fetchExportConsents = () =>
+  apiClient.request('/users/me/consents', { schema: exportConsentsSchema });

@@ -1,11 +1,8 @@
 import { tva } from '@gluestack-ui/utils/nativewind-utils';
-import { Image } from 'expo-image';
 import { View, type ViewProps } from 'react-native';
-import { withUniwind } from 'uniwind';
 
+import { StyledImage } from '@/components/shared/styled-image';
 import { Text } from '@/components/ui/text';
-
-const StyledImage = withUniwind(Image);
 
 const avatarStyle = tva({
   base: 'size-10 shrink-0 items-center justify-center overflow-hidden rounded-full',

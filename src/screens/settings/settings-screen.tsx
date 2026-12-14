@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +7,7 @@ import { ScrollView, View } from 'react-native';
 import { SCREEN } from '@/components/layout/spacing';
 import { SectionLabel } from '@/components/shared/section-label';
 import { Avatar } from '@/components/shared/avatar';
-import { DetailHeader } from '@/components/layout/detail-header';
+import { DetailScreen } from '@/components/layout/detail-screen';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
@@ -16,18 +15,17 @@ import { OfflineState } from '@/components/states/offline-state';
 import { Button, ButtonText } from '@/components/ui/button';
 import { ChevronRightIcon, Icon, InboxIcon, InfoIcon, MoonIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { isGuestEmail } from '@/features/auth/guest';
 import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 import { homeQuery, membersQuery } from '@/features/household/queries';
 import { useMyPicture } from '@/features/profile/hooks/use-my-picture';
-import { useMe } from '@/features/profile/hooks/use-me';
+import { useCurrentAccount } from '@/features/profile/hooks/use-current-account';
+import { getAppVersion } from '@/lib/app-info';
 import { initialsOf } from '@/lib/initials';
-import { useAuthStore } from '@/stores/auth-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
 
 import { AboutSheet } from '@/screens/settings/components/about';
 import { AppearanceSheet } from '@/screens/settings/components/appearance';
-import { BoltIcon, HomeIcon, ShieldIcon } from '@/screens/settings/components/settings-icons';
+import { BoltIcon, HomeIcon, ShieldIcon } from '@/components/shared/icons';
 
 const noop = () => undefined;
 
@@ -86,9 +84,8 @@ export default function SettingsScreen() {
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
 
-  const authUser = useAuthStore((s) => s.user);
   const theme = usePreferencesStore((s) => s.theme);
-  const me = useMe();
+  const { me, guest } = useCurrentAccount();
   const signOut = useSignOut();
   const home = useQuery(homeQuery());
   const homeId = home.data?.id ?? '';
@@ -109,13 +106,12 @@ export default function SettingsScreen() {
       if (me.fetchStatus === 'paused') return <OfflineState />;
     }
 
-    const guest = isGuestEmail(me.data?.email ?? authUser?.email);
     const displayName = guest
       ? t('settings.guest.name')
       : me.data?.full_name?.trim() || me.data?.email || '';
     const homePending = home.data === undefined && !home.isError && home.fetchStatus !== 'paused';
     const memberCount = members.data ? members.data.length : null;
-    const version = Constants.expoConfig?.version ?? '0.0.0';
+    const version = getAppVersion();
     const refreshError = me.isError ? me.error : home.isError ? home.error : null;
 
     return (
@@ -224,17 +220,14 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View className="bg-background flex-1">
-      <View className="px-4">
-        <DetailHeader
-          title={t('settings.title')}
-          backLabel={t('settings.back')}
-          onBack={() => router.back()}
-        />
-      </View>
+    <DetailScreen
+      title={t('settings.title')}
+      backLabel={t('settings.back')}
+      onBack={() => router.back()}
+    >
       {renderBody()}
       <AppearanceSheet open={appearanceOpen} onClose={() => setAppearanceOpen(false)} />
       <AboutSheet open={aboutOpen} onClose={() => setAboutOpen(false)} />
-    </View>
+    </DetailScreen>
   );
 }

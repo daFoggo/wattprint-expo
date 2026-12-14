@@ -20,23 +20,32 @@ import { Divider } from '@/components/ui/divider';
 import { CalendarDaysIcon } from '@/components/ui/icon';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
-import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
-import { TierLadder } from '@/features/billing/components/tier-ladder';
+import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
+import { TierLadder } from '@/screens/money/components/tier-ladder';
 import {
   cycleDay,
   cycleForecast,
   percentChange,
   remainingToNextTier,
 } from '@/features/billing/forecast';
-import { useBillingCycleRefresh, useVietnamDay } from '@/features/billing/hooks/use-billing-day';
-import { billForecastQuery, pastBillsQuery, runningBillQuery } from '@/features/billing/queries';
+import { useBillingCycleRefresh } from '@/features/billing/hooks/use-billing-day';
+import { useVietnamDay } from '@/hooks/use-vietnam-day';
+import { billForecastQuery, pastBillsQuery, currentBillQuery } from '@/features/billing/queries';
+import { TIER_BG_CLASSES } from '@/features/billing/tier-colors';
 import { homeQuery } from '@/features/household/queries';
 import { planProgress } from '@/features/plan/presentation';
 import { planQuery } from '@/features/plan/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { errorMessage } from '@/lib/errors';
-import { formatCurrency, formatMoneyShort, formatNumber, formatVnDayLabel } from '@/lib/format';
+import {
+  formatCurrency,
+  formatMoneyShort,
+  formatNumber,
+  formatSignedPercent,
+  formatVnDayLabel,
+  formatVnTime,
+} from '@/lib/format';
 import { planTariff } from '@/lib/pricing';
 import { AppHeader } from '@/shell/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
@@ -45,11 +54,8 @@ import {
   ForecastOverview,
   ForecastOverviewSkeleton,
 } from '@/screens/money/components/forecast-summary';
-import { formatCycleMonth, formatSignedPercent, formatVnTime } from './format-helpers';
+import { formatCycleMonth } from './format-helpers';
 import { SAMPLE_FORECAST, SAMPLE_FORECAST_VS_LAST } from './sample';
-
-// Same order as the colours in TierLadder, so a tier keeps its colour in the chart and in the bill.
-const TIER_DOTS = ['bg-primary', 'bg-grid', 'bg-warning', 'bg-neutral', 'bg-destructive'];
 
 /** The sections that wait for the running bill: this cycle, the tiers and the VAT list. */
 function BillSkeleton() {
@@ -144,7 +150,7 @@ function MoneyContent() {
 
   const home = useQuery(homeQuery());
   const hasHome = Boolean(home.data);
-  const bill = useQuery({ ...runningBillQuery(), enabled: hasHome });
+  const bill = useQuery({ ...currentBillQuery(), enabled: hasHome });
   const forecast = useQuery({ ...billForecastQuery(), enabled: hasHome });
   useBillingCycleRefresh(today, bill.data?.periodEnd);
   const past = useQuery({ ...pastBillsQuery(), enabled: hasHome });
@@ -166,7 +172,7 @@ function MoneyContent() {
 
   const { refreshing, onRefresh } = usePullRefresh(
     [() => bill.refetch(), () => forecast.refetch(), () => past.refetch(), () => plan.refetch()],
-    { onError: () => showSnackbar(t('money.refreshFailed')) },
+    { onError: () => showSnackbar(t('errors.refreshFailed')) },
   );
 
   const retry = () => {
@@ -454,7 +460,7 @@ function MoneyContent() {
                 testID={`tier-row-${tier.index}`}
                 leading={
                   <View
-                    className={`size-3 shrink-0 rounded-full ${TIER_DOTS[(tier.index - 1) % TIER_DOTS.length]}`}
+                    className={`size-3 shrink-0 rounded-full ${TIER_BG_CLASSES[(tier.index - 1) % TIER_BG_CLASSES.length]}`}
                   />
                 }
                 title={t('money.tierDetail', {

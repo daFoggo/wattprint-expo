@@ -9,8 +9,10 @@ import {
 } from 'expo-notifications';
 import { z } from 'zod';
 
+import { DAY_MS } from '@/lib/time';
+
 const CHANNEL = 'wattprint';
-const DEFER_MS = 30 * 86_400_000;
+const DEFER_MS = 30 * DAY_MS;
 export const PUSH_DEVICE_TIMEOUT_MS = 5_000;
 const fcmToken = z.string().trim().min(1).max(4096);
 export type PushPermission = 'on' | 'off' | 'blocked';

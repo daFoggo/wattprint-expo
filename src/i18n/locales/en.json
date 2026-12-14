@@ -12,6 +12,7 @@
     "notificationsUnread": "Notifications, unread"
   },
   "errors": {
+    "refreshFailed": "Couldn't refresh",
     "title": "Something went wrong",
     "retry": "Try again",
     "network": "No connection. Check your network and try again."

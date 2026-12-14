@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-import { vnDayKey } from '@/lib/format';
-
 // Backend shapes (snake_case), as in the web app's features/privacy/schemas.ts.
 
 export const aiDetailSchema = z.enum(['daily', 'hourly']);
@@ -85,19 +83,3 @@ export const exportHomeSchema = z.object({
   ai_detail: aiDetailSchema.nullable(),
   ai_detail_effective: aiDetailSchema,
 });
-
-// One line per local day, receiver, kinds of data and detail, with how many calls: newest first, as they came.
-export function groupOutbound(rows: Outbound) {
-  const groups = new Map<
-    string,
-    { day: string; party: string; data: string[]; detail: string | null; count: number }
-  >();
-  for (const { created_at, party, data, detail } of rows) {
-    const day = vnDayKey(created_at);
-    const key = JSON.stringify([day, party, data, detail]);
-    const group = groups.get(key);
-    if (group) group.count++;
-    else groups.set(key, { day, party, data, detail, count: 1 });
-  }
-  return [...groups.values()];
-}

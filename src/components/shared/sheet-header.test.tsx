@@ -47,3 +47,29 @@ test('renders an empty 40 dp spacer instead of confirm button when onConfirm is 
   const spacer = screen.getByTestId('sheet-header-spacer');
   expect(spacer.props.className.split(' ')).toContain('w-10');
 });
+
+test('renders a custom trailing node when provided and exposes a disabled button when busy', async () => {
+  const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
+  const { rerender } = await renderHeader({
+    title: 'Details',
+    onClose: jest.fn(),
+    closeLabel: 'Close',
+    trailing: <Text>Custom</Text>,
+  });
+  expect(screen.getByText('Custom')).toBeOnTheScreen();
+  expect(screen.queryByTestId('sheet-header-spacer')).toBeNull();
+
+  await rerender(
+    <GluestackUIProvider>
+      <SheetHeader
+        title="Details"
+        onClose={jest.fn()}
+        closeLabel="Close"
+        confirmLabel="Saving"
+        busy
+      />
+    </GluestackUIProvider>,
+  );
+  const busyBtn = screen.getByRole('button', { name: 'Saving' });
+  expect(busyBtn.props.accessibilityState).toMatchObject({ busy: true, disabled: true });
+});

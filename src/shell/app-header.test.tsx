@@ -7,7 +7,7 @@ import { home } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
 import { notificationKeys } from '@/features/notifications/queries';
 import type { InboxNotification } from '@/features/notifications/schemas';
-import { profileKeys } from '@/features/profile/queries';
+import { profileKeys } from '@/lib/profile-keys';
 import { i18n } from '@/i18n';
 import { apiClient } from '@/lib/auth/session';
 import { useAuthStore } from '@/stores/auth-store';

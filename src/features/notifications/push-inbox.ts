@@ -9,14 +9,17 @@ import {
 
 import { ApiError } from '@/lib/errors';
 
-import { parsePushTap, type NotificationRoute } from './inbox';
+import { markInboxRead } from './api';
+import type { NotificationRoute } from '@/lib/feature-routes';
+
+import { parsePushTap } from './inbox';
 
 const READ_WAIT_MS = 1_500;
 
 type InboxEvents = {
   active: () => boolean;
   refresh: () => void;
-  markRead: (id: string) => Promise<unknown>;
+  markRead?: (id: string) => Promise<unknown>;
   open: (path: NotificationRoute, id: string) => void;
   readTimeoutMs?: number;
 };
@@ -34,7 +37,7 @@ function extractTap(response: NotificationResponse) {
 export function watchPushInbox({
   active,
   refresh,
-  markRead,
+  markRead = markInboxRead,
   open,
   readTimeoutMs = READ_WAIT_MS,
 }: InboxEvents) {

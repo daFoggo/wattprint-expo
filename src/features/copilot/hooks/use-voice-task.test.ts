@@ -6,6 +6,8 @@ import { recordAudio } from '@/features/copilot/audio';
 import { useVoiceTask } from './use-voice-task';
 
 let mockFocused = false;
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
+
 jest.mock('expo-router', () => ({
   useFocusEffect: (effect: () => () => void) =>
     jest.requireActual('react').useEffect(() => {

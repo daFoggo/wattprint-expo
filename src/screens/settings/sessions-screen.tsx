@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
-import { DetailHeader } from '@/components/layout/detail-header';
+import { DetailScreen } from '@/components/layout/detail-screen';
 import { ListGroup, ListRow, RowChevron } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
@@ -13,15 +13,17 @@ import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
-import { useSessions } from '@/features/profile/hooks/use-account';
+import { useQuery } from '@tanstack/react-query';
+import { sessionsQuery } from '@/features/profile/queries';
 import { useEndOtherSessions, useEndSession } from '@/features/profile/hooks/use-account-mutations';
 import type { AccountSession } from '@/features/profile/schemas';
 import { formatAccountError } from '@/features/profile/step-up-error';
 import { formatVnDayLabel } from '@/lib/format';
+import { DAY_MS } from '@/lib/time';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { Icon } from '@/components/ui/icon';
-import { DevicesIcon } from '@/screens/settings/components/settings-icons';
+import { DevicesIcon } from '@/components/shared/icons';
 
 function formatRelativeTime(iso: string, locale: string, now = Date.now()): string {
   const ms = Date.parse(iso);
@@ -35,7 +37,7 @@ function formatRelativeTime(iso: string, locale: string, now = Date.now()): stri
       hour12: false,
     });
   }
-  const days = (now - ms) / 86_400_000;
+  const days = (now - ms) / DAY_MS;
   if (days >= 7) {
     const sameYear =
       formatVnDayLabel(ms, locale, { year: 'numeric' }) ===
@@ -83,7 +85,7 @@ function SessionsSkeleton() {
 export default function SessionsScreen() {
   const { t, i18n } = useTranslation();
   const { bottom } = useSafeAreaInsets();
-  const sessions = useSessions();
+  const sessions = useQuery(sessionsQuery());
   const endSession = useEndSession();
   const endOtherSessions = useEndOtherSessions();
 
@@ -207,14 +209,11 @@ export default function SessionsScreen() {
   };
 
   return (
-    <View className="bg-background flex-1">
-      <View className="px-4">
-        <DetailHeader
-          title={t('account.sessionsScreen.title')}
-          backLabel={t('settings.back')}
-          onBack={() => router.back()}
-        />
-      </View>
+    <DetailScreen
+      title={t('account.sessionsScreen.title')}
+      backLabel={t('settings.back')}
+      onBack={() => router.back()}
+    >
       {renderBody()}
 
       <ConfirmDialog
@@ -247,6 +246,6 @@ export default function SessionsScreen() {
         onConfirm={() => void handleConfirmEndOthers()}
         onCancel={() => setSignOutOthersOpen(false)}
       />
-    </View>
+    </DetailScreen>
   );
 }

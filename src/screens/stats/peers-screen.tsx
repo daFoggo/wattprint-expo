@@ -1,3 +1,4 @@
+import { QueryState } from '@/components/states/query-state';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -5,7 +6,7 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/shared/banner';
-import { DetailHeader } from '@/components/layout/detail-header';
+import { DetailScreen } from '@/components/layout/detail-screen';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
@@ -16,9 +17,9 @@ import { Card } from '@/components/ui/card';
 import { Heading } from '@/components/ui/heading';
 import { Text } from '@/components/ui/text';
 import { homeQuery } from '@/features/household/queries';
-import { median, peerSummary } from '@/features/stats/cohort';
-import { cohortQuery } from '@/features/stats/queries';
-import type { Cohort } from '@/features/stats/schemas';
+import { median, peerSummary } from '@/features/energy/cohort';
+import { cohortQuery } from '@/features/energy/queries';
+import type { Cohort } from '@/features/energy/schemas';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
@@ -144,7 +145,7 @@ export function StatsPeersScreen() {
   const { bottom } = useSafeAreaInsets();
 
   const home = useQuery(homeQuery());
-  const cohort = useQuery({ ...cohortQuery(), enabled: Boolean(home.data) });
+  const cohort = useQuery({ ...cohortQuery(home.data?.id ?? ''), enabled: Boolean(home.data) });
 
   const { refreshing, onRefresh } = usePullRefresh(() => cohort.refetch(), {
     onError: () => showSnackbar(t('stats.refreshFailed')),
@@ -152,11 +153,8 @@ export function StatsPeersScreen() {
 
   const renderBody = () => {
     if (home.data === null) return <EmptyState title={t('stats.noHome')} />;
-    if (!home.data) {
-      if (home.isError) {
-        return <ErrorState error={home.error} onRetry={() => void home.refetch()} />;
-      }
-      if (home.fetchStatus === 'paused') return <OfflineState />;
+    if (!home.data && (home.isError || home.fetchStatus === 'paused')) {
+      return <QueryState query={home} skeleton={null} />;
     }
 
     if (cohort.data === undefined) {
@@ -200,15 +198,12 @@ export function StatsPeersScreen() {
   };
 
   return (
-    <View className="bg-background flex-1">
-      <View className="px-4">
-        <DetailHeader
-          title={t('stats.peers.title')}
-          backLabel={t('stats.back')}
-          onBack={() => router.back()}
-        />
-      </View>
+    <DetailScreen
+      title={t('stats.peers.title')}
+      backLabel={t('stats.back')}
+      onBack={() => router.back()}
+    >
       {renderBody()}
-    </View>
+    </DetailScreen>
   );
 }

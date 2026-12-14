@@ -11,7 +11,7 @@ import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
-import { runningBillQuery } from '@/features/billing/queries';
+import { currentBillQuery } from '@/features/billing/queries';
 import { outcomeOf } from '@/features/plan/math';
 import { planProgress } from '@/features/plan/presentation';
 import { planHistoryQuery, planKeys, planRecordQuery } from '@/features/plan/queries';
@@ -70,7 +70,7 @@ export function PlanHistory() {
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const { homeId, problem } = usePlanHome();
   const history = useQuery({ ...planHistoryQuery(homeId), enabled: Boolean(homeId) });
-  const bill = useQuery({ ...runningBillQuery(), enabled: Boolean(history.data?.length) });
+  const bill = useQuery({ ...currentBillQuery(), enabled: Boolean(history.data?.length) });
   const plans =
     history.data?.map((plan) => ({
       plan,
@@ -183,7 +183,7 @@ export function PlanDetail({ id }: { id: string }) {
     placeholderData: () =>
       client.getQueryData<PlanRecord[]>(planKeys.history(homeId))?.find((plan) => plan.id === id),
   });
-  const bill = useQuery({ ...runningBillQuery(), enabled: Boolean(record.data) });
+  const bill = useQuery({ ...currentBillQuery(), enabled: Boolean(record.data) });
   return (
     <PlanPage
       title={t('plan.result')}

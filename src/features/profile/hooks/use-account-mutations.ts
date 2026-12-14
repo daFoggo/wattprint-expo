@@ -12,7 +12,7 @@ import {
   unlinkGoogle,
   verifyStepUp,
 } from '@/features/profile/api';
-import { profileKeys } from '@/features/profile/queries';
+import { profileKeys } from '@/lib/profile-keys';
 import type { StepUpPurpose } from '@/features/profile/schemas';
 
 export function useSendStepUp() {

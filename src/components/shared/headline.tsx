@@ -1,9 +1,23 @@
+import { tva } from '@gluestack-ui/utils/nativewind-utils';
 import type { ReactNode } from 'react';
 import { Text as InlineText } from 'react-native';
 
 import { Text } from '@/components/ui/text';
 
 type Props = { children?: ReactNode };
+
+const headlineEmStyle = tva({
+  base: 'text-primary-strong tabular-nums',
+  variants: {
+    size: {
+      default: '',
+      lg: 'text-4xl font-bold',
+    },
+  },
+  defaultVariants: {
+    size: 'default',
+  },
+});
 
 export function Headline({ children }: Props) {
   return (
@@ -13,10 +27,6 @@ export function Headline({ children }: Props) {
   );
 }
 
-export function HeadlineEm({ children, large }: Props & { large?: boolean }) {
-  return (
-    <InlineText className={`text-primary-strong tabular-nums ${large ? 'text-4xl font-bold' : ''}`}>
-      {children}
-    </InlineText>
-  );
+export function HeadlineEm({ children, size = 'default' }: Props & { size?: 'default' | 'lg' }) {
+  return <InlineText className={headlineEmStyle({ size })}>{children}</InlineText>;
 }

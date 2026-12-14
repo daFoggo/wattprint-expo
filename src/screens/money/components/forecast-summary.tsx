@@ -2,24 +2,45 @@ import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { ConfidenceBadge } from '@/components/shared/confidence-badge';
 import { Headline, HeadlineEm } from '@/components/shared/headline';
 import { LineChart } from '@/components/charts/line-chart';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
-import { RangeBar } from '@/features/billing/components/range-bar';
+import { RangeBar } from '@/screens/money/components/range-bar';
 import { forecastConfidence, type ForecastChartData } from '@/features/billing/forecast';
 import type { BillForecast } from '@/features/billing/schemas';
-import { formatCurrency, formatMoneyShort, formatNumber, formatVnDayLabel } from '@/lib/format';
+import {
+  formatCurrency,
+  formatMoneyShort,
+  formatNumber,
+  formatSignedPercent,
+  formatVnDayLabel,
+} from '@/lib/format';
 
-import { formatSignedPercent } from '@/screens/money/format-helpers';
-
-const CONFIDENCE_VARIANT = {
-  high: 'success',
-  medium: 'warning',
-  low: 'secondary',
-} as const;
+function ForecastDeltaBadge({ vsLast }: { vsLast: number | null }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? i18n.language;
+  return (
+    <>
+      {vsLast !== null ? (
+        Math.abs(vsLast) < 0.005 ? (
+          <Badge variant="secondary">
+            <BadgeText>{t('money.sameAsLast')}</BadgeText>
+          </Badge>
+        ) : (
+          <Badge variant={vsLast > 0 ? 'warning' : 'success'}>
+            <BadgeText>
+              {t('money.vsLastPct', { pct: formatSignedPercent(vsLast, locale) })}
+            </BadgeText>
+          </Badge>
+        )
+      ) : null}
+    </>
+  );
+}
 
 export function ForecastOverview({
   forecast,
@@ -41,19 +62,7 @@ export function ForecastOverview({
         />
       </Headline>
       <View className="flex-row flex-wrap items-center gap-2">
-        {vsLast !== null ? (
-          Math.abs(vsLast) < 0.005 ? (
-            <Badge variant="secondary">
-              <BadgeText>{t('money.sameAsLast')}</BadgeText>
-            </Badge>
-          ) : (
-            <Badge variant={vsLast > 0 ? 'warning' : 'success'}>
-              <BadgeText>
-                {t('money.vsLastPct', { pct: formatSignedPercent(vsLast, locale) })}
-              </BadgeText>
-            </Badge>
-          )
-        ) : null}
+        <ForecastDeltaBadge vsLast={vsLast} />
         {forecast.simulated.length > 0 ? (
           <Badge variant="warning">
             <BadgeText>{t('money.simulated')}</BadgeText>
@@ -164,23 +173,9 @@ export function ForecastHeadlineCard({
           </Badge>
         ) : null}
 
-        {vsLast !== null ? (
-          Math.abs(vsLast) < 0.005 ? (
-            <Badge variant="secondary">
-              <BadgeText>{t('money.sameAsLast')}</BadgeText>
-            </Badge>
-          ) : (
-            <Badge variant={vsLast > 0 ? 'warning' : 'success'}>
-              <BadgeText>
-                {t('money.vsLastPct', { pct: formatSignedPercent(vsLast, locale) })}
-              </BadgeText>
-            </Badge>
-          )
-        ) : null}
+        <ForecastDeltaBadge vsLast={vsLast} />
 
-        <Badge variant={CONFIDENCE_VARIANT[confidence]}>
-          <BadgeText>{t(`money.confidence.${confidence}`)}</BadgeText>
-        </Badge>
+        <ConfidenceBadge level={confidence} label={t(`money.confidence.${confidence}`)} />
 
         {forecast.simulated.length > 0 ? (
           <Badge variant="warning">

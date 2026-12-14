@@ -13,13 +13,14 @@ import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
-import { useVietnamDay } from '@/features/billing/hooks/use-billing-day';
+import { useVietnamDay } from '@/hooks/use-vietnam-day';
 import { deviceQuery } from '@/features/devices/queries';
 import { deviceVs, outcomeOf, verdict } from '@/features/plan/math';
-import { DAY, planProgress, planWeeklyOutcomes } from '@/features/plan/presentation';
+import { planProgress, planWeeklyOutcomes } from '@/features/plan/presentation';
 import type { Plan, PlanRecord } from '@/features/plan/schemas';
 import { formatCurrency, formatNumber, formatVnDayLabel, vnDayKey } from '@/lib/format';
 import { planTariff } from '@/lib/pricing';
+import { DAY_MS } from '@/lib/time';
 import type { RunningBill } from '@/features/billing/schemas';
 
 export function PlanVerdict({ result }: { result: ReturnType<typeof verdict> }) {
@@ -113,7 +114,7 @@ export function PlanProgress({
     planTariff(bill, plan.forecastKwh),
   );
   const today = useVietnamDay(asOf);
-  const afterEnd = vnDayKey(Date.parse(plan.endOn) + DAY);
+  const afterEnd = vnDayKey(Date.parse(plan.endOn) + DAY_MS);
   const stoppedOn = record?.stoppedAt ? vnDayKey(record.stoppedAt) : afterEnd;
   const until = [today, afterEnd, stoppedOn].sort()[0];
   const deviceIds = [
@@ -133,11 +134,14 @@ export function PlanProgress({
   });
   const duration = Math.max(
     1,
-    Math.round((Date.parse(plan.endOn) - Date.parse(plan.startOn)) / DAY) + 1,
+    Math.round((Date.parse(plan.endOn) - Date.parse(plan.startOn)) / DAY_MS) + 1,
   );
   const day = Math.max(
     1,
-    Math.min(duration, duration - Math.round((Date.parse(plan.endOn) - Date.parse(today)) / DAY)),
+    Math.min(
+      duration,
+      duration - Math.round((Date.parse(plan.endOn) - Date.parse(today)) / DAY_MS),
+    ),
   );
   const outcome = verdict(saved, plan.sigma, plan.days.length);
   const completed = record

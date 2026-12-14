@@ -23,6 +23,8 @@ import { useSnackbarStore } from '@/stores/snackbar-store';
 
 import { HomeSettingsScreen } from './home-screen';
 
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
+
 jest.mock('@/features/weather/api', () => ({ fetchWeather: jest.fn() }));
 
 jest.mock('expo-router', () => ({

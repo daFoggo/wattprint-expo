@@ -13,7 +13,7 @@ import { Badge, BadgeText } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';
 import { VoiceIcon } from '@/features/copilot/components/voice-icon';
 import { WidgetView } from '@/features/copilot/components/widget-view';
-import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
+import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
 import { StreamingText } from '@/features/copilot/components/streaming-text';
 import type { LiveAnswer } from '@/features/copilot/live-answer';
 import { answerState } from '@/features/copilot/moods';

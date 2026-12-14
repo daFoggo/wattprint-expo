@@ -1,11 +1,6 @@
 import type { Bar } from '@/components/charts/bar-chart';
 
-import type {
-  DeviceDay,
-  DeviceForecastDay,
-  DeviceForecastExplain,
-  DeviceForecastFactor,
-} from './schemas';
+import type { DeviceDay, DeviceForecastDay, DeviceForecastFactor } from './schemas';
 
 const MAX_FORECAST_DAYS = 7;
 
@@ -25,30 +20,6 @@ export function forecastBand(
 
 export function forecastTrackMax(days: readonly DeviceForecastDay[]): number {
   return Math.max(0, ...days.map((day) => day.kwhP90 ?? day.kwh ?? 0));
-}
-
-export function forecastWeekTotals(days: readonly DeviceForecastDay[]): {
-  kwh: number;
-  amount: number;
-} {
-  return days.reduce(
-    (totals, day) => ({
-      kwh: totals.kwh + (day.kwh ?? 0),
-      amount: totals.amount + (day.amount ?? 0),
-    }),
-    { kwh: 0, amount: 0 },
-  );
-}
-
-// The week against usual: "up" or "down" by whole percent, or "same" within 5% (matches web).
-export function forecastVersusUsual(explain: DeviceForecastExplain): {
-  dir: 'up' | 'down' | 'same';
-  pct: number;
-} {
-  if (explain.usualKwhDay <= 0) return { dir: 'same', pct: 0 };
-  const change = (explain.forecastKwhDay - explain.usualKwhDay) / explain.usualKwhDay;
-  const pct = Math.round(Math.abs(change) * 100);
-  return { dir: pct < 5 ? 'same' : change > 0 ? 'up' : 'down', pct };
 }
 
 export function forecastEvidenceDir(factor: DeviceForecastFactor): 'up' | 'down' {

@@ -1,9 +1,7 @@
 import { useCSSVariable } from 'uniwind';
 
+import { asTokenString } from '@/lib/nav-theme';
 import { buildTabBarTheme } from '@/lib/tab-bar-theme';
-
-const asString = (value: string | number | undefined) =>
-  typeof value === 'string' ? value : undefined;
 
 // Tab bar colours from the design tokens (the native tab bar takes colour values, not classes).
 export function useTabBarTheme() {
@@ -14,9 +12,9 @@ export function useTabBarTheme() {
     '--primary-strong',
   ]);
   return buildTabBarTheme({
-    card: asString(card),
-    muted: asString(muted),
-    mutedForeground: asString(mutedForeground),
-    primaryStrong: asString(primaryStrong),
+    card: asTokenString(card),
+    muted: asTokenString(muted),
+    mutedForeground: asTokenString(mutedForeground),
+    primaryStrong: asTokenString(primaryStrong),
   });
 }

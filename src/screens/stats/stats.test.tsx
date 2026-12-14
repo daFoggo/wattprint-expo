@@ -1,3 +1,4 @@
+import { devicesKeys } from '@/features/devices/queries';
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router, useRouter } from 'expo-router';
@@ -7,11 +8,10 @@ import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { billingKeys } from '@/features/billing/queries';
 import { dailyHome, home } from '@/features/household/fixtures';
 import { householdKeys } from '@/features/household/queries';
-import { profileKeys } from '@/features/profile/queries';
-import type { DailyStatsData, PowerSeriesData } from '@/features/stats/api';
-import { dateStart, DAY } from '@/features/stats/days';
-import { statsKeys } from '@/features/stats/queries';
-import type { Cohort } from '@/features/stats/schemas';
+import { profileKeys } from '@/lib/profile-keys';
+import type { DailyStatsData, PowerSeriesData, Cohort } from '@/features/energy/schemas';
+import { vnMidnight as dateStart, DAY_MS as DAY } from '@/lib/time';
+import { energyKeys } from '@/features/energy/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 import { vnDayKey } from '@/lib/format';
@@ -107,9 +107,23 @@ const sampleBill = {
 };
 
 const roomDevices = [
-  { id: 'dev-ac', name: 'Điều hoà', room: 'Phòng ngủ', type: 'ac', monthKwh: 70 },
-  { id: 'dev-tv', name: 'TV', room: 'Phòng ngủ', type: 'tv', monthKwh: 20 },
-  { id: 'dev-fridge', name: 'Tủ lạnh', room: 'Bếp', type: 'fridge', monthKwh: 30 },
+  {
+    id: 'dev-ac',
+    name: 'Điều hoà',
+    room: 'Phòng ngủ',
+    type: 'ac',
+    catalogType: 'ac',
+    periodKwh: 70,
+  },
+  { id: 'dev-tv', name: 'TV', room: 'Phòng ngủ', type: 'tv', catalogType: 'tv', periodKwh: 20 },
+  {
+    id: 'dev-fridge',
+    name: 'Tủ lạnh',
+    room: 'Bếp',
+    type: 'fridge',
+    catalogType: 'fridge',
+    periodKwh: 30,
+  },
 ];
 const roomForecasts = {
   status: 'available',
@@ -156,13 +170,13 @@ describe('StatsScreen', () => {
   test('shows power chart, delta badge, coarsened note, range switching and 4 links', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.powerRanges(home.id), {
+    client.setQueryData(energyKeys.powerRanges(home.id), {
       ...SAMPLE_POWER_SERIES,
       day: powerDay,
       week: powerWeek,
     });
-    client.setQueryData(statsKeys.daily(false), dailyData);
-    client.setQueryData(statsKeys.cohort, sampleCohort);
+    client.setQueryData(energyKeys.daily(home.id, false), dailyData);
+    client.setQueryData(energyKeys.cohort(home.id), sampleCohort);
 
     await renderWithClient(<StatsScreen />, client);
 
@@ -206,7 +220,7 @@ describe('StatsScreen', () => {
   test('names the cost link after rooms when two devices share one', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.roomDevices, [
+    client.setQueryData(devicesKeys.list, [
       { ...roomDevices[0], id: 'a', room: 'Bếp' },
       { ...roomDevices[0], id: 'b', room: 'Bếp' },
     ]);
@@ -219,9 +233,9 @@ describe('StatsScreen', () => {
   test('keeps the device name when the room mate used nothing this cycle', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.roomDevices, [
+    client.setQueryData(devicesKeys.list, [
       { ...roomDevices[0], id: 'a', room: 'Bếp' },
-      { ...roomDevices[0], id: 'b', room: 'Bếp', monthKwh: 0 },
+      { ...roomDevices[0], id: 'b', room: 'Bếp', periodKwh: 0 },
     ]);
 
     await renderWithClient(<StatsScreen />, client);
@@ -232,8 +246,12 @@ describe('StatsScreen', () => {
   test('in daily mode shows daily kWh chart and hides range segmented control and standby', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, dailyHome);
-    client.setQueryData(statsKeys.daily(true), { ...dailyData, byDay: true, baseline: [] });
-    client.setQueryData(statsKeys.cohort, null);
+    client.setQueryData(energyKeys.daily(home.id, true), {
+      ...dailyData,
+      byDay: true,
+      baseline: [],
+    });
+    client.setQueryData(energyKeys.cohort(home.id), null);
 
     await renderWithClient(<StatsScreen />, client);
 
@@ -270,13 +288,13 @@ describe('StatsScreen', () => {
   test('opens the first range with readings when the 24-hour range is empty', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.powerRanges(home.id), {
+    client.setQueryData(energyKeys.powerRanges(home.id), {
       ...SAMPLE_POWER_SERIES,
       day: { ...powerDay, points: [] },
       week: powerWeek,
     });
-    client.setQueryData(statsKeys.daily(false), dailyData);
-    client.setQueryData(statsKeys.cohort, sampleCohort);
+    client.setQueryData(energyKeys.daily(home.id, false), dailyData);
+    client.setQueryData(energyKeys.cohort(home.id), sampleCohort);
     await renderWithClient(<StatsScreen />, client);
 
     expect(await screen.findByText('500 W')).toBeTruthy();
@@ -287,13 +305,13 @@ describe('StatsScreen', () => {
   test('keeps cached data and range control when switching range while offline', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.powerRanges(home.id), {
+    client.setQueryData(energyKeys.powerRanges(home.id), {
       ...SAMPLE_POWER_SERIES,
       day: powerDay,
       week: powerWeek,
     });
-    client.setQueryData(statsKeys.daily(false), dailyData);
-    client.setQueryData(statsKeys.cohort, sampleCohort);
+    client.setQueryData(energyKeys.daily(home.id, false), dailyData);
+    client.setQueryData(energyKeys.cohort(home.id), sampleCohort);
 
     await renderWithClient(<StatsScreen />, client);
     expect(await screen.findByText('610 W')).toBeTruthy();
@@ -309,7 +327,7 @@ describe('StatsScreen', () => {
   test('shows daily loading inside the card and keeps the statistics links', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, dailyHome);
-    client.setQueryData(statsKeys.cohort, null);
+    client.setQueryData(energyKeys.cohort(home.id), null);
     (apiClient.request as jest.Mock).mockReturnValue(new Promise(() => {}));
 
     await renderWithClient(<StatsScreen />, client);
@@ -322,13 +340,13 @@ describe('StatsScreen', () => {
     await i18n.changeLanguage('en');
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.powerRanges(home.id), {
+    client.setQueryData(energyKeys.powerRanges(home.id), {
       ...SAMPLE_POWER_SERIES,
       day: powerDay,
       week: powerWeek,
     });
-    client.setQueryData(statsKeys.daily(false), dailyData);
-    client.setQueryData(statsKeys.cohort, sampleCohort);
+    client.setQueryData(energyKeys.daily(home.id, false), dailyData);
+    client.setQueryData(energyKeys.cohort(home.id), sampleCohort);
 
     await renderWithClient(<StatsScreen />, client);
 
@@ -338,7 +356,7 @@ describe('StatsScreen', () => {
   test('shows sample preview when power series has no points in range', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.powerRanges(home.id), {
+    client.setQueryData(energyKeys.powerRanges(home.id), {
       day: {
         ...powerDay,
         points: [],
@@ -350,8 +368,8 @@ describe('StatsScreen', () => {
       month: { ...SAMPLE_POWER_SERIES.month, points: [] },
       quarter: { ...SAMPLE_POWER_SERIES.quarter, points: [] },
     });
-    client.setQueryData(statsKeys.daily(false), dailyData);
-    client.setQueryData(statsKeys.cohort, sampleCohort);
+    client.setQueryData(energyKeys.daily(home.id, false), dailyData);
+    client.setQueryData(energyKeys.cohort(home.id), sampleCohort);
 
     await renderWithClient(<StatsScreen />, client);
 
@@ -362,18 +380,35 @@ describe('StatsScreen', () => {
   test('shows sample preview in daily mode when daily stats have no whole days yet', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, dailyHome);
-    client.setQueryData(statsKeys.daily(true), {
+    client.setQueryData(energyKeys.daily(home.id, true), {
       ...dailyData,
       byDay: true,
       days: [],
       baseline: [],
     });
-    client.setQueryData(statsKeys.cohort, null);
+    client.setQueryData(energyKeys.cohort(home.id), null);
 
     await renderWithClient(<StatsScreen />, client);
 
     expect(await screen.findByText('Chưa có số đo trong khoảng này')).toBeTruthy();
     expect(screen.getByTestId('preview-sample')).toBeTruthy();
+  });
+
+  test('renders 0% without a minus sign when delta rounds to zero', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(energyKeys.powerRanges(home.id), {
+      ...SAMPLE_POWER_SERIES,
+      day: { ...powerDay, deltaVsUsual: -0.001 },
+      week: powerWeek,
+    });
+    client.setQueryData(energyKeys.daily(home.id, false), dailyData);
+    client.setQueryData(energyKeys.cohort(home.id), sampleCohort);
+
+    await renderWithClient(<StatsScreen />, client);
+
+    expect(await screen.findByText('0% so với thường lệ')).toBeTruthy();
+    expect(screen.queryByText('−0% so với thường lệ')).toBeNull();
   });
 });
 
@@ -381,7 +416,7 @@ describe('StatsUsageScreen', () => {
   test('switches between Day, Week and Cycle views', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.daily(false), dailyData);
+    client.setQueryData(energyKeys.daily(home.id, false), dailyData);
     client.setQueryData(billingKeys.current, sampleBill);
 
     await renderWithClient(<StatsUsageScreen />, client);
@@ -402,7 +437,7 @@ describe('StatsUsageScreen', () => {
   test('keeps the cycle unloaded on a bill error even when daily readings are available', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.daily(false), dailyData);
+    client.setQueryData(energyKeys.daily(home.id, false), dailyData);
     jest.mocked(apiClient.request).mockRejectedValueOnce(new ApiError(503, undefined, undefined));
 
     await renderWithClient(<StatsUsageScreen />, client);
@@ -418,7 +453,7 @@ describe('StatsUsageScreen', () => {
   ])('uses the bill start or the calendar month when no bill exists (%p)', async (bill, total) => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.daily(false), dailyData);
+    client.setQueryData(energyKeys.daily(home.id, false), dailyData);
     client.setQueryData(billingKeys.current, bill);
 
     await renderWithClient(<StatsUsageScreen />, client);
@@ -429,7 +464,7 @@ describe('StatsUsageScreen', () => {
   test('shows sample previews in Day, Week and Cycle modes when readings are not ready', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.daily(false), { ...dailyData, days: [], baseline: [] });
+    client.setQueryData(energyKeys.daily(home.id, false), { ...dailyData, days: [], baseline: [] });
     client.setQueryData(billingKeys.current, sampleBill);
 
     await renderWithClient(<StatsUsageScreen />, client);
@@ -452,10 +487,17 @@ describe('StatsRoomsScreen', () => {
   test('labels the legend overflow with a count of other devices', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.roomDevices, [
-      { id: 'other', name: 'Khác', type: 'other', room: null, monthKwh: 60 },
+    client.setQueryData(devicesKeys.list, [
+      { id: 'other', name: 'Khác', type: 'other', catalogType: 'other', room: null, periodKwh: 60 },
       ...roomDevices.map((device) => ({ ...device, room: null })),
-      { id: 'kettle', name: 'Ấm đun nước', type: 'kettle', room: null, monthKwh: 1 },
+      {
+        id: 'kettle',
+        name: 'Ấm đun nước',
+        type: 'kettle',
+        catalogType: 'kettle',
+        room: null,
+        periodKwh: 1,
+      },
     ]);
     client.setQueryData(billingKeys.current, sampleBill);
     client.setQueryData(billingKeys.deviceForecasts, roomForecasts);
@@ -467,10 +509,24 @@ describe('StatsRoomsScreen', () => {
   test('hides the overflow slice when its estimated cost rounds to zero đồng', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.roomDevices, [
+    client.setQueryData(devicesKeys.list, [
       ...roomDevices.map((device) => ({ ...device, room: null })),
-      { id: 'kettle', name: 'Ấm đun nước', type: 'kettle', room: null, monthKwh: 0.000001 },
-      { id: 'other', name: 'Khác', type: 'other', room: null, monthKwh: 0.000001 },
+      {
+        id: 'kettle',
+        name: 'Ấm đun nước',
+        type: 'kettle',
+        catalogType: 'kettle',
+        room: null,
+        periodKwh: 0.000001,
+      },
+      {
+        id: 'other',
+        name: 'Khác',
+        type: 'other',
+        catalogType: 'other',
+        room: null,
+        periodKwh: 0.000001,
+      },
     ]);
     client.setQueryData(billingKeys.current, { ...sampleBill, kwh: 120 });
     client.setQueryData(billingKeys.deviceForecasts, roomForecasts);
@@ -483,7 +539,7 @@ describe('StatsRoomsScreen', () => {
   test('recalculates room spending when billing caches refresh', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.roomDevices, roomDevices);
+    client.setQueryData(devicesKeys.list, roomDevices);
     client.setQueryData(billingKeys.current, { ...sampleBill, kwh: 120, amountTotal: 600_000 });
     client.setQueryData(billingKeys.deviceForecasts, roomForecasts);
 
@@ -509,7 +565,7 @@ describe('StatsRoomsScreen', () => {
   test('shows month spending and remaining-cycle forecasts, then opens the device detail', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.roomDevices, roomDevices);
+    client.setQueryData(devicesKeys.list, roomDevices);
     client.setQueryData(billingKeys.current, { ...sampleBill, kwh: 120, amountTotal: 600_000 });
     client.setQueryData(billingKeys.deviceForecasts, roomForecasts);
 
@@ -529,7 +585,7 @@ describe('StatsRoomsScreen', () => {
   test('shows sample preview when there is no device spending yet', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.roomDevices, []);
+    client.setQueryData(devicesKeys.list, []);
     client.setQueryData(billingKeys.current, sampleBill);
     client.setQueryData(billingKeys.deviceForecasts, {
       status: 'available',
@@ -547,7 +603,7 @@ describe('StatsStandbyScreen', () => {
   test('shows median standby watts, cycle cost and tip card', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.daily(false), dailyData);
+    client.setQueryData(energyKeys.daily(home.id, false), dailyData);
     client.setQueryData(billingKeys.current, sampleBill);
 
     await renderWithClient(<StatsStandbyScreen />, client);
@@ -571,7 +627,7 @@ describe('StatsStandbyScreen', () => {
   test('shows sample preview when there are fewer than 7 baseline days', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.daily(false), { ...dailyData, baseline: [] });
+    client.setQueryData(energyKeys.daily(home.id, false), { ...dailyData, baseline: [] });
     client.setQueryData(billingKeys.current, sampleBill);
 
     await renderWithClient(<StatsStandbyScreen />, client);
@@ -586,7 +642,7 @@ describe('StatsPeersScreen', () => {
   test('renders PeerScale and cohort percentile breakdown', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.cohort, sampleCohort);
+    client.setQueryData(energyKeys.cohort(home.id), sampleCohort);
 
     await renderWithClient(<StatsPeersScreen />, client);
 
@@ -598,7 +654,7 @@ describe('StatsPeersScreen', () => {
   test('shows meter missing message when cohort.kwh is null', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.cohort, { ...sampleCohort, kwh: null });
+    client.setQueryData(energyKeys.cohort(home.id), { ...sampleCohort, kwh: null });
 
     await renderWithClient(<StatsPeersScreen />, client);
 
@@ -608,7 +664,7 @@ describe('StatsPeersScreen', () => {
   test('shows too-small message when cohort is null', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.cohort, null);
+    client.setQueryData(energyKeys.cohort(home.id), null);
 
     await renderWithClient(<StatsPeersScreen />, client);
 
@@ -618,7 +674,7 @@ describe('StatsPeersScreen', () => {
   test('shows sample preview when cohort is null or meter readings are missing', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
-    client.setQueryData(statsKeys.cohort, null);
+    client.setQueryData(energyKeys.cohort(home.id), null);
 
     const { rerender } = await renderWithClient(<StatsPeersScreen />, client);
 
@@ -626,7 +682,7 @@ describe('StatsPeersScreen', () => {
     expect(screen.getByTestId('preview-sample')).toBeTruthy();
 
     await act(() => {
-      client.setQueryData(statsKeys.cohort, { ...sampleCohort, kwh: null });
+      client.setQueryData(energyKeys.cohort(home.id), { ...sampleCohort, kwh: null });
     });
     await rerender(
       <QueryClientProvider client={client}>

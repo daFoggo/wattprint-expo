@@ -1,29 +1,6 @@
-// The same faces as the web dashboard (wattprint-nextjs features/copilot/moods.ts), named by what happens in the app.
+import { MOODS } from '@/components/shared/wappi-avatar/moods';
+
 import type { AssistantMessage } from '@/features/copilot/schemas';
-
-export const MOODS = {
-  idle: 'idle',
-  greeting: 'playful',
-  thinking: 'curious',
-  working: 'working',
-  writing: 'streaming',
-  stopped: 'bored',
-  failed: 'failed',
-  tired: 'drowsy',
-  liked: 'approving',
-  disliked: 'sad',
-  listening: 'listening',
-  transcribing: 'listening',
-  speaking: 'humming',
-} as const;
-
-// A one-off beat when Wappi changes to a state; states without a line just play.
-export const GESTURES: Partial<Record<string, 'nod' | 'spin' | 'bounce'>> = {
-  [MOODS.liked]: 'nod',
-  [MOODS.greeting]: 'bounce',
-  surprised: 'bounce',
-  excited: 'bounce',
-};
 
 const TOOL_STATES: Record<string, string> = {
   devices_breakdown: 'controlling',

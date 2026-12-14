@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+import type {
+  DeviceForecastAdvice,
+  DeviceForecastBase,
+  DeviceForecastDay,
+  DeviceForecastExplainBase,
+  DeviceForecastFactorBase,
+} from '@/lib/device-forecast';
+
 export const deviceTypeSchema = z.enum([
   'ac',
   'water_heater',
@@ -119,48 +127,10 @@ export type DeviceDetail = Device & {
 };
 
 // Plain inputs for the device forecast and tip cards.
-export type DeviceForecastDay = {
-  date: string;
-  kwh: number | null;
-  kwhP10: number | null;
-  kwhP90: number | null;
-  amount: number | null;
-};
-
-export type DeviceForecastFactor = {
-  key: 'temperature' | 'humidity' | 'sun' | 'rain' | 'calendar' | 'occupancy' | 'trend' | 'other';
-  kwhDay: number;
-  now: number | null;
-  before: number | null;
-};
-
-export type DeviceForecastExplain = {
-  usualKwhDay: number;
-  forecastKwhDay: number;
-  explainable: boolean;
-  factors: DeviceForecastFactor[];
-  busiest: DeviceForecastDay | null;
-};
-
-export type DeviceForecastAdvice = {
-  key: 'fewer_runs' | 'heater_setpoint' | 'heater_earlier_off' | 'kettle_fill' | 'fridge_check';
-  savedKwh: number;
-  savedAmount: number;
-  avoidsTier: number | null;
-  params: Record<string, number>;
-};
-
-export type DeviceForecast = {
-  simulated: boolean;
-  method: 'model' | 'weekday';
-  confidence: 'high' | 'medium' | 'low';
-  nextDays: DeviceForecastDay[];
-  kwh: number;
-  kwhP10: number | null;
-  kwhP90: number | null;
-  amount: number;
-  explain: DeviceForecastExplain | null;
-};
+export type { DeviceForecastAdvice, DeviceForecastDay };
+export type DeviceForecastFactor = DeviceForecastFactorBase;
+export type DeviceForecastExplain = DeviceForecastExplainBase;
+export type DeviceForecast = DeviceForecastBase;
 
 export const toDevice = (read: z.infer<typeof deviceReadSchema>): Device => ({
   id: read.id,

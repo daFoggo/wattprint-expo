@@ -11,7 +11,7 @@ import {
 import { Platform } from 'react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import { profileKeys } from '@/features/profile/queries';
+import { profileKeys } from '@/lib/profile-keys';
 import { i18n } from '@/i18n';
 import { pushDevice } from '@/lib/auth/session';
 import { storage } from '@/lib/storage';

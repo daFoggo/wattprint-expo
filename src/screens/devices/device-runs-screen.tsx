@@ -21,15 +21,14 @@ import { DeviceNotFound } from '@/features/devices/components/device-not-found';
 import {
   buildPowerChartData,
   cycleDurationMinutes,
-  formatVnTime,
   sortCyclesNewestFirst,
 } from '@/features/devices/power-runs';
-import { isDeviceNotFound, isUnmatchedDevice } from '@/features/devices/pricing';
+import { isDeviceNotFound, isUnmatchedDevice } from '@/features/devices/device-helpers';
 import { deviceQuery } from '@/features/devices/queries';
 import { homeQuery } from '@/features/household/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, formatVnTime } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 export type DeviceRunsScreenProps = {

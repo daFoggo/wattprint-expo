@@ -17,7 +17,7 @@ function clearHideTimer() {
   }
 }
 
-export const useSnackbarStore = create<SnackbarState>((set) => ({
+export const useSnackbarStore = create<SnackbarState>()((set) => ({
   message: null,
   show: (text) => {
     clearHideTimer();

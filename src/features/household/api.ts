@@ -13,11 +13,9 @@ import {
   toDetail,
   toHome,
   type Home,
+  type HomePatch,
   type Member,
 } from './schemas';
-
-// Backend HomeUpdate: fields left out are kept, null clears an optional one.
-export type HomePatch = z.infer<typeof homePatchSchema>;
 
 // 404 `home_not_found` means the user has no home yet: that is data (null), not a failure.
 export const fetchCurrentHome = async (signal?: AbortSignal): Promise<Home | null> => {

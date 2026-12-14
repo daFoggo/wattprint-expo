@@ -11,14 +11,9 @@ import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { pastBillsSummary } from '@/features/billing/forecast';
 import { FULL_COVERAGE, type PastBill } from '@/features/billing/schemas';
-import { formatCurrency, formatMoneyShort, formatNumber } from '@/lib/format';
+import { formatCurrency, formatMoneyShort, formatNumber, formatSignedPercent } from '@/lib/format';
 
-import {
-  formatBarMonth,
-  formatCycleMonth,
-  formatCycleRange,
-  formatSignedPercent,
-} from '@/screens/money/format-helpers';
+import { formatBarMonth, formatCycleMonth, formatCycleRange } from '@/screens/money/format-helpers';
 
 /** The history on its way: average card with the selected bill and chart, then one row per cycle. */
 export function PastBillsSkeleton() {

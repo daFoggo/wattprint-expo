@@ -12,7 +12,7 @@ import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { Text } from '@/components/ui/text';
-import { useVietnamDay } from '@/features/billing/hooks/use-billing-day';
+import { useVietnamDay } from '@/hooks/use-vietnam-day';
 import { devicesQuery } from '@/features/devices/queries';
 import { activityByHour, type ActivityHour } from '@/features/energy/activity';
 import { activityQuery } from '@/features/energy/queries';
@@ -60,7 +60,7 @@ export function ActivityScreen() {
   const activity = useQuery({ ...activityQuery(id), enabled: Boolean(id) && !daily });
   const devices = useQuery({ ...devicesQuery(), enabled: Boolean(id) });
   const refresh = usePullRefresh([() => activity.refetch()], {
-    onError: () => showSnackbar(t('money.refreshFailed')),
+    onError: () => showSnackbar(t('errors.refreshFailed')),
   });
   const types = deviceTypes(devices.data ?? []);
   const today = useVietnamDay();

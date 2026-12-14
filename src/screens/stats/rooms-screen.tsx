@@ -1,3 +1,5 @@
+import { QueryState } from '@/components/states/query-state';
+import { devicesQuery } from '@/features/devices/queries';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
@@ -6,7 +8,7 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/shared/banner';
-import { DetailHeader } from '@/components/layout/detail-header';
+import { DetailScreen } from '@/components/layout/detail-screen';
 import { DeviceIcon } from '@/components/shared/device-icon';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { SheetHeader } from '@/components/shared/sheet-header';
@@ -16,20 +18,13 @@ import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-  ActionsheetScrollView,
-} from '@/components/ui/actionsheet';
+import { ActionsheetScrollView } from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { currentBillQuery, deviceForecastsQuery } from '@/features/billing/queries';
 import { homeQuery } from '@/features/household/queries';
-import { roomDevicesQuery } from '@/features/stats/queries';
-import { buildRoomSpending, type RoomCategory } from '@/features/stats/rooms';
+import { buildRoomSpending, selectRoomDevices, type RoomCategory } from '@/features/energy/rooms';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatMoneyShort, formatNumber } from '@/lib/format';
@@ -235,7 +230,7 @@ export function StatsRoomsScreen() {
 
   const home = useQuery(homeQuery());
   const enabled = Boolean(home.data);
-  const devices = useQuery({ ...roomDevicesQuery(), enabled });
+  const devices = useQuery({ ...devicesQuery(), select: selectRoomDevices, enabled });
   const bill = useQuery({ ...currentBillQuery(), enabled });
   const forecasts = useQuery({ ...deviceForecastsQuery(), enabled });
   const queries = [devices, bill];
@@ -263,11 +258,8 @@ export function StatsRoomsScreen() {
 
   const renderBody = () => {
     if (home.data === null) return <EmptyState title={t('stats.noHome')} />;
-    if (!home.data) {
-      if (home.isError) {
-        return <ErrorState error={home.error} onRetry={() => void home.refetch()} />;
-      }
-      if (home.fetchStatus === 'paused') return <OfflineState />;
+    if (!home.data && (home.isError || home.fetchStatus === 'paused')) {
+      return <QueryState query={home} skeleton={null} />;
     }
 
     if (devices.data === undefined || bill.data === undefined) {
@@ -345,72 +337,63 @@ export function StatsRoomsScreen() {
   const selectedTotal = selectedRoom?.value ?? 0;
 
   return (
-    <View className="bg-background flex-1">
-      <View className="px-4">
-        <DetailHeader
-          title={t(spending.byRoom ? 'stats.rooms.title' : 'stats.rooms.titleDevice')}
-          backLabel={t('stats.back')}
-          onBack={() => router.back()}
-        />
-      </View>
+    <DetailScreen
+      title={t(spending.byRoom ? 'stats.rooms.title' : 'stats.rooms.titleDevice')}
+      backLabel={t('stats.back')}
+      onBack={() => router.back()}
+    >
       {renderBody()}
 
-      <Actionsheet isOpen={selectedRoom !== undefined} onClose={() => setSelectedRoomId(null)}>
-        <ActionsheetBackdrop />
-        <ActionsheetContent>
-          <ActionsheetDragIndicatorWrapper>
-            <ActionsheetDragIndicator />
-          </ActionsheetDragIndicatorWrapper>
-          {selectedRoom ? (
-            <>
-              <SheetHeader
-                title={selectedRoom.label}
-                closeLabel={t('stats.close')}
-                onClose={() => setSelectedRoomId(null)}
-              />
-              <ActionsheetScrollView className="w-full">
-                <View className="w-full px-4 pb-6">
-                  <ListGroup>
-                    {(selectedRoom.children ?? []).map((device) => (
-                      <ListRow
-                        key={device.id}
-                        testID={`room-device-${device.id}`}
-                        size="tall"
-                        leading={<DeviceIcon type={device.deviceType ?? 'unknown'} />}
-                        title={device.label}
-                        subtitle={
-                          forecasts.isLoading ? (
-                            <ForecastPending />
-                          ) : device.forecastRemaining !== null ? (
-                            t('money.roomForecastRemaining', {
-                              money: formatMoneyShort(device.forecastRemaining, locale),
-                            })
-                          ) : undefined
-                        }
-                        value={
-                          <View className="items-end">
-                            <Text size="md" bold className="text-foreground tabular-nums">
-                              {`~${formatMoneyShort(device.value, locale)}`}
-                            </Text>
-                            <Text size="xs" className="text-muted-foreground tabular-nums">
-                              {formatNumber(
-                                selectedTotal > 0 ? device.value / selectedTotal : 0,
-                                locale,
-                                { style: 'percent', maximumFractionDigits: 0 },
-                              )}
-                            </Text>
-                          </View>
-                        }
-                        onPress={() => openDevice(device.id)}
-                      />
-                    ))}
-                  </ListGroup>
-                </View>
-              </ActionsheetScrollView>
-            </>
-          ) : null}
-        </ActionsheetContent>
-      </Actionsheet>
-    </View>
+      <BottomSheet open={selectedRoom !== undefined} onClose={() => setSelectedRoomId(null)}>
+        {selectedRoom ? (
+          <>
+            <SheetHeader
+              title={selectedRoom.label}
+              closeLabel={t('stats.close')}
+              onClose={() => setSelectedRoomId(null)}
+            />
+            <ActionsheetScrollView className="w-full">
+              <View className="w-full px-4 pb-6">
+                <ListGroup>
+                  {(selectedRoom.children ?? []).map((device) => (
+                    <ListRow
+                      key={device.id}
+                      testID={`room-device-${device.id}`}
+                      size="tall"
+                      leading={<DeviceIcon type={device.deviceType ?? 'unknown'} />}
+                      title={device.label}
+                      subtitle={
+                        forecasts.isLoading ? (
+                          <ForecastPending />
+                        ) : device.forecastRemaining !== null ? (
+                          t('money.roomForecastRemaining', {
+                            money: formatMoneyShort(device.forecastRemaining, locale),
+                          })
+                        ) : undefined
+                      }
+                      value={
+                        <View className="items-end">
+                          <Text size="md" bold className="text-foreground tabular-nums">
+                            {`~${formatMoneyShort(device.value, locale)}`}
+                          </Text>
+                          <Text size="xs" className="text-muted-foreground tabular-nums">
+                            {formatNumber(
+                              selectedTotal > 0 ? device.value / selectedTotal : 0,
+                              locale,
+                              { style: 'percent', maximumFractionDigits: 0 },
+                            )}
+                          </Text>
+                        </View>
+                      }
+                      onPress={() => openDevice(device.id)}
+                    />
+                  ))}
+                </ListGroup>
+              </View>
+            </ActionsheetScrollView>
+          </>
+        ) : null}
+      </BottomSheet>
+    </DetailScreen>
   );
 }

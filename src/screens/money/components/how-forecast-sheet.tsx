@@ -4,20 +4,12 @@ import { View } from 'react-native';
 import { SectionLabel } from '@/components/shared/section-label';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { SheetHeader } from '@/components/shared/sheet-header';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-  ActionsheetScrollView,
-} from '@/components/ui/actionsheet';
+import { ActionsheetScrollView } from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Text } from '@/components/ui/text';
 import { changeSentence, forecastConfidence } from '@/features/billing/forecast';
 import type { BillForecast, RunningBill } from '@/features/billing/schemas';
-import { formatCurrency, formatNumber } from '@/lib/format';
-
-import { formatSignedCurrency } from '@/screens/money/format-helpers';
+import { formatCurrency, formatNumber, formatSignedCurrency } from '@/lib/format';
 
 type HowForecastSheetProps = {
   isOpen: boolean;
@@ -48,116 +40,111 @@ export function HowForecastSheet({ isOpen, onClose, bill, forecast }: HowForecas
       });
 
   return (
-    <Actionsheet isOpen={isOpen} onClose={onClose}>
-      <ActionsheetBackdrop />
-      <ActionsheetContent accessibilityLabel={t('money.howTitle')} className="pb-4">
-        <ActionsheetDragIndicatorWrapper>
-          <ActionsheetDragIndicator />
-        </ActionsheetDragIndicatorWrapper>
-        <View className="w-full">
-          <SheetHeader
-            title={t('money.howTitle')}
-            closeLabel={t('money.close')}
-            onClose={onClose}
-          />
-        </View>
-        <ActionsheetScrollView className="w-full" contentContainerClassName="gap-4 px-4 pb-6">
-          <ListGroup>
-            <ListRow
-              title={t('money.how.method')}
-              value={
-                <Text size="sm" className="text-muted-foreground text-right">
-                  {t(forecast.method === 'context' ? 'money.how.context' : 'money.how.weekday')}
-                </Text>
-              }
-            />
-            <ListRow
-              title={t('money.how.certainty')}
-              value={
-                <Text size="sm" className="text-foreground text-right font-semibold">
-                  {t(`money.confidence.${confidence}`)}
-                </Text>
-              }
-            />
-            <ListRow
-              title={t('money.how.basis')}
-              value={
-                <Text size="sm" className="text-muted-foreground text-right">
-                  {dataSummary}
-                </Text>
-              }
-            />
-          </ListGroup>
-
-          <View className="gap-2">
-            <SectionLabel>{t('money.how.changeTitle')}</SectionLabel>
-            {why ? (
-              <ListGroup>
-                {why.parts.map(([part, amount]) => (
-                  <ListRow
-                    key={part}
-                    title={t(`money.changeParts.${part}`)}
-                    value={
-                      <Text
-                        size="sm"
-                        className={`text-right font-semibold tabular-nums ${
-                          amount > 0 ? 'text-warning-strong' : 'text-primary-strong'
-                        }`}
-                      >
-                        {formatSignedCurrency(amount, locale)}
-                      </Text>
-                    }
-                  />
-                ))}
-              </ListGroup>
-            ) : (
-              <Text size="sm" className="text-muted-foreground px-2">
-                {t('money.how.changeNone')}
+    <BottomSheet
+      open={isOpen}
+      onClose={onClose}
+      accessibilityLabel={t('money.howTitle')}
+      contentClassName="pb-4"
+    >
+      <View className="w-full">
+        <SheetHeader title={t('money.howTitle')} closeLabel={t('money.close')} onClose={onClose} />
+      </View>
+      <ActionsheetScrollView className="w-full" contentContainerClassName="gap-4 px-4 pb-6">
+        <ListGroup>
+          <ListRow
+            title={t('money.how.method')}
+            value={
+              <Text size="sm" className="text-muted-foreground text-right">
+                {t(forecast.method === 'context' ? 'money.how.context' : 'money.how.weekday')}
               </Text>
-            )}
-          </View>
+            }
+          />
+          <ListRow
+            title={t('money.how.certainty')}
+            value={
+              <Text size="sm" className="text-foreground text-right font-semibold">
+                {t(`money.confidence.${confidence}`)}
+              </Text>
+            }
+          />
+          <ListRow
+            title={t('money.how.basis')}
+            value={
+              <Text size="sm" className="text-muted-foreground text-right">
+                {dataSummary}
+              </Text>
+            }
+          />
+        </ListGroup>
 
-          <View className="gap-2">
-            <SectionLabel>{t('money.how.vatTitle')}</SectionLabel>
+        <View className="gap-2">
+          <SectionLabel>{t('money.how.changeTitle')}</SectionLabel>
+          {why ? (
             <ListGroup>
-              <ListRow
-                title={t('money.how.subtotal')}
-                value={
-                  <Text size="sm" className="text-foreground text-right tabular-nums">
-                    {formatCurrency(bill.amountBeforeVat, locale, 'VND')}
-                  </Text>
-                }
-              />
-              <ListRow
-                title={vatLabel}
-                value={
-                  <Text size="sm" className="text-foreground text-right tabular-nums">
-                    {formatCurrency(bill.vatAmount, locale, 'VND')}
-                  </Text>
-                }
-              />
-              <ListRow
-                title={t('money.how.total')}
-                value={
-                  <Text size="md" className="text-foreground text-right font-semibold tabular-nums">
-                    {formatCurrency(bill.amountTotal, locale, 'VND')}
-                  </Text>
-                }
-              />
-              {bill.tariffDoc ? (
+              {why.parts.map(([part, amount]) => (
                 <ListRow
-                  title={t('money.how.tariffDoc')}
+                  key={part}
+                  title={t(`money.changeParts.${part}`)}
                   value={
-                    <Text size="sm" className="text-muted-foreground text-right">
-                      {bill.tariffDoc}
+                    <Text
+                      size="sm"
+                      className={`text-right font-semibold tabular-nums ${
+                        amount > 0 ? 'text-warning-strong' : 'text-primary-strong'
+                      }`}
+                    >
+                      {formatSignedCurrency(amount, locale)}
                     </Text>
                   }
                 />
-              ) : null}
+              ))}
             </ListGroup>
-          </View>
-        </ActionsheetScrollView>
-      </ActionsheetContent>
-    </Actionsheet>
+          ) : (
+            <Text size="sm" className="text-muted-foreground px-2">
+              {t('money.how.changeNone')}
+            </Text>
+          )}
+        </View>
+
+        <View className="gap-2">
+          <SectionLabel>{t('money.how.vatTitle')}</SectionLabel>
+          <ListGroup>
+            <ListRow
+              title={t('money.how.subtotal')}
+              value={
+                <Text size="sm" className="text-foreground text-right tabular-nums">
+                  {formatCurrency(bill.amountBeforeVat, locale, 'VND')}
+                </Text>
+              }
+            />
+            <ListRow
+              title={vatLabel}
+              value={
+                <Text size="sm" className="text-foreground text-right tabular-nums">
+                  {formatCurrency(bill.vatAmount, locale, 'VND')}
+                </Text>
+              }
+            />
+            <ListRow
+              title={t('money.how.total')}
+              value={
+                <Text size="md" className="text-foreground text-right font-semibold tabular-nums">
+                  {formatCurrency(bill.amountTotal, locale, 'VND')}
+                </Text>
+              }
+            />
+            {bill.tariffDoc ? (
+              <ListRow
+                title={t('money.how.tariffDoc')}
+                value={
+                  <Text size="sm" className="text-muted-foreground text-right">
+                    {bill.tariffDoc}
+                  </Text>
+                }
+              />
+            ) : null}
+          </ListGroup>
+        </View>
+      </ActionsheetScrollView>
+    </BottomSheet>
   );
 }

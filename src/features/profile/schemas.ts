@@ -57,6 +57,5 @@ export type StepUpToken = z.output<typeof stepUpTokenSchema>;
 export const deleteResultSchema = z.union([z.undefined(), z.object({ saga_id: z.string() })]);
 
 export const nameInputSchema = z.string().trim().min(1).max(255);
-export const emailInputSchema = z.string().trim().max(320).pipe(z.email());
 export const codeInputSchema = z.string().regex(/^\d{6}$/);
 export const passwordInputSchema = z.string().min(1).max(256);

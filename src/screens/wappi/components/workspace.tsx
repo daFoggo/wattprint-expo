@@ -1,6 +1,7 @@
+import { hasWappiConsent } from '@/features/privacy/consent';
 import { FlashList, type FlashListRef, type ListRenderItem } from '@shopify/flash-list';
-import { onlineManager, useQuery, useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { router, useIsFocused } from 'expo-router';
 import {
   useCallback,
   useEffect,
@@ -33,11 +34,10 @@ import { Text } from '@/components/ui/text';
 import { alertsKeys, watchesQuery } from '@/features/alerts/queries';
 import { isWatched } from '@/features/alerts/schemas';
 import { copilotThreads } from '@/stores/copilot-thread-store';
-import { readAnswer, speakPart, transcribe } from '@/features/copilot/api';
 import { playMp3, recordAudio } from '@/features/copilot/audio';
 import { RecordingBar } from '@/features/copilot/components/recording-bar';
 import { VoiceIcon } from '@/features/copilot/components/voice-icon';
-import { WappiAvatar } from '@/features/copilot/components/wappi-avatar';
+import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
 import { useChat } from '@/features/copilot/hooks/use-chat';
 import { useConversationActions } from '@/features/copilot/hooks/use-conversation-actions';
 import { useVoiceTask } from '@/features/copilot/hooks/use-voice-task';
@@ -47,16 +47,16 @@ import { suggestions } from '@/features/copilot/replies';
 import type { AssistantMessage, Conversation, Message, Rating } from '@/features/copilot/schemas';
 import { plainText } from '@/features/copilot/text';
 import { VoiceError, type VoiceIssue } from '@/features/copilot/voice-errors';
-import { widgetHref } from '@/features/copilot/widget-links';
+import { widgetHref } from '@/lib/feature-routes';
 import type { Home } from '@/features/household/schemas';
 import { consentsQuery } from '@/features/privacy/queries';
 import type { Consent } from '@/features/privacy/schemas';
-import { useScreenFocused } from '@/hooks/use-screen-focused';
+import { useOnline } from '@/hooks/use-online';
 import { TAB_BAR_HEIGHT, tabBarBottom } from '@/hooks/use-tab-bar-inset';
 
 import { AnswerCard, ChatBubble, type AnswerSheet, ThreadSkeleton } from './chat-thread';
 import { Composer } from './composer';
-import { ConsentSheet } from './consent-sheet';
+import { ConsentSheet } from '@/features/privacy/components/consent-sheet';
 import { ConversationSheet, WappiSheet } from './conversation-sheet';
 import { FeedbackSheet } from './feedback-sheet';
 import { JumpToLatest } from './jump-to-latest';
@@ -69,12 +69,10 @@ type Sheet =
 // Position keys: a local question takes its server ID after the reply, and a new key would lose the scroll anchor.
 const messageKey = (message: Message, index: number) => `${message.role}-${index}`;
 const messageType = (message: Message) => message.role;
-const subscribeOnline = (notify: () => void) => onlineManager.subscribe(notify);
-const isOnline = () => onlineManager.isOnline();
 const WATCH_TOOLS = new Set(['create_watch', 'cancel_watch']);
 
 export function WappiWorkspace({ home }: { home: Home }) {
-  const focused = useScreenFocused();
+  const focused = useIsFocused();
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
   // Shared with the hands-free screen; drafts are kept per chat (the new chat under '').
@@ -91,9 +89,7 @@ export function WappiWorkspace({ home }: { home: Home }) {
   const adopted = useRef(id);
   const [listKey, setListKey] = useState(0);
   const consents = useQuery(consentsQuery());
-  const wappiGranted = consents.data?.some(
-    (consent) => consent.purpose === 'wappi' && consent.granted,
-  );
+  const wappiGranted = hasWappiConsent(consents.data);
   const consent = consents.data
     ? wappiGranted
       ? 'granted'
@@ -149,7 +145,7 @@ export function WappiWorkspace({ home }: { home: Home }) {
     () => new Set(watches.data?.filter((watch) => !isWatched(watch)).map((watch) => watch.id)),
     [watches.data],
   );
-  const { run: runVoice, stop: stopVoice } = useVoiceTask();
+  const { run: runVoice, stop: stopVoice, readAnswer, speakPart, transcribe } = useVoiceTask();
   const [voiceError, setVoiceError] = useState<VoiceIssue>();
   const [recording, setRecording] = useState<'starting' | 'recording' | 'transcribing'>();
   const [seconds, setSeconds] = useState(0);
@@ -166,7 +162,7 @@ export function WappiWorkspace({ home }: { home: Home }) {
   const lifted = useAnimatedStyle(() => ({
     paddingBottom: listless ? Math.max(0, Math.abs(keyboard.height.value) - tabBarSpace) : 0,
   }));
-  const online = useSyncExternalStore(subscribeOnline, isOnline);
+  const online = useOnline();
   const lang = i18n.resolvedLanguage === 'vi' ? 'vi' : 'en';
   const cannotSend =
     !online ||
@@ -346,7 +342,7 @@ export function WappiWorkspace({ home }: { home: Home }) {
         () => setReading(undefined),
       );
     },
-    [lang, runVoice, show],
+    [lang, readAnswer, runVoice, show, speakPart],
   );
 
   const messages = chat.messages;

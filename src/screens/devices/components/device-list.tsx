@@ -5,7 +5,7 @@ import { DeviceIcon } from '@/components/shared/device-icon';
 import { ListGroup, ListRow, RowChevron } from '@/components/shared/list-group';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Text } from '@/components/ui/text';
-import { deviceShare, isUnmatchedDevice } from '@/features/devices/pricing';
+import { deviceShare, isUnmatchedDevice } from '@/features/devices/device-helpers';
 import type { Device } from '@/features/devices/schemas';
 import { formatMoneyShort, formatNumber } from '@/lib/format';
 
@@ -75,7 +75,12 @@ export function DeviceList({
             key={device.id}
             testID={`device-row-${device.id}`}
             size="tall"
-            leading={<DeviceIcon type={device.catalogType ?? device.type} on={active} />}
+            leading={
+              <DeviceIcon
+                type={device.catalogType ?? device.type}
+                state={active ? 'active' : 'idle'}
+              />
+            }
             title={device.name}
             subtitle={subtitle}
             subtitleTone={active ? 'primary' : 'default'}

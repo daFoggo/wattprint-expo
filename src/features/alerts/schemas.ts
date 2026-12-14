@@ -126,20 +126,3 @@ export const metricUnit: Record<WatchMetric, string> = {
   device_run_min: 'min',
   device_power_w: 'w',
 };
-
-export function formatFigure(value: number, unit: string, locale: string) {
-  if (unit === 'vnd')
-    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND' }).format(value);
-  if (unit === 'min')
-    return new Intl.NumberFormat(locale, {
-      style: 'unit',
-      unit: 'minute',
-      unitDisplay: 'long',
-      maximumFractionDigits: 0,
-    }).format(value);
-  const number = new Intl.NumberFormat(locale, {
-    maximumFractionDigits: unit === 'w' ? 0 : 2,
-  }).format(value);
-  const suffix = unit === 'kwh' ? 'kWh' : unit === 'w' ? 'W' : unit;
-  return suffix ? `${number} ${suffix}` : number;
-}

@@ -3,7 +3,6 @@
   "close": "Close",
   "today": "Today",
   "periodEnd": "Cycle end",
-  "refreshFailed": "Couldn't refresh",
   "offlineCached": "Offline · data from {{time}}",
   "emptyTitle": "Can't calculate electricity bill yet",
   "emptyDescription": "Set your home's electricity tariff and billing cycle to see costs.",

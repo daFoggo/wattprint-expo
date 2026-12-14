@@ -1,8 +1,6 @@
-import { Image } from 'expo-image';
-import { withUniwind } from 'uniwind';
+import { StyledImage } from '@/components/shared/styled-image';
 
 // Brand-mandated four-colour Google "G" mark (assets/images/google.svg).
-const StyledImage = withUniwind(Image);
 
 export function GoogleMark() {
   return (

@@ -14,12 +14,8 @@ import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetScrollView,
-} from '@/components/ui/actionsheet';
+import { ActionsheetScrollView } from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -27,12 +23,13 @@ import { Text } from '@/components/ui/text';
 import {
   billForecastQuery,
   deviceForecastsQuery,
-  runningBillQuery,
+  currentBillQuery,
 } from '@/features/billing/queries';
-import { useBillingCycleRefresh, useVietnamDay } from '@/features/billing/hooks/use-billing-day';
+import { useBillingCycleRefresh } from '@/features/billing/hooks/use-billing-day';
+import { useVietnamDay } from '@/hooks/use-vietnam-day';
 import { NumberStepper } from '@/components/shared/number-stepper';
-import { adviceLabel } from '@/features/devices/components/device-tip-card';
-import { PlanActionPick } from '@/features/plan/components/plan-action-pick';
+import { adviceLabel } from '@/features/devices/advice';
+import { PlanActionPick } from '@/screens/plan/components/plan-action-pick';
 import { useCreatePlan } from '@/features/plan/hooks/use-plan-mutations';
 import {
   adviceRange,
@@ -48,13 +45,14 @@ import {
   tierOf,
   type Tier,
 } from '@/features/plan/math';
-import { DAY, planStartOptions } from '@/features/plan/presentation';
+import { planStartOptions } from '@/features/plan/presentation';
 import { planBasisQuery, planQuery } from '@/features/plan/queries';
 import type { PlanActionInput, PlanBasis } from '@/features/plan/schemas';
-import { backgroundLoad } from '@/features/stats/days';
-import { dailyStatsQuery } from '@/features/stats/queries';
+import { backgroundLoad } from '@/features/energy/days';
+import { dailyStatsQuery } from '@/features/energy/queries';
 import { ApiError, errorCode, errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
+import { DAY_MS, vnMidnight } from '@/lib/time';
 
 import { PlanPage, usePlanHome } from '@/screens/plan/components/plan-page';
 import { PlanProgress } from '@/screens/plan/components/plan-progress';
@@ -127,7 +125,7 @@ export function NewPlan({ add }: { add: string[] }) {
   const current = useQuery({ ...planQuery(homeId), enabled });
   const needsPlan = enabled && current.data === null;
   const basis = useQuery({ ...planBasisQuery(homeId), enabled: needsPlan });
-  const bill = useQuery({ ...runningBillQuery(), enabled: needsPlan });
+  const bill = useQuery({ ...currentBillQuery(), enabled: needsPlan });
   const today = useVietnamDay();
   useBillingCycleRefresh(today, bill.data?.periodEnd);
   const { refetch: refreshBasis } = basis;
@@ -138,7 +136,7 @@ export function NewPlan({ add }: { add: string[] }) {
   const forecast = useQuery({ ...billForecastQuery(), enabled: needsPlan });
   const devices = useQuery({ ...deviceForecastsQuery(), enabled: needsPlan });
   const baseline = useQuery({
-    ...dailyStatsQuery(false),
+    ...dailyStatsQuery(homeId, false),
     enabled: needsPlan && home?.detail === 'hourly',
   });
   const usesBaseline = home?.detail === 'hourly';
@@ -297,15 +295,11 @@ function PlanBuilder({
   const steps = alwaysOnSteps(load);
   const [cut, setCut] = useState<number>();
   const watts = steps ? standbyCut(steps, cut) : 0;
-  const dates = planStartOptions(
-    basis.earliestStart,
-    basis.periodEnd,
-    Date.parse(today + 'T00:00:00+07:00'),
-  );
+  const dates = planStartOptions(basis.earliestStart, basis.periodEnd, vnMidnight(today));
   const startOn = start && dates.includes(start) ? start : dates[0];
   const duration = Math.max(
     1,
-    Math.round((Date.parse(basis.periodEnd) - Date.parse(today)) / DAY) + 1,
+    Math.round((Date.parse(basis.periodEnd) - Date.parse(today)) / DAY_MS) + 1,
   );
   const standbyKwh = alwaysOnKwh(watts, duration);
   const opportunities = steps
@@ -430,29 +424,26 @@ function PlanBuilder({
                 {t('plan.begin', { count: selected.length, max: MAX_ACTIONS })}
               </ButtonText>
             </Button>
-            <Actionsheet isOpen={dateOpen} onClose={() => setDateOpen(false)}>
-              <ActionsheetBackdrop />
-              <ActionsheetContent>
-                <SheetHeader
-                  title={t('plan.startDate')}
-                  closeLabel={t('plan.close')}
-                  onClose={() => setDateOpen(false)}
-                />
-                <ActionsheetScrollView className="w-full">
-                  {dates.map((date) => (
-                    <RadioRow
-                      key={date}
-                      title={dateLabel(date)}
-                      selected={startOn === date}
-                      onPress={() => {
-                        setStart(date);
-                        setDateOpen(false);
-                      }}
-                    />
-                  ))}
-                </ActionsheetScrollView>
-              </ActionsheetContent>
-            </Actionsheet>
+            <BottomSheet open={dateOpen} onClose={() => setDateOpen(false)} handle="hidden">
+              <SheetHeader
+                title={t('plan.startDate')}
+                closeLabel={t('plan.close')}
+                onClose={() => setDateOpen(false)}
+              />
+              <ActionsheetScrollView className="w-full">
+                {dates.map((date) => (
+                  <RadioRow
+                    key={date}
+                    title={dateLabel(date)}
+                    selected={startOn === date}
+                    onPress={() => {
+                      setStart(date);
+                      setDateOpen(false);
+                    }}
+                  />
+                ))}
+              </ActionsheetScrollView>
+            </BottomSheet>
           </Card>
         ) : null
       }
@@ -489,6 +480,8 @@ function PlanBuilder({
                     value={watts - steps.min}
                     label={t('now.watts', { value: number(watts) })}
                     step={5}
+                    decreaseLabel={t('alerts.add.decrease')}
+                    increaseLabel={t('alerts.add.increase')}
                     onChange={(value) => setCut(stepperToCut(steps, value))}
                   />
                   <SegmentedControl

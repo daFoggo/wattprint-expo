@@ -1,3 +1,4 @@
+import { accountActionStatus } from '@/features/auth/account-action-status';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -5,13 +6,7 @@ import { View } from 'react-native';
 import { Banner } from '@/components/shared/banner';
 import { FormField } from '@/components/shared/form-field';
 import { SheetHeader } from '@/components/shared/sheet-header';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
@@ -81,12 +76,8 @@ function StepUpSheetBody({ purpose, totp, onClose, onVerified }: StepUpSheetProp
       const status = await reauth.mutateAsync();
       if (status === 'success') {
         onVerified(null);
-      } else if (status === 'mismatch') {
-        showSnackbar(t('account.actionStatus.mismatch'));
-      } else if (status === 'cancelled') {
-        showSnackbar(t('account.stepUp.cancelled'));
       } else {
-        showSnackbar(t('account.actionStatus.error'));
+        showSnackbar(t(accountActionStatus[status]));
       }
     } catch {
       showSnackbar(t('account.actionStatus.error'));
@@ -96,82 +87,76 @@ function StepUpSheetBody({ purpose, totp, onClose, onVerified }: StepUpSheetProp
   const busy = sendStepUp.isPending || verifyStepUp.isPending || reauth.isPending;
 
   return (
-    <Actionsheet isOpen onClose={onClose}>
-      <ActionsheetBackdrop />
-      <ActionsheetContent>
-        <ActionsheetDragIndicatorWrapper>
-          <ActionsheetDragIndicator />
-        </ActionsheetDragIndicatorWrapper>
-        <View className="w-full pb-6">
-          <SheetHeader
-            title={t('account.stepUp.title')}
-            closeLabel={t('settings.close')}
-            onClose={onClose}
-          />
-          <View className="gap-4 px-4 pt-2">
-            {errorText ? <Banner tone="error">{errorText}</Banner> : null}
+    <BottomSheet open onClose={onClose}>
+      <View className="w-full pb-6">
+        <SheetHeader
+          title={t('account.stepUp.title')}
+          closeLabel={t('settings.close')}
+          onClose={onClose}
+        />
+        <View className="gap-4 px-4 pt-2">
+          {errorText ? <Banner tone="error">{errorText}</Banner> : null}
 
-            {useBrowser ? (
-              <>
-                <Text size="sm" className="text-muted-foreground">
-                  {t('account.stepUp.browserHint')}
-                </Text>
-                <Button size="lg" isDisabled={busy} onPress={() => void handleReauth()}>
-                  {reauth.isPending ? <ButtonSpinner /> : null}
-                  <ButtonText>{t('account.stepUp.browserAction')}</ButtonText>
-                </Button>
-              </>
-            ) : !sent ? (
-              <>
-                <Text size="sm" className="text-muted-foreground">
-                  {t('account.stepUp.codeHint')}
-                </Text>
-                <Button size="lg" isDisabled={busy} onPress={() => void handleSend()}>
-                  {sendStepUp.isPending ? <ButtonSpinner /> : null}
-                  <ButtonText>{t('account.stepUp.sendCode')}</ButtonText>
-                </Button>
-              </>
-            ) : (
-              <>
-                <Text size="sm" className="text-muted-foreground">
-                  {t('account.stepUp.enterCodeHint')}
-                </Text>
-                <FormField label={t('account.stepUp.codeLabel')}>
-                  <Input isDisabled={busy}>
-                    <InputField
-                      value={code}
-                      onChangeText={(value) => {
-                        setCode(value.replace(/\D/g, '').slice(0, 6));
-                        if (errorText) setErrorText(null);
-                      }}
-                      keyboardType="number-pad"
-                      textContentType="oneTimeCode"
-                      autoComplete="one-time-code"
-                      maxLength={6}
-                      placeholder={t('account.stepUp.codePlaceholder')}
-                      aria-label={t('account.stepUp.codeLabel')}
-                      accessibilityLabel={t('account.stepUp.codeLabel')}
-                      returnKeyType="done"
-                      onSubmitEditing={() => void handleVerify()}
-                    />
-                  </Input>
-                </FormField>
-                <Button
-                  size="lg"
-                  isDisabled={busy || code.trim().length !== 6}
-                  onPress={() => void handleVerify()}
-                >
-                  {verifyStepUp.isPending ? <ButtonSpinner /> : null}
-                  <ButtonText>{t('account.stepUp.verify')}</ButtonText>
-                </Button>
-                <Button variant="ghost" isDisabled={busy} onPress={() => void handleSend()}>
-                  <ButtonText>{t('account.stepUp.resend')}</ButtonText>
-                </Button>
-              </>
-            )}
-          </View>
+          {useBrowser ? (
+            <>
+              <Text size="sm" className="text-muted-foreground">
+                {t('account.stepUp.browserHint')}
+              </Text>
+              <Button size="lg" isDisabled={busy} onPress={() => void handleReauth()}>
+                {reauth.isPending ? <ButtonSpinner /> : null}
+                <ButtonText>{t('account.stepUp.browserAction')}</ButtonText>
+              </Button>
+            </>
+          ) : !sent ? (
+            <>
+              <Text size="sm" className="text-muted-foreground">
+                {t('account.stepUp.codeHint')}
+              </Text>
+              <Button size="lg" isDisabled={busy} onPress={() => void handleSend()}>
+                {sendStepUp.isPending ? <ButtonSpinner /> : null}
+                <ButtonText>{t('account.stepUp.sendCode')}</ButtonText>
+              </Button>
+            </>
+          ) : (
+            <>
+              <Text size="sm" className="text-muted-foreground">
+                {t('account.stepUp.enterCodeHint')}
+              </Text>
+              <FormField label={t('account.stepUp.codeLabel')}>
+                <Input isDisabled={busy}>
+                  <InputField
+                    value={code}
+                    onChangeText={(value) => {
+                      setCode(value.replace(/\D/g, '').slice(0, 6));
+                      if (errorText) setErrorText(null);
+                    }}
+                    keyboardType="number-pad"
+                    textContentType="oneTimeCode"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    placeholder={t('account.stepUp.codePlaceholder')}
+                    aria-label={t('account.stepUp.codeLabel')}
+                    accessibilityLabel={t('account.stepUp.codeLabel')}
+                    returnKeyType="done"
+                    onSubmitEditing={() => void handleVerify()}
+                  />
+                </Input>
+              </FormField>
+              <Button
+                size="lg"
+                isDisabled={busy || code.trim().length !== 6}
+                onPress={() => void handleVerify()}
+              >
+                {verifyStepUp.isPending ? <ButtonSpinner /> : null}
+                <ButtonText>{t('account.stepUp.verify')}</ButtonText>
+              </Button>
+              <Button variant="ghost" isDisabled={busy} onPress={() => void handleSend()}>
+                <ButtonText>{t('account.stepUp.resend')}</ButtonText>
+              </Button>
+            </>
+          )}
         </View>
-      </ActionsheetContent>
-    </Actionsheet>
+      </View>
+    </BottomSheet>
   );
 }

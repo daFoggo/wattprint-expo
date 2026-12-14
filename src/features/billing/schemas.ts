@@ -1,28 +1,21 @@
 import { z } from 'zod';
 
+import {
+  DEVICE_ADVICE_KEYS,
+  DEVICE_FACTORS,
+  type DeviceAdviceKey,
+  type DeviceFactorKey,
+  type DeviceForecastAdvice,
+  type DeviceForecastBase,
+  type DeviceForecastDay,
+  type DeviceForecastExplainBase,
+  type DeviceForecastFactorBase,
+} from '@/lib/device-forecast';
+
 // Backend DTOs (wattprint-fastapi openapi-energy.json); unlisted fields are dropped.
 export const FULL_COVERAGE = 0.95;
 
-export const DEVICE_FACTORS = [
-  'temperature',
-  'humidity',
-  'sun',
-  'rain',
-  'calendar',
-  'occupancy',
-  'trend',
-  'other',
-] as const;
-export type DeviceFactorKey = (typeof DEVICE_FACTORS)[number];
-
-export const DEVICE_ADVICE_KEYS = [
-  'fewer_runs',
-  'heater_setpoint',
-  'heater_earlier_off',
-  'kettle_fill',
-  'fridge_check',
-] as const;
-export type DeviceAdviceKey = (typeof DEVICE_ADVICE_KEYS)[number];
+export type { DeviceAdviceKey, DeviceFactorKey, DeviceForecastAdvice, DeviceForecastDay };
 
 export const tierUseSchema = z.object({
   tier_no: z.number().int().min(1).max(6),
@@ -217,55 +210,20 @@ export type PastBill = {
   tariffStraddle: boolean;
 };
 
-export type DeviceForecastDay = {
-  date: string;
-  kwh: number | null;
-  kwhP10: number | null;
-  kwhP90: number | null;
-  amount: number | null;
-};
-
-export type DeviceForecastFactor = {
-  key: DeviceFactorKey;
-  kwhDay: number;
+export type DeviceForecastFactor = DeviceForecastFactorBase & {
   amount: number;
-  now: number | null;
-  before: number | null;
   recentTemp: number | null;
   usualTemp: number | null;
 };
 
-export type DeviceForecastAdvice = {
-  key: DeviceAdviceKey;
-  savedKwh: number;
-  savedAmount: number;
-  avoidsTier: number | null;
-  params: Record<string, number>;
-};
+export type DeviceForecastExplain = DeviceForecastExplainBase<DeviceForecastFactor>;
 
-export type DeviceForecastExplain = {
-  usualKwhDay: number;
-  forecastKwhDay: number;
-  explainable: boolean;
-  factors: DeviceForecastFactor[];
-  busiest: DeviceForecastDay | null;
-};
-
-export type DeviceForecast = {
+export type DeviceForecast = DeviceForecastBase<DeviceForecastFactor> & {
   deviceId: string;
   name: string;
   type: string;
-  simulated: boolean;
-  method: 'model' | 'weekday';
-  confidence: 'high' | 'medium' | 'low';
   errorPct: number | null;
   backtestDays: number;
-  nextDays: DeviceForecastDay[];
-  kwh: number;
-  kwhP10: number | null;
-  kwhP90: number | null;
-  amount: number;
-  explain: DeviceForecastExplain | null;
   advice: DeviceForecastAdvice[];
 };
 

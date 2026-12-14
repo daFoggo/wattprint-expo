@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View, type ViewProps } from 'react-native';
+import { View, type ViewProps } from 'react-native';
+
+import { Text } from '@/components/ui/text';
 
 import { stateContainerStyle } from './state-style';
 
@@ -26,14 +28,13 @@ export function EmptyState({
   return (
     <View {...props} className={stateContainerStyle({ class: className })}>
       {art}
-      <Text
-        accessibilityRole="header"
-        className="font-sans text-foreground text-center text-lg font-semibold"
-      >
+      <Text size="lg" accessibilityRole="header" className="text-center font-semibold">
         {title ?? t('states.emptyTitle')}
       </Text>
       {description !== undefined && (
-        <Text className="font-sans text-muted-foreground text-center text-sm">{description}</Text>
+        <Text size="sm" className="text-muted-foreground text-center">
+          {description}
+        </Text>
       )}
       {children}
     </View>

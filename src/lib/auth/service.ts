@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import { ApiError, ContractError, NetworkError, type ApiErrorDetail } from '@/lib/errors';
 
+import { decodeJwtPayload } from './jwt';
+
 // Async key-value store for the refresh token (SecureStore in the app, a Map in tests).
 export type AuthStorage = {
   get: (key: string) => Promise<string | null>;
@@ -27,13 +29,8 @@ export type ActionResult =
 
 // Reads `sub` from a JWT without verifying it (only to tell two sessions apart; the server verifies).
 function subOf(token: string): string | null {
-  try {
-    const payload = (token.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/');
-    const sub = (JSON.parse(atob(payload)) as { sub?: unknown }).sub;
-    return typeof sub === 'string' ? sub : null;
-  } catch {
-    return null;
-  }
+  const sub = decodeJwtPayload(token)?.sub;
+  return typeof sub === 'string' ? sub : null;
 }
 
 export type AuthServiceOptions = {

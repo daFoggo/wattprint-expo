@@ -1,6 +1,7 @@
-import { onlineManager, useQuery, useQueryClient } from '@tanstack/react-query';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { hasWappiConsent } from '@/features/privacy/consent';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,7 +11,6 @@ import { DetailHeader } from '@/components/layout/detail-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { OfflineState } from '@/components/states/offline-state';
-import { readAnswer, speakPart, streamChat, transcribe } from '@/features/copilot/api';
 import { playMp3, recordAudio } from '@/features/copilot/audio';
 import { VoiceMode, type VoicePhase } from '@/features/copilot/components/voice-mode';
 import { useVoiceTask } from '@/features/copilot/hooks/use-voice-task';
@@ -24,9 +24,10 @@ import { applyEvent } from '@/features/copilot/stream';
 import { VoiceError, type VoiceIssue } from '@/features/copilot/voice-errors';
 import { homeQuery } from '@/features/household/queries';
 import { consentsQuery } from '@/features/privacy/queries';
+import { useOnline } from '@/hooks/use-online';
 import { useAuthStore } from '@/stores/auth-store';
 
-import { ConsentSheet } from '@/screens/wappi/components/consent-sheet';
+import { ConsentSheet } from '@/features/privacy/components/consent-sheet';
 
 const emptyAnswer: AssistantMessage = {
   role: 'assistant',
@@ -36,15 +37,18 @@ const emptyAnswer: AssistantMessage = {
   steps: [],
   feedback: null,
 };
-const subscribeOnline = (notify: () => void) => onlineManager.subscribe(notify);
 const noop = () => undefined;
-const isOnline = () => onlineManager.isOnline();
 
-export function WappiVoice() {
+export function WappiVoice({
+  linkedHome,
+  linkedConversation,
+}: {
+  linkedHome?: string;
+  linkedConversation?: string;
+}) {
   const { t } = useTranslation();
   const home = useQuery(homeQuery());
   const user = useAuthStore((state) => state.user?.id);
-  const params = useLocalSearchParams<{ home?: string; conversation?: string }>();
   const { bottom } = useSafeAreaInsets();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/wappi'));
 
@@ -59,7 +63,7 @@ export function WappiVoice() {
         <VoiceConversation
           key={`${user ?? ''}:${home.data.id}:${home.data.detail}`}
           homeId={home.data.id}
-          initialId={home.data.id === params.home ? params.conversation : undefined}
+          initialId={home.data.id === linkedHome ? linkedConversation : undefined}
           back={back}
         />
       ) : home.data === null ? (
@@ -96,9 +100,10 @@ function VoiceConversation({
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
   const lang = i18n.resolvedLanguage === 'vi' ? 'vi' : 'en';
-  const online = useSyncExternalStore(subscribeOnline, isOnline);
+  const online = useOnline();
   const consents = useQuery(consentsQuery());
   const voice = useVoiceTask();
+  const { readAnswer, speakPart, streamChat, transcribe } = voice;
   const [phase, setPhase] = useState<VoicePhase>('idle');
   const [line, setLine] = useState('');
   const [waiting, setWaiting] = useState(false);
@@ -232,7 +237,7 @@ function VoiceConversation({
   }
 
   function start() {
-    if (consents.data?.some((consent) => consent.purpose === 'wappi' && consent.granted)) listen();
+    if (hasWappiConsent(consents.data)) listen();
     else setShowConsent(true);
   }
 

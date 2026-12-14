@@ -1,24 +1,22 @@
 import { File, Paths } from 'expo-file-system';
 
-import { apiClient } from '@/lib/auth/session';
-
-import { orNoHome } from '@/lib/errors';
-
-import { fetchHomePrivacy, fetchMembers, fetchOutbound } from './api';
 import {
-  exportConsentsSchema,
-  exportHomeSchema,
-  exportPreferencesSchema,
-  exportProfileSchema,
-} from './schemas';
+  fetchExportHome,
+  fetchExportProfile,
+  fetchExportPreferences,
+  fetchExportConsents,
+  fetchHomePrivacy,
+  fetchMembers,
+  fetchOutbound,
+} from './api';
 
 // Everything the account may take with it, like the web's fetchMyData. Any failure fails the whole export.
 export async function fetchMyData() {
-  const home = await orNoHome(apiClient.request('/homes/current', { schema: exportHomeSchema }));
+  const home = await fetchExportHome();
   const [profile, preferences, consents, outbound, kept, household] = await Promise.all([
-    apiClient.request('/users/me', { schema: exportProfileSchema }),
-    apiClient.request('/users/me/preferences', { schema: exportPreferencesSchema }),
-    apiClient.request('/users/me/consents', { schema: exportConsentsSchema }),
+    fetchExportProfile(),
+    fetchExportPreferences(),
+    fetchExportConsents(),
     fetchOutbound(),
     home ? fetchHomePrivacy() : null,
     // A demo visitor is not part of the household.

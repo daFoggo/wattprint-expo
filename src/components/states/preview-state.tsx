@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Badge, BadgeText } from '@/components/ui/badge';
+import { Text } from '@/components/ui/text';
 
 type PreviewStateProps = {
   title: string;
@@ -22,14 +23,13 @@ export function PreviewState({ title, description, hint, children }: PreviewStat
   return (
     <View className="gap-4">
       <View className="gap-1 px-2 pt-2">
-        <Text
-          accessibilityRole="header"
-          className="font-sans text-foreground text-lg font-semibold"
-        >
+        <Text size="lg" accessibilityRole="header" className="font-semibold">
           {title}
         </Text>
         {description !== undefined && (
-          <Text className="font-sans text-muted-foreground text-sm">{description}</Text>
+          <Text size="sm" className="text-muted-foreground">
+            {description}
+          </Text>
         )}
       </View>
       <View
@@ -43,7 +43,7 @@ export function PreviewState({ title, description, hint, children }: PreviewStat
           <Badge variant="secondary">
             <BadgeText>{t('states.previewBadge')}</BadgeText>
           </Badge>
-          <Text className="font-sans text-muted-foreground flex-1 text-sm">
+          <Text size="sm" className="text-muted-foreground flex-1">
             {hint ?? t('states.previewHint')}
           </Text>
         </View>

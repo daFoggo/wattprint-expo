@@ -1,24 +1,21 @@
-import type { PowerSeriesData } from '@/features/stats/api';
+import type { PowerSeriesData, Cohort } from '@/features/energy/schemas';
 import {
   buildDailyTrend,
   comparePeriods,
-  dateStart,
-  DAY,
-  HOUR,
   type BaselineDay,
   type CycleComparison,
-} from '@/features/stats/days';
-import type { PowerPoint, PowerRange } from '@/features/stats/expected';
-import type { RoomCategory } from '@/features/stats/rooms';
-import type { Cohort } from '@/features/stats/schemas';
+} from '@/features/energy/days';
+import type { PowerPoint, PowerRange } from '@/features/energy/expected';
+import type { RoomCategory } from '@/features/energy/rooms';
 import { vnDayKey } from '@/lib/format';
+import { DAY_MS as DAY, HOUR_MS as HOUR, vnMidnight } from '@/lib/time';
 
 // Plausible constants for a Vietnamese household (~8–9.5 kWh/day, ~2,700 đ/kWh).
 // Used only inside PreviewState; never written to query caches or mixed with real data.
 export const SAMPLE_PRICE_PER_KWH = 2_700;
 
 const SAMPLE_END_DATE = '2026-11-15';
-const SAMPLE_END_MS = dateStart(SAMPLE_END_DATE);
+const SAMPLE_END_MS = vnMidnight(SAMPLE_END_DATE);
 const SAMPLE_NOW = SAMPLE_END_MS + 23 * HOUR;
 
 const dayOffset = (offset: number) => vnDayKey(SAMPLE_END_MS + offset * DAY);

@@ -9,15 +9,21 @@ import { type AnswerSegment, superscript, toParagraphs } from '@/features/copilo
 const AnimatedText = Animated.createAnimatedComponent(NativeText);
 const appear = FadeIn.duration(340).reduceMotion(ReduceMotion.System);
 
+function segmentsEqual(a: readonly AnswerSegment[], b: readonly AnswerSegment[]): boolean {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    const left = a[i];
+    const right = b[i];
+    if (left === right) continue;
+    if (typeof left === 'string' || typeof right === 'string') return false;
+    if (left.label !== right.label) return false;
+  }
+  return true;
+}
+
 const Paragraph = memo(
-  function Paragraph({
-    segments,
-    tail,
-  }: {
-    segments: AnswerSegment[];
-    signature: string;
-    tail: boolean;
-  }) {
+  function Paragraph({ segments, tail }: { segments: AnswerSegment[]; tail: boolean }) {
     const { t } = useTranslation();
     return (
       <Text selectable={!tail} className="leading-6">
@@ -54,7 +60,7 @@ const Paragraph = memo(
       </Text>
     );
   },
-  (a, b) => a.signature === b.signature && a.tail === b.tail,
+  (a, b) => a.tail === b.tail && segmentsEqual(a.segments, b.segments),
 );
 
 export function StreamingText({ segments, phase }: { segments: AnswerSegment[]; phase: string }) {
@@ -65,7 +71,6 @@ export function StreamingText({ segments, phase }: { segments: AnswerSegment[]; 
         <Paragraph
           key={index}
           segments={paragraph}
-          signature={JSON.stringify(paragraph)}
           tail={phase === 'streaming' && index === paragraphs.length - 1}
         />
       ))}

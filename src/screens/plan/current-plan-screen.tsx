@@ -12,15 +12,15 @@ import { SheetHeader } from '@/components/shared/sheet-header';
 import { ErrorState } from '@/components/states/error-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
-import { Actionsheet, ActionsheetBackdrop, ActionsheetContent } from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Button, ButtonText } from '@/components/ui/button';
 import { ClockIcon, Icon, ThreeDotsIcon } from '@/components/ui/icon';
-import { deviceForecastsQuery, runningBillQuery } from '@/features/billing/queries';
-import { adviceLabel } from '@/features/devices/components/device-tip-card';
+import { deviceForecastsQuery, currentBillQuery } from '@/features/billing/queries';
+import { adviceLabel } from '@/features/devices/advice';
 import { useStopPlan } from '@/features/plan/hooks/use-plan-mutations';
 import { planQuery } from '@/features/plan/queries';
-import { backgroundLoad } from '@/features/stats/days';
-import { dailyStatsQuery } from '@/features/stats/queries';
+import { backgroundLoad } from '@/features/energy/days';
+import { dailyStatsQuery } from '@/features/energy/queries';
 import { errorMessage } from '@/lib/errors';
 
 import { PlanPage, usePlanHome } from '@/screens/plan/components/plan-page';
@@ -32,7 +32,7 @@ export function CurrentPlan() {
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const { homeId, home, problem } = usePlanHome();
   const current = useQuery({ ...planQuery(homeId), enabled: Boolean(homeId) });
-  const bill = useQuery({ ...runningBillQuery(), enabled: Boolean(current.data) });
+  const bill = useQuery({ ...currentBillQuery(), enabled: Boolean(current.data) });
   const forecasts = useQuery({ ...deviceForecastsQuery(), enabled: Boolean(current.data) });
   const labels = new Map(
     forecasts.data?.status === 'available'
@@ -45,7 +45,10 @@ export function CurrentPlan() {
   );
   const measuresStandby =
     home?.detail === 'hourly' && current.data?.actions.some((action) => action.key === 'always_on');
-  const baseline = useQuery({ ...dailyStatsQuery(false), enabled: Boolean(measuresStandby) });
+  const baseline = useQuery({
+    ...dailyStatsQuery(homeId, false),
+    enabled: Boolean(measuresStandby),
+  });
   const standbyW =
     measuresStandby && baseline.data
       ? backgroundLoad(baseline.data.baseline, baseline.data.now)
@@ -109,33 +112,30 @@ export function CurrentPlan() {
             labels={labels}
             standbyW={standbyW}
           />
-          <Actionsheet isOpen={menu} onClose={() => setMenu(false)}>
-            <ActionsheetBackdrop />
-            <ActionsheetContent>
-              <SheetHeader
-                title={t('plan.options')}
-                closeLabel={t('plan.close')}
-                onClose={() => setMenu(false)}
+          <BottomSheet open={menu} onClose={() => setMenu(false)} handle="hidden">
+            <SheetHeader
+              title={t('plan.options')}
+              closeLabel={t('plan.close')}
+              onClose={() => setMenu(false)}
+            />
+            <ListGroup className="w-full">
+              <ListRow
+                title={t('plan.history')}
+                onPress={() => {
+                  setMenu(false);
+                  onHistory();
+                }}
               />
-              <ListGroup className="w-full">
-                <ListRow
-                  title={t('plan.history')}
-                  onPress={() => {
-                    setMenu(false);
-                    onHistory();
-                  }}
-                />
-                <ListRow
-                  title={t('plan.stop')}
-                  tone="danger"
-                  onPress={() => {
-                    setMenu(false);
-                    setConfirm(true);
-                  }}
-                />
-              </ListGroup>
-            </ActionsheetContent>
-          </Actionsheet>
+              <ListRow
+                title={t('plan.stop')}
+                tone="danger"
+                onPress={() => {
+                  setMenu(false);
+                  setConfirm(true);
+                }}
+              />
+            </ListGroup>
+          </BottomSheet>
           <ConfirmDialog
             open={confirm}
             title={t('plan.stop')}

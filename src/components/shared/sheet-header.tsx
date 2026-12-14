@@ -1,4 +1,4 @@
-import type { ComponentRef, Ref } from 'react';
+import type { ComponentRef, ReactNode, Ref } from 'react';
 import { View } from 'react-native';
 
 import { RoundIconButton } from '@/components/shared/round-icon-button';
@@ -14,6 +14,8 @@ export type SheetHeaderProps = {
   confirmLabel?: string;
   /** The confirm action is running: its button spins and takes no press. */
   busy?: boolean;
+  /** Optional custom right-side control overriding the default confirm/spacer slot. */
+  trailing?: ReactNode;
   ref?: Ref<ComponentRef<typeof View>>;
 };
 
@@ -24,6 +26,7 @@ export function SheetHeader({
   onConfirm,
   confirmLabel,
   busy,
+  trailing,
   ref,
 }: SheetHeaderProps) {
   return (
@@ -36,7 +39,9 @@ export function SheetHeader({
       <Heading size="md" accessibilityRole="header" className="flex-1 text-center font-semibold">
         {title}
       </Heading>
-      {busy ? (
+      {trailing !== undefined ? (
+        trailing
+      ) : busy ? (
         <Button
           className="h-10 w-10 rounded-full px-0"
           isDisabled

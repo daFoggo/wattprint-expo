@@ -1,29 +1,18 @@
-import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { SheetHeader } from '@/components/shared/sheet-header';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { useMarkSeen } from '@/features/alerts/hooks/use-alert-mutations';
-import { isModelAlert } from '@/features/alerts/presentation';
+import { isModelAlert, signalOf } from '@/features/alerts/presentation';
 import type { Alert } from '@/features/alerts/schemas';
 import { formatNumber } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { AlertFeedback } from './alert-feedback';
-
-const signals = ['long_run', 'odd_hour', 'denser'] as const;
-export const signalOf = (alert: Alert) =>
-  signals.find((s) => s === alert.payload.signal) ?? 'daily';
 
 /** "This time" against "Usually" as two bars: the gap is read before any figure. */
 function Comparison({ alert, locale }: { alert: Alert; locale: string }) {
@@ -64,18 +53,6 @@ function Comparison({ alert, locale }: { alert: Alert; locale: string }) {
   );
 }
 
-export const signalLabel = (alert: Alert, t: TFunction) =>
-  t(`alerts.signal.${alert.kind === 'device_anomaly' ? signalOf(alert) : 'daily'}`);
-
-/** A model alert's sentence is its whole title: a row names what it is about instead. */
-export const rowTitle = (alert: Alert, title: string, t: TFunction) =>
-  isModelAlert(alert) ? (alert.device?.name ?? t('alerts.wholeHome')) : title;
-
-export const excessMoney = (alert: Alert, locale: string) => {
-  const vnd = Number(alert.payload.excess_vnd);
-  return vnd > 0 ? `+${formatNumber(Math.round(vnd), locale)} ₫` : undefined;
-};
-
 /** One alert in full: rows stay short, the figures, explanation and actions wait here. */
 export function AlertSheet({
   alert,
@@ -105,42 +82,36 @@ export function AlertSheet({
     signalOf(alert) !== 'odd_hour' &&
     Number(alert.payload.value) > 0;
   return (
-    <Actionsheet isOpen onClose={onClose}>
-      <ActionsheetBackdrop />
-      <ActionsheetContent>
-        <ActionsheetDragIndicatorWrapper>
-          <ActionsheetDragIndicator />
-        </ActionsheetDragIndicatorWrapper>
-        <SheetHeader title={title} onClose={onClose} closeLabel={t('alerts.close')} />
-        <View className="w-full gap-4 px-6 pb-6">
-          {meta ? (
-            <Text size="sm" className="text-muted-foreground text-center">
-              {meta}
-            </Text>
-          ) : null}
-          {compared ? (
-            <Comparison alert={alert} locale={locale} />
-          ) : (
-            <Text size="md" className="text-foreground">
-              {body}
-            </Text>
-          )}
-          {isModelAlert(alert) ? (
-            <AlertFeedback key={alert.id} alert={alert} homeId={homeId} canWrite={canWrite} />
-          ) : null}
-          {canWrite && alert.status === 'open' ? (
-            <Button
-              isDisabled={seen.isPending}
-              onPress={() =>
-                seen.mutate(alert.id, { onError: () => showSnackbar(t('alerts.writeFailed')) })
-              }
-            >
-              <ButtonText>{t('alerts.markSeen')}</ButtonText>
-            </Button>
-          ) : null}
-          {children}
-        </View>
-      </ActionsheetContent>
-    </Actionsheet>
+    <BottomSheet open onClose={onClose}>
+      <SheetHeader title={title} onClose={onClose} closeLabel={t('alerts.close')} />
+      <View className="w-full gap-4 px-6 pb-6">
+        {meta ? (
+          <Text size="sm" className="text-muted-foreground text-center">
+            {meta}
+          </Text>
+        ) : null}
+        {compared ? (
+          <Comparison alert={alert} locale={locale} />
+        ) : (
+          <Text size="md" className="text-foreground">
+            {body}
+          </Text>
+        )}
+        {isModelAlert(alert) ? (
+          <AlertFeedback key={alert.id} alert={alert} homeId={homeId} canWrite={canWrite} />
+        ) : null}
+        {canWrite && alert.status === 'open' ? (
+          <Button
+            isDisabled={seen.isPending}
+            onPress={() =>
+              seen.mutate(alert.id, { onError: () => showSnackbar(t('alerts.writeFailed')) })
+            }
+          >
+            <ButtonText>{t('alerts.markSeen')}</ButtonText>
+          </Button>
+        ) : null}
+        {children}
+      </View>
+    </BottomSheet>
   );
 }

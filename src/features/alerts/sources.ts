@@ -1,4 +1,5 @@
-import { VN_TIMEZONE } from '@/lib/format';
+import { formatVnDayLabel, getDateTimeFormatter } from '@/lib/format';
+import { HOUR_MS } from '@/lib/time';
 type ThresholdLineDatum = { key: string; value: number; label: string; tick: string };
 
 /** A money threshold as the kWh it stands for, to a tenth (the alert is stored in kWh). */
@@ -39,20 +40,17 @@ export function alertSources({
   powerNow?: number | null;
 }): AlertSource[] {
   const day = (d: string, o: Intl.DateTimeFormatOptions) =>
-    new Date(`${d}T00:00:00Z`).toLocaleDateString(locale, {
-      ...o,
-      timeZone: 'UTC',
-    });
+    getDateTimeFormatter(locale, { ...o, timeZone: 'UTC' }).format(Date.parse(`${d}T00:00:00Z`));
   const money = (kwh: number) => (price ? Math.round(kwh * price) : kwh);
   const whole = days.slice(0, -1).slice(-30);
   const today = days.at(-1);
   const hours = new Map<number, number>();
   for (const p of power) {
-    const hour = p.ts - (p.ts % 3_600_000);
+    const hour = p.ts - (p.ts % HOUR_MS);
     hours.set(hour, Math.max(hours.get(hour) ?? 0, p.watts));
   }
   const time = (ts: number, o: Intl.DateTimeFormatOptions) =>
-    new Date(ts).toLocaleString(locale, { ...o, timeZone: VN_TIMEZONE });
+    Number.isFinite(ts) ? formatVnDayLabel(ts, locale, o) : new Date(ts).toLocaleString(locale);
   return [
     {
       key: 'daily',

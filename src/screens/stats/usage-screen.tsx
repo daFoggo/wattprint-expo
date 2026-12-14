@@ -1,3 +1,4 @@
+import { QueryState } from '@/components/states/query-state';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -6,7 +7,7 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/shared/banner';
-import { DetailHeader } from '@/components/layout/detail-header';
+import { DetailScreen } from '@/components/layout/detail-screen';
 import { LineChart } from '@/components/charts/line-chart';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { SegmentedControl } from '@/components/shared/segmented-control';
@@ -28,25 +29,17 @@ import {
   type CycleComparison,
   type DailyTrendData,
   type PeriodPair,
-} from '@/features/stats/days';
-import { dailyStatsQuery } from '@/features/stats/queries';
+} from '@/features/energy/days';
+import { dailyStatsQuery } from '@/features/energy/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
-import { formatNumber, vnDayKey } from '@/lib/format';
+import { formatNumber, formatSignedPercent, vnDayKey } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { SAMPLE_USAGE_CYCLE, SAMPLE_USAGE_TREND, SAMPLE_USAGE_WEEK } from './sample';
 
 type UsageMode = 'day' | 'week' | 'cycle';
 const MODES: readonly UsageMode[] = ['day', 'week', 'cycle'];
-
-function signedPercent(ratio: number, locale: string): string {
-  const formatted = formatNumber(Math.abs(ratio), locale, {
-    style: 'percent',
-    maximumFractionDigits: 0,
-  });
-  return ratio > 0 ? `+${formatted}` : ratio < 0 ? `−${formatted}` : formatted;
-}
 
 function UsageDayCard({ trend, locale }: { trend: DailyTrendData; locale: string }) {
   const { t } = useTranslation();
@@ -68,7 +61,7 @@ function UsageDayCard({ trend, locale }: { trend: DailyTrendData; locale: string
         {delta !== null ? (
           <Badge variant={delta > 0 ? 'warning' : 'success'}>
             <BadgeText>
-              {t('stats.usage.vsPrevious', { pct: signedPercent(delta, locale) })}
+              {t('stats.usage.vsPrevious', { pct: formatSignedPercent(delta, locale) })}
             </BadgeText>
           </Badge>
         ) : null}
@@ -118,7 +111,7 @@ function UsageWeekCard({
         {delta !== null ? (
           <Badge variant={delta > 0 ? 'warning' : 'success'}>
             <BadgeText>
-              {t('stats.usage.vsPrevious', { pct: signedPercent(delta, locale) })}
+              {t('stats.usage.vsPrevious', { pct: formatSignedPercent(delta, locale) })}
             </BadgeText>
           </Badge>
         ) : null}
@@ -267,7 +260,7 @@ export function StatsUsageScreen() {
   const home = useQuery(homeQuery());
   const hasHome = Boolean(home.data);
   const daily = home.data?.detail === 'daily';
-  const dailyStats = useQuery({ ...dailyStatsQuery(daily), enabled: hasHome });
+  const dailyStats = useQuery({ ...dailyStatsQuery(home.data?.id ?? '', daily), enabled: hasHome });
   const bill = useQuery({ ...currentBillQuery(), enabled: hasHome });
 
   const { refreshing, onRefresh } = usePullRefresh(
@@ -277,11 +270,8 @@ export function StatsUsageScreen() {
 
   const renderBody = () => {
     if (home.data === null) return <EmptyState title={t('stats.noHome')} />;
-    if (!home.data) {
-      if (home.isError) {
-        return <ErrorState error={home.error} onRetry={() => void home.refetch()} />;
-      }
-      if (home.fetchStatus === 'paused') return <OfflineState />;
+    if (!home.data && (home.isError || home.fetchStatus === 'paused')) {
+      return <QueryState query={home} skeleton={null} />;
     }
 
     if (!dailyStats.data) {
@@ -377,7 +367,9 @@ export function StatsUsageScreen() {
                       title={label}
                       subtitle={
                         pairDelta !== null
-                          ? t('stats.usage.vsPrevious', { pct: signedPercent(pairDelta, locale) })
+                          ? t('stats.usage.vsPrevious', {
+                              pct: formatSignedPercent(pairDelta, locale),
+                            })
                           : undefined
                       }
                       value={`${formatNumber(p.current, locale, { maximumFractionDigits: 1 })} kWh`}
@@ -438,15 +430,12 @@ export function StatsUsageScreen() {
   };
 
   return (
-    <View className="bg-background flex-1">
-      <View className="px-4">
-        <DetailHeader
-          title={t('stats.usage.title')}
-          backLabel={t('stats.back')}
-          onBack={() => router.back()}
-        />
-      </View>
+    <DetailScreen
+      title={t('stats.usage.title')}
+      backLabel={t('stats.back')}
+      onBack={() => router.back()}
+    >
       {renderBody()}
-    </View>
+    </DetailScreen>
   );
 }

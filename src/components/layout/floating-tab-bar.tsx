@@ -1,16 +1,13 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Image } from 'expo-image';
-import { SymbolView, type AndroidSymbol } from 'expo-symbols';
+import type { AndroidSymbol } from 'expo-symbols';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
-import { withUniwind } from 'uniwind';
 
+import { StyledImage } from '@/components/shared/styled-image';
+import { StyledSymbol } from '@/components/shared/styled-symbol';
 import { Pressable } from '@/components/ui/pressable';
 import { TAB_BAR_HEIGHT, tabBarBottom } from '@/hooks/use-tab-bar-inset';
 import { useKeyboardVisible } from '@/hooks/use-keyboard-visible';
-
-const StyledSymbol = withUniwind(SymbolView);
-const StyledImage = withUniwind(Image);
 
 const symbols: Readonly<Record<string, AndroidSymbol>> = {
   index: 'bolt',

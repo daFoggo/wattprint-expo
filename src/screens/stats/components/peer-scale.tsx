@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
-import { median, shareBelow, type CohortPercentiles } from '@/features/stats/cohort';
+import { median, shareBelow, type CohortPercentiles } from '@/features/energy/cohort';
 import { formatNumber } from '@/lib/format';
 
 export type PeerScaleProps = {

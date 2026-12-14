@@ -1,4 +1,9 @@
 import {
+  forecastVersusUsual as versusUsual,
+  forecastWeekTotals as weekTotals,
+} from '@/lib/device-forecast';
+
+import {
   bandPosition,
   buildForecastChart,
   cycleForecast,
@@ -9,8 +14,6 @@ import {
   percentChange,
   remainingToNextTier,
   sortDeviceForecasts,
-  versusUsual,
-  weekTotals,
 } from './forecast';
 import type { BillForecast, DeviceForecast, PastBill, RunningBill } from './schemas';
 

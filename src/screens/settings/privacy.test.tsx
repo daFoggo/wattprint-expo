@@ -1,3 +1,4 @@
+import { energyKeys } from '@/features/energy/queries';
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
@@ -25,6 +26,8 @@ import { PrivacySettingsScreen } from './privacy-screen';
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: jest.fn() }),
 }));
+
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 
 jest.mock('@/features/copilot/api', () => ({ deleteConversations: jest.fn() }));
 
@@ -180,8 +183,8 @@ test('erase history all scope explains readings and bills and never fires withou
     ['billing', 'current'],
     ['billing', 'past'],
     ['devices', 'list'],
-    ['stats', 'daily', true],
-    ['stats', 'power', 'h1', 'day'],
+    energyKeys.daily('h1', true),
+    energyKeys.power('h1', 'day'),
     // The erase also deletes this home's alerts and trims its plan's days (backend erase.py).
     ['alerts', 'inbox', 'h1', 'list', false],
     ['alerts', 'inbox', 'h1', 'device', 'd1'],
@@ -190,7 +193,7 @@ test('erase history all scope explains readings and bills and never fires withou
   for (const key of [
     ...deletedKeys,
     ['energy', 'h2', 'overview', true],
-    ['stats', 'power', 'h2', 'day'],
+    energyKeys.power('h2', 'day'),
     ['alerts', 'inbox', 'h2', 'list', false],
     ['plan', 'h2', 'current'],
   ]) {
@@ -215,7 +218,7 @@ test('erase history all scope explains readings and bills and never fires withou
     expect(deleteHistoryMock).toHaveBeenCalledWith(undefined);
     for (const key of deletedKeys) expect(client.getQueryData(key)).toBeUndefined();
     expect(client.getQueryData(['energy', 'h2', 'overview', true])).toBe('before deletion');
-    expect(client.getQueryData(['stats', 'power', 'h2', 'day'])).toBe('before deletion');
+    expect(client.getQueryData(energyKeys.power('h2', 'day'))).toBe('before deletion');
     expect(client.getQueryData(['alerts', 'inbox', 'h2', 'list', false])).toBe('before deletion');
     expect(client.getQueryData(['plan', 'h2', 'current'])).toBe('before deletion');
   });

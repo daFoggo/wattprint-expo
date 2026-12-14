@@ -13,7 +13,7 @@ import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
 
 import { formatWatchUntil } from '@/features/copilot/chart';
 import type { Widget } from '@/features/copilot/schemas';
-import { widgetHref } from '@/features/copilot/widget-links';
+import { widgetHref } from '@/lib/feature-routes';
 
 import { Donut, QueryChart, type DonutItem } from './widget-charts';
 

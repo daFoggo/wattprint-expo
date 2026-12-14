@@ -4,13 +4,7 @@ import { View } from 'react-native';
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { SheetHeader } from '@/components/shared/sheet-header';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
@@ -59,45 +53,39 @@ export function WatchDetailsSheet({
     });
   return (
     <>
-      <Actionsheet isOpen={!confirm} onClose={onClose}>
-        <ActionsheetBackdrop />
-        <ActionsheetContent>
-          <ActionsheetDragIndicatorWrapper>
-            <ActionsheetDragIndicator />
-          </ActionsheetDragIndicatorWrapper>
-          <SheetHeader title={watch.label} onClose={onClose} closeLabel={t('alerts.close')} />
-          <View className="w-full gap-3 px-4 pb-6">
-            {reading.progress !== null ? (
-              <Progress
-                value={reading.progress}
-                accessibilityLabel={t('alerts.watch.progress', { threshold: reading.threshold })}
-              >
-                <ProgressFilledTrack />
-              </Progress>
-            ) : null}
-            <Text>
-              {reading.value === null
-                ? t('alerts.watch.noValue')
-                : t('alerts.watch.lastValue', {
-                    value: reading.value,
-                  })}
-            </Text>
-            {reading.checkedAt !== null ? (
-              <Text>{t('alerts.watch.checked', { at: date(reading.checkedAt) })}</Text>
-            ) : null}
-            {watch.firedAt !== null ? (
-              <Text>{t('alerts.watch.lastFired', { at: date(watch.firedAt) })}</Text>
-            ) : null}
-            {/* ends_at is the midnight after the last watched day. */}
-            <Text>{t('alerts.watch.ends', { at: date(watch.endsAt - 1) })}</Text>
-            {canWrite ? (
-              <Button variant="destructive" onPress={() => setConfirm(true)}>
-                <ButtonText>{t('alerts.watch.stop')}</ButtonText>
-              </Button>
-            ) : null}
-          </View>
-        </ActionsheetContent>
-      </Actionsheet>
+      <BottomSheet open={!confirm} onClose={onClose}>
+        <SheetHeader title={watch.label} onClose={onClose} closeLabel={t('alerts.close')} />
+        <View className="w-full gap-3 px-4 pb-6">
+          {reading.progress !== null ? (
+            <Progress
+              value={reading.progress}
+              accessibilityLabel={t('alerts.watch.progress', { threshold: reading.threshold })}
+            >
+              <ProgressFilledTrack />
+            </Progress>
+          ) : null}
+          <Text>
+            {reading.value === null
+              ? t('alerts.watch.noValue')
+              : t('alerts.watch.lastValue', {
+                  value: reading.value,
+                })}
+          </Text>
+          {reading.checkedAt !== null ? (
+            <Text>{t('alerts.watch.checked', { at: date(reading.checkedAt) })}</Text>
+          ) : null}
+          {watch.firedAt !== null ? (
+            <Text>{t('alerts.watch.lastFired', { at: date(watch.firedAt) })}</Text>
+          ) : null}
+          {/* ends_at is the midnight after the last watched day. */}
+          <Text>{t('alerts.watch.ends', { at: date(watch.endsAt - 1) })}</Text>
+          {canWrite ? (
+            <Button variant="destructive" onPress={() => setConfirm(true)}>
+              <ButtonText>{t('alerts.watch.stop')}</ButtonText>
+            </Button>
+          ) : null}
+        </View>
+      </BottomSheet>
       <ConfirmDialog
         open={confirm}
         tone="danger"

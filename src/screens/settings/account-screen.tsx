@@ -1,4 +1,5 @@
-import { onlineManager } from '@tanstack/react-query';
+import { accountActionStatus } from '@/features/auth/account-action-status';
+import { onlineManager, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,48 +10,40 @@ import { Avatar } from '@/components/shared/avatar';
 import { Banner } from '@/components/shared/banner';
 import { ChoiceGroup, ChoiceItem } from '@/components/shared/choice';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
-import { DetailHeader } from '@/components/layout/detail-header';
+import { DetailScreen } from '@/components/layout/detail-screen';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { SheetHeader } from '@/components/shared/sheet-header';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Card } from '@/components/ui/card';
 import { EditIcon, GlobeIcon, LinkIcon, MailIcon, TrashIcon } from '@/components/ui/icon';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { isGuestEmail } from '@/features/auth/guest';
 import { useAccountAction } from '@/features/auth/hooks/use-account-action';
 import {
   deleteAccountErrorKey,
   isOfflineDeleteError,
 } from '@/features/profile/delete-account-error';
-import { useAccount } from '@/features/profile/hooks/use-account';
+import { accountQuery } from '@/features/profile/queries';
 import { useDisableTotp, useUnlinkGoogle } from '@/features/profile/hooks/use-account-mutations';
 import { useDeleteAccount } from '@/features/profile/hooks/use-delete-account';
 import { useMyPicture } from '@/features/profile/hooks/use-my-picture';
-import { useMe } from '@/features/profile/hooks/use-me';
+import { useCurrentAccount } from '@/features/profile/hooks/use-current-account';
 import type { StepUpPurpose } from '@/features/profile/schemas';
 import { formatAccountError, isStepUpRequired } from '@/features/profile/step-up-error';
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@/i18n';
 import type { AccountAction } from '@/lib/auth/service';
 import { errorMessage } from '@/lib/errors';
 import { initialsOf } from '@/lib/initials';
-import { useAuthStore } from '@/stores/auth-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { EmailSheet } from '@/screens/settings/components/email-sheet';
 import { NameSheet } from '@/screens/settings/components/name-sheet';
 import { PasswordSheet } from '@/screens/settings/components/password-sheet';
-import { DevicesIcon, KeyIcon, ShieldLockIcon } from '@/screens/settings/components/settings-icons';
+import { DevicesIcon, KeyIcon, ShieldLockIcon } from '@/components/shared/icons';
 import { StepUpSheet } from '@/screens/settings/components/step-up-sheet';
 
 const noop = () => undefined;
@@ -98,13 +91,11 @@ export default function AccountScreen() {
   const [deleteHasMembers, setDeleteHasMembers] = useState(false);
   const [sessionsWarning, setSessionsWarning] = useState(false);
 
-  const authUser = useAuthStore((s) => s.user);
   const storedLanguage = usePreferencesStore((s) => s.language);
   const setLanguage = usePreferencesStore((s) => s.setLanguage);
 
-  const me = useMe();
-  const guest = isGuestEmail(me.data?.email ?? authUser?.email);
-  const account = useAccount(!guest && Boolean(me.data));
+  const { me, guest } = useCurrentAccount();
+  const account = useQuery({ ...accountQuery(), enabled: !guest && Boolean(me.data) });
 
   const accountAction = useAccountAction();
   const unlinkGoogle = useUnlinkGoogle();
@@ -117,13 +108,7 @@ export default function AccountScreen() {
   const handleAccountAction = async (action: AccountAction) => {
     try {
       const status = await accountAction.mutateAsync(action);
-      if (status === 'success') {
-        showSnackbar(t('account.actionStatus.success'));
-      } else if (status === 'mismatch') {
-        showSnackbar(t('account.actionStatus.mismatch'));
-      } else if (status === 'error') {
-        showSnackbar(t('account.actionStatus.error'));
-      }
+      if (status !== 'cancelled') showSnackbar(t(accountActionStatus[status]));
     } catch {
       showSnackbar(t('account.actionStatus.error'));
     }
@@ -431,14 +416,11 @@ export default function AccountScreen() {
   };
 
   return (
-    <View className="bg-background flex-1">
-      <View className="px-4">
-        <DetailHeader
-          title={t('account.title')}
-          backLabel={t('settings.back')}
-          onBack={() => router.back()}
-        />
-      </View>
+    <DetailScreen
+      title={t('account.title')}
+      backLabel={t('settings.back')}
+      onBack={() => router.back()}
+    >
       {renderBody()}
 
       <NameSheet
@@ -473,33 +455,26 @@ export default function AccountScreen() {
         />
       ) : null}
 
-      <Actionsheet isOpen={languageOpen} onClose={() => setLanguageOpen(false)}>
-        <ActionsheetBackdrop />
-        <ActionsheetContent>
-          <ActionsheetDragIndicatorWrapper>
-            <ActionsheetDragIndicator />
-          </ActionsheetDragIndicatorWrapper>
-          <View className="w-full pb-4">
-            <SheetHeader
-              title={t('account.language')}
-              closeLabel={t('settings.close')}
-              onClose={() => setLanguageOpen(false)}
-            />
-            <View className="px-4 pt-2">
-              <ChoiceGroup accessibilityLabel={t('account.language')}>
-                {SUPPORTED_LANGUAGES.map((code) => (
-                  <ChoiceItem
-                    key={code}
-                    label={t(`languages.${code}`)}
-                    selected={currentLanguage === code}
-                    onPress={() => handleSelectLanguage(code)}
-                  />
-                ))}
-              </ChoiceGroup>
-            </View>
+      <BottomSheet open={languageOpen} onClose={() => setLanguageOpen(false)}>
+        <View className="w-full pb-4">
+          <SheetHeader
+            title={t('account.language')}
+            closeLabel={t('settings.close')}
+            onClose={() => setLanguageOpen(false)}
+          />
+          <View className="px-4 pt-2">
+            <ChoiceGroup
+              value={currentLanguage}
+              onChange={handleSelectLanguage}
+              accessibilityLabel={t('account.language')}
+            >
+              {SUPPORTED_LANGUAGES.map((code) => (
+                <ChoiceItem key={code} value={code} label={t(`languages.${code}`)} />
+              ))}
+            </ChoiceGroup>
           </View>
-        </ActionsheetContent>
-      </Actionsheet>
+        </View>
+      </BottomSheet>
 
       <ConfirmDialog
         open={confirmOpen}
@@ -539,6 +514,6 @@ export default function AccountScreen() {
         onConfirm={() => void handleConfirmDelete()}
         onCancel={() => setDeleteOpen(false)}
       />
-    </View>
+    </DetailScreen>
   );
 }

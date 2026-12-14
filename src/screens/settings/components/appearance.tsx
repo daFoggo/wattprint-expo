@@ -3,13 +3,7 @@ import { View } from 'react-native';
 
 import { ChoiceGroup, ChoiceItem } from '@/components/shared/choice';
 import { SheetHeader } from '@/components/shared/sheet-header';
-import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Icon, MoonIcon, SettingsIcon, SunIcon } from '@/components/ui/icon';
 import { usePreferencesStore, type ThemePreference } from '@/stores/preferences-store';
 
@@ -35,39 +29,36 @@ export function AppearanceSheet({ open, onClose }: AppearanceSheetProps) {
   };
 
   return (
-    <Actionsheet isOpen={open} onClose={onClose}>
-      <ActionsheetBackdrop />
-      <ActionsheetContent>
-        <ActionsheetDragIndicatorWrapper>
-          <ActionsheetDragIndicator />
-        </ActionsheetDragIndicatorWrapper>
-        <View className="w-full pb-4">
-          <SheetHeader
-            title={t('settings.appearance')}
-            closeLabel={t('settings.close')}
-            onClose={onClose}
-          />
-          <View className="px-4 pt-2">
-            <ChoiceGroup accessibilityLabel={t('settings.appearance')}>
-              {OPTIONS.map(({ value, icon }) => (
-                <ChoiceItem
-                  key={value}
-                  label={t(`settings.theme.${value}`)}
-                  selected={theme === value}
-                  icon={
-                    <Icon
-                      as={icon}
-                      size="xl"
-                      className={theme === value ? 'text-primary-strong' : 'text-muted-foreground'}
-                    />
-                  }
-                  onPress={() => handleSelect(value)}
-                />
-              ))}
-            </ChoiceGroup>
-          </View>
+    <BottomSheet open={open} onClose={onClose}>
+      <View className="w-full pb-4">
+        <SheetHeader
+          title={t('settings.appearance')}
+          closeLabel={t('settings.close')}
+          onClose={onClose}
+        />
+        <View className="px-4 pt-2">
+          <ChoiceGroup
+            value={theme}
+            onChange={handleSelect}
+            accessibilityLabel={t('settings.appearance')}
+          >
+            {OPTIONS.map(({ value, icon }) => (
+              <ChoiceItem
+                key={value}
+                value={value}
+                label={t(`settings.theme.${value}`)}
+                icon={
+                  <Icon
+                    as={icon}
+                    size="xl"
+                    className={theme === value ? 'text-primary-strong' : 'text-muted-foreground'}
+                  />
+                }
+              />
+            ))}
+          </ChoiceGroup>
         </View>
-      </ActionsheetContent>
-    </Actionsheet>
+      </View>
+    </BottomSheet>
   );
 }

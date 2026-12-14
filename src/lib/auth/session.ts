@@ -115,6 +115,8 @@ export async function handleSessionExpired(rejectedToken?: string): Promise<void
   }
 }
 
+let retryListenerAttached = false;
+
 // Start-up: a stored refresh token means signed in, without asking the server (works offline; the
 // first API call refreshes, and a rejected token then signs the user out). No token, or an
 // unreadable store, means signed out.
@@ -125,9 +127,12 @@ export async function bootstrapAuth(): Promise<void> {
   if (Platform.OS === 'android') {
     // A signed-out phone never syncs, so a revoke that failed offline is retried here.
     void pushDevice.retryRevoke();
-    AppState.addEventListener('change', (state) => {
-      if (state === 'active') void pushDevice.retryRevoke();
-    });
+    if (!retryListenerAttached) {
+      retryListenerAttached = true;
+      AppState.addEventListener('change', (state) => {
+        if (state === 'active') void pushDevice.retryRevoke();
+      });
+    }
   }
   const stored = await authService.hasStoredSession().catch(() => false);
   // A sign-in or sign-out that finished while the store was being read wins.
