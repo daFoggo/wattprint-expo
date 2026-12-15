@@ -31,7 +31,6 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber, formatVnTime } from '@/lib/format';
 import { pricePerKwh } from '@/lib/pricing';
-import { AddWatchSheet } from '@/shell/add-watch-sheet';
 import { DeviceAlertOptions } from '@/screens/devices/components/device-alert-options';
 import { showSnackbar } from '@/stores/snackbar-store';
 
@@ -57,7 +56,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
   const queryClient = useQueryClient();
   const bill = useQuery({ ...currentBillQuery(), enabled });
 
-  const [alertSheet, setAlertSheet] = useState<'options' | 'add' | null>(null);
+  const [alertSheetOpen, setAlertSheetOpen] = useState(false);
   const canWrite = Boolean(home.data && home.data.role !== 'viewer');
   // Daily-only access still gets daily kWh/cost watches; on/off events need live readings (web Watches tile).
   const canWatchDevice = Boolean(canWrite && detail.data && !isUnmatchedDevice(detail.data));
@@ -200,7 +199,10 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
                   ? undefined
                   : t('alerts.device.active', { count: activeWatches })
               }
-              onPress={() => setAlertSheet(canSetEvents ? 'options' : 'add')}
+              onPress={() => {
+                if (canSetEvents) setAlertSheetOpen(true);
+                else router.push({ pathname: '/add-watch', params: { deviceId: device.id } });
+              }}
             />
           </ListGroup>
         ) : null}
@@ -275,21 +277,16 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
           </Button>
         </DeviceTipCard>
       </ScrollView>
-      {canWatchDevice && alertSheet === 'add' ? (
-        <AddWatchSheet
-          key={device.id}
-          initialDevice={device}
-          home={home.data}
-          onClose={() => setAlertSheet(null)}
-        />
-      ) : null}
-      {canSetEvents && alertSheet === 'options' ? (
+      {canSetEvents && alertSheetOpen ? (
         <DeviceAlertOptions
           home={home.data}
           device={device}
           watches={watches.data}
-          onClose={() => setAlertSheet(null)}
-          onAdd={() => setAlertSheet('add')}
+          onClose={() => setAlertSheetOpen(false)}
+          onAdd={() => {
+            setAlertSheetOpen(false);
+            router.push({ pathname: '/add-watch', params: { deviceId: device.id } });
+          }}
         />
       ) : null}
     </DetailScreen>

@@ -45,14 +45,20 @@ const routeShape = (tree: Tree) =>
       : [`${file}: use \`export { XScreen as default } from\`, or a XxxRoute that reads params`];
   });
 
-// R8: shell holds only what the app, or two screen areas, actually share.
-const shellShared = (tree: Tree) =>
+// R8: screens/layout holds only what app layouts, or two screen areas, actually share.
+const layoutShared = (tree: Tree) =>
   Object.keys(tree).flatMap((file) => {
-    if (!/^shell\/[^/]+\.tsx?$/.test(file) || !isShipping(file)) return [];
+    if (!/^screens\/layout\/[^/]+\.tsx?$/.test(file) || !isShipping(file)) return [];
     const specifier = `'@/${file.replace(/\.tsx?$/, '')}'`;
     const importers = Object.keys(tree).filter((f) => isShipping(f) && tree[f].includes(specifier));
-    const areas = new Set(importers.flatMap((f) => /^screens\/([^/]+)\//.exec(f)?.[1] ?? []));
-    return importers.some((f) => f.startsWith('app/')) || areas.size >= 2
+    const areas = new Set(
+      importers.flatMap((f) => {
+        const area = /^screens\/([^/]+)\//.exec(f)?.[1];
+        return area && area !== 'layout' ? [area] : [];
+      }),
+    );
+    return importers.some((f) => f.startsWith('app/') || f.startsWith('screens/layout/')) ||
+      areas.size >= 2
       ? []
       : [`${file}: imported by neither app nor two screen areas; move it next to its one user`];
   });
@@ -185,9 +191,14 @@ test.each<[string, (t: Tree) => string[], Tree[]]>([
     ],
   ],
   [
-    'R8 shell sharing',
-    shellShared,
-    [{ 'shell/card.tsx': '', 'screens/now/now-screen.tsx': `import x from '@/shell/card';` }],
+    'R8 layout sharing',
+    layoutShared,
+    [
+      {
+        'screens/layout/card.tsx': '',
+        'screens/now/now-screen.tsx': `import x from '@/screens/layout/card';`,
+      },
+    ],
   ],
   [
     'R9 endpoint ownership',

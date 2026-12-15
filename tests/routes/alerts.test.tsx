@@ -18,7 +18,7 @@ import { ApiError, NetworkError } from '@/lib/errors';
 import { apiClient } from '@/lib/auth/session';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
 import { useSnackbarStore } from '@/stores/snackbar-store';
-import { AddWatchSheet } from '@/shell/add-watch-sheet';
+import { AddWatchScreen } from '@/screens/alerts/add-watch-screen';
 import { DeviceAlertOptions } from '@/screens/devices/components/device-alert-options';
 import AlertsScreen from '@/app/(app)/alerts';
 
@@ -176,25 +176,24 @@ it('keeps daily device watches available to daily members and omits the default 
   request.mockImplementationOnce(async (_path, options) =>
     options.schema.parse({ ...watchRow, metric: 'device_kwh_today', value_now: null }),
   );
-  const close = jest.fn();
-  await openSheet(
-    <AddWatchSheet home={dailyHome} initialDevice={device} onClose={close} />,
-    (client) => {
-      client.setQueryData(billingKeys.current, { amountTotal: 300_000, kwh: 100 });
-      client.setQueryData(devicesKeys.detail(device.id), {
-        days: [
-          { kwh: 2, longestMin: 15, peakW: 500 },
-          { kwh: 4, longestMin: 20, peakW: 800 },
-          { kwh: 0.5, longestMin: 10, peakW: 500 },
-        ],
-      });
-    },
-  );
+  await openSheet(<AddWatchScreen deviceId={device.id} />, (client) => {
+    client.setQueryData(householdKeys.home, dailyHome);
+    client.setQueryData(devicesKeys.list, [device]);
+    client.setQueryData(billingKeys.current, { amountTotal: 300_000, kwh: 100 });
+    client.setQueryData(devicesKeys.detail(device.id), {
+      ...device,
+      days: [
+        { kwh: 2, longestMin: 15, peakW: 500 },
+        { kwh: 4, longestMin: 20, peakW: 800 },
+        { kwh: 0.5, longestMin: 10, peakW: 500 },
+      ],
+    });
+  });
   expect(screen.queryByText('A device draws too much power')).toBeNull();
   expect(screen.queryByText('A device turns on')).toBeNull();
   await fireEvent.press(screen.getByText('A device’s daily usage goes over'));
   await fireEvent.press(screen.getByRole('button', { name: 'Save alert' }));
-  await waitFor(() => expect(close).toHaveBeenCalled());
+  await waitFor(() => expect(router.back).toHaveBeenCalled());
   expect(request.mock.calls[0]?.[1].body).toEqual({
     metric: 'device_kwh_today',
     device_id: device.id,
@@ -206,18 +205,22 @@ it('keeps daily device watches available to daily members and omits the default 
 });
 
 it('offers only daily watches for a device with no live reading in a live home', async () => {
-  await openSheet(
-    <AddWatchSheet home={home} initialDevice={{ ...device, on: null }} onClose={jest.fn()} />,
-  );
+  await openSheet(<AddWatchScreen deviceId={device.id} />, (client) => {
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(devicesKeys.list, [{ ...device, on: null }]);
+    client.setQueryData(billingKeys.current, null);
+  });
   expect(screen.getByText('A device’s daily usage goes over')).toBeOnTheScreen();
   expect(screen.queryByText('A device turns on')).toBeNull();
 });
 
 it('suggests live watts when the week has only one averaged reading', async () => {
-  await openSheet(<AddWatchSheet home={home} onClose={jest.fn()} />, (client) => {
+  await openSheet(<AddWatchScreen />, (client) => {
+    client.setQueryData(householdKeys.home, home);
     client.setQueryData(energyKeys.daily(home.id, false), { days: [] });
     client.setQueryData(energyKeys.power(home.id, 'week'), { points: [{ watts: 300 }] });
     client.setQueryData(overviewQuery(home.id).queryKey, { watts: 900, todayKwh: null });
+    client.setQueryData(billingKeys.current, null);
     client.setQueryData(billingKeys.past, []);
     client.setQueryData(devicesKeys.list, []);
   });
@@ -257,11 +260,14 @@ it.each(['on', 'off'])(
       if (options.method === 'POST') return options.schema.parse({ ...row, value_now: null });
       return options.schema.parse([row]);
     });
-    const close = jest.fn();
-    await openSheet(<AddWatchSheet home={home} initialDevice={device} onClose={close} />);
+    await openSheet(<AddWatchScreen deviceId={device.id} />, (client) => {
+      client.setQueryData(householdKeys.home, home);
+      client.setQueryData(devicesKeys.list, [device]);
+      client.setQueryData(billingKeys.current, null);
+    });
     await fireEvent.press(screen.getByText(`A device turns ${event}`));
     await fireEvent.press(screen.getByRole('button', { name: 'Save alert' }));
-    await waitFor(() => expect(close).toHaveBeenCalled());
+    await waitFor(() => expect(router.back).toHaveBeenCalled());
     expect(usePushPromptStore.getState().pending).toBe(true);
     expect(
       request.mock.calls
@@ -322,13 +328,10 @@ it('explains that the home is read-only when stopping an event is forbidden', as
   );
 });
 
-it('only offers bill templates for an owner with daily access', async () => {
+it('navigates to add-watch modal from alerts screen for a daily owner', async () => {
   await openAlerts(dailyHome);
   await fireEvent.press(screen.getByRole('button', { name: 'Add alert' }));
-  expect(await screen.findByText("A day's cost goes over")).toBeOnTheScreen();
-  expect(screen.getByText("The cycle's bill goes over")).toBeOnTheScreen();
-  expect(screen.queryByText('A device turns on')).toBeNull();
-  expect(screen.queryByText('Whole-home power goes over')).toBeNull();
+  expect(router.push).toHaveBeenCalledWith('/add-watch');
   expect(apiClient.request).not.toHaveBeenCalled();
 });
 

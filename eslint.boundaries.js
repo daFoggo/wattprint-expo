@@ -1,4 +1,4 @@
-// Import boundaries (see docs/architecture.md): app -> screens -> shell -> features -> components
+// Import boundaries (see docs/architecture.md): app -> screens -> features -> components
 // -> lib, stores, hooks, i18n. Core `no-restricted-imports` with `regex` patterns (regex is tested
 // against the import source).
 // A later config object replaces the options of an earlier one for the same rule, so each block
@@ -66,7 +66,7 @@ function boundaryConfigs(features, areas = listScreenAreas()) {
         "Use the feature's queries or hooks, not its api module",
       )
     : [];
-  const lower = ['app', 'screens', 'shell'];
+  const lower = ['app', 'screens'];
 
   return [
     ...features.flatMap((name) =>
@@ -79,22 +79,22 @@ function boundaryConfigs(features, areas = listScreenAreas()) {
           // Inside a feature use `./` or `@/features/${name}/...`, never `../`.
           '^\\.\\./',
         ],
-        `A feature must not import app, screens, shell or another feature; inside ${name} use ./ or @/features/${name}/..., never ../`,
+        `A feature must not import app, screens or another feature; inside ${name} use ./ or @/features/${name}/..., never ../`,
         { ignores: [`src/features/${name}/api.ts`] },
       ),
     ),
     ...scope(
       [...files('lib'), ...files('stores'), ...files('hooks'), ...files('i18n')],
       toFolders(['components', 'features', ...lower]),
-      'lib, stores, hooks and i18n must not import UI, features, shell, screens or app',
+      'lib, stores, hooks and i18n must not import UI, features, screens or app',
     ),
     ...scope(
       ['src/env.ts'],
       [
         ...toFolders(['components', 'features', ...lower]),
-        '^\\./(components|features|screens|shell|app)(/|$)',
+        '^\\./(components|features|screens|app)(/|$)',
       ],
-      'env must not import UI, features, shell, screens or app',
+      'env must not import UI, features, screens or app',
     ),
     ...scope(
       files('components'),
@@ -103,13 +103,13 @@ function boundaryConfigs(features, areas = listScreenAreas()) {
         ...toFolders(['lib/auth', 'lib/http']),
         '^@/components/ui/skin(/|$)',
       ],
-      'components must not import features, shell, screens, app, stores, lib/auth, lib/http or ui/skin',
+      'components must not import features, screens, app, stores, lib/auth, lib/http or ui/skin',
       { ignores: ['src/components/ui/**'] },
     ),
     ...scope(
       ['src/components/ui/!(skin)/**/*.{ts,tsx,js,jsx}', 'src/components/ui/*.{ts,tsx,js,jsx}'],
       [...toFolders(['features', ...lower]), ...toFolders(['lib/auth', 'lib/http'])],
-      'components/ui must not import features, shell, screens, app, lib/auth or lib/http',
+      'components/ui must not import features, screens, app, lib/auth or lib/http',
     ),
     ...scope(
       files('components/ui/skin'),
@@ -120,12 +120,6 @@ function boundaryConfigs(features, areas = listScreenAreas()) {
         '^@/env$',
       ],
       'components/ui/skin must not import from app layers (it defines pure style tokens only)',
-    ),
-    ...scope(
-      files('shell'),
-      [...toFolders(['app', 'screens']), '^\\.\\./'],
-      'shell must not import app or screens; use @/ paths, never ../',
-      { shipping: noFeatureApi },
     ),
     ...scope(
       files('screens'),

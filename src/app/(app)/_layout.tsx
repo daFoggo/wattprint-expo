@@ -10,7 +10,9 @@ export default function AppLayout() {
   const segments = useSegments();
   return (
     <HomeGate noHome={<NoHomeScreen />} aboveTabBar={(segments as string[]).includes('(tabs)')}>
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="add-watch" options={{ presentation: 'modal' }} />
+      </Stack>
       <PushNotifications />
     </HomeGate>
   );

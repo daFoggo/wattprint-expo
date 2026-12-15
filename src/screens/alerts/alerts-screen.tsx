@@ -29,7 +29,6 @@ import type { Home } from '@/features/household/schemas';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { cyclePrice } from '@/lib/pricing';
 import { showSnackbar } from '@/stores/snackbar-store';
-import { AddWatchSheet } from '@/shell/add-watch-sheet';
 import { WatchDetailsSheet } from '@/screens/alerts/components/watch-details-sheet';
 
 import { AlertsPendingBody, AlertRowSkeleton, type Tab } from './components/alerts-pending';
@@ -52,7 +51,6 @@ function AlertsInbox({
   const canWrite = home.role !== 'viewer';
   // A Wappi watch card links here with its ID: open the Watching tab on it.
   const [tab, setTab] = useState<Tab>(initialTab);
-  const [adding, setAdding] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [watchId, setWatchId] = useState<string | null>(linkedWatch ?? null);
   const inbox = useInfiniteQuery(alertsQuery(home.id, daily));
@@ -87,7 +85,7 @@ function AlertsInbox({
     if (inbox.hasNextPage && !inbox.isFetching) void inbox.fetchNextPage();
   };
   const addButton = canWrite ? (
-    <Button onPress={() => setAdding(true)}>
+    <Button onPress={() => router.push('/add-watch')}>
       <ButtonText>{t('alerts.setAlert')}</ButtonText>
     </Button>
   ) : null;
@@ -108,7 +106,7 @@ function AlertsInbox({
           canWrite ? (
             <HeaderButton
               accessibilityLabel={t('alerts.add.title')}
-              onPress={() => setAdding(true)}
+              onPress={() => router.push('/add-watch')}
             >
               <Icon as={AddIcon} size="xl" />
             </HeaderButton>
@@ -167,7 +165,6 @@ function AlertsInbox({
           price={price}
         />
       )}
-      {adding && canWrite ? <AddWatchSheet home={home} onClose={() => setAdding(false)} /> : null}
       {selected && selectedCopy ? (
         <AlertSheet
           alert={selected}
