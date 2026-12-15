@@ -1,34 +1,25 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { KeyboardStickyView } from 'react-native-keyboard-controller';
-import type { ReactNode } from 'react';
 
 import { Banner } from '@/components/shared/banner';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { type VoiceIssue } from '@/features/copilot/voice/voice-errors';
+
+import { useWappiActions, useWappiState } from './wappi-provider';
 
 const suggestions = ['devices', 'bill', 'plan', 'weather'] as const;
 
-export function WorkspaceComposer({
-  tabBarSpace,
-  voiceError,
-  empty,
-  cannotSend,
-  suggest,
-  children,
-}: {
-  tabBarSpace: number;
-  voiceError: VoiceIssue | undefined;
-  empty: boolean;
-  cannotSend: boolean;
-  suggest: (question: string) => void;
-  children: ReactNode;
-}) {
+export function WorkspaceComposer({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  const { voiceError, messages, cannotSend } = useWappiState();
+  const { meta, sendQuestion } = useWappiActions();
+  const empty = messages.length === 0;
+
   return (
-    <KeyboardStickyView offset={{ closed: 0, opened: tabBarSpace }}>
-      <View className="gap-2 bg-background pb-2 pt-2" style={{ marginBottom: tabBarSpace }}>
+    <KeyboardStickyView offset={{ closed: 0, opened: meta.tabBarSpace }}>
+      <View className="bg-background gap-2 pt-2 pb-2" style={{ marginBottom: meta.tabBarSpace }}>
         {voiceError ? (
           <View className="px-4">
             <Banner tone="error">{t(`wappi.voice.errors.${voiceError}`)}</Banner>
@@ -50,7 +41,7 @@ export function WorkspaceComposer({
                     size="sm"
                     variant="outline"
                     isDisabled={cannotSend}
-                    onPress={() => suggest(question)}
+                    onPress={() => sendQuestion(question)}
                   >
                     <ButtonText>{question}</ButtonText>
                   </Button>
@@ -61,7 +52,7 @@ export function WorkspaceComposer({
         ) : null}
         {children}
         {empty ? (
-          <Text size="xs" className="px-4 text-center text-muted-foreground">
+          <Text size="xs" className="text-muted-foreground px-4 text-center">
             {t('wappi.notice')}
           </Text>
         ) : null}

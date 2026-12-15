@@ -23,7 +23,7 @@ export function useChatScroll(count: number, replying: boolean, tabBarSpace: num
   const rowCount = useRef(0);
   useLayoutEffect(() => {
     rowCount.current = count;
-  });
+  }, [count]);
   const [atEnd, setAtEnd] = useState(true);
   const [unseen, setUnseen] = useState(false);
   const scrollProps = useMemo(

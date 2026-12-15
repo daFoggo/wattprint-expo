@@ -1,59 +1,67 @@
 import { FlashList, type ListRenderItem } from '@shopify/flash-list';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { View } from 'react-native';
 import { KeyboardChatScrollView } from 'react-native-keyboard-controller';
 
-import type { useChat } from '@/features/copilot/chat/use-chat';
-import type { AssistantMessage, Message, Rating } from '@/features/copilot/schemas';
-import type { Home } from '@/features/household/schemas';
-import type { useChatScroll } from '@/screens/wappi/use-chat-scroll';
+import type { Message } from '@/features/copilot/schemas';
 
-import { AnswerCard, type AnswerSheet } from './answer-card';
+import { AnswerCard } from './answer-card';
 import { ChatBubble } from './chat-bubble';
 import { JumpToLatest } from './jump-to-latest';
+import { useWappiActions, useWappiState } from './wappi-provider';
 
 // Position keys: a local question takes its server ID after the reply, and a new key would lose the scroll anchor.
 const messageKey = (message: Message, index: number) => `${message.role}-${index}`;
 const messageType = (message: Message) => message.role;
 
-export function ChatList({
-  messages,
-  replying,
-  scroll,
-  chat,
-  focused,
-  openAnswer,
-  rate,
-  online,
-  retry,
-  cannotSend,
-  followUp,
-  ended,
-  detail,
-  ratingPending,
-  reading,
-  read,
-}: {
-  messages: Message[];
-  replying: boolean;
-  scroll: ReturnType<typeof useChatScroll>;
-  chat: ReturnType<typeof useChat>;
-  focused: boolean;
-  openAnswer: (kind: AnswerSheet, answer: AssistantMessage) => void;
-  rate: (id: string, rating: Rating) => void;
-  online: boolean;
-  retry: () => void;
-  cannotSend: boolean;
-  followUp: (text: string) => void;
-  ended: ReadonlySet<string>;
-  detail: Home['detail'];
-  ratingPending: boolean;
-  reading: string | undefined;
-  read: ((id: string, text: string) => void) | undefined;
-}) {
+export function ChatList() {
+  const {
+    messages,
+    replying,
+    live,
+    failedQuestion,
+    acceptedFailedQuestion,
+    online,
+    cannotSend,
+    ended,
+    ratingPending,
+    reading,
+    canRead,
+    scroll,
+  } = useWappiState();
+  const { meta, openAnswer, rate, retryLast, followUp, toggleReading, notify } = useWappiActions();
   const { ref, listKey, props, onContentSizeChange, onLayout, atEnd, unseen, jumpToLatest } =
     scroll;
   const last = messages.length - 1;
+  const read = canRead ? toggleReading : undefined;
+
+  const extraData = useMemo(
+    () => ({
+      last,
+      replying,
+      reading,
+      ratingPending,
+      cannotSend,
+      online,
+      failedQuestion,
+      ended,
+      focused: meta.focused,
+      canRead,
+    }),
+    [
+      last,
+      replying,
+      reading,
+      ratingPending,
+      cannotSend,
+      online,
+      failedQuestion,
+      ended,
+      meta.focused,
+      canRead,
+    ],
+  );
+
   const renderItem = useCallback<ListRenderItem<Message>>(
     ({ item, index }) => (
       <View className="px-4 pb-4">
@@ -62,18 +70,19 @@ export function ChatList({
         ) : (
           <AnswerCard
             message={item}
-            live={index === last && replying ? chat.live : undefined}
-            last={focused && index === last}
+            live={index === last && replying ? live : undefined}
+            last={meta.focused && index === last}
             open={openAnswer}
             feedback={rate}
-            retry={index === last && chat.failedQuestion && online ? retry : undefined}
-            newTurn={chat.acceptedFailedQuestion}
+            retry={index === last && failedQuestion && online ? retryLast : undefined}
+            newTurn={acceptedFailedQuestion}
             followUp={index === last && !cannotSend ? followUp : undefined}
             ended={ended}
-            detail={detail}
+            detail={meta.home.detail}
             ratingPending={ratingPending}
             reading={reading === item.id}
             read={item.phase === 'done' && item.text ? read : undefined}
+            notify={notify}
           />
         )}
       </View>
@@ -81,21 +90,22 @@ export function ChatList({
     [
       last,
       replying,
-      chat.live,
-      focused,
+      live,
+      meta.focused,
+      meta.home.detail,
       openAnswer,
       rate,
-      chat.failedQuestion,
+      failedQuestion,
       online,
-      retry,
-      chat.acceptedFailedQuestion,
+      retryLast,
+      acceptedFailedQuestion,
       cannotSend,
       followUp,
       ended,
-      detail,
-      reading,
       ratingPending,
+      reading,
       read,
+      notify,
     ],
   );
 
@@ -105,7 +115,7 @@ export function ChatList({
         key={listKey}
         ref={ref}
         data={messages}
-        extraData={renderItem}
+        extraData={extraData}
         keyExtractor={messageKey}
         getItemType={messageType}
         renderItem={renderItem}

@@ -4,7 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { memo, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
-import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { Banner } from '@/components/shared/banner';
 import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
@@ -19,11 +19,10 @@ import { VoiceIcon } from '@/features/copilot/voice/voice-icon';
 import { formatNumber } from '@/lib/format';
 import { StreamingText } from '@/screens/wappi/components/streaming-text';
 import { WidgetView } from '@/screens/wappi/components/widgets/widget-view';
-import { showSnackbar } from '@/stores/snackbar-store';
+
+import { actionsEnter, ElapsedTimer, followUpEnter, widgetEnter } from './answer-parts';
 
 export type AnswerSheet = 'steps' | 'source' | 'sent' | 'sql' | 'feedback';
-
-const actionsEnter = FadeIn.duration(320).delay(60).reduceMotion(ReduceMotion.System);
 
 const noop = () => () => {};
 const noAnswer = () => undefined;
@@ -45,6 +44,7 @@ export const AnswerCard = memo(function AnswerCard({
   reading,
   read,
   newTurn,
+  notify,
 }: {
   message: AssistantMessage;
   live?: LiveAnswer;
@@ -60,8 +60,10 @@ export const AnswerCard = memo(function AnswerCard({
   ratingPending: boolean;
   reading: boolean;
   read?: (id: string, text: string) => void;
+  notify: (message: string) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? i18n.language;
   const { getMappingKey } = useMappingHelper();
   const message =
     useSyncExternalStore(live?.subscribe ?? noop, live?.getSnapshot ?? noAnswer) ?? row;
@@ -69,7 +71,6 @@ export const AnswerCard = memo(function AnswerCard({
   const step = message.steps.at(-1);
   const isWorking = phase === 'thinking' || phase === 'working' || phase === 'streaming';
   const showTimer = phase === 'thinking' || phase === 'working';
-  const [now, setNow] = useState(Date.now);
   const [copied, setCopied] = useState<{ id: string }>();
   useEffect(() => {
     if (!copied || copied.id !== message.id) return;
@@ -78,21 +79,11 @@ export const AnswerCard = memo(function AnswerCard({
   }, [copied, message.id]);
   const { segments, cited } = citedSegments(message.text, reply?.sources);
   const openSources = useCallback(() => open('source', message), [open, message]);
-  useEffect(() => {
-    if (!showTimer) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [showTimer]);
-  const elapsed = showTimer ? Math.max(0, now - (message.startedAt ?? now)) : message.duration;
   const duration =
-    elapsed === undefined
+    message.duration === undefined
       ? ''
       : t('wappi.steps.seconds', {
-          seconds: formatNumber(
-            showTimer ? Math.floor(elapsed / 1000) : elapsed / 1000,
-            i18n.resolvedLanguage ?? i18n.language,
-            { maximumFractionDigits: 1 },
-          ),
+          seconds: formatNumber(message.duration / 1000, locale, { maximumFractionDigits: 1 }),
         });
   const errorKey = `wappi.errors.${message.error}`;
   async function copyAnswer() {
@@ -101,7 +92,7 @@ export const AnswerCard = memo(function AnswerCard({
       setCopied({ id: message.id });
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
-    showSnackbar(t(copied ? 'wappi.clipboard.copied' : 'wappi.clipboard.failed'));
+    notify(t(copied ? 'wappi.clipboard.copied' : 'wappi.clipboard.failed'));
   }
 
   return (
@@ -141,9 +132,7 @@ export const AnswerCard = memo(function AnswerCard({
               {t('wappi.replying')}
             </Text>
           ) : null}
-          {showTimer ? (
-            <Text className="text-xs text-muted-foreground tabular-nums">{duration}</Text>
-          ) : null}
+          {showTimer ? <ElapsedTimer startedAt={message.startedAt} locale={locale} /> : null}
         </View>
       ) : null}
       {phase === 'stopped' ? <Text size="sm">{t('wappi.stopped')}</Text> : null}
@@ -172,9 +161,7 @@ export const AnswerCard = memo(function AnswerCard({
       ) : null}
       {reply?.widgets.map((widget, index) => (
         <Animated.View
-          entering={FadeIn.duration(340)
-            .delay(index * 60)
-            .reduceMotion(ReduceMotion.System)}
+          entering={widgetEnter(index)}
           key={getMappingKey(widget.kind + index, index)}
         >
           <AnswerWidget
@@ -289,9 +276,7 @@ export const AnswerCard = memo(function AnswerCard({
           {reply.followUps.map((item, index) => (
             <Animated.View
               key={getMappingKey(item, index)}
-              entering={FadeIn.duration(320)
-                .delay(120 + index * 60)
-                .reduceMotion(ReduceMotion.System)}
+              entering={followUpEnter(index)}
               className="mr-2"
             >
               <Button size="sm" variant="outline" onPress={() => followUp(item)}>
