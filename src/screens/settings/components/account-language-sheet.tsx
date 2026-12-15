@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { ChoiceGroup, ChoiceItem } from '@/components/shared/choice';
-import { SheetHeader } from '@/components/shared/sheet-header';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@/i18n';
 
 export function AccountLanguageSheet({
@@ -21,7 +20,7 @@ export function AccountLanguageSheet({
   return (
     <BottomSheet open={open} onClose={onClose}>
       <View className="w-full pb-4">
-        <SheetHeader
+        <BottomSheetHeader
           title={t('account.language')}
           closeLabel={t('settings.close')}
           onClose={onClose}

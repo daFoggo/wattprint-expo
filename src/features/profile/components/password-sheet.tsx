@@ -4,8 +4,7 @@ import { ScrollView, View } from 'react-native';
 
 import { Banner } from '@/components/shared/banner';
 import { FormField } from '@/components/shared/form-field';
-import { SheetHeader } from '@/components/shared/sheet-header';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { EyeIcon, EyeOffIcon } from '@/components/ui/icon';
 import { Input, InputField, InputIcon } from '@/components/ui/input';
@@ -96,7 +95,7 @@ function PasswordSheetBody({ mode, stepUpMethod, StepUp, onClose, onSaved }: Pas
     <>
       <BottomSheet open={!stepUpOpen} onClose={onClose}>
         <View className="w-full pb-6">
-          <SheetHeader title={title} closeLabel={t('settings.close')} onClose={onClose} />
+          <BottomSheetHeader title={title} closeLabel={t('settings.close')} onClose={onClose} />
           <ScrollView
             className="w-full"
             contentContainerClassName="gap-4 px-4 pt-2"

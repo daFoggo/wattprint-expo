@@ -9,8 +9,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { SheetHeader } from '@/components/shared/sheet-header';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Button, ButtonText } from '@/components/ui/button';
 import { useAuthStore } from '@/stores/auth-store';
 import { usePushPermission } from '@/features/notifications/hooks/use-push-permission';
@@ -96,7 +95,7 @@ export function PushNotifications() {
 
   return (
     <BottomSheet open onClose={defer} accessibilityLabel={t('notifications.push.watchTitle')}>
-      <SheetHeader
+      <BottomSheetHeader
         title={t('notifications.push.watchTitle')}
         onClose={defer}
         closeLabel={t('notifications.close')}

@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
 import { RadioRow } from '@/components/shared/radio-row';
-import { SheetHeader } from '@/components/shared/sheet-header';
 import { ActionsheetScrollView } from '@/components/ui/actionsheet';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 
 export function StartDateSheet({
   open,
@@ -23,7 +22,11 @@ export function StartDateSheet({
   const { t } = useTranslation();
   return (
     <BottomSheet open={open} onClose={onClose} handle="hidden">
-      <SheetHeader title={t('plan.startDate')} closeLabel={t('plan.close')} onClose={onClose} />
+      <BottomSheetHeader
+        title={t('plan.startDate')}
+        closeLabel={t('plan.close')}
+        onClose={onClose}
+      />
       <ActionsheetScrollView className="w-full">
         {dates.map((date) => (
           <RadioRow

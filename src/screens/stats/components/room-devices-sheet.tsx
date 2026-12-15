@@ -3,9 +3,8 @@ import { View } from 'react-native';
 
 import { DeviceIcon } from '@/components/shared/device-icon';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { SheetHeader } from '@/components/shared/sheet-header';
 import { ActionsheetScrollView } from '@/components/ui/actionsheet';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Text } from '@/components/ui/text';
 import { formatMoneyShort, formatNumber } from '@/lib/format';
 import type { RoomCategory } from '@/features/energy/rooms';
@@ -29,7 +28,11 @@ export function RoomDevicesSheet({
     <BottomSheet open={selectedRoom !== undefined} onClose={onClose}>
       {selectedRoom ? (
         <>
-          <SheetHeader title={selectedRoom.label} closeLabel={t('stats.close')} onClose={onClose} />
+          <BottomSheetHeader
+            title={selectedRoom.label}
+            closeLabel={t('stats.close')}
+            onClose={onClose}
+          />
           <ActionsheetScrollView className="w-full">
             <View className="w-full px-4 pb-6">
               <ListGroup>

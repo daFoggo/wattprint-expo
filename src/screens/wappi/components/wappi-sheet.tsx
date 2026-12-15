@@ -2,8 +2,7 @@ import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { BottomSheet } from '@/components/shared/bottom-sheet';
-import { SheetHeader } from '@/components/shared/sheet-header';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { ActionsheetScrollView } from '@/components/ui/actionsheet';
 
 export function WappiSheetFrame({
@@ -18,7 +17,7 @@ export function WappiSheetFrame({
   const { t } = useTranslation();
   return (
     <BottomSheet open onClose={close}>
-      <SheetHeader title={title} onClose={close} closeLabel={t('wappi.close')} />
+      <BottomSheetHeader title={title} onClose={close} closeLabel={t('wappi.close')} />
       {children}
     </BottomSheet>
   );

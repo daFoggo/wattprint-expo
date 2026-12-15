@@ -2,9 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { SheetHeader } from '@/components/shared/sheet-header';
 import { EmptyState } from '@/components/states/empty-state';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Text } from '@/components/ui/text';
 import type { Privacy } from '@/features/privacy/schemas';
 import { formatVnDayLabel } from '@/lib/format';
@@ -23,7 +22,7 @@ export function RetentionSheet({ open, onClose, kept }: RetentionSheetProps) {
 
   return (
     <BottomSheet open={open} onClose={onClose}>
-      <SheetHeader
+      <BottomSheetHeader
         title={t('privacy.kept.sheetTitle')}
         onClose={onClose}
         closeLabel={t('privacy.close')}

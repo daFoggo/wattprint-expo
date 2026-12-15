@@ -1,14 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Banner } from '@/components/shared/banner';
+import {
+  BottomSheet,
+  BottomSheetConfirmAction,
+  BottomSheetHeader,
+  BottomSheetScrollBody,
+} from '@/components/shared/bottom-sheet';
 import { ChoiceGroup, ChoiceItem } from '@/components/shared/choice';
 import { FormField } from '@/components/shared/form-field';
 import { ListRow } from '@/components/shared/list-group';
-import { SheetHeader } from '@/components/shared/sheet-header';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Divider } from '@/components/ui/divider';
 import { CalendarDaysIcon, GlobeIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
@@ -87,14 +91,19 @@ function HomeEditSheetBody({ home, onClose, onProvinceChanged }: Omit<HomeEditSh
   return (
     <>
       <BottomSheet open={picker === null} onClose={onClose}>
-        <SheetHeader
+        <BottomSheetHeader
           title={t('home.edit.title')}
-          onClose={onClose}
           closeLabel={t('home.close')}
-          onConfirm={canSave ? () => void handleSave() : undefined}
-          confirmLabel={t('home.edit.saveLabel')}
+          trailing={
+            canSave ? (
+              <BottomSheetConfirmAction
+                onPress={() => void handleSave()}
+                label={t('home.edit.saveLabel')}
+              />
+            ) : undefined
+          }
         />
-        <ScrollView className="w-full" contentContainerClassName="gap-4 pb-6">
+        <BottomSheetScrollBody contentClassName="gap-4 pb-6">
           <View className="gap-4 px-4">
             {saveError ? <Banner tone="error">{saveError}</Banner> : null}
             <FormField error={!nameValid ? t('home.edit.nameRequired') : undefined}>
@@ -169,7 +178,7 @@ function HomeEditSheetBody({ home, onClose, onProvinceChanged }: Omit<HomeEditSh
               onPress={() => setPicker('province')}
             />
           </View>
-        </ScrollView>
+        </BottomSheetScrollBody>
       </BottomSheet>
 
       <HomeOptionPicker

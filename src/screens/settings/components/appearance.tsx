@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { ChoiceGroup, ChoiceItem } from '@/components/shared/choice';
-import { SheetHeader } from '@/components/shared/sheet-header';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Icon, MoonIcon, SettingsIcon, SunIcon } from '@/components/ui/icon';
 import { usePreferencesStore, type ThemePreference } from '@/stores/preferences-store';
 
@@ -31,7 +30,7 @@ export function AppearanceSheet({ open, onClose }: AppearanceSheetProps) {
   return (
     <BottomSheet open={open} onClose={onClose}>
       <View className="w-full pb-4">
-        <SheetHeader
+        <BottomSheetHeader
           title={t('settings.appearance')}
           closeLabel={t('settings.close')}
           onClose={onClose}

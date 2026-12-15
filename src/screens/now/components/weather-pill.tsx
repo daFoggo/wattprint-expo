@@ -4,11 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { SheetHeader } from '@/components/shared/sheet-header';
 import { StyledSymbol } from '@/components/shared/styled-symbol';
 import { EmptyState } from '@/components/states/empty-state';
 import { ActionsheetScrollView } from '@/components/ui/actionsheet';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { weatherMood, type WeatherMood } from '@/features/weather/mood';
@@ -67,7 +66,7 @@ export function WeatherPill({ weather }: { weather: Weather }) {
         </View>
       </Pressable>
       <BottomSheet open={open} onClose={() => setOpen(false)} handle="hidden">
-        <SheetHeader
+        <BottomSheetHeader
           title={t('now.weather')}
           closeLabel={t('plan.close')}
           onClose={() => setOpen(false)}

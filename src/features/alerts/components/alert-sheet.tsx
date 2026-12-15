@@ -2,8 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { SheetHeader } from '@/components/shared/sheet-header';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { useMarkSeen } from '@/features/alerts/hooks/use-alert-mutations';
@@ -83,7 +82,7 @@ export function AlertSheet({
     Number(alert.payload.value) > 0;
   return (
     <BottomSheet open onClose={onClose}>
-      <SheetHeader title={title} onClose={onClose} closeLabel={t('alerts.close')} />
+      <BottomSheetHeader title={title} onClose={onClose} closeLabel={t('alerts.close')} />
       <View className="w-full gap-4 px-6 pb-6">
         {meta ? (
           <Text size="sm" className="text-muted-foreground text-center">

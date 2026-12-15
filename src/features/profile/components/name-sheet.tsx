@@ -4,8 +4,7 @@ import { View } from 'react-native';
 
 import { Banner } from '@/components/shared/banner';
 import { FormField } from '@/components/shared/form-field';
-import { SheetHeader } from '@/components/shared/sheet-header';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Input, InputField } from '@/components/ui/input';
 import { useRename } from '@/features/profile/hooks/use-account-mutations';
@@ -51,7 +50,7 @@ function NameSheetBody({ initialName, onClose }: { initialName: string; onClose:
   return (
     <BottomSheet open onClose={onClose}>
       <View className="w-full pb-6">
-        <SheetHeader
+        <BottomSheetHeader
           title={t('account.name.title')}
           closeLabel={t('settings.close')}
           onClose={onClose}

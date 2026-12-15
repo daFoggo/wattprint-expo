@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { SheetHeader } from '@/components/shared/sheet-header';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Heading } from '@/components/ui/heading';
 import { Text } from '@/components/ui/text';
 import { getAppVersion } from '@/lib/app-info';
@@ -19,7 +18,7 @@ export function AboutSheet({ open, onClose }: AboutSheetProps) {
   return (
     <BottomSheet open={open} onClose={onClose}>
       <View className="w-full pb-6">
-        <SheetHeader
+        <BottomSheetHeader
           title={t('settings.about')}
           closeLabel={t('settings.close')}
           onClose={onClose}

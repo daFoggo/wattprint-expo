@@ -3,9 +3,8 @@ import { ScrollView } from 'react-native';
 
 import { Banner } from '@/components/shared/banner';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { SheetHeader } from '@/components/shared/sheet-header';
 import { EmptyState } from '@/components/states/empty-state';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { groupOutbound } from '@/features/privacy/outbound';
 import type { Outbound } from '@/features/privacy/schemas';
 import { formatVnDayLabel } from '@/lib/format';
@@ -28,7 +27,7 @@ export function OutboundDataSheet({ open, onClose, rows, missing }: OutboundData
 
   return (
     <BottomSheet open={open} onClose={onClose}>
-      <SheetHeader
+      <BottomSheetHeader
         title={t('privacy.outbound.sheetTitle')}
         onClose={onClose}
         closeLabel={t('privacy.close')}

@@ -2,9 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { ListGroup } from '@/components/shared/list-group';
-import { SheetHeader } from '@/components/shared/sheet-header';
 import { SwitchRow } from '@/components/shared/switch-row';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Text } from '@/components/ui/text';
 
 export function EmailConsentSheet({
@@ -23,7 +22,7 @@ export function EmailConsentSheet({
   const { t } = useTranslation();
   return (
     <BottomSheet open={open} onClose={onClose}>
-      <SheetHeader
+      <BottomSheetHeader
         title={t('notifications.email.sheetTitle')}
         onClose={onClose}
         closeLabel={t('notifications.close')}

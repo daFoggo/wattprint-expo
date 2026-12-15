@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
-import { SheetHeader } from '@/components/shared/sheet-header';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
@@ -56,7 +55,7 @@ export function WatchDetailsSheet({
   return (
     <>
       <BottomSheet open={!confirm} onClose={onClose}>
-        <SheetHeader title={watch.label} onClose={onClose} closeLabel={t('alerts.close')} />
+        <BottomSheetHeader title={watch.label} onClose={onClose} closeLabel={t('alerts.close')} />
         <View className="w-full gap-3 px-4 pb-6">
           {reading.progress !== null ? (
             <Progress

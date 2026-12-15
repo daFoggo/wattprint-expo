@@ -12,8 +12,7 @@ import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { FormField } from '@/components/shared/form-field';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { SegmentedControl } from '@/components/shared/segmented-control';
-import { SheetHeader } from '@/components/shared/sheet-header';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Button, ButtonText } from '@/components/ui/button';
 import { ClockIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
@@ -116,7 +115,7 @@ export function EraseHistoryFlow({
         </ListGroup>
       ) : null}
       <BottomSheet open={eraseSheetOpen} onClose={() => setEraseSheetOpen(false)}>
-        <SheetHeader
+        <BottomSheetHeader
           title={t('privacy.eraseHistory.sheetTitle')}
           onClose={() => setEraseSheetOpen(false)}
           closeLabel={t('privacy.close')}

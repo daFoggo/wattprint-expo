@@ -5,8 +5,7 @@ import { View } from 'react-native';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { ListRow } from '@/components/shared/list-group';
 import { RadioRow } from '@/components/shared/radio-row';
-import { SheetHeader } from '@/components/shared/sheet-header';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Divider } from '@/components/ui/divider';
 import { TrashIcon } from '@/components/ui/icon';
 import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
@@ -69,7 +68,7 @@ export function MemberActions({
       <BottomSheet open={selectedMember !== null} onClose={onClose}>
         {selectedMember ? (
           <>
-            <SheetHeader
+            <BottomSheetHeader
               title={t('home.memberSheet.title', {
                 name: selectedMember.name || t('home.unnamed'),
               })}

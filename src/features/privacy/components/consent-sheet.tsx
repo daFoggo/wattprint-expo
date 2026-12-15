@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Banner } from '@/components/shared/banner';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
-import { SheetHeader } from '@/components/shared/sheet-header';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { ActionsheetScrollView } from '@/components/ui/actionsheet';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -26,7 +25,11 @@ export function ConsentSheet({
 
   return (
     <BottomSheet open onClose={close}>
-      <SheetHeader title={t('wappi.consent.title')} onClose={close} closeLabel={t('wappi.close')} />
+      <BottomSheetHeader
+        title={t('wappi.consent.title')}
+        onClose={close}
+        closeLabel={t('wappi.close')}
+      />
       <ActionsheetScrollView keyboardShouldPersistTaps="handled">
         <View className="w-full gap-3 px-4 pb-6">
           <Text>{t('wappi.consent.description')}</Text>

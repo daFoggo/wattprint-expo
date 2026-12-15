@@ -1,23 +1,29 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
+import {
+  BottomSheet,
+  BottomSheetBody,
+  BottomSheetConfirmAction,
+  BottomSheetHeader,
+  BottomSheetScrollBody,
+} from '@/components/shared/bottom-sheet';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
 
-test('renders header, children, and wires close and confirm handlers', async () => {
+test('renders compound header, body, and wires close via context and confirm action', async () => {
   const onClose = jest.fn();
   const onConfirm = jest.fn();
   await render(
     <GluestackUIProvider>
-      <BottomSheet
-        open
-        onClose={onClose}
-        title="Options"
-        closeLabel="Close"
-        onConfirm={onConfirm}
-        confirmLabel="Save"
-      >
-        <Text>Sheet body</Text>
+      <BottomSheet open onClose={onClose}>
+        <BottomSheetHeader
+          title="Options"
+          closeLabel="Close"
+          trailing={<BottomSheetConfirmAction onPress={onConfirm} label="Save" />}
+        />
+        <BottomSheetBody>
+          <Text>Sheet body</Text>
+        </BottomSheetBody>
       </BottomSheet>
     </GluestackUIProvider>,
   );
@@ -32,24 +38,51 @@ test('renders header, children, and wires close and confirm handlers', async () 
   expect(onConfirm).toHaveBeenCalledTimes(1);
 });
 
-test('supports separate onHeaderClose for multi-step sheets', async () => {
+test('supports explicit onClose override on BottomSheetHeader for multi-step sheets', async () => {
   const onClose = jest.fn();
-  const onHeaderClose = jest.fn();
+  const onStepBack = jest.fn();
   await render(
     <GluestackUIProvider>
-      <BottomSheet
-        open
-        onClose={onClose}
-        onHeaderClose={onHeaderClose}
-        title="Step 2"
-        closeLabel="Back"
-      >
-        <Text>Details</Text>
+      <BottomSheet open onClose={onClose}>
+        <BottomSheetHeader title="Step 2" closeLabel="Back" onClose={onStepBack} />
+        <BottomSheetScrollBody>
+          <Text>Details</Text>
+        </BottomSheetScrollBody>
       </BottomSheet>
     </GluestackUIProvider>,
   );
 
+  expect(screen.getByTestId('sheet-header-spacer')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
-  expect(onHeaderClose).toHaveBeenCalledTimes(1);
+  expect(onStepBack).toHaveBeenCalledTimes(1);
   expect(onClose).not.toHaveBeenCalled();
+});
+
+test('renders disabled busy button on BottomSheetConfirmAction when busy', async () => {
+  await render(
+    <GluestackUIProvider>
+      <BottomSheet open onClose={jest.fn()}>
+        <BottomSheetHeader
+          title="Edit"
+          closeLabel="Close"
+          trailing={<BottomSheetConfirmAction onPress={jest.fn()} label="Saving" busy />}
+        />
+      </BottomSheet>
+    </GluestackUIProvider>,
+  );
+
+  const busyBtn = screen.getByRole('button', { name: 'Saving' });
+  expect(busyBtn.props.accessibilityState).toMatchObject({ busy: true, disabled: true });
+});
+
+test('throws when BottomSheetHeader is rendered outside BottomSheet', async () => {
+  const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+  await expect(
+    render(
+      <GluestackUIProvider>
+        <BottomSheetHeader title="Orphan" closeLabel="Close" />
+      </GluestackUIProvider>,
+    ),
+  ).rejects.toThrow(/BottomSheet/);
+  spy.mockRestore();
 });

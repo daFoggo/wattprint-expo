@@ -6,8 +6,11 @@ import { ConfidenceBadge } from '@/components/shared/confidence-badge';
 import { SectionLabel } from '@/components/shared/section-label';
 import { DeviceIcon } from '@/components/shared/device-icon';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { ActionsheetScrollView } from '@/components/ui/actionsheet';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import {
+  BottomSheet,
+  BottomSheetHeader,
+  BottomSheetScrollBody,
+} from '@/components/shared/bottom-sheet';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
@@ -40,15 +43,9 @@ export function DeviceForecastSheet({ device, periodEnd, onClose }: DeviceForeca
     : null;
 
   return (
-    <BottomSheet
-      open
-      onClose={onClose}
-      accessibilityLabel={device.name}
-      title={device.name}
-      closeLabel={t('money.close')}
-      contentClassName="pb-4"
-    >
-      <ActionsheetScrollView className="w-full" contentContainerClassName="gap-4 px-4 pb-6">
+    <BottomSheet open onClose={onClose} accessibilityLabel={device.name} contentClassName="pb-4">
+      <BottomSheetHeader title={device.name} closeLabel={t('money.close')} />
+      <BottomSheetScrollBody>
         <Card size="sm">
           <View className="flex-row items-center gap-3">
             <DeviceIcon type={device.type} />
@@ -208,7 +205,7 @@ export function DeviceForecastSheet({ device, periodEnd, onClose }: DeviceForeca
             </ListGroup>
           </View>
         ) : null}
-      </ActionsheetScrollView>
+      </BottomSheetScrollBody>
     </BottomSheet>
   );
 }

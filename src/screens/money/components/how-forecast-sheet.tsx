@@ -3,8 +3,11 @@ import { View } from 'react-native';
 
 import { SectionLabel } from '@/components/shared/section-label';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { ActionsheetScrollView } from '@/components/ui/actionsheet';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import {
+  BottomSheet,
+  BottomSheetHeader,
+  BottomSheetScrollBody,
+} from '@/components/shared/bottom-sheet';
 import { Text } from '@/components/ui/text';
 import { changeSentence, forecastConfidence } from '@/features/billing/forecast';
 import type { BillForecast, RunningBill } from '@/features/billing/schemas';
@@ -43,11 +46,10 @@ export function HowForecastSheet({ open, onClose, bill, forecast }: HowForecastS
       open={open}
       onClose={onClose}
       accessibilityLabel={t('money.howTitle')}
-      title={t('money.howTitle')}
-      closeLabel={t('money.close')}
       contentClassName="pb-4"
     >
-      <ActionsheetScrollView className="w-full" contentContainerClassName="gap-4 px-4 pb-6">
+      <BottomSheetHeader title={t('money.howTitle')} closeLabel={t('money.close')} />
+      <BottomSheetScrollBody>
         <ListGroup>
           <ListRow
             title={t('money.how.method')}
@@ -142,7 +144,7 @@ export function HowForecastSheet({ open, onClose, bill, forecast }: HowForecastS
             ) : null}
           </ListGroup>
         </View>
-      </ActionsheetScrollView>
+      </BottomSheetScrollBody>
     </BottomSheet>
   );
 }

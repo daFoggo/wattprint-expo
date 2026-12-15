@@ -5,13 +5,12 @@ import { View } from 'react-native';
 import { Avatar } from '@/components/shared/avatar';
 import { Banner } from '@/components/shared/banner';
 import { ListGroup, ListRow, RowChevron } from '@/components/shared/list-group';
-import { SheetHeader } from '@/components/shared/sheet-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { ActionsheetScrollView } from '@/components/ui/actionsheet';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Icon, LockIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { demoHomesQuery } from '@/features/household/queries';
@@ -126,7 +125,7 @@ export function DemoHomesSheet({
       contentClassName="pb-4"
     >
       <View className="w-full">
-        <SheetHeader
+        <BottomSheetHeader
           title={t('auth.demo.title')}
           closeLabel={t('auth.demo.close')}
           onClose={onClose}

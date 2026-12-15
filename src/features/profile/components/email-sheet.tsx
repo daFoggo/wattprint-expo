@@ -4,8 +4,7 @@ import { ScrollView, View } from 'react-native';
 
 import { Banner } from '@/components/shared/banner';
 import { FormField } from '@/components/shared/form-field';
-import { SheetHeader } from '@/components/shared/sheet-header';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
@@ -116,7 +115,7 @@ function EmailSheetBody({ currentEmail, stepUpMethod, StepUp, onClose, onSaved }
       {!stepUpOpen ? (
         <BottomSheet open onClose={onClose}>
           <View className="w-full pb-6">
-            <SheetHeader
+            <BottomSheetHeader
               title={step === 'email' ? t('account.email.title') : t('account.email.codeTitle')}
               closeLabel={t('settings.close')}
               onClose={onClose}

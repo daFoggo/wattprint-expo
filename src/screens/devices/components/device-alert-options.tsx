@@ -2,9 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { SheetHeader } from '@/components/shared/sheet-header';
 import { SwitchRow } from '@/components/shared/switch-row';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { useSetDeviceEvent } from '@/features/alerts/hooks/use-alert-mutations';
 import { cancelError, saveError } from '@/features/alerts/presentation';
 import type { Watch } from '@/features/alerts/schemas';
@@ -31,7 +30,7 @@ export function DeviceAlertOptions({
   const toggle = useSetDeviceEvent(home.id);
   return (
     <BottomSheet open onClose={onClose}>
-      <SheetHeader
+      <BottomSheetHeader
         title={t('alerts.device.title')}
         onClose={onClose}
         closeLabel={t('alerts.close')}
