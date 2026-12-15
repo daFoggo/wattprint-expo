@@ -2,12 +2,9 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { RoundIconButton } from '@/components/shared/round-icon-button';
+import { HeaderButton } from '@/components/shared/header-button';
 import { Heading } from '@/components/ui/heading';
 import { ChevronLeftIcon, CloseIcon, Icon } from '@/components/ui/icon';
-
-// Gap under the status bar (dp); the inset itself is only known at run time, so it goes in style.
-const TOP_GAP = 8;
 
 type Props = {
   onBack: () => void;
@@ -24,12 +21,12 @@ export function DetailHeader({ onBack, backLabel, backIcon = 'back', title, trai
   return (
     <View
       testID="detail-header"
-      className="flex-row items-center justify-between gap-3 pb-2"
-      style={{ paddingTop: top + TOP_GAP }}
+      className="min-h-14 flex-row items-center justify-between gap-3 pb-2"
+      style={{ paddingTop: top }}
     >
-      <RoundIconButton accessibilityLabel={backLabel} onPress={onBack}>
+      <HeaderButton accessibilityLabel={backLabel} onPress={onBack}>
         <Icon as={backIcon === 'close' ? CloseIcon : ChevronLeftIcon} size="xl" />
-      </RoundIconButton>
+      </HeaderButton>
       {title ? (
         <Heading size="md" bold accessibilityRole="header" className="flex-1 text-center">
           {title}

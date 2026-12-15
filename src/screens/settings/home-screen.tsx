@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Banner } from '@/components/shared/banner';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { RoundIconButton } from '@/components/shared/round-icon-button';
+import { HeaderButton } from '@/components/shared/header-button';
 import { EmptyState } from '@/components/states/empty-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Card } from '@/components/ui/card';
@@ -120,12 +120,9 @@ export function HomeSettingsScreen() {
       title={currentHome.name}
       trailing={
         isOwner ? (
-          <RoundIconButton
-            accessibilityLabel={t('home.editLabel')}
-            onPress={() => setEditOpen(true)}
-          >
+          <HeaderButton accessibilityLabel={t('home.editLabel')} onPress={() => setEditOpen(true)}>
             <Icon as={EditIcon} size="lg" />
-          </RoundIconButton>
+          </HeaderButton>
         ) : undefined
       }
     >

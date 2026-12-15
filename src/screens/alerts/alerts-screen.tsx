@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { RefreshControl, View } from 'react-native';
 
 import { Banner } from '@/components/shared/banner';
-import { RoundIconButton } from '@/components/shared/round-icon-button';
+import { HeaderButton } from '@/components/shared/header-button';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { OfflineState } from '@/components/states/offline-state';
@@ -106,12 +106,12 @@ function AlertsInbox({
         onTabChange={setTab}
         trailing={
           canWrite ? (
-            <RoundIconButton
+            <HeaderButton
               accessibilityLabel={t('alerts.add.title')}
               onPress={() => setAdding(true)}
             >
               <Icon as={AddIcon} size="xl" />
-            </RoundIconButton>
+            </HeaderButton>
           ) : undefined
         }
       />

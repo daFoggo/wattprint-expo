@@ -8,7 +8,7 @@ import { QueryState } from '@/components/states/query-state';
 import { Banner } from '@/components/shared/banner';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { RoundIconButton } from '@/components/shared/round-icon-button';
+import { HeaderButton } from '@/components/shared/header-button';
 import { SheetHeader } from '@/components/shared/sheet-header';
 import { PreviewState } from '@/components/states/preview-state';
 import { BottomSheet } from '@/components/shared/bottom-sheet';
@@ -73,13 +73,13 @@ export function CurrentPlanScreen() {
       }
       trailing={
         current.data ? (
-          <RoundIconButton accessibilityLabel={t('plan.options')} onPress={() => setMenu(true)}>
+          <HeaderButton accessibilityLabel={t('plan.options')} onPress={() => setMenu(true)}>
             <Icon as={ThreeDotsIcon} size="xl" />
-          </RoundIconButton>
+          </HeaderButton>
         ) : (
-          <RoundIconButton accessibilityLabel={t('plan.history')} onPress={onHistory}>
+          <HeaderButton accessibilityLabel={t('plan.history')} onPress={onHistory}>
             <Icon as={ClockIcon} size="xl" />
-          </RoundIconButton>
+          </HeaderButton>
         )
       }
       footer={

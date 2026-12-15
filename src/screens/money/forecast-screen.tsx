@@ -8,7 +8,7 @@ import { SCREEN } from '@/components/layout/spacing';
 import { Banner } from '@/components/shared/banner';
 import { DetailHeader } from '@/components/layout/detail-header';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { RoundIconButton } from '@/components/shared/round-icon-button';
+import { HeaderButton } from '@/components/shared/header-button';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { OfflineState } from '@/components/states/offline-state';
@@ -245,12 +245,12 @@ export function ForecastScreen() {
           onBack={() => router.back()}
           trailing={
             canShowHow ? (
-              <RoundIconButton
+              <HeaderButton
                 accessibilityLabel={t('money.howTitle')}
                 onPress={() => setHowOpen(true)}
               >
                 <Icon as={InfoIcon} size="lg" />
-              </RoundIconButton>
+              </HeaderButton>
             ) : undefined
           }
         />

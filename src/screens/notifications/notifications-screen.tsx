@@ -6,7 +6,7 @@ import { View } from 'react-native';
 
 import { knownNotificationRoute } from '@/lib/feature-routes';
 import { DoneAllIcon } from '@/components/shared/icons';
-import { RoundIconButton } from '@/components/shared/round-icon-button';
+import { HeaderButton } from '@/components/shared/header-button';
 import { Icon, SettingsIcon } from '@/components/ui/icon';
 import {
   useMarkAllNotificationsRead,
@@ -79,7 +79,7 @@ export function NotificationsScreen({ initialExpandedId }: NotificationsScreenPr
       trailing={
         guest ? undefined : (
           <View className="flex-row items-center gap-2">
-            <RoundIconButton
+            <HeaderButton
               accessibilityLabel={t('notifications.inbox.readAll')}
               disabled={!hasUnread || markAllRead.isPending}
               onPress={handleReadAll}
@@ -89,13 +89,13 @@ export function NotificationsScreen({ initialExpandedId }: NotificationsScreenPr
                 size="lg"
                 className={hasUnread ? 'text-foreground' : 'text-muted-foreground'}
               />
-            </RoundIconButton>
-            <RoundIconButton
+            </HeaderButton>
+            <HeaderButton
               accessibilityLabel={t('notifications.inbox.settings')}
               onPress={() => router.push('/settings/notifications')}
             >
               <Icon as={SettingsIcon} size="lg" />
-            </RoundIconButton>
+            </HeaderButton>
           </View>
         )
       }
