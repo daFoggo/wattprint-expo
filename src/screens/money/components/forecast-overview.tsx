@@ -23,6 +23,7 @@ export function ForecastOverview({
     <View className="gap-2">
       <Headline>
         <Trans
+          t={t}
           i18nKey="money.forecastHeadlineNext"
           values={{ money: formatMoneyShort(forecast.amount, locale), tier: forecast.tier }}
           components={{ em: <HeadlineEm /> }}

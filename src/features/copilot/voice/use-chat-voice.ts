@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { Keyboard } from 'react-native';
 
+import { transcribe } from '@/features/copilot/api';
 import { plainText } from '@/features/copilot/chat/text';
 import { useVoiceTask } from '@/features/copilot/voice/use-voice-task';
 import { copilotThreads } from '@/stores/copilot-thread-store';
@@ -15,7 +16,7 @@ export function useChatVoice(
   setDraft: (value: string) => void,
   requestConsent: (accept: () => void) => void,
 ) {
-  const { run: runVoice, stop: stopVoice, transcribe } = useVoiceTask();
+  const { run: runVoice, stop: stopVoice } = useVoiceTask();
   const [voiceError, setVoiceError] = useState<VoiceIssue>();
   const [recording, setRecording] = useState<'starting' | 'recording' | 'transcribing'>();
   const [seconds, setSeconds] = useState(0);

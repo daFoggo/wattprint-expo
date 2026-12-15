@@ -161,6 +161,7 @@ function NowContent() {
               <View className="flex-1">
                 <Headline>
                   <Trans
+                    t={t}
                     i18nKey={withCost ? 'now.todayMoney' : 'now.todayEnergy'}
                     components={{ em: <HeadlineEm size="lg" /> }}
                     values={{

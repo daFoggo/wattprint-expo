@@ -25,3 +25,12 @@ test('is a 48dp circle on the card surface without a border or shadow', async ()
   expect(tokens).toEqual(expect.arrayContaining(['h-12', 'w-12', 'rounded-full', 'bg-card']));
   expect(tokens.some((t) => t.startsWith('border') || t.startsWith('shadow'))).toBe(false);
 });
+
+test('ghost drops the card circle', async () => {
+  await render(
+    <RoundIconButton testID="btn" variant="ghost" accessibilityLabel="Inbox">
+      <Text>x</Text>
+    </RoundIconButton>,
+  );
+  expect(screen.getByTestId('btn').props.className).not.toContain('bg-card');
+});

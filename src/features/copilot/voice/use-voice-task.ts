@@ -2,7 +2,6 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
-import { streamChat, transcribe } from '@/features/copilot/api';
 import { isRequestingRecordingPermission } from '@/features/copilot/voice/audio';
 import { voiceIssue } from '@/features/copilot/voice/voice-errors';
 
@@ -62,5 +61,5 @@ export function useVoiceTask() {
     [stop],
   );
 
-  return { run, stop, streamChat, transcribe };
+  return { run, stop };
 }

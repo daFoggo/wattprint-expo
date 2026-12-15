@@ -8,7 +8,8 @@ const roundIconButtonStyle = tva({
   variants: {
     variant: {
       default: 'bg-card',
-      ghost: '',
+      // Never '': tva reads it as unset and falls back to `default`.
+      ghost: 'bg-transparent',
     },
   },
   defaultVariants: {

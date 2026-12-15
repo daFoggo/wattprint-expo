@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
+import { streamChat, transcribe } from '@/features/copilot/api';
 import { answerState } from '@/features/copilot/chat/moods';
 import { redactPersonalData } from '@/features/copilot/chat/privacy';
 import { applyEvent } from '@/features/copilot/chat/stream';
@@ -33,7 +34,6 @@ export function useVoiceSession(
 ) {
   const client = useQueryClient();
   const voice = useVoiceTask();
-  const { streamChat, transcribe } = voice;
   const [phase, setPhase] = useState<VoicePhase>('idle');
   const [line, setLine] = useState('');
   const [waiting, setWaiting] = useState(false);

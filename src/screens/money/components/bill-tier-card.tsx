@@ -25,6 +25,7 @@ export const BillTierCard = memo(function BillTierCard({
     <EyebrowCard eyebrow={t('money.tiersEyebrow')}>
       <Headline>
         <Trans
+          t={t}
           i18nKey="money.currentTier"
           values={{ tier: running.tier }}
           components={{ em: <HeadlineEm /> }}
