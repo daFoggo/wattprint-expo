@@ -13,11 +13,7 @@ import {
   type Opportunity,
 } from '@/features/plan/builder';
 import { Banner } from '@/components/shared/banner';
-import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
-import { Badge, BadgeText } from '@/components/ui/badge';
-import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { PlanActionPick } from '@/screens/plan/components/plan-action-pick';
 import { useCreatePlan } from '@/features/plan/hooks/use-plan-mutations';
@@ -29,8 +25,8 @@ import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
 import { vnMidnight } from '@/lib/time';
 import { PlanPage } from '@/screens/plan/components/plan-page';
 
+import { PlanBuilderFooter } from './plan-builder-footer';
 import { StandbyCutPicker } from './standby-cut-picker';
-import { StartDateSheet } from './start-date-sheet';
 
 export function PlanBuilder({
   homeId,
@@ -118,77 +114,36 @@ export function PlanBuilder({
       tasks={tasks}
       footer={
         opportunities.length && startOn ? (
-          <Card>
-            {create.isError ? (
-              <Banner tone="error">
-                {failCode ? t(`plan.refused.${failCode}`) : errorMessage(create.error, t)}
-              </Banner>
-            ) : null}
-            {selected.length > 0 ? (
-              <View className="flex-row flex-wrap items-center justify-between gap-2">
-                <Text size="xl" bold>
-                  {range(summary.low, summary.high)}
-                </Text>
-                <Text>
-                  {t('plan.approxMoney', {
-                    money: vnd(summary.amount),
-                  })}
-                </Text>
-              </View>
-            ) : null}
-            {selected.length > 0 ? (
-              <Text size="sm" className="text-muted-foreground">
-                {t('plan.billBeforeAfter', {
-                  kwh: number(delta),
-                  before: vnd(summary.before),
-                  after: vnd(summary.after),
-                })}
-              </Text>
-            ) : null}
-            {selected.length > 0 && (avoidsTier || signal !== null) ? (
-              <View className="flex-row flex-wrap gap-2">
-                {avoidsTier ? (
-                  <Badge variant="success">
-                    <BadgeText>{t('plan.avoidsTierResult', { tier })}</BadgeText>
-                  </Badge>
-                ) : null}
-                {signal !== null ? (
-                  <Badge variant={signal < 1 ? 'warning' : 'success'}>
-                    <BadgeText>{t(signal < 1 ? 'plan.lowSignal' : 'plan.clearSignal')}</BadgeText>
-                  </Badge>
-                ) : null}
-              </View>
-            ) : null}
-            <ListGroup>
-              <ActionRow
-                title={t('plan.startDate')}
-                value={dateLabel(startOn)}
-                onPress={() => setDateOpen(true)}
-              />
-            </ListGroup>
-            <Button
-              isDisabled={delta <= 0 || create.isPending}
-              onPress={() => {
-                void create.mutateAsync(buildCreatePlanInput(startOn, selected)).then(
-                  () => router.dismissTo('/plan'),
-                  () => {},
-                );
-              }}
-            >
-              {create.isPending ? <ButtonSpinner /> : null}
-              <ButtonText>
-                {t('plan.begin', { count: selected.length, max: MAX_ACTIONS })}
-              </ButtonText>
-            </Button>
-            <StartDateSheet
-              open={dateOpen}
-              onClose={() => setDateOpen(false)}
-              dates={dates}
-              selected={startOn}
-              dateLabel={dateLabel}
-              onSelect={setStart}
-            />
-          </Card>
+          <PlanBuilderFooter
+            error={create.isError ? create.error : undefined}
+            failCode={failCode}
+            selectedCount={selected.length}
+            delta={delta}
+            rangeLabel={range(summary.low, summary.high)}
+            approxMoney={t('plan.approxMoney', { money: vnd(summary.amount) })}
+            beforeAfterText={t('plan.billBeforeAfter', {
+              kwh: number(delta),
+              before: vnd(summary.before),
+              after: vnd(summary.after),
+            })}
+            avoidsTier={avoidsTier}
+            tier={tier}
+            signal={signal}
+            startOn={startOn}
+            dates={dates}
+            dateOpen={dateOpen}
+            dateLabel={dateLabel}
+            pending={create.isPending}
+            onOpenDate={() => setDateOpen(true)}
+            onCloseDate={() => setDateOpen(false)}
+            onSelectDate={setStart}
+            onSubmit={() => {
+              void create.mutateAsync(buildCreatePlanInput(startOn, selected)).then(
+                () => router.dismissTo('/plan'),
+                () => {},
+              );
+            }}
+          />
         ) : null
       }
     >

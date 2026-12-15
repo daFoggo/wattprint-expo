@@ -48,6 +48,7 @@ function ValueSkeleton() {
 export function AccountDetails({
   me,
   account,
+  summary,
   guest,
   picture,
   busy,
@@ -61,6 +62,13 @@ export function AccountDetails({
 }: {
   me: UseQueryResult<Me>;
   account: UseQueryResult<Account>;
+  summary: {
+    hasPassword: boolean;
+    totpEnabled: boolean;
+    googleLinked: boolean;
+    email: string;
+    fullName: string | null;
+  };
   guest: boolean;
   picture: string | null | undefined;
   busy: boolean;
@@ -73,9 +81,7 @@ export function AccountDetails({
   onDelete: () => void;
 }) {
   const { t } = useTranslation();
-  const hasPassword = account.data?.has_password ?? true;
-  const totpEnabled = account.data?.totp_enabled ?? false;
-  const googleLinked = account.data?.google_linked ?? false;
+  const { hasPassword, totpEnabled, googleLinked, email, fullName } = summary;
   if (!me.data) {
     if (me.isError) return <ErrorState error={me.error} onRetry={() => void me.refetch()} />;
     if (me.fetchStatus === 'paused') return <OfflineState />;
@@ -84,8 +90,6 @@ export function AccountDetails({
   const accountReady = !guest && Boolean(account.data);
   const accountPending =
     !guest && !account.data && !account.isError && account.fetchStatus !== 'paused';
-  const email = account.data?.email ?? me.data?.email ?? '';
-  const fullName = (account.data?.full_name ?? me.data?.full_name)?.trim() || null;
   const displayName = guest ? t('settings.guest.name') : (fullName ?? email);
 
   const actionDisabled = guest || busy;

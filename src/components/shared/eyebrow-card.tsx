@@ -1,4 +1,3 @@
-import { router, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
@@ -7,9 +6,9 @@ import { Card } from '@/components/ui/card';
 import { ChevronRightIcon, Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 
-type Props = { eyebrow: string; href?: Href; children?: ReactNode };
+type Props = { eyebrow: string; onPress?: () => void; children?: ReactNode };
 
-export function EyebrowCard({ eyebrow, href, children }: Props) {
+export function EyebrowCard({ eyebrow, onPress, children }: Props) {
   return (
     <Card>
       {/* The row is 48 dp and reaches 8 dp into the card padding, so the 32 dp circle sits on the card edge, centred
@@ -22,8 +21,8 @@ export function EyebrowCard({ eyebrow, href, children }: Props) {
         >
           {eyebrow}
         </Text>
-        {href ? (
-          <RoundIconButton accessibilityLabel={eyebrow} onPress={() => router.push(href)}>
+        {onPress ? (
+          <RoundIconButton accessibilityLabel={eyebrow} onPress={onPress}>
             <View className="bg-muted size-8 items-center justify-center rounded-full">
               <Icon as={ChevronRightIcon} size="md" className="text-muted-foreground" />
             </View>

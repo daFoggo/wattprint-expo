@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useMappingHelper } from '@shopify/flash-list';
@@ -46,6 +47,7 @@ export function ActivityHourRow({
             key={getMappingKey(`${run.device}.${run.start}`, index)}
             run={run}
             type={types.get(run.device) ?? 'unknown'}
+            onPress={() => router.push({ pathname: '/devices/[id]', params: { id: run.device } })}
           />
         ))}
       </ListGroup>

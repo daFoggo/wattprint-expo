@@ -52,7 +52,7 @@ export function PlanCard({
   const kwh = (value: number) =>
     formatNumber(Math.max(0, value), locale, { maximumFractionDigits: 1 });
   return (
-    <EyebrowCard eyebrow={t('now.plan.title')} href="/plan">
+    <EyebrowCard eyebrow={t('now.plan.title')} onPress={() => router.push('/plan')}>
       <Text size="md" className="text-foreground font-semibold tabular-nums">
         {progress.savedAmount !== undefined && progress.targetAmount !== undefined
           ? t('plan.savedMoneyOf', {

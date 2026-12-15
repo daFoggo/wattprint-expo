@@ -96,7 +96,15 @@ export function PrivacySettingsScreen() {
 
         <Banner tone="success">{t('privacy.statement')}</Banner>
 
-        <WappiPrivacySection home={home} consents={consents} aiHome={aiHome} online={online} />
+        <WappiPrivacySection
+          isOwner={isOwner}
+          homeLoaded={home.data !== undefined}
+          homeQueryState={home}
+          consents={consents}
+          aiHome={aiHome}
+          online={online}
+          onError={showMappedError}
+        />
         {outbound.data === undefined ? (
           <QueryState
             className="flex-none"

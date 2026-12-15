@@ -168,7 +168,7 @@ function MoneyContent() {
 
       <EyebrowCard
         eyebrow={t('money.thisCycleEyebrow')}
-        href={forecastData ? '/money/forecast' : undefined}
+        onPress={forecastData ? () => router.push('/money/forecast') : undefined}
       >
         <Text size="sm" className="text-muted-foreground tabular-nums">
           {t('money.cycleLine', {

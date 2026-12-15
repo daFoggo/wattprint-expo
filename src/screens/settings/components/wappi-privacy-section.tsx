@@ -6,15 +6,14 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { ListGroup } from '@/components/shared/list-group';
 import { RadioRow } from '@/components/shared/radio-row';
 import { Bone, Skeleton } from '@/components/states/skeleton';
+import { SectionLabel } from '@/components/shared/section-label';
 import { SwitchRow } from '@/components/shared/switch-row';
 import { Text } from '@/components/ui/text';
 import { useSetAiDetail, useSetConsent } from '@/features/privacy/hooks/use-privacy-actions';
-import { privacyErrorKey } from '@/features/privacy/privacy-error';
 import { type AiDetail, type Consent } from '@/features/privacy/schemas';
 import { ConsentSheet } from '@/features/privacy/components/consent-sheet';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { QueryState } from '@/components/states/query-state';
-import type { Home } from '@/features/household/schemas';
 
 const wappiDetails = ['daily', 'hourly'] as const;
 /** The Wappi permission switch. */
@@ -59,15 +58,21 @@ function DetailLevelsSkeleton() {
 }
 
 export function WappiPrivacySection({
-  home,
+  isOwner,
+  homeLoaded,
+  homeQueryState,
   consents,
   aiHome,
   online,
+  onError,
 }: {
-  home: UseQueryResult<Home | null>;
+  isOwner: boolean;
+  homeLoaded: boolean;
+  homeQueryState: Pick<UseQueryResult, 'isError' | 'error' | 'refetch' | 'fetchStatus'>;
   consents: UseQueryResult<Consent[]>;
   aiHome: UseQueryResult<{ ai_detail_effective: AiDetail } | null>;
   online: boolean;
+  onError: (error: unknown) => void;
 }) {
   const { t } = useTranslation();
   const setConsent = useSetConsent();
@@ -75,12 +80,7 @@ export function WappiPrivacySection({
   const [consentOpen, setConsentOpen] = useState(false);
   const wappiGranted = consents.data?.some((c) => c.purpose === 'wappi' && c.granted) ?? false;
   const aiDetail = aiHome.data?.ai_detail_effective;
-  const isOwner = home.data?.role === 'owner' && !home.data.isDemo;
   const wappiBusy = !online || consentOpen || setConsent.isPending || setAiDetail.isPending;
-
-  const showMappedError = (error: unknown) => {
-    showSnackbar(t(privacyErrorKey(error)));
-  };
 
   const handleSelectWappi = async (next: AiDetail) => {
     if (!isOwner || wappiBusy || next === aiDetail) return;
@@ -88,7 +88,7 @@ export function WappiPrivacySection({
       await setAiDetail.mutateAsync(next);
       showSnackbar(t('privacy.wappi.saved'));
     } catch (error) {
-      showMappedError(error);
+      onError(error);
     }
   };
 
@@ -101,7 +101,7 @@ export function WappiPrivacySection({
         { purpose: 'wappi', granted: false },
         {
           onSuccess: () => showSnackbar(t('privacy.wappi.saved')),
-          onError: showMappedError,
+          onError,
         },
       );
     }
@@ -109,9 +109,7 @@ export function WappiPrivacySection({
   return (
     <>
       <View className="gap-2">
-        <Text size="sm" className="text-muted-foreground px-2 font-semibold">
-          {t('privacy.wappiSection')}
-        </Text>
+        <SectionLabel>{t('privacy.wappiSection')}</SectionLabel>
         {consents.data === undefined ? (
           <QueryState className="flex-none" query={consents} skeleton={<PermissionSkeleton />} />
         ) : (
@@ -128,8 +126,8 @@ export function WappiPrivacySection({
           <QueryState className="flex-none" query={aiHome} skeleton={<DetailLevelsSkeleton />} />
         ) : aiDetail ? (
           <>
-            {home.data === undefined ? (
-              <QueryState className="flex-none" query={home} skeleton={null} />
+            {!homeLoaded ? (
+              <QueryState className="flex-none" query={homeQueryState} skeleton={null} />
             ) : null}
             <ListGroup>
               {wappiDetails.map((level) => (
@@ -143,7 +141,7 @@ export function WappiPrivacySection({
                 />
               ))}
             </ListGroup>
-            {home.data !== undefined && !isOwner ? (
+            {homeLoaded && !isOwner ? (
               <Text size="xs" className="text-muted-foreground px-2">
                 {t('privacy.wappi.ownerOnly')}
               </Text>

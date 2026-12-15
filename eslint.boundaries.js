@@ -102,8 +102,9 @@ function boundaryConfigs(features, areas = listScreenAreas()) {
         ...toFolders(['features', ...lower, 'stores']),
         ...toFolders(['lib/auth', 'lib/http']),
         '^@/components/ui/skin(/|$)',
+        '^expo-router(/|$)',
       ],
-      'components must not import features, screens, app, stores, lib/auth, lib/http or ui/skin',
+      'components must not import features, screens, app, stores, expo-router, lib/auth, lib/http or ui/skin',
       { ignores: ['src/components/ui/**'] },
     ),
     ...scope(

@@ -178,6 +178,8 @@ export function AccountScreen() {
   const hasPassword = account.data?.has_password ?? true;
   const totpEnabled = account.data?.totp_enabled ?? false;
   const googleLinked = account.data?.google_linked ?? false;
+  const email = account.data?.email ?? me.data?.email ?? '';
+  const fullName = (account.data?.full_name ?? me.data?.full_name)?.trim() || null;
 
   return (
     <DetailScreen
@@ -188,6 +190,7 @@ export function AccountScreen() {
       <AccountDetails
         me={me}
         account={account}
+        summary={{ hasPassword, totpEnabled, googleLinked, email, fullName }}
         guest={guest}
         picture={picture}
         busy={accountAction.isPending || unlinkGoogle.isPending || disableTotp.isPending}
@@ -202,13 +205,13 @@ export function AccountScreen() {
 
       <NameSheet
         open={editor === 'name'}
-        initialName={(account.data?.full_name ?? me.data?.full_name ?? '').trim()}
+        initialName={fullName ?? ''}
         onClose={() => setEditor(null)}
       />
 
       <EmailSheet
         open={editor === 'email'}
-        currentEmail={account.data?.email ?? me.data?.email ?? ''}
+        currentEmail={email}
         stepUpMethod={totpEnabled ? 'browser' : 'code'}
         StepUp={AccountStepUpSheet}
         onSaved={(revoked) => setSessionsWarning(!revoked)}

@@ -93,6 +93,7 @@ export function ActivityList({
             key={`${run.device}.${run.start}`}
             run={run}
             type={types.get(run.device) ?? 'unknown'}
+            onPress={() => router.push({ pathname: '/devices/[id]', params: { id: run.device } })}
           />
         ))}
         {activity && activity.length > PREVIEW ? (
