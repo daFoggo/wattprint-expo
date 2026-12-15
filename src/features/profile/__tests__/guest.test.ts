@@ -1,4 +1,4 @@
-import { isGuestEmail } from '@/lib/guest';
+import { isGuestEmail } from '@/features/profile/guest';
 
 test.each([
   ['abc@guest.wattprint.local', true],

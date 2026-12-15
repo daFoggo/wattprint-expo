@@ -1,5 +1,5 @@
 import type { Tone } from '@/components/charts/stack-bar';
-import { pricePerKwh } from '@/lib/pricing';
+import { pricePerKwh } from '@/lib/domain/pricing';
 
 export type RoomDevice = {
   id: string;

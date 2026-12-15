@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { VoiceIcon } from '@/features/copilot/voice/voice-icon';
+import { ActionIcon } from '@/features/copilot/components/action-icon';
 
 type Stage = 'starting' | 'recording' | 'transcribing';
 
@@ -35,7 +35,7 @@ export function RecordingBar({
       </Button>
       {stage === 'recording' ? (
         <Button size="icon" accessibilityLabel={t('wappi.voice.stopRecording')} onPress={submit}>
-          <VoiceIcon action="stop" variant="primary" />
+          <ActionIcon action="stop" variant="primary" />
         </Button>
       ) : null}
     </View>

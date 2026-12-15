@@ -14,8 +14,8 @@ import {
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
-import { forecastVersusUsual, forecastWeekTotals } from '@/lib/device-forecast';
-import type { DeviceForecast } from '@/features/billing/schemas';
+import { forecastVersusUsual, forecastWeekTotals } from '@/lib/domain/device-forecast';
+import type { DeviceForecast } from '@/features/billing/device-forecast-schemas';
 import { formatCurrency, formatNumber, formatSignedCurrency, formatVnDayLabel } from '@/lib/format';
 import { useLocale } from '@/i18n/use-locale';
 

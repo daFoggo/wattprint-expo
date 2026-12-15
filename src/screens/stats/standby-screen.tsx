@@ -22,7 +22,7 @@ import { dailyStatsQuery } from '@/features/energy/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, vnDayKey } from '@/lib/format';
-import { cyclePrice } from '@/lib/pricing';
+import { cyclePrice } from '@/lib/domain/pricing';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { useLocale } from '@/i18n/use-locale';
 

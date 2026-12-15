@@ -1,4 +1,4 @@
-import { DEFAULT_VND_PER_KWH, cyclePrice, pricePerKwh } from '@/lib/pricing';
+import { DEFAULT_VND_PER_KWH, cyclePrice, pricePerKwh } from '@/lib/domain/pricing';
 
 describe('cyclePrice', () => {
   test('is null before there is a bill with kWh', () => {

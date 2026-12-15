@@ -1,6 +1,8 @@
 import type { Theme } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
+import { toCssColor } from '@/lib/color';
+
 export type Scheme = 'light' | 'dark';
 export type NavTokens = {
   background: string;
@@ -17,22 +19,6 @@ export function resolveScheme(
   if (preference !== 'system') return preference;
   return system === 'dark' ? 'dark' : 'light';
 }
-
-const WHITESPACE = /\s+/;
-const NUMBER = /^\d+(\.\d+)?$/;
-
-// Theme variables hold space separated triples ("255 255 255"); navigation needs a CSS colour.
-export function toCssColor(value: string): string {
-  const parts = value.trim().split(WHITESPACE);
-  const isTriple = parts.length === 3 && parts.every((p) => NUMBER.test(p));
-  return isTriple ? `rgb(${parts.join(', ')})` : value;
-}
-
-export const asTokenString = (value: string | number | undefined): string | undefined =>
-  typeof value === 'string' ? value : undefined;
-
-export const asCssColor = (token: string | number | undefined): string | undefined =>
-  typeof token === 'string' ? toCssColor(token) : undefined;
 
 // `bases` are expo-router's DefaultTheme/DarkTheme (fonts, dark flag); injected so this stays pure.
 export function buildNavTheme(

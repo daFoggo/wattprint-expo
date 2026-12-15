@@ -2,7 +2,8 @@ import { DarkTheme, DefaultTheme, type Theme } from 'expo-router';
 import { useColorScheme } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
-import { asTokenString, buildNavTheme, resolveScheme } from '@/lib/nav-theme';
+import { asTokenString } from '@/lib/color';
+import { buildNavTheme, resolveScheme } from '@/lib/nav-theme';
 import { usePreferencesStore } from '@/stores/preferences-store';
 
 // Navigation theme from the stored preference (not only the system scheme) and the design tokens.

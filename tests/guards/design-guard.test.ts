@@ -19,9 +19,10 @@ const SKIN_PREFIX = 'src/components/ui/skin/';
 // Colour literals that are legitimate. Key: file relative to the repo root. `literal` must equal the whole
 // string/template literal. Keep this list empty if you can.
 const COLOUR_LITERAL_ALLOWED: Record<string, { literal: string; reason: string }> = {
-  'src/lib/nav-theme.ts': {
+  'src/lib/color.ts': {
     literal: "rgb(${parts.join(', ')})",
-    reason: 'turns a token triple ("255 255 255") into the CSS colour React Navigation requires',
+    reason:
+      'turns a token triple ("255 255 255") into the CSS colour React Navigation and charts require',
   },
 };
 
@@ -231,7 +232,7 @@ describe('findDesignViolations (self-test)', () => {
 
   test('the allow-list covers only the exact literal in its file', () => {
     const exact = "const c = `rgb(${parts.join(', ')})`;";
-    expect(check(exact, 'src/lib/nav-theme.ts')).toEqual([]);
+    expect(check(exact, 'src/lib/color.ts')).toEqual([]);
     expect(check(exact, 'src/lib/other.ts')).not.toEqual([]);
     for (const other of [
       "const c = 'hsl(0 0% 0%)';",

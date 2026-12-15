@@ -10,7 +10,7 @@ import { Text } from '@/components/ui/text';
 import type { Widget } from '@/features/copilot/schemas';
 import { axisLabels, chartView, tableCell } from '@/features/copilot/widgets/chart';
 import { formatNumber } from '@/lib/format';
-import { asCssColor } from '@/lib/nav-theme';
+import { asCssColor } from '@/lib/color';
 
 const donutTones: Tone[] = ['primary-strong', 'primary', 'grid', 'neutral', 'warning'];
 const donutTokens = donutTones.map((tone) => `--${tone}`);

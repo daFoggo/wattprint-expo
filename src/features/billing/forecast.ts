@@ -1,7 +1,8 @@
 import type { LineBandPoint } from '@/components/charts/line-chart';
 import { DAY_MS, monthBefore, vnMidnight } from '@/lib/time';
 
-import type { BillForecast, DeviceForecast, PastBill, RunningBill } from './schemas';
+import type { DeviceForecast } from './device-forecast-schemas';
+import type { BillForecast, PastBill, RunningBill } from './schemas';
 
 export type ForecastConfidence = 'high' | 'medium' | 'low';
 

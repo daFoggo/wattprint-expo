@@ -5,18 +5,20 @@ import { apiClient } from '@/lib/auth/session';
 
 import {
   currentBillReadSchema,
-  deviceForecastsReadSchema,
   forecastReadSchema,
   pastBillReadSchema,
   toBillForecast,
-  toDeviceForecasts,
   toPastBill,
   toRunningBill,
   type BillForecast,
-  type DeviceForecasts,
   type PastBill,
   type RunningBill,
 } from './schemas';
+import {
+  deviceForecastsReadSchema,
+  toDeviceForecasts,
+  type DeviceForecasts,
+} from './device-forecast-schemas';
 
 const NO_BILL_CODES = new Set(['home_not_found', 'tariff_not_found']);
 const NO_HISTORY_CODES = new Set(['home_not_found']);

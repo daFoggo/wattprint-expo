@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { meQuery } from '@/features/profile/queries';
-import { isGuestEmail } from '@/lib/guest';
+import { isGuestEmail } from '@/features/profile/guest';
 import { useAuthStore } from '@/stores/auth-store';
 
 export function useCurrentAccount() {

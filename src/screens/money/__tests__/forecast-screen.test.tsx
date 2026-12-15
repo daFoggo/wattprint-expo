@@ -4,12 +4,8 @@ import { router } from 'expo-router';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { billingKeys } from '@/features/billing/queries';
-import type {
-  BillForecast,
-  DeviceForecasts,
-  PastBill,
-  RunningBill,
-} from '@/features/billing/schemas';
+import type { DeviceForecasts } from '@/features/billing/device-forecast-schemas';
+import type { BillForecast, PastBill, RunningBill } from '@/features/billing/schemas';
 import { home } from '@/test/fixtures/household';
 import { householdKeys } from '@/features/household/queries';
 import type { DailyStatsData } from '@/features/energy/schemas';

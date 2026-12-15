@@ -1,6 +1,6 @@
 import { useCSSVariable } from 'uniwind';
 
-import { asTokenString } from '@/lib/nav-theme';
+import { asTokenString } from '@/lib/color';
 import { buildTabBarTheme } from '@/lib/tab-bar-theme';
 
 // Tab bar colours from the design tokens (the native tab bar takes colour values, not classes).

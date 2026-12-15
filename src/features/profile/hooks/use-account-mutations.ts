@@ -14,7 +14,7 @@ import {
   verifyStepUp,
 } from '@/features/profile/api';
 import { signOutAndClear } from '@/lib/auth/session';
-import { profileKeys } from '@/lib/profile-keys';
+import { profileKeys } from '@/lib/domain/profile-keys';
 import type { StepUpPurpose } from '@/features/profile/schemas';
 
 export function useSendStepUp() {

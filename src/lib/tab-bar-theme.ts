@@ -1,6 +1,6 @@
 import type { ColorValue } from 'react-native';
 
-import { toCssColor } from './nav-theme';
+import { toCssColor } from './color';
 
 export type TabBarTokens = {
   card: string;

@@ -4,7 +4,7 @@ import { useCSSVariable } from 'uniwind';
 
 import { Text } from '@/components/ui/text';
 import { TIER_COLOR_TOKENS } from '@/features/billing/tier-colors';
-import { asCssColor } from '@/lib/nav-theme';
+import { asCssColor } from '@/lib/color';
 
 type Tier = { index: number; fromKwh: number; toKwh: number | null; price: number };
 type Props = {

@@ -1,7 +1,7 @@
 import {
   forecastVersusUsual as versusUsual,
   forecastWeekTotals as weekTotals,
-} from '@/lib/device-forecast';
+} from '@/lib/domain/device-forecast';
 import {
   bandPosition,
   buildForecastChart,
@@ -14,12 +14,8 @@ import {
   remainingToNextTier,
   sortDeviceForecasts,
 } from '@/features/billing/forecast';
-import type {
-  BillForecast,
-  DeviceForecast,
-  PastBill,
-  RunningBill,
-} from '@/features/billing/schemas';
+import type { DeviceForecast } from '@/features/billing/device-forecast-schemas';
+import type { BillForecast, PastBill, RunningBill } from '@/features/billing/schemas';
 
 const tiers = [
   { index: 1, fromKwh: 0, toKwh: 50, price: 1984, kwh: 50, amount: 99_200 },

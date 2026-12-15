@@ -20,7 +20,7 @@ import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 import { homeQuery, membersQuery } from '@/features/household/queries';
 import { useMyPicture } from '@/features/profile/hooks/use-my-picture';
 import { useCurrentAccount } from '@/features/profile/hooks/use-current-account';
-import { getAppVersion } from '@/lib/app-info';
+import { getAppVersion } from '@/screens/settings/app-info';
 import { initialsOf } from '@/lib/initials';
 import { usePreferencesStore } from '@/stores/preferences-store';
 import { AboutSheet } from '@/screens/settings/components/about';

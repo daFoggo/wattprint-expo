@@ -12,7 +12,7 @@ const icons = {
   sent: { android: 'upload', ios: 'square.and.arrow.up' },
 } as const;
 
-export function VoiceIcon({
+export function ActionIcon({
   action,
   variant = 'default',
 }: {

@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { Button, ButtonText } from '@/components/ui/button';
 import type { Widget } from '@/features/copilot/schemas';
-import { widgetHref } from '@/lib/feature-routes';
+import { widgetHref } from '@/screens/wappi/widget-href';
 
 import { useWidgetFormat } from './use-widget-format';
 

@@ -11,7 +11,7 @@ import {
   forecastTrackMax,
 } from '@/features/devices/forecast-math';
 import type { DeviceForecast, DeviceForecastFactor } from '@/features/devices/schemas';
-import { forecastVersusUsual, forecastWeekTotals } from '@/lib/device-forecast';
+import { forecastVersusUsual, forecastWeekTotals } from '@/lib/domain/device-forecast';
 import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
 import { useLocale } from '@/i18n/use-locale';
 

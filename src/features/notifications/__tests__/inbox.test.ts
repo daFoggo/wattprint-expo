@@ -1,4 +1,4 @@
-import { knownNotificationRoute, notificationRoute } from '@/lib/feature-routes';
+import { knownNotificationRoute, notificationRoute } from '@/features/notifications/routes';
 import {
   formatNotificationTime,
   isTierWarningNotification,

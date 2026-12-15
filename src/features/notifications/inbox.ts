@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { formatVnDayLabel, vnDayKey } from '@/lib/format';
-import { notificationRoute, type NotificationRoute } from '@/lib/feature-routes';
+import { notificationRoute, type NotificationRoute } from '@/features/notifications/routes';
 import { DAY_MS } from '@/lib/time';
 
 import type { InboxNotification } from './schemas';

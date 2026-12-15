@@ -1,4 +1,4 @@
-import { forecastVersusUsual, forecastWeekTotals } from '@/lib/device-forecast';
+import { forecastVersusUsual, forecastWeekTotals } from '@/lib/domain/device-forecast';
 
 test('sums kWh and VND across forecast days, treating nulls as zero', () => {
   expect(

@@ -7,7 +7,7 @@ import { householdKeys } from '@/features/household/queries';
 import type { Home, Member } from '@/features/household/schemas';
 import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 import { fetchMe } from '@/features/profile/api';
-import { profileKeys } from '@/lib/profile-keys';
+import { profileKeys } from '@/lib/domain/profile-keys';
 import type { Me } from '@/features/profile/schemas';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';

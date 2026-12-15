@@ -8,7 +8,7 @@ import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { sortDeviceForecasts } from '@/features/billing/forecast';
-import type { DeviceForecast } from '@/features/billing/schemas';
+import type { DeviceForecast } from '@/features/billing/device-forecast-schemas';
 import { formatMoneyShort, formatNumber } from '@/lib/format';
 import { useLocale } from '@/i18n/use-locale';
 

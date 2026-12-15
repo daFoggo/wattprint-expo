@@ -27,7 +27,7 @@ import { currentBillQuery } from '@/features/billing/queries';
 import { homeQuery } from '@/features/household/queries';
 import type { Home } from '@/features/household/schemas';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
-import { cyclePrice } from '@/lib/pricing';
+import { cyclePrice } from '@/lib/domain/pricing';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { WatchDetailsSheet } from '@/screens/alerts/components/watch-details-sheet';
 import { useLocale } from '@/i18n/use-locale';

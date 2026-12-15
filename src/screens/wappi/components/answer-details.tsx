@@ -8,7 +8,7 @@ import { Banner } from '@/components/shared/banner';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { AssistantMessage } from '@/features/copilot/schemas';
-import { widgetHref } from '@/lib/feature-routes';
+import { widgetHref } from '@/screens/wappi/widget-href';
 
 import { type AnswerSheet } from './answer-card';
 import { WappiSheet } from './wappi-sheet';

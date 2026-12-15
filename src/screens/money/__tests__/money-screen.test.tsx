@@ -10,7 +10,7 @@ import { householdKeys } from '@/features/household/queries';
 import { notificationKeys } from '@/features/notifications/queries';
 import { planKeys } from '@/features/plan/queries';
 import type { Plan } from '@/features/plan/schemas';
-import { profileKeys } from '@/lib/profile-keys';
+import { profileKeys } from '@/lib/domain/profile-keys';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 import { apiClient } from '@/lib/auth/session';

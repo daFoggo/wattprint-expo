@@ -31,7 +31,7 @@ import { homeQuery } from '@/features/household/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber, formatVnTime } from '@/lib/format';
-import { pricePerKwh } from '@/lib/pricing';
+import { pricePerKwh } from '@/lib/domain/pricing';
 import { DeviceAlertOptions } from '@/screens/devices/components/device-alert-options';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { useLocale } from '@/i18n/use-locale';

@@ -8,7 +8,7 @@ import { Button, ButtonIcon, ButtonText } from '@/components/ui/button';
 import { ArrowUpIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
 import { redactPersonal } from '@/features/copilot/chat/privacy';
-import { VoiceIcon } from '@/features/copilot/voice/voice-icon';
+import { ActionIcon } from '@/features/copilot/components/action-icon';
 
 const swap = ZoomIn.duration(200).reduceMotion(ReduceMotion.System);
 const tap = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -86,7 +86,7 @@ export function Composer({
                 stop();
               }}
             >
-              <VoiceIcon action="stop" variant="primary" />
+              <ActionIcon action="stop" variant="primary" />
             </Button>
           </Animated.View>
         ) : (
@@ -98,7 +98,7 @@ export function Composer({
               isDisabled={cannotSend}
               onPress={record}
             >
-              <VoiceIcon action="record" />
+              <ActionIcon action="record" />
             </Button>
             {draft.trim() ? (
               <Animated.View key="send" entering={swap}>

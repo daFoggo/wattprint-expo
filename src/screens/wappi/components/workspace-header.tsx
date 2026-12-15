@@ -5,7 +5,7 @@ import { HeaderButton } from '@/components/layout/header-button';
 import { Banner } from '@/components/shared/banner';
 import { Heading } from '@/components/ui/heading';
 import { AddIcon, ClockIcon, Icon } from '@/components/ui/icon';
-import { VoiceIcon } from '@/features/copilot/voice/voice-icon';
+import { ActionIcon } from '@/features/copilot/components/action-icon';
 
 import { useWappiActions, useWappiState } from './wappi-provider';
 
@@ -34,7 +34,7 @@ export function WorkspaceHeader() {
         </Heading>
         <View className="flex-1 flex-row justify-end gap-2">
           <HeaderButton accessibilityLabel={t('wappi.voice.title')} onPress={openVoiceMode}>
-            <VoiceIcon action="mode" />
+            <ActionIcon action="mode" />
           </HeaderButton>
           <HeaderButton accessibilityLabel={t('wappi.new')} onPress={startNewChat}>
             <Icon as={AddIcon} size="lg" />

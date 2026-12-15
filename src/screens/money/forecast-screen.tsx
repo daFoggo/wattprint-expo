@@ -23,7 +23,7 @@ import {
   pastBillsQuery,
   currentBillQuery,
 } from '@/features/billing/queries';
-import type { DeviceForecast } from '@/features/billing/schemas';
+import type { DeviceForecast } from '@/features/billing/device-forecast-schemas';
 import { homeQuery } from '@/features/household/queries';
 import { dailyStatsQuery } from '@/features/energy/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';

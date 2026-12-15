@@ -2,7 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
 
 import { createTestQueryClient, renderWithProviders } from '@/test/render';
-import { profileKeys } from '@/lib/profile-keys';
+import { profileKeys } from '@/lib/domain/profile-keys';
 import type { DailyStatsData, PowerSeriesData, Cohort } from '@/features/energy/schemas';
 import { vnMidnight as dateStart, DAY_MS as DAY } from '@/lib/time';
 import { vnDayKey } from '@/lib/format';

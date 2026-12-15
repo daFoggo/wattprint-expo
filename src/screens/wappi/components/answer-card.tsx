@@ -15,7 +15,7 @@ import type { LiveAnswer } from '@/features/copilot/chat/live-answer';
 import { answerState } from '@/features/copilot/chat/moods';
 import { citedSegments, plainText, superscript } from '@/features/copilot/chat/text';
 import type { AssistantMessage } from '@/features/copilot/schemas';
-import { VoiceIcon } from '@/features/copilot/voice/voice-icon';
+import { ActionIcon } from '@/features/copilot/components/action-icon';
 import { formatNumber } from '@/lib/format';
 import { StreamingText } from '@/screens/wappi/components/streaming-text';
 import { WidgetView } from '@/screens/wappi/components/widgets/widget-view';
@@ -191,7 +191,7 @@ export const AnswerCard = memo(function AnswerCard({
               accessibilityLabel={t('wappi.clipboard.copy')}
               onPress={() => void copyAnswer()}
             >
-              <VoiceIcon action={copied?.id === message.id ? 'copied' : 'copy'} />
+              <ActionIcon action={copied?.id === message.id ? 'copied' : 'copy'} />
             </Button>
           ) : null}
           {read ? (
@@ -201,7 +201,7 @@ export const AnswerCard = memo(function AnswerCard({
               accessibilityLabel={t(reading ? 'wappi.voice.stopReading' : 'wappi.voice.read')}
               onPress={() => read(message.id, message.text)}
             >
-              <VoiceIcon action={reading ? 'stop' : 'read'} />
+              <ActionIcon action={reading ? 'stop' : 'read'} />
             </Button>
           ) : null}
           {reply ? (
@@ -217,7 +217,7 @@ export const AnswerCard = memo(function AnswerCard({
                   feedback(message.id, message.feedback === 'up' ? null : 'up');
                 }}
               >
-                <VoiceIcon action="good" />
+                <ActionIcon action="good" />
               </Button>
               <Button
                 size="icon"
@@ -232,7 +232,7 @@ export const AnswerCard = memo(function AnswerCard({
                     : open('feedback', message);
                 }}
               >
-                <VoiceIcon action="bad" />
+                <ActionIcon action="bad" />
               </Button>
             </>
           ) : null}
@@ -244,7 +244,7 @@ export const AnswerCard = memo(function AnswerCard({
               accessibilityLabel={t('wappi.sent.count', { count: reply.sent.data.length })}
               onPress={() => open('sent', message)}
             >
-              <VoiceIcon action="sent" />
+              <ActionIcon action="sent" />
             </Button>
           ) : null}
           {reply && reply.steps.length > 0 ? (

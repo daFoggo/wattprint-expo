@@ -1,4 +1,4 @@
-import { forecastVersusUsual, forecastWeekTotals } from '@/lib/device-forecast';
+import { forecastVersusUsual, forecastWeekTotals } from '@/lib/domain/device-forecast';
 import {
   buildDeviceDailyBars,
   deviceMonthDays,

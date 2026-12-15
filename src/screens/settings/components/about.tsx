@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Heading } from '@/components/ui/heading';
 import { Text } from '@/components/ui/text';
-import { getAppVersion } from '@/lib/app-info';
+import { getAppVersion } from '@/screens/settings/app-info';
 
 export type AboutSheetProps = {
   open: boolean;

@@ -6,7 +6,7 @@ import type {
   DeviceForecastDay,
   DeviceForecastExplainBase,
   DeviceForecastFactorBase,
-} from '@/lib/device-forecast';
+} from '@/lib/domain/device-forecast';
 
 export const deviceTypeSchema = z.enum([
   'ac',

@@ -23,7 +23,7 @@ import type { Device, DeviceDetail } from '@/features/devices/schemas';
 import { dailyStatsQuery, overviewQuery, powerSeriesQuery } from '@/features/energy/queries';
 import { homeQuery } from '@/features/household/queries';
 import type { Home } from '@/features/household/schemas';
-import { cyclePrice } from '@/lib/pricing';
+import { cyclePrice } from '@/lib/domain/pricing';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { useLocale } from '@/i18n/use-locale';

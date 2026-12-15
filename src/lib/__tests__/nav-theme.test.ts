@@ -1,6 +1,7 @@
 import type { Theme } from 'expo-router';
 
-import { buildNavTheme, resolveScheme, toCssColor, type NavTokens } from '@/lib/nav-theme';
+import { toCssColor } from '@/lib/color';
+import { buildNavTheme, resolveScheme, type NavTokens } from '@/lib/nav-theme';
 
 const tokens: NavTokens = {
   background: '255 255 255',

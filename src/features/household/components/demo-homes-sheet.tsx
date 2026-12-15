@@ -15,6 +15,7 @@ import { Icon, LockIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { demoHomesQuery } from '@/features/household/queries';
 import { errorMessage } from '@/lib/errors';
+import { initialsOf } from '@/lib/initials';
 
 type DemoHomesSheetProps = {
   open: boolean;
@@ -22,15 +23,6 @@ type DemoHomesSheetProps = {
   onSelect: (homeKey: string) => void;
   isPending?: boolean;
 };
-
-function homeInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length >= 2) {
-    const lastTwo = words.slice(-2);
-    return `${lastTwo[0]![0] ?? ''}${lastTwo[1]![0] ?? ''}`.toUpperCase();
-  }
-  return name.trim().slice(0, 2).toUpperCase();
-}
 
 function DemoHomesSkeleton() {
   return (
@@ -95,7 +87,7 @@ export function DemoHomesSheet({
               <ActionRow
                 key={home.key}
                 size="tall"
-                leading={<Avatar initials={homeInitials(home.name)} />}
+                leading={<Avatar initials={initialsOf(home.name)} />}
                 title={home.name}
                 subtitle={subtitle}
                 value={

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import type { DeviceForecasts } from '@/features/billing/schemas';
+import type { DeviceForecasts } from '@/features/billing/device-forecast-schemas';
 import type { Device, DeviceDetail } from '@/features/devices/schemas';
 
 export const sampleDevices: Device[] = [

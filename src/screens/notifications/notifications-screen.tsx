@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { knownNotificationRoute } from '@/lib/feature-routes';
+import { knownNotificationRoute } from '@/features/notifications/routes';
 import { DoneAllIcon } from '@/components/shared/icons';
 import { HeaderButton } from '@/components/layout/header-button';
 import { Icon, SettingsIcon } from '@/components/ui/icon';

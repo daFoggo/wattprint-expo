@@ -8,7 +8,7 @@ import {
 } from 'expo-notifications';
 
 import { ApiError } from '@/lib/errors';
-import type { NotificationRoute } from '@/lib/feature-routes';
+import type { NotificationRoute } from '@/features/notifications/routes';
 
 import { markInboxRead } from './api';
 import { parsePushTap } from './inbox';

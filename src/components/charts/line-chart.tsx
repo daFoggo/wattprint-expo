@@ -5,7 +5,7 @@ import { useCSSVariable } from 'uniwind';
 import { Area, AreaRange, CartesianChart, Line, Scatter, type PointsArray } from 'victory-native';
 
 import { Text } from '@/components/ui/text';
-import { asCssColor } from '@/lib/nav-theme';
+import { asCssColor } from '@/lib/color';
 
 export type LineBandPoint = {
   low: number;
