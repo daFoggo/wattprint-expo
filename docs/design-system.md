@@ -363,11 +363,11 @@ Sheets, steppers and confidence badges: [components.md](components.md#shared-bui
 
 | Component | Parts and props | Usage |
 | --- | --- | --- |
-| `ListGroup` / `ListRow` | `icon?`, `title`, `titleWeight?`, `subtitle?`, `subtitleLines?`, `value?`, `trailing?: 'chevron' \| 'none' \| ReactNode`, `size?: 'default' \| 'tall'`, `tone?: 'default' \| 'warning' \| 'danger'`, `onPress?`, `leading?` | Grouped rows in a `bg-card rounded-3xl` card with full-width soft `Divider`s (`bg-border/60`); 56 dp (`tall` 64 dp); the pressed `bg-accent` fill runs edge to edge (the card clips the corners), no inset or row radius; `button` role when pressable. |
+| `ListGroup` / `ActionRow` / `InfoRow` | `icon?`, `leading?`, `title`, `subtitle?`, `value?`, `trailing?: 'chevron' \| 'none' \| ReactNode`, `size?: 'default' \| 'tall'`, `tone?: 'default' \| 'warning' \| 'danger'`; `ActionRow` adds `onPress`, `disabled?` | Grouped rows in a `bg-card rounded-3xl` card with full-width soft `Divider`s (`bg-border/60`); 56 dp (`tall` 64 dp). `ActionRow` is a `button` with a chevron and an edge-to-edge `bg-accent` pressed fill; without `onPress` (and not `disabled`) it draws as the static `InfoRow`. |
 | `Avatar` | `initials`, `tone?: 'default' \| 'me'` | 40 dp circle (`bg-muted` default; `me` uses tinted primary). |
 | `Banner` | `tone: 'info' \| 'success' \| 'warning' \| 'error'`, `icon?`, `children` | Inline status strip (`rounded-2xl`). `error` uses solid `bg-destructive` and `role="alert"`; other tones use `accessibilityLiveRegion="polite"`. |
 | `FormField` | `label?`, `error?`, `hint?`, `children` | Wraps `Input` with label above and `selectable` `text-destructive` error (or `hint`) below, linking the error `nativeID` via `accessibilityHint`. |
-| `SheetHeader` | `title`, `onClose`, `onConfirm?`, `confirmLabel` | Top bar inside an `Actionsheet` with close and optional confirm action. |
+| `BottomSheetHeader` | `title`, `closeLabel`, `onClose?`, `trailing?` | Header part of `BottomSheet`; pass `BottomSheetConfirmAction` as `trailing` for a confirm action. |
 | `ChoiceGroup` / `ChoiceItem` | `icon?`, `selected` | Mutually exclusive choice tiles; selected uses tinted primary fill + check, never a border. |
 | `RadioRow` | `title`, `subtitle?`, `selected`, `onPress` | Full-row selectable radio option with trailing radio indicator. |
 | `SwitchRow` | `title`, `subtitle?`, `value`, `onValueChange`, `disabled?` | Full-row accessible switch (`accessibilityRole="switch"`, `min-h-12`). |

@@ -156,10 +156,11 @@ export type ActionRowProps = RowContentProps & {
   className?: string;
 };
 
+// Without a handler (and not disabled) there is nothing to press: the row draws as an InfoRow.
 export function ActionRow({
   title,
   value,
-  trailing = 'chevron',
+  trailing,
   size = 'default',
   tone = 'default',
   onPress,
@@ -178,6 +179,24 @@ export function ActionRow({
         ? `${title}, ${value}`
         : title
       : undefined);
+
+  if (!onPress && !disabled) {
+    return (
+      <InfoRow
+        testID={testID}
+        accessibilityLabel={computedLabel}
+        size={size}
+        tone={tone}
+        className={className}
+        icon={icon}
+        leading={leading}
+        title={title}
+        subtitle={subtitle}
+        value={value}
+        trailing={trailing === 'chevron' ? 'none' : trailing}
+      />
+    );
+  }
 
   return (
     <Pressable
@@ -199,7 +218,7 @@ export function ActionRow({
         title={title}
         subtitle={subtitle}
         value={value}
-        trailing={trailing}
+        trailing={trailing ?? 'chevron'}
         tone={tone}
       />
     </Pressable>
@@ -231,6 +250,7 @@ export function InfoRow({
   return (
     <View
       testID={testID}
+      accessible={accessibilityLabel ? true : undefined}
       accessibilityLabel={accessibilityLabel}
       className={listRowBaseStyle({
         size,

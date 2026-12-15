@@ -25,7 +25,7 @@ Use for any request to the FastAPI backend, query keys, cache timing, or a data 
 - Set `staleTime: 0` as a default (opinion: a reopen or detail always refetches; the old measurement was removed).
 - Put a token in a URL (the `onRequest` hook logs paths) or call `fetch` outside the client.
 - Mirror query data into a Zustand store.
-- Import a feature's `api.ts` from `screens` or `shell`: read through its `queries.ts` and `hooks/`.
+- Import a feature's `api.ts` from `screens`: read through its `queries.ts` and `hooks/`.
 
 Query persistence is open in
 [docs/superpowers/backlog](../../../../docs/superpowers/backlog/README.md).

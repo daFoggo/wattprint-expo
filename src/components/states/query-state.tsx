@@ -12,6 +12,9 @@ export type QueryLike = {
   dataUpdatedAt?: number;
 };
 
+/** A query as a child component reads it, without depending on the query library. */
+export type QueryView<T> = QueryLike & { data: T | undefined; refetch: () => unknown };
+
 export function isQueryPending(query: QueryLike): boolean {
   return query.data === undefined && !query.isError && query.fetchStatus !== 'paused';
 }
@@ -40,6 +43,7 @@ export function QueryState({
       });
     return <ErrorState className={className} error={failed[0].error} onRetry={retry} />;
   }
+  // Offline only when there is nothing to show: a paused refetch keeps the saved data on screen.
   if (list.some((item) => item.fetchStatus === 'paused' && item.data === undefined)) {
     return <OfflineState className={className} />;
   }

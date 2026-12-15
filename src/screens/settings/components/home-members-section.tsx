@@ -1,8 +1,8 @@
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { UseQueryResult } from '@tanstack/react-query';
 
+import type { QueryView } from '@/components/states/query-state';
 import { Avatar } from '@/components/shared/avatar';
 import { ActionRow, InfoRow, ListGroup } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
@@ -40,7 +40,7 @@ export function HomeMembersSection({
   isOwner,
   onSelect,
 }: {
-  members: UseQueryResult<Member[]>;
+  members: QueryView<Member[]>;
   myId: string | undefined;
   isOwner: boolean;
   onSelect: (member: Member) => void;

@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+import { Redirect } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, ScrollView, View } from 'react-native';
@@ -9,6 +11,7 @@ import { ErrorState } from '@/components/states/error-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { Button, ButtonSpinner } from '@/components/ui/button';
 import { CheckIcon, Icon } from '@/components/ui/icon';
+import { homeQuery } from '@/features/household/queries';
 
 import { AddWatchProvider, useAddWatch } from './components/add-watch-provider';
 import { DeviceChooser, EndsChooser, MinutesChooser } from './components/watch-choosers';
@@ -103,6 +106,9 @@ function AddWatchBody() {
 }
 
 export function AddWatchScreen({ deviceId }: { deviceId?: string }) {
+  // A link can open this route directly; a viewer cannot save an alert.
+  const role = useQuery(homeQuery()).data?.role;
+  if (role === 'viewer') return <Redirect href="/alerts" />;
   return (
     <AddWatchProvider deviceId={deviceId}>
       <AddWatchBody />

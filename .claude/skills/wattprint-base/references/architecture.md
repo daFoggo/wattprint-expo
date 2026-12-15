@@ -3,7 +3,7 @@
 Use when adding a feature, a screen or a route, or when the boundary lint or the structure test complains. Full rules:
 [docs/architecture.md](../../../../docs/architecture.md).
 
-Imports point one way: `app` -> `screens` -> `shell` -> `features` -> `components` -> `lib`, `stores`, `hooks`, `i18n`.
+Imports point one way: `app` -> `screens` -> `features` -> `components` -> `lib`, `stores`, `hooks`, `i18n`.
 
 ## Decision matrix
 
@@ -19,8 +19,8 @@ Imports point one way: `app` -> `screens` -> `shell` -> `features` -> `component
 
 ## Never do
 
-- Import another area, another feature, `../`, or a feature's `api.ts` from `screens` or `shell`.
-- Import a layer above: `components` and lower never import `features`, `shell`, `screens` or `app`.
+- Import another area, another feature, `../`, or a feature's `api.ts` from `screens`.
+- Import a layer above: `components` and lower never import `features`, `screens` or `app`.
 - Call `apiClient` outside `features/*/api.ts` (`src/lib/auth/session.ts` is the exception), or declare query keys and
   `queryOptions` outside `features/*/queries.ts`.
 - Grow a .tsx past 300 lines, put a non-screen component at an area's top level, or add a barrel `index.ts`.

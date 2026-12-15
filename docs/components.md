@@ -203,7 +203,7 @@ API for clean re-copies. Add new files under `src/components/ui` for vendored gl
 
 **Skin layer (`src/components/ui/skin/`).** Visual styling (`tva` blocks and `buttonHitSlop`) for the 13 vendored parts lives in
 `src/components/ui/skin/<part>.ts` (verified: `skin.test.ts`). Each vendored `src/components/ui/<part>/index.tsx` imports
-its styles from `@/skin/<part>` as its single recorded deviation (see `README.md` "Decisions and recorded deviations").
+its styles from `@/components/ui/skin/<part>` as its single recorded deviation (see `README.md` "Decisions and recorded deviations").
 `eslint.boundaries.js` allows `src/components` to import `src/components/ui/skin`, while `src/components/ui/skin` imports nothing from app layers
 (verified: `tests/guards/boundaries.test.ts`). `tests/guards/design-guard.test.ts` scans `src/components/ui/skin` with no hex colours and no
 `dark:` colour pairs.
@@ -212,7 +212,7 @@ its styles from `@/skin/<part>` as its single recorded deviation (see `README.md
 
 Consistent with [architecture.md](architecture.md): extract to shared (`src/components`, `src/lib`) only when
 **a second feature needs it, it has a nameable role, and its API is smaller than its implementation**; until then
-duplicate. `components` never imports `features`, `shell`, `screens` or `app` (enforced by `eslint.boundaries.js`).
+duplicate. `components` never imports `features`, `screens` or `app` (enforced by `eslint.boundaries.js`).
 
 | Situation                                                        | Do                                                       |
 | ---------------------------------------------------------------- | -------------------------------------------------------- |
@@ -247,9 +247,9 @@ Check this list before you write a new one.
 | Vietnam midnight, month before, ms     | `vnMidnight`, `monthBefore`, `DAY_MS` | `src/lib/time.ts`                               |
 | One value of a route param             | `firstParam`                         | `src/lib/route-params.ts`                        |
 
-`BottomSheet` renders its header only when both `title` and `closeLabel` are given; `onHeaderClose` replaces the
-close action for a step back (verified: file). `QueryState` shows `ErrorState` on error, `OfflineState` when the
-query is paused, else the `skeleton` prop (verified: file).
+`BottomSheet` is a compound: add `BottomSheetHeader` as a child (and `BottomSheetConfirmAction` as its `trailing`);
+its `onClose` replaces the close action for a step back (verified: file). `QueryState` shows `ErrorState` on error,
+`OfflineState` when a paused query has no data yet, else the `skeleton` prop (verified: file).
 
 ### Shared chart, badge and refresh building blocks
 

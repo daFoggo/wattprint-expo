@@ -28,7 +28,8 @@ in this file is ours. A physical phone was never used.
 ## 2. Lists
 
 **Rule (project):** FlashList v2 for lists that can pass a few hundred rows; FlatList is acceptable around 100 rows;
-`ScrollView` only for short, bounded content (verified: `docs/data-fetching.md`).
+`ScrollView` only for short, bounded content (verified: `docs/data-fetching.md`). Past bills, one day's device runs and
+plan history are bounded `ListGroup` cards inside the page scroll, so they are not virtualized.
 
 This rule was set after a text-only emulator comparison of FlashList and FlatList at 100, 500 and 1000 rows. That data
 was removed, the comparison was not repeated, and the ordering on a device is **unverified**; image rows were never

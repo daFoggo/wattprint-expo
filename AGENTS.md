@@ -73,7 +73,7 @@ Work records: `docs/superpowers/HANDOFF.md` (gates, standing rules), `specs/`, `
   `initOnlineManager` (expo-network). Data screens render a skeleton per section (`components/states/skeleton`) and `components/states/{empty,error}-state` (paused uses `OfflineState`, built on `EmptyState`).
 - Architecture: feature slices with thin routes. `docs/architecture.md` holds the tree, the "Where does this code go?"
   table and every rule with its check. In short:
-  - Imports point one way: `app` -> `screens` -> `shell` -> `features` -> `components` -> `lib`, `stores`, `hooks`, `i18n`.
+  - Imports point one way: `app` -> `screens` -> `features` -> `components` -> `lib`, `stores`, `hooks`, `i18n`.
   - A screen area never imports another area; a feature never imports another feature or `../`.
   - `src/screens/<area>/` holds `*-screen.tsx` files (and pure .ts helpers); its own UI goes in `components/`.
   - A feature has `api.ts`, `schemas.ts`, `queries.ts`, `hooks/`, `components/`. No barrel files.

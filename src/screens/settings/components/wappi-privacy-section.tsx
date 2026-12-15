@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { UseQueryResult } from '@tanstack/react-query';
 
+import type { QueryLike, QueryView } from '@/components/states/query-state';
 import { ListGroup } from '@/components/shared/list-group';
 import { RadioRow } from '@/components/shared/radio-row';
 import { Bone, Skeleton } from '@/components/states/skeleton';
@@ -68,9 +68,9 @@ export function WappiPrivacySection({
 }: {
   isOwner: boolean;
   homeLoaded: boolean;
-  homeQueryState: Pick<UseQueryResult, 'isError' | 'error' | 'refetch' | 'fetchStatus'>;
-  consents: UseQueryResult<Consent[]>;
-  aiHome: UseQueryResult<{ aiDetailEffective: AiDetail } | null>;
+  homeQueryState: QueryLike;
+  consents: QueryView<Consent[]>;
+  aiHome: QueryView<{ aiDetailEffective: AiDetail } | null>;
   online: boolean;
   onError: (error: unknown) => void;
 }) {

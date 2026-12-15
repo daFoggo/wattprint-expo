@@ -1,7 +1,7 @@
-import type { UseQueryResult } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import type { QueryView } from '@/components/states/query-state';
 import { SectionLabel } from '@/components/shared/section-label';
 import { DeviceIcon } from '@/components/shared/device-icon';
 import { ActionRow, ListGroup } from '@/components/shared/list-group';
@@ -41,7 +41,7 @@ export function DeviceForecastsSection({
   devices,
   onSelect,
 }: {
-  query: UseQueryResult<unknown>;
+  query: QueryView<unknown> & { isPending: boolean };
   devices: DeviceForecast[] | undefined;
   onSelect: (device: DeviceForecast) => void;
 }) {

@@ -148,7 +148,7 @@ test('useCreateInvite calls createInvite', async () => {
       mutations: { retry: false, gcTime: Infinity },
     },
   });
-  createInviteMock.mockResolvedValue({ code: 'K7Q4ZP1234', expires_at: '2026-12-15T00:00:00Z' });
+  createInviteMock.mockResolvedValue({ code: 'K7Q4ZP1234', expiresAt: '2026-12-15T00:00:00Z' });
 
   const { result } = await renderHook(() => useCreateInvite(), { wrapper: makeWrapper(client) });
 
@@ -157,5 +157,5 @@ test('useCreateInvite calls createInvite', async () => {
     invite = await result.current.mutateAsync();
   });
 
-  expect(invite).toEqual({ code: 'K7Q4ZP1234', expires_at: '2026-12-15T00:00:00Z' });
+  expect(invite).toEqual({ code: 'K7Q4ZP1234', expiresAt: '2026-12-15T00:00:00Z' });
 });

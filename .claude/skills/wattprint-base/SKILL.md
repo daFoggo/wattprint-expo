@@ -17,12 +17,12 @@ Read the digest for the pattern, then the doc section for the rule and the reaso
 | Task | Pattern | Read |
 | --- | --- | --- |
 | Add a feature, screen or route | `features/<name>`, `screens/<area>`, thin route | [digest][arch] / [doc][arch-layout] |
-| Lint or structure test fails | Fix the layer; compose features in `screens` or `shell` | [digest][arch] / [doc][arch-rules] |
+| Lint or structure test fails | Fix the layer; compose features in `screens` | [digest][arch] / [doc][arch-rules] |
 | Call the backend, query keys, `staleTime` | `<feature>/api.ts`, `createApiClient`, Zod; typed errors | [digest][data] / [doc][data-rules] |
 | Loading, empty, error, offline UI | `components/states/*`; keep cached data on refresh error | [digest][data] / [doc][ds-states] |
 | Query persistence | Read the backlog first | [digest][data] / [doc][data-open] |
 | Build or extend a component | Compound parts, `variant`/`size`, `ref` as a prop | [digest][comp] / [doc][comp-variants] |
-| Edit or add a gluestack part | Hand-copy, stable pins, styles in `src/skin/<part>.ts`, note deviation; never the CLI | [digest][tool] / [doc][comp-vendored], [README][decisions] |
+| Edit or add a gluestack part | Hand-copy, stable pins, styles in `src/components/ui/skin/<part>.ts`, note deviation; never the CLI | [digest][tool] / [doc][comp-vendored], [README][decisions] |
 | Move a component, or reuse one | Building blocks first; share only on the second use | [digest][comp] / [doc][comp-extract], [blocks][comp-blocks] |
 | Colour, dark mode, spacing, type | Tokens from `src/global.css`; green text and Button fills use `primary-strong`; Input is a filled field | [digest][ds] / [doc][ds-tokens] |
 | Page header, back button, tab bar | `AppHeader` (home name, inbox, avatar) / `DetailHeader` with `headerShown: false`; `NativeTabs` on iOS, `FloatingTabBar` on Android (`useTabBarInset`); Settings still native | [digest][ds] / [doc][ds-headers] |
@@ -43,7 +43,7 @@ Read the digest for the pattern, then the doc section for the rule and the reaso
 ## 2. Golden rules (each has a guard or a doc section)
 
 1. **Doc first.** Open the doc for the area before editing ([routing table][agents-route]).
-2. **One-way imports.** `app` -> `screens` -> `shell` -> `features` -> `components` -> `lib`; areas and features never import
+2. **One-way imports.** `app` -> `screens` -> `features` -> `components` -> `lib`; areas and features never import
    each other; .tsx files stay under 300 lines; tests sit in `__tests__/` (`eslint.boundaries.js`, `eslint.config.js`,
    `tests/guards/structure.test.ts`).
 3. **Throw, never fake.** HTTP only through `createApiClient` with a Zod schema; failures are `ApiError`, `NetworkError` or

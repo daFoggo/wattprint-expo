@@ -23,20 +23,19 @@ src/
       (tabs)/                flat tab routes: index, stats, wappi, money, devices
   screens/<area>/            <name>-screen.tsx, plus the area's own hooks, pure helpers and preview data (.ts)
     components/              pieces only this area renders
-  shell/                     pieces that compose several features, shared by two or more areas or used by a layout
-    components/              parts of those pieces
+    layout/                  pieces that compose several features, shared by two or more areas or used by a layout
   features/<name>/           one domain: api.ts, schemas.ts, queries.ts, pure logic (.ts)
     hooks/  components/      composed hooks and feature UI
   components/
-    layout/                  headers, detail screen frame, floating tab bar, snackbar
+    layout/                  app-free headers and detail screen frame
     charts/                  bar chart, line chart, stack bar
     shared/                  presentational pieces with no app data
     states/                  skeleton, empty, error, offline, query and preview states
-    ui/                      vendored gluestack
+    ui/                      vendored gluestack; ui/skin/ holds its style tokens
   lib/                       app wiring and pure functions that two or more domains use
     auth/                    Keycloak client, service, token, redirect, PKCE, session
   hooks/  stores/  i18n/     app-wide hooks, Zustand stores, i18next and locales
-  skin/  env.ts  global.css  style tokens of the vendored parts, validated env, theme
+  env.ts  global.css         validated env, theme
   test/                      shared test helpers (render.tsx), imported only by tests
 tests/
   guards/                    repo-wide checks
@@ -50,15 +49,15 @@ Create only the folders a domain needs. A large feature groups its pure modules 
 ## Dependency direction
 
 ```
-app  ->  screens  ->  shell  ->  features  ->  components  ->  lib, stores, hooks, i18n, env
+app  ->  screens  ->  features  ->  components  ->  lib, stores, hooks, i18n, env
 ```
 
 A layer imports layers to its right, never to its left. It may skip layers: a screen imports `components` directly.
-`skin` is a leaf for `components` (lint stops `lib` and lower from importing it; review covers the layers above).
+`components/ui/skin` is a leaf for `components` (lint stops `lib` and lower from importing it; review covers the layers above).
 Three more limits apply:
 
 - `screens/<a>` never imports `screens/<b>`. Move the shared piece to the place the table below names.
-- A feature never imports another feature. Compose two features in `screens` or `shell`.
+- A feature never imports another feature. Compose two features in `screens`.
 - A feature never imports with `../`. Use `./` or `@/features/<self>/...`.
 
 ## Where does this code go?
@@ -151,16 +150,16 @@ Each rule below fails `pnpm check`. `R` numbers come from `docs/work/2026-12-15-
 
 | Rule | What fails | Checked by |
 | --- | --- | --- |
-| Feature slice | A feature imports `app`, `screens`, `shell`, another feature or `../` | `eslint.boundaries.js` |
-| Lower layers | `lib`, `stores`, `hooks`, `i18n` or `env.ts` imports UI, `skin`, `features`, `shell`, `screens` or `app`; `components` imports `features`, `shell`, `screens` or `app`; `skin` imports an app layer | `eslint.boundaries.js` |
-| R1 | A screen area imports another area; `shell` imports `screens` or `app`; either one imports with `../` | `eslint.boundaries.js` |
+| Feature slice | A feature imports `app`, `screens`, another feature or `../` | `eslint.boundaries.js` |
+| Lower layers | `lib`, `stores`, `hooks`, `i18n` or `env.ts` imports UI, `skin`, `features`, `screens` or `app`; `components` imports `features`, `screens` or `app`; `skin` imports an app layer | `eslint.boundaries.js` |
+| R1 | A screen area imports another area; `screens/layout` imports another area; either one imports with `../` | `eslint.boundaries.js` |
 | R2 | `src/app` imports a feature, or anything from `screens` that is not a `*-screen` file | `eslint.boundaries.js` |
-| R3 | A screen or `shell` imports `@/features/<name>/api` | `eslint.boundaries.js` |
+| R3 | A screen imports `@/features/<name>/api` | `eslint.boundaries.js` |
 | R4 | `apiClient` is imported outside `features/<name>/api.ts` (`src/lib/auth/session.ts` defines it) | `eslint.boundaries.js` |
 | R5 | `components` imports `lib/auth` or `lib/http`; `import()` or `require()` of an `@/` path | `eslint.boundaries.js`, `eslint.config.js` |
 | R6 | A .tsx directly in `screens/<area>/` that is not a `*-screen.tsx` with one named `XxxScreen` export | `tests/guards/structure.test.ts` |
 | R7 | A route (layouts and `+native-intent` aside) in neither form above | `tests/guards/structure.test.ts` |
-| R8 | A file directly in `shell/` that neither `app` nor two screen areas import | `tests/guards/structure.test.ts` |
+| R8 | A file directly in `screens/layout/` that neither `app` nor two screen areas import | `tests/guards/structure.test.ts` |
 | R9 | Two features call one endpoint. The privacy export may also call `/homes/current`, `/homes/current/members`, `/users/me` and `/users/me/preferences` | `tests/guards/structure.test.ts` |
 | R10 | A name that is not kebab-case; a test outside `__tests__/` or not named after a source file; a non-test file inside `__tests__/` | `tests/guards/structure.test.ts` |
 | R11 | A .tsx over 300 lines | `max-lines` in `eslint.config.js` |

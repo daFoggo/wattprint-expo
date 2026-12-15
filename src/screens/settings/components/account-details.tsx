@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
-import type { UseQueryResult } from '@tanstack/react-query';
 
+import type { QueryView } from '@/components/states/query-state';
 import { SCREEN } from '@/components/layout/spacing';
 import { Avatar } from '@/components/shared/avatar';
 import { Banner } from '@/components/shared/banner';
@@ -61,8 +61,8 @@ export function AccountDetails({
   onSecurityAction,
   onDelete,
 }: {
-  me: UseQueryResult<Me>;
-  account: UseQueryResult<Account>;
+  me: QueryView<Me>;
+  account: QueryView<Account>;
   summary: {
     hasPassword: boolean;
     totpEnabled: boolean;

@@ -26,7 +26,7 @@ const SourceSchema = z.object({
 });
 
 /** Charts under an answer, built by the backend from the tools' results (never written by the model). */
-const WidgetSchema = z.discriminatedUnion('kind', [
+export const WidgetSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('devices'),
     slices: z.array(z.object({ id: z.string(), label: z.string(), value: z.number() })),

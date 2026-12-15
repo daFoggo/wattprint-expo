@@ -110,3 +110,10 @@ test('disabled ActionRow keeps button role without needing noop onPress, applies
   const staticRow = screen.getByTestId('row-static-disabled');
   expect(staticRow.props.className.split(/\s+/)).toContain('opacity-40');
 });
+
+test('an ActionRow without a handler is a static row: no button role, no chevron', async () => {
+  await render(<ActionRow testID="row-static" title="Device" value="Fridge" />);
+  expect(screen.queryByRole('button')).toBeNull();
+  expect(screen.queryByTestId('list-row-chevron')).toBeNull();
+  expect(screen.getByText('Fridge')).toBeTruthy();
+});

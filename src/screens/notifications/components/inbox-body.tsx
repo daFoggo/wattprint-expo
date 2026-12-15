@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { UseQueryResult } from '@tanstack/react-query';
 
+import type { QueryView } from '@/components/states/query-state';
 import { Banner } from '@/components/shared/banner';
 import { EmptyState } from '@/components/states/empty-state';
 import { Button, ButtonText } from '@/components/ui/button';
@@ -32,8 +32,8 @@ export function InboxBody({
 }: {
   guest: boolean;
   id: string | undefined;
-  me: UseQueryResult<Me>;
-  inbox: UseQueryResult<InboxNotification[]>;
+  me: QueryView<Me>;
+  inbox: QueryView<InboxNotification[]> & { isRefetchError: boolean; dataUpdatedAt: number };
   refresh: ReturnType<typeof usePullRefresh>;
   showPermissionBanner: boolean;
   enable: () => void;

@@ -24,6 +24,10 @@ function makeClient() {
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },
+  Redirect: ({ href }: { href: string }) => {
+    const { Text } = jest.requireActual('react-native');
+    return <Text>{`redirect ${href}`}</Text>;
+  },
 }));
 
 const request = jest.mocked(apiClient.request);
@@ -119,4 +123,12 @@ it('handles cold device cache without crashing', async () => {
 
   await renderWithProviders(<AddWatchScreen deviceId="cold-device" />, client);
   expect(screen.getByRole('header', { name: 'Add alert' })).toBeOnTheScreen();
+});
+
+it('sends a viewer who follows a link to the alerts page instead of the form', async () => {
+  const client = makeClient();
+  client.setQueryData(householdKeys.home, { ...dailyHome, role: 'viewer' });
+  client.setQueryData(devicesKeys.list, [device]);
+  await renderWithProviders(<AddWatchScreen />, client);
+  expect(screen.getByText('redirect /alerts')).toBeTruthy();
 });
