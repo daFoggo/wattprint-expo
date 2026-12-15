@@ -29,18 +29,13 @@ export function StackBar({
       accessible={!interactive}
       accessibilityRole={interactive ? undefined : 'image'}
       accessibilityLabel={accessibilityLabel}
-      className={
-        interactive
-          ? 'flex-row items-center gap-1'
-          : 'h-2.5 flex-row gap-1 overflow-hidden rounded-full'
-      }
+      className={interactive ? 'flex-row items-center gap-[3px]' : 'h-2.5 flex-row gap-[3px]'}
     >
       {segments
         .filter(({ value }) => Number.isFinite(value) && value > 0)
-        .map(({ key, value, tone, label, onPress }, index, visible) => {
+        .map(({ key, value, tone, label, onPress }) => {
           const weight = { flexBasis: 0, flexGrow: value } as const;
           if (onPress) {
-            const corners = `${index === 0 ? 'rounded-l-full' : ''} ${index === visible.length - 1 ? 'rounded-r-full' : ''}`;
             return (
               <Pressable
                 key={key}
@@ -49,9 +44,9 @@ export function StackBar({
                 accessibilityLabel={label}
                 onPress={onPress}
                 style={weight}
-                className="min-h-12 justify-center"
+                className="min-h-12 min-w-2.5 justify-center"
               >
-                <View className={`h-2.5 ${corners} ${backgrounds[tone]}`} />
+                <View className={`h-2.5 rounded-full ${backgrounds[tone]}`} />
               </Pressable>
             );
           }
@@ -59,7 +54,7 @@ export function StackBar({
             <View
               key={key}
               testID={`stack-segment-${key}`}
-              className={backgrounds[tone]}
+              className={`min-w-2.5 rounded-full ${backgrounds[tone]}`}
               style={weight}
             />
           );
