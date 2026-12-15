@@ -9,7 +9,7 @@ import {
   switchThumbClassName,
   switchTrackOffClassName,
   switchTrackOnClassName,
-} from '@/skin/switch';
+} from '@/components/ui/skin/switch';
 
 const UISwitch = createSwitch({
   Root: withStyleContext(RNSwitch),

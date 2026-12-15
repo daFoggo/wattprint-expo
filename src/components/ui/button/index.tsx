@@ -13,7 +13,7 @@ import {
   buttonSpinnerStyle,
   buttonStyle,
   buttonTextStyle,
-} from '@/skin/button';
+} from '@/components/ui/skin/button';
 import { StyledUIIcon } from '../icon';
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';

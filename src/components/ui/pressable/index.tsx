@@ -5,7 +5,7 @@ import { Pressable as RNPressable } from 'react-native';
 
 import { withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
-import { pressableStyle } from '@/skin/pressable';
+import { pressableStyle } from '@/components/ui/skin/pressable';
 
 const UIPressable = createPressable({
   Root: withStyleContext(RNPressable),

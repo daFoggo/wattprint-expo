@@ -12,8 +12,9 @@ import { root, scan, srcDir, walk } from './guard-utils';
 // Not checked: Tailwind palette classes (bg-red-500), `text-(--var)` syntax, numbers, src/global.css (the
 // token source, not a .ts/.tsx file) and test files.
 
-// Vendored gluestack code keeps its upstream `dark:` pairs (today: button, input). Any file under it.
+// Vendored gluestack code keeps its upstream `dark:` pairs (today: button, input). Skin is ours.
 const DARK_PAIRS_ALLOWED_PREFIX = 'src/components/ui/';
+const SKIN_PREFIX = 'src/components/ui/skin/';
 
 // Colour literals that are legitimate. Key: file relative to the repo root. `literal` must equal the whole
 // string/template literal. Keep this list empty if you can.
@@ -78,7 +79,7 @@ export const findDesignViolations = (file: string, source: string): string[] => 
   const { code, literals } = scan(source);
   const found = new Set<string>();
   const allowedLiteral = COLOUR_LITERAL_ALLOWED[file]?.literal;
-  const allowDark = file.startsWith(DARK_PAIRS_ALLOWED_PREFIX);
+  const allowDark = file.startsWith(DARK_PAIRS_ALLOWED_PREFIX) && !file.startsWith(SKIN_PREFIX);
   const show = (text: string) => text.trim().slice(0, 40);
 
   for (const literal of literals) {
@@ -212,13 +213,13 @@ describe('findDesignViolations (self-test)', () => {
     }
   });
 
-  test('dark: pairs are allowed only under src/components/ui (never in src/skin)', () => {
+  test('dark: pairs are allowed only under vendored src/components/ui (never in src/components/ui/skin)', () => {
     const code = "const a = 'dark:bg-input/30';";
     expect(check(code, 'src/components/ui/input/index.tsx')).toEqual([]);
     expect(check(code, 'src/components/ui/new-part/index.tsx')).toEqual([]);
     expect(check(code, 'src/components/states/x.tsx')).not.toEqual([]);
-    expect(check(code, 'src/skin/button.ts')).not.toEqual([]);
-    expect(check("const a = 'bg-[#fff]';", 'src/skin/button.ts')).not.toEqual([]);
+    expect(check(code, 'src/components/ui/skin/button.ts')).not.toEqual([]);
+    expect(check("const a = 'bg-[#fff]';", 'src/components/ui/skin/button.ts')).not.toEqual([]);
   });
 
   test('hex colours and colour props are never allowed, not even in vendored code', () => {
@@ -262,7 +263,7 @@ test('spacing outside src/components/ui stays on the scale', () => {
   const offenders = walk(srcDir)
     .map((f) => path.relative(root, f).replace(/\\/g, '/'))
     .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
-    .filter((f) => !f.startsWith(DARK_PAIRS_ALLOWED_PREFIX) && !f.startsWith('src/skin/'))
+    .filter((f) => !f.startsWith(DARK_PAIRS_ALLOWED_PREFIX))
     .filter((f) => OFF_SCALE.test(fs.readFileSync(path.join(root, f), 'utf8')));
   expect(offenders).toEqual([]);
 });

@@ -2,7 +2,7 @@
 import React from 'react';
 import { Platform, View } from 'react-native';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
-import { dividerStyle } from '@/skin/divider';
+import { dividerStyle } from '@/components/ui/skin/divider';
 
 type IUIDividerProps = React.ComponentPropsWithoutRef<typeof View> &
   VariantProps<typeof dividerStyle>;

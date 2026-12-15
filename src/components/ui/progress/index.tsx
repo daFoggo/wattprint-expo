@@ -4,7 +4,7 @@ import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import { useStyleContext, withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
 import React from 'react';
 import { View } from 'react-native';
-import { progressFilledTrackStyle, progressStyle } from '@/skin/progress';
+import { progressFilledTrackStyle, progressStyle } from '@/components/ui/skin/progress';
 
 const SCOPE = 'PROGRESS';
 export const UIProgress = createProgress({

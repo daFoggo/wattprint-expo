@@ -29,7 +29,7 @@ import {
   actionsheetSectionListStyle,
   actionsheetStyle,
   actionsheetVirtualizedListStyle,
-} from '@/skin/actionsheet';
+} from '@/components/ui/skin/actionsheet';
 import { StyledUIIcon } from '@/components/ui/icon';
 
 type SheetMotionProps = {

@@ -14,7 +14,7 @@ import {
   modalFooterStyle,
   modalHeaderStyle,
   modalStyle,
-} from '@/skin/modal';
+} from '@/components/ui/skin/modal';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const AnimatedView = Animated.createAnimatedComponent(View);

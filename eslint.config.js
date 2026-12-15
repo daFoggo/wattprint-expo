@@ -30,21 +30,21 @@ module.exports = defineConfig([
     // Type-aware rule: fails on use of anything marked @deprecated in the installed typings.
     files: ['src/**/*.{ts,tsx}'],
     // Vendored gluestack code keeps its upstream API (forwardRef, ElementRef, ...).
-    ignores: ['src/components/ui/**'],
+    ignores: ['src/components/ui/**', '!src/components/ui/skin/**'],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: __dirname } },
     rules: { '@typescript-eslint/no-deprecated': 'error' },
   },
   {
     // docs/components.md: own components take `ref` as a prop; vendored gluestack keeps upstream forwardRef.
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/components/ui/**'],
+    ignores: ['src/components/ui/**', '!src/components/ui/skin/**'],
     rules: { 'no-restricted-syntax': ['error', noForwardRef] },
   },
   {
     // A dynamic import would bypass the boundaries above, which only see import declarations.
     // Replaces the rule options of the block above, so it repeats the forwardRef ban.
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/components/ui/**', ...tests],
+    ignores: ['src/components/ui/**', '!src/components/ui/skin/**', ...tests],
     rules: { 'no-restricted-syntax': ['error', noForwardRef, ...noDynamicImport] },
   },
   {
@@ -55,7 +55,7 @@ module.exports = defineConfig([
   {
     // Packages, then `@/`, then relative; `import` is the plugin eslint-config-expo registers.
     files: ['**/*.{js,ts,tsx}'],
-    ignores: ['src/components/ui/**'],
+    ignores: ['src/components/ui/**', '!src/components/ui/skin/**'],
     rules: {
       'import/order': [
         'error',

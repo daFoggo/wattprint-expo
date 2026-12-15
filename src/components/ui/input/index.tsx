@@ -5,7 +5,12 @@ import { View, Pressable, TextInput } from 'react-native';
 import { withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
 
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
-import { inputFieldStyle, inputIconStyle, inputSlotStyle, inputStyle } from '@/skin/input';
+import {
+  inputFieldStyle,
+  inputIconStyle,
+  inputSlotStyle,
+  inputStyle,
+} from '@/components/ui/skin/input';
 import { StyledUIIcon } from '../icon';
 
 const SCOPE = 'INPUT';

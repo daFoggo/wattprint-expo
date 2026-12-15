@@ -5,7 +5,7 @@ import { useStyleContext, withStyleContext } from '@gluestack-ui/utils/nativewin
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Svg } from 'react-native-svg';
-import { badgeIconStyle, badgeStyle, badgeTextStyle } from '@/skin/badge';
+import { badgeIconStyle, badgeStyle, badgeTextStyle } from '@/components/ui/skin/badge';
 import { StyledUIIcon } from '@/components/ui/icon';
 
 const SCOPE = 'BADGE';

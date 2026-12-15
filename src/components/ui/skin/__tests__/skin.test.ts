@@ -7,30 +7,34 @@ import {
   actionsheetDragIndicatorStyle,
   actionsheetItemStyle,
   actionsheetItemTextStyle,
-} from '@/skin/actionsheet';
-import { badgeIconStyle, badgeStyle, badgeTextStyle } from '@/skin/badge';
+} from '@/components/ui/skin/actionsheet';
+import { badgeIconStyle, badgeStyle, badgeTextStyle } from '@/components/ui/skin/badge';
 import {
   buttonHitSlop,
   buttonIconStyle,
   buttonSpinnerColorStyle,
   buttonStyle,
   buttonTextStyle,
-} from '@/skin/button';
-import { cardStyle } from '@/skin/card';
-import { dividerStyle } from '@/skin/divider';
-import { headingStyle } from '@/skin/heading';
-import { iconStyle } from '@/skin/icon';
-import { inputFieldStyle, inputIconStyle, inputStyle } from '@/skin/input';
-import { modalBackdropStyle, modalContentStyle, modalFooterStyle } from '@/skin/modal';
-import { pressableStyle } from '@/skin/pressable';
-import { progressFilledTrackStyle, progressStyle } from '@/skin/progress';
+} from '@/components/ui/skin/button';
+import { cardStyle } from '@/components/ui/skin/card';
+import { dividerStyle } from '@/components/ui/skin/divider';
+import { headingStyle } from '@/components/ui/skin/heading';
+import { iconStyle } from '@/components/ui/skin/icon';
+import { inputFieldStyle, inputIconStyle, inputStyle } from '@/components/ui/skin/input';
+import {
+  modalBackdropStyle,
+  modalContentStyle,
+  modalFooterStyle,
+} from '@/components/ui/skin/modal';
+import { pressableStyle } from '@/components/ui/skin/pressable';
+import { progressFilledTrackStyle, progressStyle } from '@/components/ui/skin/progress';
 import {
   switchStyle,
   switchThumbClassName,
   switchTrackOffClassName,
   switchTrackOnClassName,
-} from '@/skin/switch';
-import { textStyle } from '@/skin/text';
+} from '@/components/ui/skin/switch';
+import { textStyle } from '@/components/ui/skin/text';
 
 const tokens = (cls: string) => cls.split(/\s+/).filter(Boolean);
 
@@ -209,11 +213,13 @@ describe('skin layer', () => {
   });
 
   test('vendored src/components/ui contains no inline tva( calls', () => {
-    const uiDir = path.resolve(__dirname, '../../components/ui');
+    const uiDir = path.resolve(__dirname, '../..');
+    const skinDir = path.resolve(__dirname, '..');
     const offenders = fs
       .readdirSync(uiDir, { recursive: true, withFileTypes: true })
       .filter((e) => e.isFile() && /\.tsx?$/.test(e.name) && !/\.test\.tsx?$/.test(e.name))
       .map((e) => path.join(e.parentPath, e.name))
+      .filter((f) => !f.startsWith(skinDir + path.sep))
       .filter((f) => /\btva\s*\(/.test(fs.readFileSync(f, 'utf8')));
     expect(offenders).toEqual([]);
   });

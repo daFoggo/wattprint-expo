@@ -85,29 +85,41 @@ function boundaryConfigs(features, areas = listScreenAreas()) {
     ),
     ...scope(
       [...files('lib'), ...files('stores'), ...files('hooks'), ...files('i18n')],
-      toFolders(['components', 'skin', 'features', ...lower]),
-      'lib, stores, hooks and i18n must not import UI, skin, features, shell, screens or app',
+      toFolders(['components', 'features', ...lower]),
+      'lib, stores, hooks and i18n must not import UI, features, shell, screens or app',
     ),
     ...scope(
       ['src/env.ts'],
       [
-        ...toFolders(['components', 'skin', 'features', ...lower]),
-        '^\\./(components|skin|features|screens|shell|app)(/|$)',
+        ...toFolders(['components', 'features', ...lower]),
+        '^\\./(components|features|screens|shell|app)(/|$)',
       ],
-      'env must not import UI, skin, features, shell, screens or app',
-    ),
-    ...scope(
-      files('skin'),
-      [
-        ...toFolders(['components', 'features', ...lower, 'lib', 'stores', 'hooks', 'i18n']),
-        '^@/env$',
-      ],
-      'skin must not import from app layers (it defines pure style tokens only)',
+      'env must not import UI, features, shell, screens or app',
     ),
     ...scope(
       files('components'),
+      [
+        ...toFolders(['features', ...lower]),
+        ...toFolders(['lib/auth', 'lib/http']),
+        '^@/components/ui/skin(/|$)',
+      ],
+      'components must not import features, shell, screens, app, lib/auth, lib/http or ui/skin',
+      { ignores: ['src/components/ui/**'] },
+    ),
+    ...scope(
+      ['src/components/ui/!(skin)/**/*.{ts,tsx,js,jsx}', 'src/components/ui/*.{ts,tsx,js,jsx}'],
       [...toFolders(['features', ...lower]), ...toFolders(['lib/auth', 'lib/http'])],
-      'components must not import features, shell, screens, app, lib/auth or lib/http',
+      'components/ui must not import features, shell, screens, app, lib/auth or lib/http',
+    ),
+    ...scope(
+      files('components/ui/skin'),
+      [
+        '^@/components/(?!ui/skin(/|$))',
+        '^(\\.\\./)+components(/|$)',
+        ...toFolders(['features', ...lower, 'lib', 'stores', 'hooks', 'i18n']),
+        '^@/env$',
+      ],
+      'components/ui/skin must not import from app layers (it defines pure style tokens only)',
     ),
     ...scope(
       files('shell'),

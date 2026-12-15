@@ -3,7 +3,7 @@ import { createIcon, PrimitiveIcon, IPrimitiveIcon, Svg } from '@gluestack-ui/co
 import { Path } from 'react-native-svg';
 import { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import { withUniwind } from 'uniwind';
-import { iconStyle } from '@/skin/icon';
+import { iconStyle } from '@/components/ui/skin/icon';
 
 export const UIIcon = createIcon({
   Root: PrimitiveIcon,
