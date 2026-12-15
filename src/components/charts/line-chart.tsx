@@ -1,16 +1,21 @@
 import { useMappingHelper } from '@shopify/flash-list';
 import { DashPathEffect } from '@shopify/react-native-skia';
+import { useMemo } from 'react';
 import { View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
-import { Area, AreaRange, CartesianChart, Line, Scatter, type PointsArray } from 'victory-native';
+import { Area, AreaRange, CartesianChart, Line, Scatter } from 'victory-native';
 
 import { Text } from '@/components/ui/text';
 import { asCssColor } from '@/lib/color';
 
-export type LineBandPoint = {
-  low: number;
-  high: number;
-} | null;
+import {
+  buildLineChartData,
+  splitBandSegments,
+  type ChartDatum,
+  type LineBandPoint,
+} from './line-chart-math';
+
+export type { LineBandPoint };
 
 export type LineChartBand = {
   points: readonly LineBandPoint[];
@@ -53,52 +58,13 @@ export type LineChartProps = {
   className?: string;
 };
 
-type ChartDatum = {
-  x: number;
-  y: number | null;
-  projected: number | null;
-  comparison: number | null;
-  bandLow: number | null;
-  bandHigh: number | null;
-};
-
 type YKey = Exclude<keyof ChartDatum, 'x'>;
 
 const Y_KEYS: YKey[] = ['y', 'projected', 'comparison', 'bandLow', 'bandHigh'];
 const DEFAULT_HEIGHT = 160;
-
-const finiteOrNull = (value: number | null | undefined): number | null =>
-  typeof value === 'number' && Number.isFinite(value) ? value : null;
-
-// AreaRange connects its upper and reversed lower arrays into one polygon; splitting contiguous
-// non-null runs keeps disjoint bands (such as device runs) from bridging across gaps or y=0.
-function splitBandSegments(
-  upper: PointsArray,
-  lower: PointsArray,
-): { upper: PointsArray; lower: PointsArray }[] {
-  const segments: { upper: PointsArray; lower: PointsArray }[] = [];
-  let currentUpper: PointsArray = [];
-  let currentLower: PointsArray = [];
-
-  for (let i = 0; i < upper.length && i < lower.length; i++) {
-    const u = upper[i];
-    const l = lower[i];
-    if (typeof u.y === 'number' && typeof l.y === 'number') {
-      currentUpper.push(u);
-      currentLower.push(l);
-    } else {
-      if (currentUpper.length >= 2) {
-        segments.push({ upper: currentUpper, lower: currentLower });
-      }
-      currentUpper = [];
-      currentLower = [];
-    }
-  }
-  if (currentUpper.length >= 2) {
-    segments.push({ upper: currentUpper, lower: currentLower });
-  }
-  return segments;
-}
+const COMPARISON_DASH = [5, 4];
+const REFERENCE_DASH = [4, 4];
+const PROJECTED_DASH = [5, 5];
 
 export function LineChart({
   series,
@@ -114,67 +80,51 @@ export function LineChart({
   className,
 }: LineChartProps) {
   const { getMappingKey } = useMappingHelper();
-  const [primary, neutral, warning, card] = useCSSVariable([
+  const [rawPrimary, rawNeutral, rawWarning, rawCard] = useCSSVariable([
     '--primary',
     '--neutral',
     '--warning',
     '--card',
-  ]).map(asCssColor);
-
-  const count = Math.max(
-    series.length,
-    projected?.length ?? 0,
-    comparison?.values.length ?? 0,
-    band?.points.length ?? 0,
+  ]);
+  const [primary, neutral, warning, card] = useMemo(
+    () => [rawPrimary, rawNeutral, rawWarning, rawCard].map(asCssColor),
+    [rawCard, rawNeutral, rawPrimary, rawWarning],
   );
-  if (count === 0) return null;
 
-  const data: ChartDatum[] = [];
-  const allValues: number[] = [];
-  let hasPrimary = false;
-  let hasProjected = false;
-  let hasComparison = false;
-  let hasBand = false;
+  const comparisonValues = comparison?.values;
+  const bandPoints = band?.points;
+  const referenceValue = reference?.value;
+  const chart = useMemo(
+    () =>
+      buildLineChartData({
+        series,
+        projected,
+        comparisonValues,
+        bandPoints,
+        referenceValue,
+      }),
+    [bandPoints, comparisonValues, projected, referenceValue, series],
+  );
 
-  for (let x = 0; x < count; x++) {
-    const y = finiteOrNull(series[x]);
-    const proj = finiteOrNull(projected?.[x]);
-    const comp = finiteOrNull(comparison?.values[x]);
-    const rawBand = band?.points[x];
-    const lowRaw = finiteOrNull(rawBand?.low);
-    const highRaw = finiteOrNull(rawBand?.high);
-    const bandLow = lowRaw !== null && highRaw !== null ? Math.min(lowRaw, highRaw) : null;
-    const bandHigh = lowRaw !== null && highRaw !== null ? Math.max(lowRaw, highRaw) : null;
+  const hasYLabel = Boolean(formatY);
+  const domain = useMemo(
+    () =>
+      chart
+        ? {
+            x: [0, Math.max(1, chart.count - 1)] as [number, number],
+            y: [chart.minY, chart.maxY] as [number, number],
+          }
+        : undefined,
+    [chart],
+  );
+  const domainPadding = useMemo(
+    () => ({ top: hasYLabel ? 22 : 12, bottom: 4, left: 6, right: 6 }),
+    [hasYLabel],
+  );
 
-    if (y !== null) {
-      hasPrimary = true;
-      allValues.push(y);
-    }
-    if (proj !== null) {
-      hasProjected = true;
-      allValues.push(proj);
-    }
-    if (comp !== null) {
-      hasComparison = true;
-      allValues.push(comp);
-    }
-    if (bandLow !== null && bandHigh !== null) {
-      hasBand = true;
-      allValues.push(bandLow, bandHigh);
-    }
+  if (!chart || !domain) return null;
 
-    data.push({ x, y, projected: proj, comparison: comp, bandLow, bandHigh });
-  }
-
-  if (allValues.length === 0) return null;
-
-  const refValue = finiteOrNull(reference?.value);
-  if (refValue !== null) allValues.push(refValue);
-
-  const minY = Math.min(0, ...allValues);
-  const rawMaxY = Math.max(...allValues);
-  const maxY = rawMaxY <= minY ? minY + 1 : rawMaxY;
-
+  const { data, hasPrimary, hasProjected, hasComparison, hasBand, refValue, minY, maxY } = chart;
   const bandColor = band?.tone === 'primary' ? primary : neutral;
   const referenceColor = reference?.tone === 'neutral' ? neutral : warning;
 
@@ -200,8 +150,8 @@ export function LineChart({
             data={data}
             xKey="x"
             yKeys={Y_KEYS}
-            domain={{ x: [0, Math.max(1, count - 1)], y: [minY, maxY] }}
-            domainPadding={{ top: formatY ? 22 : 12, bottom: 4, left: 6, right: 6 }}
+            domain={domain}
+            domainPadding={domainPadding}
           >
             {({ points, chartBounds, yScale }) => {
               const bandSegments = hasBand
@@ -236,7 +186,7 @@ export function LineChart({
                       strokeCap="round"
                     >
                       {comparison?.style === 'dashed' ? (
-                        <DashPathEffect intervals={[5, 4]} />
+                        <DashPathEffect intervals={COMPARISON_DASH} />
                       ) : null}
                     </Line>
                   ) : null}
@@ -249,7 +199,7 @@ export function LineChart({
                       color={referenceColor}
                       strokeWidth={1.5}
                     >
-                      <DashPathEffect intervals={[4, 4]} />
+                      <DashPathEffect intervals={REFERENCE_DASH} />
                     </Line>
                   ) : null}
                   {hasPrimary ? (
@@ -270,7 +220,7 @@ export function LineChart({
                       strokeWidth={2.5}
                       strokeCap="round"
                     >
-                      <DashPathEffect intervals={[5, 5]} />
+                      <DashPathEffect intervals={PROJECTED_DASH} />
                     </Line>
                   ) : null}
                   {highlightPoint && typeof highlightPoint.y === 'number' ? (

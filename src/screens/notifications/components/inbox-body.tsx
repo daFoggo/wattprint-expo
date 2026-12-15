@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { UseQueryResult } from '@tanstack/react-query';
 
@@ -88,38 +88,42 @@ export function InboxBody({
     </Banner>
   ) : null;
 
+  const listHeader =
+    permissionBanner || cachedBanner ? (
+      <View className="mb-4 gap-4">
+        {permissionBanner}
+        {cachedBanner}
+      </View>
+    ) : null;
+
+  const empty = (
+    <View className="flex-1 items-center justify-center gap-3 py-8">
+      <EmptyState
+        className="flex-none p-2"
+        title={t('notifications.inbox.emptyTitle')}
+        art={<WappiAvatar state="playful" size={96} />}
+      >
+        <Button
+          variant={showPermissionBanner ? 'outline' : 'default'}
+          onPress={() => router.push('/settings/notifications')}
+        >
+          <ButtonText>{t('notifications.inbox.openSettings')}</ButtonText>
+        </Button>
+      </EmptyState>
+    </View>
+  );
+
   return (
-    <ScrollView
-      testID="notifications-scroll"
-      className="flex-1"
-      contentContainerClassName="gap-6 px-4 pt-2 flex-grow"
-      contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) }}
+    <InboxGroups
+      rows={rows}
+      expandedId={expandedId}
+      onPressRow={onPressRow}
+      header={listHeader}
+      empty={empty}
+      paddingBottom={Math.max(bottom, 24)}
       refreshControl={
         <RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />
       }
-    >
-      {permissionBanner}
-
-      {cachedBanner}
-
-      {rows.length === 0 ? (
-        <View className="flex-1 items-center justify-center gap-3 py-8">
-          <EmptyState
-            className="flex-none p-2"
-            title={t('notifications.inbox.emptyTitle')}
-            art={<WappiAvatar state="playful" size={96} />}
-          >
-            <Button
-              variant={showPermissionBanner ? 'outline' : 'default'}
-              onPress={() => router.push('/settings/notifications')}
-            >
-              <ButtonText>{t('notifications.inbox.openSettings')}</ButtonText>
-            </Button>
-          </EmptyState>
-        </View>
-      ) : (
-        <InboxGroups rows={rows} expandedId={expandedId} onPressRow={onPressRow} />
-      )}
-    </ScrollView>
+    />
   );
 }

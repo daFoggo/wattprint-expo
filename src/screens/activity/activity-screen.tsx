@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -69,6 +69,16 @@ export function ActivityScreen() {
   const runs = activity.data;
   const groups = useMemo(() => (runs ? activityByHour(runs) : []), [runs]);
   const today = useVietnamDay();
+  const contentContainerStyle = useMemo(
+    () => ({ paddingHorizontal: 16, paddingBottom: bottom + 16 }),
+    [bottom],
+  );
+  const renderItem = useCallback(
+    ({ item }: { item: ActivityHour }) => (
+      <ActivityHourRow item={item} types={types} today={today} />
+    ),
+    [today, types],
+  );
 
   const body = () => {
     const failed = [home, activity].find((query) => query.data === undefined && query.isError);
@@ -85,9 +95,9 @@ export function ActivityScreen() {
       <FlashList
         data={groups}
         keyExtractor={hourKey}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom + 16 }}
+        contentContainerStyle={contentContainerStyle}
         refreshControl={<RefreshControl {...refresh} />}
-        renderItem={({ item }) => <ActivityHourRow item={item} types={types} today={today} />}
+        renderItem={renderItem}
       />
     );
   };

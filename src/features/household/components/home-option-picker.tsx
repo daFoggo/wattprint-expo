@@ -1,5 +1,7 @@
+import { FlashList } from '@shopify/flash-list';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList } from 'react-native';
+import { View } from 'react-native';
 
 import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { RadioRow } from '@/components/shared/radio-row';
@@ -24,25 +26,30 @@ export function HomeOptionPicker<Value extends string | number | null>({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const renderItem = useCallback(
+    ({ item }: { item: Option<Value> }) => (
+      <RadioRow
+        title={item.title}
+        selected={item.value === value}
+        onPress={() => {
+          onChange(item.value);
+          onClose();
+        }}
+      />
+    ),
+    [onChange, onClose, value],
+  );
   return (
     <BottomSheet open={open} onClose={onClose}>
       <BottomSheetHeader title={title} onClose={onClose} closeLabel={t('home.close')} />
-      <FlatList
-        className="max-h-96 w-full"
-        contentContainerClassName="pb-6"
-        data={options}
-        keyExtractor={optionKey}
-        renderItem={({ item }) => (
-          <RadioRow
-            title={item.title}
-            selected={item.value === value}
-            onPress={() => {
-              onChange(item.value);
-              onClose();
-            }}
-          />
-        )}
-      />
+      <View className="h-96 w-full">
+        <FlashList
+          contentContainerStyle={{ paddingBottom: 24 }}
+          data={options}
+          keyExtractor={optionKey}
+          renderItem={renderItem}
+        />
+      </View>
     </BottomSheet>
   );
 }
