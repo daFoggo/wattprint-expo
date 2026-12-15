@@ -9,7 +9,7 @@
 | T3 primitive chung, gộp `stats` vào `energy` | xong (191 suite, 1483 test) |
 | T4 tách màn | xong (207 suite, 1521 test; tên test đối chiếu đủ) |
 | T5 lint, guard, docs | xong (209 suite, 1558 test; expo-doctor 20/20) |
-| T6 thiết bị, review | đang làm |
+| T6 thiết bị, review | xong (R1, R2; xem `review.md`) |
 
 ## Phần T3 để lại, T4 hoặc T5 phải đóng
 
