@@ -5,11 +5,8 @@ import { Banner } from '@/components/shared/banner';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { VoiceIssue } from '@/features/copilot/voice/voice-errors';
-
 import { MOODS } from '@/components/shared/wappi-avatar/moods';
-
 import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
-
 import type { VoicePhase } from '@/features/copilot/voice/use-voice-session';
 
 export function VoiceMode({

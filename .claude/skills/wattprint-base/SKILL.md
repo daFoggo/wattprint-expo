@@ -16,16 +16,16 @@ Read the digest for the pattern, then the doc section for the rule and the reaso
 <!-- prettier-ignore -->
 | Task | Pattern | Read |
 | --- | --- | --- |
-| Add a feature, screen or route | Slice `src/features/<name>`; thin route | [digest][arch] / [doc][arch-layout] |
-| Lint forbids an import | Fix the layer; compose features in `src/screens` | [digest][arch] / [doc][arch-rules] |
+| Add a feature, screen or route | `features/<name>`, `screens/<area>`, thin route | [digest][arch] / [doc][arch-layout] |
+| Lint or structure test fails | Fix the layer; compose features in `screens` or `shell` | [digest][arch] / [doc][arch-rules] |
 | Call the backend, query keys, `staleTime` | `<feature>/api.ts`, `createApiClient`, Zod; typed errors | [digest][data] / [doc][data-rules] |
 | Loading, empty, error, offline UI | `components/states/*`; keep cached data on refresh error | [digest][data] / [doc][ds-states] |
 | Query persistence | Read the backlog first | [digest][data] / [doc][data-open] |
 | Build or extend a component | Compound parts, `variant`/`size`, `ref` as a prop | [digest][comp] / [doc][comp-variants] |
 | Edit or add a gluestack part | Hand-copy, stable pins, styles in `src/skin/<part>.ts`, note deviation; never the CLI | [digest][tool] / [doc][comp-vendored], [README][decisions] |
-| Move a component to shared | Only when a second feature needs it | [digest][comp] / [doc][comp-extract] |
+| Move a component, or reuse one | Building blocks first; share only on the second use | [digest][comp] / [doc][comp-extract], [blocks][comp-blocks] |
 | Colour, dark mode, spacing, type | Tokens from `src/global.css`; green text and Button fills use `primary-strong`; Input is a filled field | [digest][ds] / [doc][ds-tokens] |
-| Page header, back button, tab bar | `AppHeader` (home switcher, bell, avatar) / `DetailHeader` with `headerShown: false`; `NativeTabs` on iOS, `FloatingTabBar` on Android (`useTabBarInset`); Settings still native | [digest][ds] / [doc][ds-headers] |
+| Page header, back button, tab bar | `AppHeader` (home name, inbox, avatar) / `DetailHeader` with `headerShown: false`; `NativeTabs` on iOS, `FloatingTabBar` on Android (`useTabBarInset`); Settings still native | [digest][ds] / [doc][ds-headers] |
 | Class has no effect on device | Unsupported variant, or `*ClassName` binding missing | [digest][ds] / [README][uniwind] |
 | Third-party component needs `className` | `withUniwind` once in one file | [digest][ds] / [doc][comp-extract] |
 | Touch targets, labels, live regions | 48 dp minimum; roles and labels; `min-h-*` on text | [digest][ds] / [doc][ds-android] |
@@ -43,8 +43,9 @@ Read the digest for the pattern, then the doc section for the rule and the reaso
 ## 2. Golden rules (each has a guard or a doc section)
 
 1. **Doc first.** Open the doc for the area before editing ([routing table][agents-route]).
-2. **Feature slices.** A feature never imports `@/app`, `@/screens`, another feature or `../`; duplicate until a second feature
-   needs it (`eslint.boundaries.js`, `tests/guards/boundaries.test.ts`).
+2. **One-way imports.** `app` -> `screens` -> `shell` -> `features` -> `components` -> `lib`; areas and features never import
+   each other; .tsx files stay under 300 lines; tests sit in `__tests__/` (`eslint.boundaries.js`, `eslint.config.js`,
+   `tests/guards/structure.test.ts`).
 3. **Throw, never fake.** HTTP only through `createApiClient` with a Zod schema; failures are `ApiError`, `NetworkError` or
    `ContractError`, never fallback data. Default `staleTime` is 30 s; never default it to 0.
 4. **Tokens only.** Colour from semantic tokens; Uniwind silently drops unsupported variants (`placeholder:`, `hover:`,
@@ -89,6 +90,7 @@ open items). Evals: [evals/evals.json](evals/evals.json).
 [comp-variants]: ../../../docs/components.md#3-no-boolean-prop-proliferation-explicit-variants
 [comp-vendored]: ../../../docs/components.md#vendored-code-that-keeps-its-upstream-api
 [comp-extract]: ../../../docs/components.md#8-when-to-extract-a-component
+[comp-blocks]: ../../../docs/components.md#shared-building-blocks
 [ds-tokens]: ../../../docs/design-system.md#1-tokens
 [ds-android]: ../../../docs/design-system.md#5-android-rules
 [ds-actions]: ../../../docs/design-system.md#actions-size-hierarchy-icons

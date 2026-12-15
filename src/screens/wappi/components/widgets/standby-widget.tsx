@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { LineChart } from '@/components/charts/line-chart';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-
 import type { Widget } from '@/features/copilot/schemas';
 
 import { useWidgetFormat } from './use-widget-format';

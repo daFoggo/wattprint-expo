@@ -1,5 +1,1 @@
-import { StatsStandbyScreen } from '@/screens/stats/standby-screen';
-
-export default function StatsStandbyRoute() {
-  return <StatsStandbyScreen />;
-}
+export { StatsStandbyScreen as default } from '@/screens/stats/standby-screen';

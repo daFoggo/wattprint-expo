@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { Banner } from '@/components/shared/banner';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
@@ -26,8 +27,9 @@ import { weatherKeys } from '@/features/weather/queries';
 import { DetailScreen } from '@/components/layout/detail-screen';
 import { QueryState } from '@/components/states/query-state';
 import { HomeInviteCard } from '@/features/household/components/home-invite-card';
-import { HomeMembersSection, MembersSkeleton } from './components/home-members-section';
 import { MemberActions } from '@/features/household/components/member-actions';
+
+import { HomeMembersSection, MembersSkeleton } from './components/home-members-section';
 
 /** The owner's page: the invite card, then the members. */
 function HomeSkeleton() {

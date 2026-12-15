@@ -1,15 +1,11 @@
-import { QueryState } from '@/components/states/query-state';
-import { buildOpportunities, isCycleMatched } from '@/features/plan/builder';
-
-import { PlanBuilder } from './components/plan-builder';
-import { NewPlanFooterSkeleton, NewPlanSkeleton } from './components/new-plan-skeleton';
-import { usePlanHome } from './use-plan-home';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { buildOpportunities, isCycleMatched } from '@/features/plan/builder';
+import { QueryState } from '@/components/states/query-state';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { OfflineState } from '@/components/states/offline-state';
@@ -27,9 +23,12 @@ import { planBasisQuery, planQuery } from '@/features/plan/queries';
 import { backgroundLoad } from '@/features/energy/days';
 import { dailyStatsQuery } from '@/features/energy/queries';
 import { ApiError, errorCode } from '@/lib/errors';
-
 import { PlanPage } from '@/screens/plan/components/plan-page';
 import { PlanProgress } from '@/screens/plan/components/plan-progress';
+
+import { usePlanHome } from './use-plan-home';
+import { PlanBuilder } from './components/plan-builder';
+import { NewPlanFooterSkeleton, NewPlanSkeleton } from './components/new-plan-skeleton';
 import { SAMPLE_PLAN_TODAY, samplePlan } from './preview-data';
 export function NewPlanScreen({ add }: { add: string[] }) {
   const { t, i18n } = useTranslation();

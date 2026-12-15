@@ -1,5 +1,1 @@
-import { MoneyScreen as Money } from '@/screens/money/money-screen';
-
-export default function MoneyRoute() {
-  return <Money />;
-}
+export { MoneyScreen as default } from '@/screens/money/money-screen';

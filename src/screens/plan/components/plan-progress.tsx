@@ -1,10 +1,10 @@
-import { PlanVerdict } from '@/features/plan/components/plan-verdict';
-import type { DeviceDay } from '@/features/devices/schemas';
-import { planActionComparisons, planDeviceSeries, planMetrics } from '@/features/plan/presentation';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { PlanVerdict } from '@/features/plan/components/plan-verdict';
+import type { DeviceDay } from '@/features/devices/schemas';
+import { planActionComparisons, planDeviceSeries, planMetrics } from '@/features/plan/presentation';
 import { BarChart } from '@/components/charts/bar-chart';
 import { LineChart } from '@/components/charts/line-chart';
 import { ListGroup, ListRow } from '@/components/shared/list-group';

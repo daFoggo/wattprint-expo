@@ -5,10 +5,9 @@ import { View, type ViewProps } from 'react-native';
 import { Button, ButtonIcon, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { errorMessage } from '@/lib/errors';
+import { createIcon } from '@/components/ui/icon';
 
 import { stateContainerStyle } from './state-style';
-
-import { createIcon } from '@/components/ui/icon';
 
 // gluestack's createIcon overrides a Path without these two: filled, with stroke "".
 const RetryIcon = createIcon({

@@ -1,4 +1,3 @@
-import { ForecastDeltaBadge } from './forecast-delta-badge';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -11,6 +10,8 @@ import { RangeBar } from '@/screens/money/components/range-bar';
 import { forecastConfidence } from '@/features/billing/forecast';
 import type { BillForecast } from '@/features/billing/schemas';
 import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
+
+import { ForecastDeltaBadge } from './forecast-delta-badge';
 
 /** The headline card on its way: date line, amount, range bar and badges. */
 export function ForecastHeadlineSkeleton() {

@@ -7,10 +7,9 @@ import { CalendarDaysIcon } from '@/components/ui/icon';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
 import type { BillForecast, RunningBill } from '@/features/billing/schemas';
-import { planProgress } from '@/features/plan/presentation';
+import { progressForPlan } from '@/features/plan/presentation';
 import type { Plan } from '@/features/plan/schemas';
 import { formatCurrency, formatMoneyShort, formatNumber } from '@/lib/format';
-import { planTariff } from '@/lib/pricing';
 
 /** The savings plan as a goal on Now: progress when one runs, a way to start one when none does. */
 export function PlanCard({
@@ -46,7 +45,7 @@ export function PlanCard({
       </ListGroup>
     );
   }
-  const progress = planProgress(plan.days, plan.actions, planTariff(bill, plan.forecastKwh));
+  const progress = progressForPlan(plan, bill);
   const kwh = (value: number) =>
     formatNumber(Math.max(0, value), locale, { maximumFractionDigits: 1 });
   return (

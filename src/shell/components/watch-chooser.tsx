@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+
 import { ListGroup } from '@/components/shared/list-group';
 import { RadioRow } from '@/components/shared/radio-row';
 import { formatFigure, type WatchEnd } from '@/features/alerts/presentation';

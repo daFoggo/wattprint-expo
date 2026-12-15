@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 
 import { Button, ButtonText } from '@/components/ui/button';
 
-export function NotFound() {
+export function NotFoundScreen() {
   const { t } = useTranslation();
   return (
     <View className="bg-background flex-1 items-center justify-center gap-4 px-6">

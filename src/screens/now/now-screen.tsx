@@ -1,10 +1,10 @@
-import { nowMeasurements } from '@/features/energy/now-measurements';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
+import { nowMeasurements } from '@/features/energy/now-measurements';
 import { Banner } from '@/components/shared/banner';
 import { Headline, HeadlineEm } from '@/components/shared/headline';
 import { EmptyState } from '@/components/states/empty-state';
@@ -31,11 +31,11 @@ import { formatCurrency, formatNumber, vnDayKey } from '@/lib/format';
 import { cyclePrice } from '@/lib/pricing';
 import { AppHeader } from '@/shell/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
-
 import { ActivityList } from '@/screens/now/components/activity-list';
 import { DeviceMix, DeviceMixSkeleton } from '@/screens/now/components/device-mix';
 import { NowPlan } from '@/screens/now/components/now-plan';
 import { NowWeather } from '@/screens/now/components/now-weather';
+
 import { usePrefetchTabs } from './use-prefetch-tabs';
 
 /** The headline and its badge: two lines of large type over one pill. */

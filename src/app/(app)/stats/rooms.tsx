@@ -1,5 +1,1 @@
-import { StatsRoomsScreen } from '@/screens/stats/rooms-screen';
-
-export default function StatsRoomsRoute() {
-  return <StatsRoomsScreen />;
-}
+export { StatsRoomsScreen as default } from '@/screens/stats/rooms-screen';

@@ -1,31 +1,17 @@
-import { useQuery } from '@tanstack/react-query';
 import { Stack, useSegments } from 'expo-router';
 
-import { SnackbarHost } from '@/components/layout/snackbar';
-import { homeQuery } from '@/features/household/queries';
+import { NoHomeScreen } from '@/screens/no-home/no-home-screen';
+import { HomeGate } from '@/shell/home-gate';
 import { PushNotifications } from '@/shell/push-notifications';
-import { NoHomeScreen as NoHome } from '@/screens/no-home/no-home-screen';
 
 export const unstable_settings = { anchor: '(tabs)' };
 
 export default function AppLayout() {
   const segments = useSegments();
-  const home = useQuery(homeQuery());
-
-  if (home.data === null) {
-    return (
-      <>
-        <NoHome />
-        <SnackbarHost />
-      </>
-    );
-  }
-
   return (
-    <>
+    <HomeGate noHome={<NoHomeScreen />} aboveTabBar={(segments as string[]).includes('(tabs)')}>
       <Stack screenOptions={{ headerShown: false }} />
       <PushNotifications />
-      <SnackbarHost aboveTabBar={(segments as string[]).includes('(tabs)')} />
-    </>
+    </HomeGate>
   );
 }

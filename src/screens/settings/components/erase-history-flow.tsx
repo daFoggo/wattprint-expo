@@ -1,12 +1,13 @@
+import { onlineManager, matchQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+
 import { alertsKeys } from '@/features/alerts/queries';
 import { billingKeys } from '@/features/billing/queries';
 import { devicesKeys } from '@/features/devices/queries';
 import { energyKeys } from '@/features/energy/queries';
 import { planKeys } from '@/features/plan/queries';
-import { onlineManager, matchQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { FormField } from '@/components/shared/form-field';
 import { ListGroup, ListRow } from '@/components/shared/list-group';

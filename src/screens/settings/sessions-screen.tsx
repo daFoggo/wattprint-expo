@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useQuery } from '@tanstack/react-query';
+
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { DetailScreen } from '@/components/layout/detail-screen';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
@@ -10,7 +12,6 @@ import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
-import { useQuery } from '@tanstack/react-query';
 import { sessionsQuery } from '@/features/profile/queries';
 import { useEndOtherSessions, useEndSession } from '@/features/profile/hooks/use-account-mutations';
 import type { AccountSession } from '@/features/profile/schemas';
@@ -18,8 +19,9 @@ import { formatAccountError } from '@/features/profile/errors';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { DevicesIcon } from '@/components/shared/icons';
 import { formatRelativeTime } from '@/features/profile/session-time';
-import { SessionsSkeleton } from './components/sessions-skeleton';
 import { QueryState } from '@/components/states/query-state';
+
+import { SessionsSkeleton } from './components/sessions-skeleton';
 
 export function SessionsScreen() {
   const { t, i18n } = useTranslation();

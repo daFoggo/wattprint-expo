@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+
 import { BarChart } from '@/components/charts/bar-chart';
 import { EmptyState } from '@/components/states/empty-state';
 import { Card } from '@/components/ui/card';

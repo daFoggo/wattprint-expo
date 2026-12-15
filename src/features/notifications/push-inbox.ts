@@ -8,10 +8,9 @@ import {
 } from 'expo-notifications';
 
 import { ApiError } from '@/lib/errors';
-
-import { markInboxRead } from './api';
 import type { NotificationRoute } from '@/lib/feature-routes';
 
+import { markInboxRead } from './api';
 import { parsePushTap } from './inbox';
 
 const READ_WAIT_MS = 1_500;

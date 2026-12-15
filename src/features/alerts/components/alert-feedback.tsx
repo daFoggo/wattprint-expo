@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { showSnackbar } from '@/stores/snackbar-store';
-
 import { useAlertFeedback } from '@/features/alerts/hooks/use-alert-mutations';
 import { type Alert, type Verdict } from '@/features/alerts/schemas';
 

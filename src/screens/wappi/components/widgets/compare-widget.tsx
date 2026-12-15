@@ -1,7 +1,6 @@
 import { LineChart } from '@/components/charts/line-chart';
 import { Text } from '@/components/ui/text';
 import { formatVnDayLabel } from '@/lib/format';
-
 import type { Widget } from '@/features/copilot/schemas';
 
 import { useWidgetFormat } from './use-widget-format';

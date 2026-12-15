@@ -3,11 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
-
 import type { Widget } from '@/features/copilot/schemas';
 
 import { QueryChart } from './widget-charts';
-
 import { CompareWidget } from './compare-widget';
 import { DevicesWidget } from './devices-widget';
 import { ForecastWidget } from './forecast-widget';

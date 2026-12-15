@@ -47,9 +47,7 @@ export function Composer({
     <View className="gap-2 px-4">
       {blocked ? (
         <View className="gap-2">
-          <Banner tone="warning">
-            {`${t('wappi.privacy.blocked')} ${t('wappi.privacy.body', { kinds })}`}
-          </Banner>
+          <Banner tone="warning">{t('wappi.privacy.blockedBody', { kinds })}</Banner>
           <View className="flex-row justify-end gap-2">
             <Button
               size="sm"

@@ -1,3 +1,8 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+
 import {
   ALWAYS_ON,
   MAX_ACTIONS,
@@ -7,14 +12,6 @@ import {
   summarizeSelection,
   type Opportunity,
 } from '@/features/plan/builder';
-
-import { StandbyCutPicker } from './standby-cut-picker';
-import { StartDateSheet } from './start-date-sheet';
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-
 import { Banner } from '@/components/shared/banner';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
@@ -30,8 +27,10 @@ import type { PlanBasis } from '@/features/plan/schemas';
 import { errorCode, errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
 import { vnMidnight } from '@/lib/time';
-
 import { PlanPage } from '@/screens/plan/components/plan-page';
+
+import { StandbyCutPicker } from './standby-cut-picker';
+import { StartDateSheet } from './start-date-sheet';
 
 export function PlanBuilder({
   homeId,

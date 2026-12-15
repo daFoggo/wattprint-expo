@@ -1,5 +1,3 @@
-import { createAnswerPlayback } from './answer-playback';
-
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
@@ -13,6 +11,8 @@ import { speechEnd } from '@/features/copilot/voice/live-speech';
 import { useVoiceTask } from '@/features/copilot/voice/use-voice-task';
 import { VoiceError, type VoiceIssue } from '@/features/copilot/voice/voice-errors';
 import { copilotThreads } from '@/stores/copilot-thread-store';
+
+import { createAnswerPlayback } from './answer-playback';
 
 export type VoicePhase = 'idle' | 'starting' | 'listening' | 'thinking' | 'speaking';
 

@@ -11,7 +11,7 @@ Four review points were judged not worth the demo's time; each is small but coul
 - The v1 Settings screen drew an in-page title that repeated the Stack header title (resolved when v1 Settings was removed).
 - Top-device names in the energy mock repeat the device names and ids of the devices mock by hand; no test links them
   (verified: src/features/energy/mock-data.ts, src/features/devices/mock-data.ts).
-- Currency uses `Intl.NumberFormat` with `style: 'currency'`; Jest runs it on Node, not Hermes (verified: `src/lib/format.test.ts`).
+- Currency uses `Intl.NumberFormat` with `style: 'currency'`; Jest runs it on Node, not Hermes (verified: `src/lib/__tests__/format.test.ts`).
 
 ## Ideas (not verified)
 - idea: extract a `RadioGroup` (or one segmented-choice part) once a fourth use appears, by the "second feature needs it" rule.

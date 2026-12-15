@@ -1,6 +1,6 @@
-import { profileKeys } from '@/lib/profile-keys';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { profileKeys } from '@/lib/profile-keys';
 import { authService } from '@/lib/auth/client';
 import type { AccountAction } from '@/lib/auth/service';
 import { primeAccessToken } from '@/lib/auth/session';

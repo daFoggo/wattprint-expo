@@ -1,11 +1,13 @@
-import { ActivityRunRow } from '@/features/energy/components/activity-run-row';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { useMappingHelper } from '@shopify/flash-list';
+
+import { ActivityRunRow } from '@/features/energy/components/activity-run-row';
 import { ListGroup } from '@/components/shared/list-group';
 import { Text } from '@/components/ui/text';
 import { type ActivityHour } from '@/features/energy/activity';
 import { formatNumber, formatVnDayLabel, vnDayKey } from '@/lib/format';
-import { useMappingHelper } from '@shopify/flash-list';
+
 export function ActivityHourRow({
   item,
   types,

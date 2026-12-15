@@ -1,13 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { KeyboardStickyView } from 'react-native-keyboard-controller';
+import type { ReactNode } from 'react';
 
 import { Banner } from '@/components/shared/banner';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { type VoiceIssue } from '@/features/copilot/voice/voice-errors';
-
-import type { ReactNode } from 'react';
 
 const suggestions = ['devices', 'bill', 'plan', 'weather'] as const;
 

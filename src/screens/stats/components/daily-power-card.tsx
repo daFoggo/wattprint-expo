@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+
 import { BarChart } from '@/components/charts/bar-chart';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Card } from '@/components/ui/card';

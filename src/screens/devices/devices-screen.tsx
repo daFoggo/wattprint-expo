@@ -27,8 +27,8 @@ import { formatVnTime } from '@/lib/format';
 import { pricePerKwh } from '@/lib/pricing';
 import { AppHeader } from '@/shell/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
-
 import { DeviceList, DeviceListSkeleton } from '@/screens/devices/components/device-list';
+
 import { SAMPLE_DEVICE_RATE, SAMPLE_DEVICES_TOTAL_KWH, sampleDevices } from './preview-data';
 
 export function DevicesScreen() {

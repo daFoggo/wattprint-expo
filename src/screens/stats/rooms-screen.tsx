@@ -1,7 +1,3 @@
-import { RoomDevicesSheet } from './components/room-devices-sheet';
-import { RoomsBreakdown } from './components/rooms-breakdown';
-import { RoomsSkeleton } from './components/rooms-skeleton';
-import { devicesQuery } from '@/features/devices/queries';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -9,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { devicesQuery } from '@/features/devices/queries';
 import { Banner } from '@/components/shared/banner';
 import { DetailScreen } from '@/components/layout/detail-screen';
 import { ErrorState } from '@/components/states/error-state';
@@ -21,6 +18,9 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { showSnackbar } from '@/stores/snackbar-store';
 
+import { RoomsSkeleton } from './components/rooms-skeleton';
+import { RoomsBreakdown } from './components/rooms-breakdown';
+import { RoomDevicesSheet } from './components/room-devices-sheet';
 import { homeGuard } from './components/home-guard';
 import { sampleRoomSpending } from './preview-data';
 

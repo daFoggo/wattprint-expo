@@ -49,7 +49,6 @@ Work records: `docs/superpowers/HANDOFF.md` (gates, standing rules), `specs/`, `
 
 ## Code rules
 
-- `src/app` is routes only. Screen bodies go in `src/screens`, wiring in `src/lib`, `src/stores`, `src/i18n`.
 - File names are kebab-case.
 - Install packages with `npx expo install <pkg>` only (versions come from the SDK). Exception: keep the exact pins
   `@gluestack-ui/core@5.0.16` and `@gluestack-ui/utils@5.0.6` (installed with `pnpm add` because their dist-tags
@@ -72,14 +71,18 @@ Work records: `docs/superpowers/HANDOFF.md` (gates, standing rules), `specs/`, `
   `NetworkError`, `ContractError` (`src/lib/errors.ts`), never return fallback data. Retry only
   `isRetryable` errors (network, 5xx); query defaults live in `src/lib/query-client.ts`. Connectivity comes from
   `initOnlineManager` (expo-network). Data screens render a skeleton per section (`components/states/skeleton`) and `components/states/{empty,error}-state` (paused uses `OfflineState`, built on `EmptyState`).
-- Import boundaries (`eslint.boundaries.js`, proved by `tests/guards/boundaries.test.ts`): `src/features/<name>` never
-  imports `@/app`, `@/screens`, another feature or `../` (use `./` or `@/features/<name>/...`); `lib`, `stores`,
-  `hooks`, `i18n`, `env.ts` never import `components`, `features`, `screens`, `app`; `components` never imports
-  `features`, `screens`, `app`; `screens` never imports `app`. Per-feature rules are generated from the folders in `src/features`.
-- Architecture: feature slices with thin routes (`docs/architecture.md`): per feature `<feature>/api.ts`, `<feature>/schemas.ts`,
-  `<feature>/queries.ts` (key factory + `queryOptions`), `hooks/`, `components/`, `screens/`, colocated tests; no barrel
-  files; extract to shared only when a second feature needs it. Data rules and choices (staleTime,
-  FlashList for a few hundred rows or more, placeholder from list rows): `docs/data-fetching.md`.
+- Architecture: feature slices with thin routes. `docs/architecture.md` holds the tree, the "Where does this code go?"
+  table and every rule with its check. In short:
+  - Imports point one way: `app` -> `screens` -> `shell` -> `features` -> `components` -> `lib`, `stores`, `hooks`, `i18n`.
+  - A screen area never imports another area; a feature never imports another feature or `../`.
+  - `src/screens/<area>/` holds `*-screen.tsx` files (and pure .ts helpers); its own UI goes in `components/`.
+  - A feature has `api.ts`, `schemas.ts`, `queries.ts`, `hooks/`, `components/`. No barrel files.
+  - A .tsx file holds at most 300 lines (not `components/ui`, not tests).
+  - Tests under `src/` live in a `__tests__/` folder next to the code (shared helpers in `src/test/`); repo checks are
+    in `tests/guards/`.
+  - `pnpm check` enforces these (`eslint.boundaries.js`, `eslint.config.js`, `tests/guards/structure.test.ts`).
+- Data rules and choices (staleTime, FlashList for a few hundred rows or more, placeholder from list rows):
+  `docs/data-fetching.md`.
 - Routes: tab files are flat in `src/app/(app)/(tabs)`; detail screens are in the `(app)` Stack. Both are shown only to a
   signed-in user (`Stack.Protected` in the root layout); sign-in is in `src/app/(auth)`; the root layout exports
   `ErrorBoundary`; `+not-found.tsx` exists. User-visible strings use i18n keys (en and vi, same keys); error

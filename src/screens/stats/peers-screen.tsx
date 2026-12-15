@@ -22,8 +22,8 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
-
 import { PeerScale } from '@/screens/stats/components/peer-scale';
+
 import { homeGuard } from './components/home-guard';
 import { SAMPLE_COHORT } from './preview-data';
 

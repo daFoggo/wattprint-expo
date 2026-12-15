@@ -1,3 +1,1 @@
-import { PlanHistoryScreen as PlanHistory } from '@/screens/plan/plan-history-screen';
-
-export default PlanHistory;
+export { PlanHistoryScreen as default } from '@/screens/plan/plan-history-screen';

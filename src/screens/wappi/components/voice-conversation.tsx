@@ -1,16 +1,14 @@
-import { hasWappiConsent } from '@/features/privacy/consent';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { hasWappiConsent } from '@/features/privacy/consent';
 import { Banner } from '@/components/shared/banner';
 import { ErrorState } from '@/components/states/error-state';
 import { consentsQuery } from '@/features/privacy/queries';
 import { useOnline } from '@/hooks/use-online';
 import { VoiceMode } from '@/screens/wappi/components/voice-mode';
-
 import { ConsentSheet } from '@/features/privacy/components/consent-sheet';
-
 import { useVoiceSession } from '@/features/copilot/voice/use-voice-session';
 
 export function VoiceConversation({

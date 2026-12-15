@@ -21,7 +21,8 @@
     "agree": "Bằng cách tiếp tục, bạn đồng ý với",
     "terms": "Điều khoản",
     "and": "và",
-    "privacy": "Quyền riêng tư"
+    "privacy": "Quyền riêng tư",
+    "offline": "$t(states.pausedTitle). $t(states.pausedDescription)"
   },
   "forgotPassword": {
     "title": "Quên mật khẩu",

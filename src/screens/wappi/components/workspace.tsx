@@ -12,9 +12,9 @@ import type { Home } from '@/features/household/schemas';
 import { useOnline } from '@/hooks/use-online';
 import { TAB_BAR_HEIGHT, tabBarBottom } from '@/hooks/use-tab-bar-inset';
 import { copilotThreads } from '@/stores/copilot-thread-store';
+import { useChatScroll } from '@/screens/wappi/use-chat-scroll';
+import { useWorkspaceChat } from '@/screens/wappi/use-workspace-chat';
 
-import { useChatScroll } from '../use-chat-scroll';
-import { useWorkspaceChat } from '../use-workspace-chat';
 import { type AnswerSheet } from './answer-card';
 import { ChatList } from './chat-list';
 import { Composer } from './composer';

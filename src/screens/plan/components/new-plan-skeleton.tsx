@@ -1,7 +1,7 @@
-import { MAX_ACTIONS } from '@/features/plan/builder';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { MAX_ACTIONS } from '@/features/plan/builder';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Button, ButtonText } from '@/components/ui/button';

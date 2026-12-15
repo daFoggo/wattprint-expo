@@ -1,12 +1,10 @@
-import { PowerChartCard, PowerChartSkeleton } from './components/power-chart-card';
-import { DailyPowerCard, DailyPowerSkeleton } from './components/daily-power-card';
-import { devicesQuery } from '@/features/devices/queries';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
+import { devicesQuery } from '@/features/devices/queries';
 import { TAB_SCREEN } from '@/components/layout/spacing';
 import { Banner } from '@/components/shared/banner';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
@@ -29,9 +27,11 @@ import { errorMessage } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
 import { AppHeader } from '@/shell/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
+import { PeersIcon, RoomsIcon, StandbyIcon, UsageIcon } from '@/components/shared/icons';
 
 import { samplePowerSeries, sampleUsageTrend } from './preview-data';
-import { PeersIcon, RoomsIcon, StandbyIcon, UsageIcon } from '@/components/shared/icons';
+import { DailyPowerCard, DailyPowerSkeleton } from './components/daily-power-card';
+import { PowerChartCard, PowerChartSkeleton } from './components/power-chart-card';
 
 const RANGE_OPTIONS: readonly PowerRange[] = ['day', 'week', 'month', 'quarter'];
 

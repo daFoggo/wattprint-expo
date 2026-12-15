@@ -1,8 +1,3 @@
-import {
-  DeviceForecastsSection,
-  DeviceForecastsSkeleton,
-} from './components/device-forecasts-section';
-import { ForecastPreview } from './components/forecast-preview';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -35,7 +30,6 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatVnTime } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
-
 import { DeviceForecastSheet } from '@/screens/money/components/device-forecast-sheet';
 import {
   ForecastHeadlineCard,
@@ -47,6 +41,12 @@ import {
   ForecastCumulativeSkeleton,
 } from '@/screens/money/components/forecast-cumulative-card';
 import { HowForecastSheet } from '@/screens/money/components/how-forecast-sheet';
+
+import { ForecastPreview } from './components/forecast-preview';
+import {
+  DeviceForecastsSection,
+  DeviceForecastsSkeleton,
+} from './components/device-forecasts-section';
 
 /** The screen's sections while the bill or the forecast is on its way. */
 function ForecastSkeleton() {

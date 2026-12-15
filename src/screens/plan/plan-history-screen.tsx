@@ -1,13 +1,11 @@
-import { QueryState } from '@/components/states/query-state';
-import { PlanVerdict } from '@/features/plan/components/plan-verdict';
-import { summarizePlanHistory } from '@/features/plan/presentation';
-
-import { usePlanHome } from './use-plan-home';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { summarizePlanHistory } from '@/features/plan/presentation';
+import { PlanVerdict } from '@/features/plan/components/plan-verdict';
+import { QueryState } from '@/components/states/query-state';
 import { Banner } from '@/components/shared/banner';
 import { ListGroup, ListRow, RowChevron } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
@@ -18,8 +16,9 @@ import { currentBillQuery } from '@/features/billing/queries';
 import { planHistoryQuery } from '@/features/plan/queries';
 import { errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
-
 import { PlanPage } from '@/screens/plan/components/plan-page';
+
+import { usePlanHome } from './use-plan-home';
 
 /** The total card, then one year of past plans. */
 function HistorySkeleton() {

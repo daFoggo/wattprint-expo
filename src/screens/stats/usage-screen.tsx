@@ -1,3 +1,10 @@
+import { useQuery } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { RefreshControl, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import {
   periodDelta,
   usageCycleStart,
@@ -6,17 +13,6 @@ import {
   comparePeriods,
   dayLabel,
 } from '@/features/energy/days';
-import { UsageSkeleton } from './components/usage-skeleton';
-import { UsageCycleCard } from './components/usage-cycle-card';
-import { UsageComparisonCard } from './components/usage-comparison-card';
-import { UsageDayCard } from './components/usage-day-card';
-import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 import { Banner } from '@/components/shared/banner';
 import { DetailScreen } from '@/components/layout/detail-screen';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
@@ -33,6 +29,10 @@ import { errorMessage } from '@/lib/errors';
 import { formatNumber, formatSignedPercent } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
 
+import { UsageDayCard } from './components/usage-day-card';
+import { UsageComparisonCard } from './components/usage-comparison-card';
+import { UsageCycleCard } from './components/usage-cycle-card';
+import { UsageSkeleton } from './components/usage-skeleton';
 import { homeGuard } from './components/home-guard';
 import { sampleUsageCycle, sampleUsageTrend, sampleUsageWeek } from './preview-data';
 

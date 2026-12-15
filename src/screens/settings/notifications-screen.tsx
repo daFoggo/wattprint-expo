@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { Banner } from '@/components/shared/banner';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { ErrorState } from '@/components/states/error-state';

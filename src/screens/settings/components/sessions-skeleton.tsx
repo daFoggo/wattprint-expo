@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+
 import { ListGroup, RowChevron } from '@/components/shared/list-group';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Icon } from '@/components/ui/icon';

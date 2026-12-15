@@ -4,6 +4,7 @@ import { useState, type ElementType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { Banner } from '@/components/shared/banner';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { ErrorState } from '@/components/states/error-state';
@@ -20,6 +21,7 @@ import { RetentionSheet } from '@/features/privacy/components/retention-sheet';
 import { QueryState } from '@/components/states/query-state';
 import { DetailScreen } from '@/components/layout/detail-screen';
 import { countOutboundParties, summarizeRetention } from '@/features/privacy/summary';
+
 import { WappiPrivacySection } from './components/wappi-privacy-section';
 import { EraseHistoryFlow } from './components/erase-history-flow';
 import { DeleteChatsRow } from './components/delete-chats-row';

@@ -1,12 +1,10 @@
-import { getAccessToken } from '@/lib/auth/session';
-
-import { pictureFrom } from './token-picture';
-
 import { queryOptions } from '@tanstack/react-query';
 
+import { getAccessToken } from '@/lib/auth/session';
 import { fetchAccount, fetchMe, fetchSessions } from '@/features/profile/api';
-
 import { profileKeys } from '@/lib/profile-keys';
+
+import { pictureFrom } from './token-picture';
 
 export const meQuery = () =>
   queryOptions({

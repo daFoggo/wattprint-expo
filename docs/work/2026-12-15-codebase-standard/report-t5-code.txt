@@ -1,0 +1,37 @@
+T5 code report (task_a245afb28ef1). Uncommitted.
+
+CHECKS
+pnpm format:check: pass. pnpm check: pass, 209 suites / 1558 tests (was 207 / 1521), docs-links included,
+no "failed to exit gracefully" warning. Not run: device, expo-doctor, review.
+No test title removed; one describe renamed (RouteError -> RouteErrorScreen).
+
+RULES AND PROVING TESTS
+tests/guards/boundaries.test.ts
+  R1 areas/shell imports, R2 app imports, R3 no feature api in screens/shell, R4 apiClient only in api.ts,
+  R5 components no lib/auth|http: "layer rules ... %s rejects it"
+  R5 import()/require() of @/, R11 max-lines 300, R12 import/order: "the real eslint.config.js enforces ..."
+tests/guards/structure.test.ts (each runs on the real tree and on violating samples)
+  R6 screen files, R7 route shape, R8 shell sharing, R9 endpoint ownership, R10 file names,
+  R10 test placement (tests only in __tests__/), R13 store scopes
+
+OPEN ITEMS
+Closed: plan-card progressForPlan (planTariff and adapter removed); duplicate SnackbarHost (failing test first,
+tests/routes/app-layout.test.tsx; new src/shell/home-gate.tsx, also ARCH-10); forgot-password rate_limited in
+auth-error.ts; shared test helper src/test/render.tsx and vi locale in tests; composed strings into locale files;
+Jest timer leak (query GC and snackbar timers in tests); lint against screen-to-screen imports;
+ARCH-02, 09, 21, 24, 25; ARCH-26 query alias.
+Already done before: PERF-03 session.ts listener flag.
+Kept by earlier ruling: use-chat / use-voice-task manual memo, COMP-02 UI swaps.
+Docs worker's: ARCH-07, ARCH-23, DOC-01.
+NOT closed: ARCH-26 unused "@/assets/*" alias. tsconfig.json is outside my write scope; delete line 8.
+
+ADDED SCOPE (__tests__ folders)
+194 test files moved with git mv, imports rewritten to @/, renamed where needed to match a source file.
+7 of them are under src/components/ui/ (moved and import path only).
+
+CHECK BEFORE COMMIT
+- git index holds the test renames only; src/app/(app)/plan.tsx -> plan/index.tsx and
+  wappi-test-helpers.tsx -> src/test/wappi-screen.tsx are unstaged delete + untracked. Use git add -A.
+- import/order autofix moved package imports above @/ imports across src, so module evaluation order changed.
+  It broke the wappi test mocks once (fixed: src/test/wappi-mocks.ts, imported first).
+- Device: open /plan and use back (route moved), and start the app once (import order).

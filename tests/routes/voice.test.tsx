@@ -14,7 +14,6 @@ import { consentsQuery } from '@/features/privacy/queries';
 import { i18n } from '@/i18n';
 import { apiClient } from '@/lib/auth/session';
 import { ApiError } from '@/lib/errors';
-
 import WappiVoice from '@/app/(app)/wappi/voice';
 import { WappiScreen as Wappi } from '@/screens/wappi/wappi-screen';
 

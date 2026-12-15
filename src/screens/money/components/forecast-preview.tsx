@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { PreviewState } from '@/components/states/preview-state';
-
 import { ForecastHeadlineCard } from '@/screens/money/components/forecast-headline-card';
 import {
   ForecastCumulativeCard,
@@ -13,7 +12,7 @@ import {
   buildSampleForecastChart,
   SAMPLE_FORECAST_USED_KWH,
   SAMPLE_FORECAST_VS_LAST,
-} from '../preview-data';
+} from '@/screens/money/preview-data';
 
 export function ForecastPreview() {
   const { t } = useTranslation();

@@ -1,9 +1,10 @@
-import { knownNotificationRoute } from '@/lib/feature-routes';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+
+import { knownNotificationRoute } from '@/lib/feature-routes';
 import { DoneAllIcon } from '@/components/shared/icons';
 import { RoundIconButton } from '@/components/shared/round-icon-button';
 import { Icon, SettingsIcon } from '@/components/ui/icon';
@@ -18,6 +19,7 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useCurrentAccount } from '@/features/profile/hooks/use-current-account';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { DetailScreen } from '@/components/layout/detail-screen';
+
 import { InboxBody } from './components/inbox-body';
 
 type NotificationsScreenProps = {

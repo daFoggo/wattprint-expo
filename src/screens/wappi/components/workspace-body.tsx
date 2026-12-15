@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
+import type { ReactNode } from 'react';
 
 import { EmptyState } from '@/components/states/empty-state';
 import { Button, ButtonText } from '@/components/ui/button';
 import { useChat } from '@/features/copilot/chat/use-chat';
-
 import { QueryState } from '@/components/states/query-state';
-import type { ReactNode } from 'react';
+
 import { Greeting } from './greeting';
 import { ThreadSkeleton } from './thread-skeleton';
 

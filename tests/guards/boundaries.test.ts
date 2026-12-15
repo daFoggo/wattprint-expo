@@ -3,7 +3,7 @@ import path from 'path';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { boundaryConfigs } = require('../../eslint.boundaries.js') as {
-  boundaryConfigs: (features: string[]) => object[];
+  boundaryConfigs: (features: string[], areas?: string[]) => object[];
 };
 
 // Lints plain `import` statements as the given file; the feature names exist only in memory.
@@ -138,4 +138,82 @@ test('the real eslint.config.js enforces the boundaries', async () => {
   });
   const messages = result.messages.filter((m) => m.ruleId === 'no-restricted-imports');
   expect(messages).toHaveLength(1);
+});
+
+describe('layer rules (docs/architecture.md)', () => {
+  const features = ['alpha'];
+  const areas = ['home', 'other'];
+  const apiClient = "import { apiClient } from '@/lib/auth/session';\nexport { apiClient };\n";
+  const check = async (file: string, source: string) => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: [{ files: ['**/*.{ts,tsx}'] }, ...boundaryConfigs(features, areas)] as never,
+      cwd: process.cwd(),
+    });
+    const [result] = await eslint.lintText(source, { filePath: file });
+    return result.messages.map((m) => m.ruleId);
+  };
+
+  test.each([
+    ['R1', 'src/screens/home/home-screen.tsx', imp('@/screens/other/other-screen')],
+    ['R1', 'src/screens/home/components/card.tsx', imp('../../other/use-thing')],
+    ['R1', 'src/screens/home/components/card.tsx', imp('../use-thing')],
+    ['R1', 'src/shell/app-header.tsx', imp('@/screens/home/home-screen')],
+    ['R1', 'src/features/alpha/api.ts', imp('@/shell/app-header')],
+    ['R1', 'src/components/shared/card.tsx', imp('@/shell/app-header')],
+    ['R2', 'src/app/(app)/home.tsx', imp('@/features/alpha/queries')],
+    ['R2', 'src/app/(app)/home.tsx', imp('@/screens/home/components/card')],
+    ['R3', 'src/screens/home/home-screen.tsx', imp('@/features/alpha/api')],
+    ['R3', 'src/shell/app-header.tsx', imp('@/features/alpha/api')],
+    ['R4', 'src/features/alpha/queries.ts', apiClient],
+    ['R4', 'src/screens/home/home-screen.tsx', apiClient],
+    ['R4', 'src/lib/http.ts', apiClient],
+    ['R5', 'src/components/shared/card.tsx', imp('@/lib/auth/session')],
+    ['R5', 'src/components/shared/card.tsx', imp('@/lib/http')],
+  ])('%s: %s rejects it', async (_rule, file, source) => {
+    expect(await check(file, source)).toEqual(['no-restricted-imports']);
+  });
+
+  test.each([
+    ['src/screens/home/home-screen.tsx', imp('@/shell/app-header')],
+    ['src/screens/home/__tests__/home-screen.test.tsx', imp('@/features/alpha/api')],
+    ['src/app/(app)/home.tsx', imp('@/screens/home/home-screen')],
+    ['src/features/alpha/api.ts', apiClient],
+    ['src/features/alpha/__tests__/api.test.ts', apiClient],
+  ])('%s is allowed it', async (file, source) => {
+    expect(await check(file, source)).toEqual([]);
+  });
+});
+
+test.each([
+  [
+    'R5 dynamic import',
+    'no-restricted-syntax',
+    "export const load = () => import('@/lib/errors');\n",
+  ],
+  ['R5 require', 'no-restricted-syntax', "export const load = () => require('@/lib/errors');\n"],
+  ['R11 max-lines', 'max-lines', 'export const a = 1;\n'.repeat(301)],
+  [
+    'R12 import order',
+    'import/order',
+    "import { errorMessage } from '@/lib/errors';\nimport React from 'react';\nexport { React, errorMessage };\n",
+  ],
+])('the real eslint.config.js enforces %s', async (_rule, ruleId, source) => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const realConfig = require('../../eslint.config.js') as object[];
+  const eslint = new ESLint({
+    cwd: path.resolve(__dirname, '../..'),
+    overrideConfigFile: true,
+    overrideConfig: [
+      ...realConfig,
+      // The type-aware rule needs a file the TS project knows; these samples are not on disk.
+      {
+        files: ['**/*.{ts,tsx}'],
+        languageOptions: { parserOptions: { projectService: false } },
+        rules: { '@typescript-eslint/no-deprecated': 'off' },
+      },
+    ] as never,
+  });
+  const [result] = await eslint.lintText(source, { filePath: 'src/components/shared/sample.tsx' });
+  expect(result.messages.map((m) => m.ruleId)).toContain(ruleId);
 });

@@ -1,5 +1,1 @@
-import { StatsPeersScreen } from '@/screens/stats/peers-screen';
-
-export default function StatsPeersRoute() {
-  return <StatsPeersScreen />;
-}
+export { StatsPeersScreen as default } from '@/screens/stats/peers-screen';

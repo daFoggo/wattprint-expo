@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import type { UseQueryResult } from '@tanstack/react-query';
+
 import { Banner } from '@/components/shared/banner';
 import { BarChart } from '@/components/charts/bar-chart';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
@@ -10,7 +12,7 @@ import { NumberStepper } from '@/components/shared/number-stepper';
 import { formatFigure, saveError, type WatchEnd } from '@/features/alerts/presentation';
 import { activeDeviceDays, previewCount, type Template } from '@/features/alerts/templates';
 import type { Device, DeviceDetail } from '@/features/devices/schemas';
-import type { UseQueryResult } from '@tanstack/react-query';
+
 import { DevicePreviewSkeleton } from './watch-sheet-skeletons';
 
 type Props = {

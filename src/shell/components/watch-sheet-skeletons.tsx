@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+
 import { ListGroup, RowChevron } from '@/components/shared/list-group';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Text } from '@/components/ui/text';

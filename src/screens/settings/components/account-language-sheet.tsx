@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+
 import { ChoiceGroup, ChoiceItem } from '@/components/shared/choice';
 import { SheetHeader } from '@/components/shared/sheet-header';
 import { BottomSheet } from '@/components/shared/bottom-sheet';

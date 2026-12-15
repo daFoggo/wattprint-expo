@@ -18,8 +18,8 @@ Pick the first row that fits.
 | ----------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------- |
 | Data read from FastAPI                                           | TanStack Query cache                 | profile and device data (verified: `src/features/profile/queries.ts`, `src/features/devices/queries.ts`) |
 | Which item or filter a screen shows, and must survive a deep link | Route params, `useLocalSearchParams` | route parameters read in `src/app` |
-| Draft or toggle used by one component tree                        | `useState` / `useReducer`            | Sheet visibility and chat draft (verified: `src/screens/wappi/components/workspace.tsx`) |
-| App-wide transient state shared across screens                    | Non-persisted Zustand store          | auth status, push prompt (verified: `src/stores/auth-store.ts`, `src/stores/push-prompt-store.ts`) |
+| Draft or toggle used by one component tree                        | `useState` / `useReducer`            | sheet visibility (verified: `src/screens/alerts/alerts-screen.tsx`)  |
+| App-wide transient state shared across screens                    | Non-persisted Zustand store          | auth status, push prompt, chat drafts, snackbar (verified: `src/stores/`) |
 | Client preference that must survive app restarts, read by several screens | Zustand + MMKV              | `src/stores/preferences-store.ts` (theme, language, `watchPushPrompt`)        |
 | Secret or device token (refresh token, API key, FCM token)        | `expo-secure-store`                  | Keycloak refresh token, guest flag and Android FCM token (verified: `src/lib/auth/client.ts`, `src/lib/auth/session.ts`) |
 
@@ -40,13 +40,12 @@ Notes:
 
 ```
 src/lib/storage.ts            MMKV instance (`storage`, id 'app-storage') and the Zustand `StateStorage` adapter
-src/stores/<name>-store.ts    app-wide store, colocated <name>-store.test.ts
-src/features/<name>/store.ts  store that only one feature uses (docs/architecture.md)
+src/stores/<name>-store.ts    every store; its test is in src/stores/__tests__/
 ```
 
 Boundaries (verified: `AGENTS.md`, `eslint.boundaries.js`): `stores` never imports `components`, `features`, `screens` or `app`;
-a feature never imports another feature or `@/app`, so state two features share belongs in `src/stores` or is composed in
-`src/screens`. A store file has no JSX and no UI imports. Components read the store through the hook.
+a feature never imports another feature or `@/app`. Stores live only in `src/stores`, so `clearUserScope()` can reset
+every user-scoped one ([section 6](#6-logout-and-user-scoped-state)). A store file has no JSX and no UI imports. Components read the store through the hook.
 
 `src/lib/storage.ts` is the only file that imports `react-native-mmkv` (verified: `grep react-native-mmkv src`); keep it that way
 so tests mock one place.
@@ -56,6 +55,7 @@ so tests mock one place.
 Model: `src/stores/preferences-store.ts` (verified).
 
 ```ts
+import { z } from 'zod';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -63,6 +63,12 @@ import type { SupportedLanguage } from '@/i18n';
 import { zustandStorage } from '@/lib/storage';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
+
+const persistedPreferencesSchema = z.object({
+  theme: z.enum(['system', 'light', 'dark']).optional(),
+  language: z.enum(['en', 'vi']).optional(),
+  watchPushPrompt: z.union([z.number(), z.literal('answered')]).optional(),
+});
 
 type PreferencesState = {
   theme: ThemePreference;
@@ -85,8 +91,19 @@ export const usePreferencesStore = create<PreferencesState>()(
     {
       name: 'preferences',
       version: 2,
+      partialize: ({ theme, language, watchPushPrompt }) => ({ theme, language, watchPushPrompt }),
       // Earlier shapes omit language or the watch permission choice.
       migrate: (persisted) => persisted as PreferencesState,
+      merge: (persisted, current) => {
+        const parsed = persistedPreferencesSchema.safeParse(persisted);
+        if (!parsed.success) return current;
+        return {
+          ...current,
+          theme: parsed.data.theme ?? current.theme,
+          language: parsed.data.language,
+          watchPushPrompt: parsed.data.watchPushPrompt,
+        };
+      },
       storage: createJSONStorage(() => zustandStorage),
     },
   ),
@@ -146,25 +163,10 @@ Behaviour read from `zustand/esm/middleware.mjs`:
 The official page recommends a custom storage that validates data (for example with Zod) because the default does no
 runtime validation (verified: <https://zustand.docs.pmnd.rs/reference/middlewares/persist>).
 
-**Current state of our store:** `preferences-store` is at `version: 2` with a `migrate` that keeps older shapes
-(1 added the optional `language`, 2 added the optional `watchPushPrompt`; verified:
-`src/stores/preferences-store.test.ts`). No `partialize` or `merge`: an unknown
-stored `language` falls back to the device language (`src/i18n/index.ts` subscribes to the store), an unexpected `theme`
-string would pass through to `Uniwind.setTheme`. That is acceptable for these two small preferences (opinion).
-A new persisted store should start with:
-
-```ts
-{
-  name: 'cart',
-  version: 1,
-  storage: createJSONStorage(() => zustandStorage),
-  partialize: (state) => ({ items: state.items }), // never persist actions or transient flags
-  // Validation belongs in `merge` (or in the storage adapter): keep valid fields, fall back to the defaults.
-  merge: (persisted, current) => ({ ...current, ...(cartSchema.safeParse(persisted).data ?? {}) }),
-  // `migrate` is only for upgrading an older stored shape; it runs when the stored version differs.
-  migrate: (persisted, version) => (version === 0 ? upgradeCartV0(persisted) : persisted),
-}
-```
+**Our store:** `preferences-store` is at `version: 2` (1 added `language`, 2 added `watchPushPrompt`). `partialize` saves
+those three fields, `migrate` passes older shapes through, and `merge` parses them with a Zod schema and keeps the current
+state when the parse fails (verified: `src/stores/preferences-store.ts`, `preferences-store.test.ts`). A new persisted
+store follows the same shape, and writes a real upgrade in `migrate` when an old field changes meaning.
 
 Rules for persisted stores (opinion): persist preferences and small user choices only; never tokens (SecureStore) or server
 data (query cache); bump `version` on every shape change and write a `migrate` that upgrades the old shape; validate what
@@ -181,7 +183,7 @@ the default".
   back was removed and not repeated). State is lost when the screen is popped,
   on `router.replace`, or when the process dies. If it must outlive that, it is a route param or a persisted store.
 - **MMKV under Jest** is an in-memory implementation chosen by the library, with `react-native-nitro-modules` mocked in
-  `jest.setup.ts` (verified: `jest.setup.ts`, `src/lib/storage.test.ts`).
+  `jest.setup.ts` (verified: `jest.setup.ts`, `storage.test.ts`).
 - **App restarts** reread MMKV; background process death is the same as a restart.
 - **Device verification:** after changing a persisted store, force-stop and relaunch the app to prove the value survives, and
   read logcat for the migration `console.error` above.
@@ -204,7 +206,7 @@ device state lives in:
 - **Demo guest flag**: SecureStore key `wattprint.refresh-token-guest`, next to the token. A guest's refresh token belongs to
   the account service (`POST /demo/guest/refresh` and `/demo/guest/logout`, which hold the client secret and refuse non-guest
   tokens), every other one to Keycloak; the flag picks the endpoint, also after a restart. A guest is recognised in the UI by its
-  email domain `guest.wattprint.local` (`isGuestEmail`, verified: `src/lib/guest.ts`, `src/lib/guest.test.ts`), like the web dashboard.
+  email domain `guest.wattprint.local` (`isGuestEmail`, verified: `src/lib/guest.ts`, `guest.test.ts`), like the web dashboard.
 - **Push device token** (Android only): SecureStore key `wattprint.fcm-token`, written by `pushDevice` in
   `src/lib/auth/session.ts` (through `src/lib/push-device.ts`) before `PUT /notifications/devices` and removed on
   `DELETE /notifications/devices` or local revocation. `wattprint.fcm-revoke` marks a local revocation that has not
@@ -221,16 +223,18 @@ Sign-out is `signOutAndClear` (`src/lib/auth/session.ts`): on Android it first d
 (`DELETE /notifications/devices`, each Firebase and API step capped at 5 s, aborting any queued `PUT`; if the delete fails, it revokes the
 device token locally with `unregisterForNotificationsAsync()` and removes `wattprint.fcm-token`) and clears the
 Android notification tray while the access token is still valid. Then `endSession` runs `clearUserScope()` (dropping
-the cached JWT, clearing the query cache, and resetting `usePushPromptStore` and `pushDevice`), sets `signedOut`, and
+the cached JWT, clearing the query cache, and resetting `usePushPromptStore`, `copilotThreads` and `pushDevice`), sets `signedOut`, and
 runs the service sign-out (best-effort Keycloak `logout` with the refresh token; the stored refresh token is always
-removed) (verified: `src/lib/auth/session.test.ts`, `src/lib/push-device.test.ts`). When a session expires
+removed) (verified: `session.test.ts`, `push-device.test.ts`). When a session expires
 (`handleSessionExpired`) or hits a non-network refresh error on Android, it also revokes the local FCM token with
 `unregisterForNotificationsAsync()` and clears the tray, since the server can no longer accept an authenticated
 `DELETE`. `beforeAccountDeletion` unregisters the device before `DELETE /users/me` and restores it if account
 deletion fails while still signed in. `useSessionGate` repeats `clearUserScope()` when a signed-in session ends or
-its user changes. Two stores are user scoped: `src/stores/auth-store.ts` (reset by `setSignedOut`) and
-`src/stores/push-prompt-store.ts` (in-memory, reset by `clearUserScope()` via `reset()`). The rule for any store
-added later:
+its user changes. User-scoped stores are `auth-store` (reset by `setSignedOut`), `push-prompt-store` and
+`copilot-thread-store` (a vanilla store keyed by home: active thread and drafts), both reset by `clearUserScope()`
+(verified: `src/lib/auth/session.ts`). `snackbar-store` holds only a message that hides itself. The rule for any store
+added later: list it in `STORES` in `tests/guards/structure.test.ts` (session, device, transient, or the reset call
+that `clearUserScope()` must make), or the guard fails.
 
 | Store scope                                      | On logout                                                                             |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------- |
@@ -238,14 +242,12 @@ added later:
 | User-scoped (session, drafts, push prompt)       | Reset to initial state and remove its storage key.                                    |
 | TanStack Query cache                             | `queryClient.clear()` (typed in `@tanstack/query-core`; verified: `QueryClient.clear(): void`) |
 
-A user-scoped store exposes `reset: () => set(useXStore.getInitialState())` (verified: `getInitialState` is in the
-vanilla store API, `node_modules/zustand/vanilla.d.ts`) and a logout function calls every `reset`, then
-`useXStore.persist.clearStorage()` for persisted ones, then clears the query cache (opinion). Add a test per store that
-proves the reset.
+A user-scoped store exposes `reset()` and `clearUserScope()` calls it; a persisted one also needs
+`useXStore.persist.clearStorage()` (none is persisted today). Add a test per store that proves the reset.
 
 ## 7. Testing and resetting
 
-Pattern from `src/stores/preferences-store.test.ts` (verified):
+Pattern from `preferences-store.test.ts` (verified):
 
 ```ts
 beforeEach(() => {
@@ -265,18 +267,18 @@ it('persists theme to MMKV', () => {
   `{ state, version }`.
 - Reset in `beforeEach` with both `storage.clearAll()` and `setState(initial)`; the store is a module singleton and keeps its
   state across tests in one file.
-- To test hydration or migration, write a JSON envelope into `storage` first, then `await store.persist.rehydrate()`.
-  Not done in the repo yet (no store has a migration).
+- To test hydration or migration, write a JSON envelope into `storage` first, then `await store.persist.rehydrate()`
+  (verified: `preferences-store.test.ts` does this for versions 0 and 1 and for an invalid value).
 - RNTL 14 is async: `await render`, `await act` (verified: `README.md` "Jest setup").
 
 ## Checklist
 
 - [ ] The state has the right home from section 1; query data is not in a store.
-- [ ] Store in `src/stores` or `src/features/<name>/store.ts`; no UI imports; boundaries lint passes.
+- [ ] Store in `src/stores`; no UI imports; boundaries lint passes.
 - [ ] Components select one value (or use `useShallow` for an object); none read the whole store.
 - [ ] Persisted store: `name`, `version`, `partialize`, `migrate` for upgrades, validation in `merge`; no secrets.
 - [ ] A user-scoped store has `reset()` and is cleared on logout; a test proves it.
-- [ ] Colocated test resets MMKV and the store in `beforeEach` and asserts the persisted envelope.
+- [ ] The test, in `__tests__/`, resets MMKV and the store in `beforeEach` and asserts the persisted envelope.
 - [ ] Relaunched on the phone and checked logcat for `E ReactNativeJS` after a persisted shape change.
 
 ## Anti-patterns

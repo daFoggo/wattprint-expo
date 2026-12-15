@@ -61,8 +61,8 @@ Other list rules (project): `keyboardShouldPersistTaps="handled"` on lists with 
   (verified: same page).
 - Give every image fixed dimensions through classes (`size-16`) so layout does not shift. Set `accessible={false}` on
   decorative thumbnails.
-- Wrap `expo-image` with `withUniwind` once so `className` works; a second feature using it
-  should move it to `src/components` ([components.md](components.md)).
+- Wrap `expo-image` with `withUniwind` once so `className` works; the app's one wrapper is `StyledImage`
+  (`src/components/shared/styled-image.tsx`), use it.
 - Not measured: image decode cost, scroll jank with images, disk cache size.
 
 ## 4. Data and re-renders
@@ -144,8 +144,8 @@ search with a small debounce hook plus `keepPreviousData`, no mirrored query dat
 ## Anti-patterns
 
 - Judging speed from a dev build, or from one run.
-- Using `inverted` for the Wappi thread. The FlashList uses `maintainVisibleContentPosition` with
-  `startRenderingFromBottom` (verified: `src/screens/wappi/components/workspace.tsx`).
+- Using `inverted` for the Wappi thread. The thread is a FlashList that opens at its last row with
+  `initialScrollIndex`, not `startRenderingFromBottom` (verified: `src/screens/wappi/components/chat-list.tsx`).
 - `key={...}` on items inside a FlashList row.
 - `console.log` in render or in the request path.
 - Reporting a percentage without the sample size and range.

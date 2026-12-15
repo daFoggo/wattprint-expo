@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+
 import { ListRow } from '@/components/shared/list-group';
 import { AlertCircleIcon, InboxIcon, CalendarDaysIcon, Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';

@@ -1,12 +1,11 @@
-import { SectionLabel } from '@/components/shared/section-label';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { SectionLabel } from '@/components/shared/section-label';
 import { EyebrowCard } from '@/components/shared/eyebrow-card';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Divider } from '@/components/ui/divider';
-
 import { ForecastOverviewSkeleton } from '@/screens/money/components/forecast-overview';
 
 /** The sections that wait for the running bill: this cycle, the tiers and the VAT list. */

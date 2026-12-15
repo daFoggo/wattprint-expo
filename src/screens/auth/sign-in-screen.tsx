@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
+
 import { Banner } from '@/components/shared/banner';
 import { FormField } from '@/components/shared/form-field';
 import { SafeArea } from '@/components/shared/safe-area';
@@ -19,6 +20,7 @@ import { errorMessage } from '@/lib/errors';
 import { emailInputSchema } from '@/lib/validation';
 import { DemoHomesSheet } from '@/features/household/components/demo-homes-sheet';
 import { GoogleMark } from '@/screens/auth/components/google-mark';
+
 import { LanguageToggle } from './components/language-toggle';
 import { LegalFooter } from './components/legal-footer';
 
@@ -93,7 +95,7 @@ export function SignInScreen() {
 
           {!isOnline ? (
             <Banner testID="sign-in-offline" tone="warning">
-              {`${t('states.pausedTitle')}. ${t('states.pausedDescription')}`}
+              {t('auth.signIn.offline')}
             </Banner>
           ) : null}
 

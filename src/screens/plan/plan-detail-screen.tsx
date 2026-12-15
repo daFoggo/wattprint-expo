@@ -1,19 +1,18 @@
-import { QueryState } from '@/components/states/query-state';
-
-import { LivePlanProgress } from './components/live-plan-progress';
-import { PlanProgressSkeleton } from './components/plan-progress-skeleton';
-import { usePlanHome } from './use-plan-home';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
+import { QueryState } from '@/components/states/query-state';
 import { Banner } from '@/components/shared/banner';
 import { EmptyState } from '@/components/states/empty-state';
 import { currentBillQuery } from '@/features/billing/queries';
 import { planKeys, planRecordQuery } from '@/features/plan/queries';
 import type { PlanRecord } from '@/features/plan/schemas';
 import { errorMessage } from '@/lib/errors';
-
 import { PlanPage } from '@/screens/plan/components/plan-page';
+
+import { usePlanHome } from './use-plan-home';
+import { LivePlanProgress } from './components/live-plan-progress';
+import { PlanProgressSkeleton } from './components/plan-progress-skeleton';
 
 export function PlanDetailScreen({ id }: { id: string }) {
   const { t } = useTranslation();

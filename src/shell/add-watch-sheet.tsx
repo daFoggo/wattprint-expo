@@ -1,12 +1,8 @@
-import { ActionsheetScrollView } from '@/components/ui/actionsheet';
-import { WatchChooser } from './components/watch-chooser';
-import { WatchConfigure } from './components/watch-configure';
-import { WatchTemplateList } from './components/watch-template-list';
-import { TemplatesSkeleton } from './components/watch-sheet-skeletons';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ActionsheetScrollView } from '@/components/ui/actionsheet';
 import { SheetHeader } from '@/components/shared/sheet-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
@@ -31,6 +27,11 @@ import { overviewQuery, dailyStatsQuery, powerSeriesQuery } from '@/features/ene
 import { cyclePrice } from '@/lib/pricing';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
 import { showSnackbar } from '@/stores/snackbar-store';
+
+import { TemplatesSkeleton } from './components/watch-sheet-skeletons';
+import { WatchTemplateList } from './components/watch-template-list';
+import { WatchConfigure } from './components/watch-configure';
+import { WatchChooser } from './components/watch-chooser';
 
 export function AddWatchSheet({
   home,

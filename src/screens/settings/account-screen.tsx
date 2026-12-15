@@ -1,8 +1,9 @@
-import { accountActionStatus } from '@/features/auth/account-action-status';
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { accountActionStatus } from '@/features/auth/account-action-status';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { DetailScreen } from '@/components/layout/detail-screen';
 import { useAccountAction } from '@/features/auth/hooks/use-account-action';
@@ -29,6 +30,7 @@ import { showSnackbar } from '@/stores/snackbar-store';
 import { EmailSheet } from '@/features/profile/components/email-sheet';
 import { NameSheet } from '@/features/profile/components/name-sheet';
 import { PasswordSheet } from '@/features/profile/components/password-sheet';
+
 import { AccountStepUpSheet } from './components/account-step-up-sheet';
 import { AccountDetails } from './components/account-details';
 import { AccountLanguageSheet } from './components/account-language-sheet';

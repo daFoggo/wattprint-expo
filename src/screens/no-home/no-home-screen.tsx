@@ -14,7 +14,6 @@ import { useAcceptInvite } from '@/features/household/hooks/use-accept-invite';
 import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
 import { useViewDemoHome } from '@/features/household/hooks/use-view-demo-home';
 import { DemoHomesSheet } from '@/features/household/components/demo-homes-sheet';
-
 import { InviteForm } from '@/features/household/components/invite-form';
 
 export function NoHomeScreen() {

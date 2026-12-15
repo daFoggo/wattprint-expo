@@ -152,7 +152,8 @@
       "id": "số giấy tờ tùy thân",
       "phone": "số điện thoại",
       "account": "số tài khoản"
-    }
+    },
+    "blockedBody": "$t(wappi.privacy.blocked) $t(wappi.privacy.body)"
   },
   "sent": {
     "title": "Dữ liệu đã gửi ra ngoài",

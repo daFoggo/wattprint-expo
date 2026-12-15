@@ -11,7 +11,6 @@ import { Text } from '@/components/ui/text';
 import { pastBillsSummary } from '@/features/billing/forecast';
 import { FULL_COVERAGE, type PastBill } from '@/features/billing/schemas';
 import { formatCurrency, formatMoneyShort, formatNumber, formatSignedPercent } from '@/lib/format';
-
 import { formatBarMonth, formatCycleMonth, formatCycleRange } from '@/features/billing/format';
 
 export function PastBillsView({

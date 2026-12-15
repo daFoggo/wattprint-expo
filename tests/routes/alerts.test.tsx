@@ -18,7 +18,6 @@ import { ApiError, NetworkError } from '@/lib/errors';
 import { apiClient } from '@/lib/auth/session';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
 import { useSnackbarStore } from '@/stores/snackbar-store';
-
 import { AddWatchSheet } from '@/shell/add-watch-sheet';
 import { DeviceAlertOptions } from '@/screens/devices/components/device-alert-options';
 import AlertsScreen from '@/app/(app)/alerts';

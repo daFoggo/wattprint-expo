@@ -20,7 +20,6 @@ import { shouldOfferPushPermission } from '@/lib/push-device';
 import { pushDevice } from '@/lib/auth/session';
 import { usePreferencesStore } from '@/stores/preferences-store';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
-
 import { useCurrentAccount } from '@/features/profile/hooks/use-current-account';
 
 export function PushNotifications() {

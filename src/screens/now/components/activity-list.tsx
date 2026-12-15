@@ -1,10 +1,10 @@
-import { ActivityRunRow } from '@/features/energy/components/activity-run-row';
-import { deviceTypes } from '@/features/devices/device-helpers';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Bone, Skeleton } from '@/components/states/skeleton';
 import { View } from 'react-native';
 
+import { ActivityRunRow } from '@/features/energy/components/activity-run-row';
+import { deviceTypes } from '@/features/devices/device-helpers';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { DeviceIcon } from '@/components/shared/device-icon';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { SectionLabel } from '@/components/shared/section-label';

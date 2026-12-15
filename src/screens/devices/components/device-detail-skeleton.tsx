@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+
 import { SCREEN } from '@/components/layout/spacing';
 import { DeviceIcon } from '@/components/shared/device-icon';
 import { ListGroup, ListRow } from '@/components/shared/list-group';

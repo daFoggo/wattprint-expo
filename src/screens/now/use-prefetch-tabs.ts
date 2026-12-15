@@ -1,7 +1,7 @@
-import { devicesQuery } from '@/features/devices/queries';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
+import { devicesQuery } from '@/features/devices/queries';
 import { billForecastQuery, pastBillsQuery } from '@/features/billing/queries';
 import { cohortQuery, dailyStatsQuery, powerRangesQuery } from '@/features/energy/queries';
 

@@ -4,11 +4,9 @@ import { View } from 'react-native';
 
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-
 import type { Widget } from '@/features/copilot/schemas';
 
 import { Donut, type DonutItem } from './widget-charts';
-
 import { useWidgetFormat } from './use-widget-format';
 
 // Current and saved device slices carry a UUID and a display name, with no unassigned flag.

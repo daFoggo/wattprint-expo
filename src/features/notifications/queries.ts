@@ -1,8 +1,7 @@
 import { Platform } from 'react-native';
+import { queryOptions } from '@tanstack/react-query';
 
 import { preparePushPermission } from '@/lib/push-device';
-
-import { queryOptions } from '@tanstack/react-query';
 
 import { fetchInbox, fetchNotificationPreferences } from './api';
 

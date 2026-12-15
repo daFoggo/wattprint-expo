@@ -1,89 +1,229 @@
 # Architecture
 
-Decision (2026-10-25): **feature slices with thin routes**. Rationale and research: `docs/superpowers/specs/2026-10-25-data-architecture-design.md`. An example feature (`lab`, dummyjson) was built in this layout as a trial; boundary lint, colocated tests and thin routes worked without friction (opinion). The example feature was removed 2026-10-26.
+How the code is laid out and which layer may import which. Written 2026-10-25, rewritten 2026-12-15 against Expo SDK 58
+(`expo` 58.1.2), React Native 0.88.2 and `expo-router` 58.0.35 (verified: `README.md` "Pinned versions"). Related:
+[components.md](components.md) (composition, shared pieces), [data-fetching.md](data-fetching.md),
+[client-state.md](client-state.md), [design-system.md](design-system.md), [performance.md](performance.md).
 
-Expo has no official feature-based standard (its guidance is type-based, routes only in `src/app`). Feature slices are our choice: one domain's api, schemas, queries, hooks, UI and tests live together, so a new domain (energy, dashboard, chat, auth) is one folder.
+Labels: **(verified: ...)** names the file or command checked. **(opinion)** is our choice, not proven.
 
-The Android app uses Expo SDK 58 and calls the same production Envoy gateway as the web dashboard. See [data fetching](data-fetching.md) and
-[client state](client-state.md).
+The decision is **feature slices with thin routes** (2026-10-25, research in
+`docs/superpowers/specs/2026-10-25-data-architecture-design.md`). The 2026-12-15 standard adds `src/shell`, fixed places
+inside a screen area, a file size limit and machine checks (record: `docs/work/2026-12-15-codebase-standard/spec.md`).
+Expo has no official feature-based layout, so this one is ours (opinion). The app calls the same Envoy gateway as the
+web dashboard.
 
 ## Layout
 
 ```
 src/
-  app/                routes only: read params, render a screen, layouts, ErrorBoundary, +not-found
-    (auth)/           sign-in, demo homes, forgot password
-    (app)/            Stack for signed-in routes
-      (tabs)/         flat tab routes (NativeTabs on iOS, floating JS tab bar on Android): index, stats, wappi, money, devices
-  features/<name>/    api.ts          fetch + Zod parse; the only caller of the http client
-                      schemas.ts      Zod DTOs + inferred types (only fields the UI uses)
-                      queries.ts      key factory + queryOptions (mutations.ts if needed)
-                      hooks/          use-*.ts composed hooks
-                      components/     feature UI
-                      screens/        *-screen.tsx rendered by routes
-                      store.ts        feature Zustand store, only if needed
-                      *.test.ts(x)    colocated (feature-specific extra folders are allowed)
-  screens/            screen bodies (composition of features lives here)
-  components/ui/      gluestack                       components/states/  loading, empty, error, offline, preview
-  lib/                http, errors, auth-*, session, legacy-auth-storage, query-client, online-manager,
-                      nav-theme, tab-bar-theme, storage, format
-  stores/             app-wide stores (preferences, auth status)      hooks/  i18n/  env.ts
+  app/                       routes only: read params, render one screen; layouts, ErrorBoundary, +not-found
+    (auth)/                  sign-in, forgot password
+    (app)/                   signed-in Stack
+      (tabs)/                flat tab routes: index, stats, wappi, money, devices
+  screens/<area>/            <name>-screen.tsx, plus the area's own hooks, pure helpers and preview data (.ts)
+    components/              pieces only this area renders
+  shell/                     pieces that compose several features, shared by two or more areas or used by a layout
+    components/              parts of those pieces
+  features/<name>/           one domain: api.ts, schemas.ts, queries.ts, pure logic (.ts)
+    hooks/  components/      composed hooks and feature UI
+  components/
+    layout/                  headers, detail screen frame, floating tab bar, snackbar
+    charts/                  bar chart, line chart, stack bar
+    shared/                  presentational pieces with no app data
+    states/                  skeleton, empty, error, offline, query and preview states
+    ui/                      vendored gluestack
+  lib/                       app wiring and pure functions that two or more domains use
+    auth/                    Keycloak client, service, token, redirect, PKCE, session
+  hooks/  stores/  i18n/     app-wide hooks, Zustand stores, i18next and locales
+  skin/  env.ts  global.css  style tokens of the vendored parts, validated env, theme
+  test/                      shared test helpers (render.tsx), imported only by tests
+tests/
+  guards/                    repo-wide checks
+  routes/                    route tests (Expo Router reads every file in src/app as a route)
+plugins/                     config plugins, each with its test
 ```
+
+Create only the folders a domain needs. A large feature groups its pure modules in subfolders: `copilot` has `chat/`,
+`voice/` and `widgets/` (verified: `src/features/copilot`).
+
+## Dependency direction
+
+```
+app  ->  screens  ->  shell  ->  features  ->  components  ->  lib, stores, hooks, i18n, env
+```
+
+A layer imports layers to its right, never to its left. It may skip layers: a screen imports `components` directly.
+`skin` is a leaf for `components` (lint stops `lib` and lower from importing it; review covers the layers above).
+Three more limits apply:
+
+- `screens/<a>` never imports `screens/<b>`. Move the shared piece to the place the table below names.
+- A feature never imports another feature. Compose two features in `screens` or `shell`.
+- A feature never imports with `../`. Use `./` or `@/features/<self>/...`.
+
+## Where does this code go?
+
+| You are adding | Put it in |
+| --- | --- |
+| A new page | A file in `src/app` and `src/screens/<area>/<name>-screen.tsx` |
+| UI that one area renders | `src/screens/<area>/components/` |
+| UI of one feature that two or more areas render | `src/features/<name>/components/` |
+| UI that composes several features, for two or more areas or a layout | `src/shell/` |
+| UI that knows nothing about app data | `src/components/shared/` or `src/components/charts/` |
+| A header, tab bar, page frame or toast | `src/components/layout/` |
+| A loading, empty, error or offline state | `src/components/states/` |
+| A backend call | `src/features/<name>/api.ts` |
+| A query key or `queryOptions` | `src/features/<name>/queries.ts` |
+| A mutation | `src/features/<name>/hooks/use-<thing>-mutations.ts` |
+| Pure logic of one domain | `src/features/<name>/` |
+| Pure logic that two or more domains use | `src/lib/` |
+| Pure logic or preview data of one screen area | `src/screens/<area>/` |
+| A hook that belongs to no domain | `src/hooks/` |
+| Client state beyond one component tree | `src/stores/` ([client-state.md](client-state.md)) |
+| A user-visible string | `src/i18n/locales/areas`, same key in `en` and `vi` |
+
+Before you write a new sheet, stepper, icon wrapper or date helper, check the list in
+[components.md](components.md#shared-building-blocks). The rule for when to extract is in
+[components.md](components.md#8-when-to-extract-a-component).
+
+## Routes
+
+A route reads its params and renders one screen. It takes one of two forms:
+
+```ts
+// No params.
+export { BillsScreen as default } from '@/screens/money/bills-screen';
+
+// Params: a wrapper reads them, so the screen takes plain props.
+export default function DeviceDetailRoute() {
+  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
+  return <DeviceDetailScreen deviceId={firstParam(id) ?? ''} />;
+}
+```
+
+`firstParam` is in `src/lib/route-params.ts`. Tab files are flat in `src/app/(app)/(tabs)`; detail screens are in the
+`(app)` Stack, which hides native headers (verified: `src/app/(app)/_layout.tsx`).
+
+## Naming
+
+| Thing | Name |
+| --- | --- |
+| Every file, JSON included | kebab-case |
+| Screen | `<name>-screen.tsx` with one named export `XxxScreen`, no default export |
+| Component | named after what it renders, with no feature prefix: the folder already names the feature |
+| Hook | `use-<thing>.ts` |
+| Store | `src/stores/<name>-store.ts` |
+| Preview data of an area | `screens/<area>/preview-data.ts` |
+| Test fixtures of a feature | `features/<name>/fixtures.ts`, imported only by tests |
+| Test | `<folder>/__tests__/<source name>.test.ts(x)` |
+
+One domain can have different names in the feature, screen and route layers. Keep these:
+
+| Feature | Screen area | Route | Locale file |
+| --- | --- | --- | --- |
+| `billing` | `money` | `/money` | `money` |
+| `copilot` | `wappi` | `/wappi` | `wappi` |
+| `household` | `settings`, `no-home` | `/settings/home` | `home`, `no-home` |
+| `energy` | `now`, `stats`, `activity` | `/`, `/stats`, `/activity` | `now`, `stats` |
+| `profile` | `settings` | `/settings/account`, `/settings/sessions` | `account` |
+
+## File size and splitting
+
+A .tsx file holds at most 300 lines, not counting blank and comment lines. `src/components/ui` and tests are exempt.
+When a file grows past that, split it by what the part is, in this order:
+
+1. Logic without React goes to a .ts module with a test.
+2. State and effects that belong together go to a `use-<thing>.ts` hook.
+3. A section, row or sheet goes to the area's `components/`.
+
+Split into named variants or composed parts, not into boolean props ([components.md](components.md)).
+
+## Tests
+
+A test under `src/` lives in a `__tests__/` folder next to the code it tests, and is named after that source file, as in
+`wattprint-nextjs`. That folder holds only test files, because Jest runs all of it; shared helpers go in `src/test/`
+(outside `screens/` a test may be named after its folder, like `skin.test.ts`). Repo-wide checks are in `tests/guards/`, route tests in `tests/routes/`, and a plugin's test sits
+beside the plugin.
 
 ## Rules
 
-The first three are enforced by `eslint.boundaries.js` (proved by `tests/guards/boundaries.test.ts`); the rest are conventions checked in review. `src/env.ts` is covered for alias imports only.
+Each rule below fails `pnpm check`. `R` numbers come from `docs/work/2026-12-15-codebase-standard/audit-architecture.md`.
 
-- A feature never imports `@/app`, `@/screens` or another feature; no `../` inside a feature (use `./` or `@/features/<self>/...`).
-- `lib`, `stores`, `hooks`, `i18n`, `env.ts` never import `components`, `features`, `screens`, `app`.
-- `components` never imports `features`, `screens`, `app`. `screens` never imports `app`.
-- No barrel files in features (Metro evaluates every re-export at startup; unverified, but free to avoid). A component folder's `index.tsx` is a component root, not a barrel.
-- Routes are thin: params in, screen out. Screen logic never lives in `src/app`.
-- Extract to shared (`components/`, `lib/`) only when a second feature needs it, it has a nameable role, and its API is smaller than its implementation. Until then duplicate.
-- Naming: kebab-case; `use-*.ts` hooks; `*-screen.tsx`; feature-prefixed components (`<feature>-row.tsx`).
-- Cross-feature composition happens in `src/screens` or in routes, never inside a feature.
+| Rule | What fails | Checked by |
+| --- | --- | --- |
+| Feature slice | A feature imports `app`, `screens`, `shell`, another feature or `../` | `eslint.boundaries.js` |
+| Lower layers | `lib`, `stores`, `hooks`, `i18n` or `env.ts` imports UI, `skin`, `features`, `shell`, `screens` or `app`; `components` imports `features`, `shell`, `screens` or `app`; `skin` imports an app layer | `eslint.boundaries.js` |
+| R1 | A screen area imports another area; `shell` imports `screens` or `app`; either one imports with `../` | `eslint.boundaries.js` |
+| R2 | `src/app` imports a feature, or anything from `screens` that is not a `*-screen` file | `eslint.boundaries.js` |
+| R3 | A screen or `shell` imports `@/features/<name>/api` | `eslint.boundaries.js` |
+| R4 | `apiClient` is imported outside `features/<name>/api.ts` (`src/lib/auth/session.ts` defines it) | `eslint.boundaries.js` |
+| R5 | `components` imports `lib/auth` or `lib/http`; `import()` or `require()` of an `@/` path | `eslint.boundaries.js`, `eslint.config.js` |
+| R6 | A .tsx directly in `screens/<area>/` that is not a `*-screen.tsx` with one named `XxxScreen` export | `tests/guards/structure.test.ts` |
+| R7 | A route (layouts and `+native-intent` aside) in neither form above | `tests/guards/structure.test.ts` |
+| R8 | A file directly in `shell/` that neither `app` nor two screen areas import | `tests/guards/structure.test.ts` |
+| R9 | Two features call one endpoint. The privacy export may also call `/homes/current`, `/homes/current/members`, `/users/me` and `/users/me/preferences` | `tests/guards/structure.test.ts` |
+| R10 | A name that is not kebab-case; a test outside `__tests__/` or not named after a source file; a non-test file inside `__tests__/` | `tests/guards/structure.test.ts` |
+| R11 | A .tsx over 300 lines | `max-lines` in `eslint.config.js` |
+| R12 | Imports out of order | `import/order` in `eslint.config.js` |
+| R13 | A store not classified in the test, or a user-scoped one that `clearUserScope()` does not reset | `tests/guards/structure.test.ts` |
+
+Shipping code only for R3, R4, R11 and the `import()` ban: tests may mock an `api` module or import it.
+
+`tests/guards/boundaries.test.ts` proves the lint rules, one case per rule. Other guards in `tests/guards/` cover colours,
+Uniwind classes, contrast, loading states, app config and doc links.
+
+Review checks the rest, because no tool does:
+
+- No barrel files. Metro evaluates every re-export at startup (unverified, but free to avoid). A component folder's
+  `index.tsx` under `components/ui` is a component root, not a barrel.
+- Screen logic never lives in `src/app`.
+- One name per function: search `lib` and `features` before you write a helper.
 
 ## Current features
 
-The signed-in Stack hides native headers (verified: `src/app/(app)/_layout.tsx`). Each tab renders its own screen through
-a flat route (verified: `src/app/(app)/(tabs)/_layout.tsx`). Feature data comes from FastAPI. Screens with insufficient
-data can render labeled samples through `PreviewState` (verified: `src/screens/money`, `src/screens/stats`,
-`src/screens/devices`, `src/screens/plan`). Tests import their own fixtures from `src/features/<name>/fixtures.ts`.
+Feature data comes from FastAPI. A screen without enough data can show a labeled sample through `PreviewState`
+(verified: `src/components/states/preview-state.tsx`).
 
-`auth` holds sign-in, guest and reset hooks. The Keycloak flow is in `src/lib/auth/service.ts`.
-`profile` owns profile reads, native account settings and step-up verification.
+| Feature | Holds |
+| --- | --- |
+| `alerts` | Alert inbox, watches and feedback |
+| `auth` | Sign-in, guest and password reset hooks. The Keycloak flow is in `src/lib/auth/service.ts` |
+| `billing` | Current and past bills, tariff tiers and forecasts |
+| `copilot` | Chat over SSE, voice and widget data |
+| `devices` | Device list, power, runs and forecasts |
+| `energy` | Live meter, usage by range, standby, rooms, peers and activity |
+| `household` | Home profile, members, roles, invites and demo homes |
+| `notifications` | Notification inbox, read state and preferences. Device registration is in `src/lib/push-device.ts` |
+| `plan` | Savings plan, history and records. Queries are scoped by the active home |
+| `privacy` | Consents, sent-outside log, retention, export and deletion |
+| `profile` | Account settings, sessions and step-up verification |
+| `weather` | Current conditions and forecast |
 
-Billing, devices, alerts, stats, energy, weather and plan use FastAPI. The Now screen composes those reads
-without feature-to-feature imports. Plan queries are scoped by the active home and writes invalidate that
-home's plan cache. The active plan remains readable from its frozen days when the tariff is unavailable
-(verified: `src/features/plan`, `src/screens/now`, `src/screens/plan`).
-
-| Feature | Current screens (`src/screens`) | Holds |
-| --- | --- | --- |
-| `devices` | `devices`, `now` | Device list, power and runs |
-| `billing` | `money`, `devices`, `stats` | Current and past bills, tariff tiers and forecasts |
-| `energy` | `now` | Live meter, usual usage, yesterday's usage and activity |
-| `stats` | `stats` | Usage by range, peers, standby, rooms |
-| `weather` | `now` | Current conditions and forecast |
-| `alerts` | `alerts`, `now` | Alert inbox, watches and feedback |
-| `plan` | `plan`, `money` | Savings plan, history, records |
-| `profile` | `settings` | Account settings, sessions and step-up |
-| `household` | `settings` | Home profile, members, role, demo homes |
-| `privacy` | `settings` | Sent-outside log, retention, export, deletion |
-| `notifications` | `settings`, `notifications` | Notification inbox, read state and preferences. Device registration uses `src/lib/push-device.ts`. |
-| `copilot` | `wappi` | Chat over SSE, voice, widgets and consent |
-
-`src/screens` also holds screens that belong to no feature: `auth` (sign-in, demo homes), `no-home`, `not-found`,
-`route-error` and `app-header`.
-
-(verified: `src/features`, `src/screens`.)
-
-## Example feature
-
-The throwaway `lab` example feature (routes, tab trigger, i18n keys) was removed 2026-10-26. The first real feature
-follows the layout above.
+(verified: `src/features`.)
 
 ## Open
 
-- Per-tab `ErrorBoundary` (the root one replaces the whole shell).
-- Import cost of barrels: verify with Expo Atlas if a barrel is ever proposed.
+- Per-tab `ErrorBoundary`: the root one replaces the whole shell.
+
+## Checklist
+
+- [ ] The new file is where the "Where does this code go?" table says.
+- [ ] Imports point right in the dependency direction; no screen area imports another.
+- [ ] The route only reads params and renders one screen.
+- [ ] No .tsx over 300 lines.
+- [ ] The test is in `__tests__/` next to the code.
+- [ ] `pnpm check` passes.
+
+## Anti-patterns
+
+- A `screens/` folder inside a feature. Screens live in `src/screens`.
+- A component file placed directly in `screens/<area>/` beside the screen.
+- Importing a piece from another screen area instead of moving it.
+- A new file in `lib` or `components` for a single consumer.
+- An `index.ts` that re-exports a folder.
+
+## Sources
+
+- Our code: `eslint.boundaries.js`, `eslint.config.js`, `tests/guards/`, `src/`.
+- Reference standard: docs/project-structure.md in the `wattprint-nextjs` repo.
+- Expo Router, routes directory: <https://docs.expo.dev/router/basics/core-concepts/>.

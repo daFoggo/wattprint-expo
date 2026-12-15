@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { Text } from '@/components/ui/text';
 import { type Template } from '@/features/alerts/templates';

@@ -1,6 +1,8 @@
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import type { UseQueryResult } from '@tanstack/react-query';
+
 import { Avatar } from '@/components/shared/avatar';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
@@ -8,11 +10,11 @@ import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
-import { filterMembers, SEARCH_MEMBERS_FROM } from './member-search';
 import type { Member } from '@/features/household/schemas';
 import { initialsOf } from '@/lib/initials';
-import type { UseQueryResult } from '@tanstack/react-query';
 import { QueryState } from '@/components/states/query-state';
+
+import { filterMembers, SEARCH_MEMBERS_FROM } from './member-search';
 
 export function MembersSkeleton() {
   return (

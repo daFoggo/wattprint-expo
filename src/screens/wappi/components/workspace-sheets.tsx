@@ -7,8 +7,8 @@ import { useConversationActions } from '@/features/copilot/chat/use-conversation
 import { conversationsQuery } from '@/features/copilot/queries';
 import type { AssistantMessage, Conversation, Rating } from '@/features/copilot/schemas';
 import { copilotThreads } from '@/stores/copilot-thread-store';
-
 import { ConsentSheet } from '@/features/privacy/components/consent-sheet';
+
 import { type AnswerSheet } from './answer-card';
 import { AnswerDetails } from './answer-details';
 import { ConversationSheet } from './conversation-sheet';

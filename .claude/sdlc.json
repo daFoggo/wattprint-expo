@@ -43,7 +43,13 @@
       "reason": "husky runs lint-staged and commitlint; write a Conventional Commit instead of skipping the hooks"
     }
   ],
-  "tests": ["**/*.test.{ts,tsx}", "tests/**/*.{ts,tsx}", "plugins/*.test.ts", "jest.setup.ts"],
+  "tests": [
+    "**/*.test.{ts,tsx}",
+    "src/test/**",
+    "tests/**/*.{ts,tsx}",
+    "plugins/*.test.ts",
+    "jest.setup.ts"
+  ],
   "riskyPaths": [
     "src/lib/auth/**",
     "src/lib/storage.ts",
@@ -51,7 +57,7 @@
     "src/stores/auth-store.ts",
     "src/features/auth/**",
     "src/lib/guest.ts",
-    "src/lib/guest.test.ts",
+    "src/lib/__tests__/guest.test.ts",
     "src/env.ts",
     "app.config.ts",
     "app.json",

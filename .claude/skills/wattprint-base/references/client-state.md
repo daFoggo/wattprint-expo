@@ -26,9 +26,9 @@ Model: `src/stores/preferences-store.ts`. Curried `create<State>()(persist(...))
 - Bumped `version` without `migrate`: stored state is dropped and a `console.error` shows up as an `E ReactNativeJS` line.
 - `migrate` runs only on a version change; validate stored data in `merge`.
 - Session and push device: refresh token (`wattprint.refresh-token`, written only by `src/lib/auth/service.ts`), guest flag (`wattprint.refresh-token-guest`) and Android FCM token (`wattprint.fcm-token`, `src/lib/auth/session.ts`) live in SecureStore; access token in memory; status in `src/stores/auth-store.ts`; watch push prompt flag in `src/stores/push-prompt-store.ts`. Never persist the JWT or user-scoped session stores.
-- A user-scoped store (`src/stores/auth-store.ts`, `src/stores/push-prompt-store.ts`) exposes `reset()` (or `setSignedOut`); logout resets it, clears its storage key and calls `queryClient.clear()`. On Android, `signOutAndClear` first deletes the FCM device registration (5 s cap per step, aborting any queued `PUT`; falls back to `unregisterForNotificationsAsync()` on failure or session expiry, flagged in `wattprint.fcm-revoke` and retried until it succeeds) and clears the tray. Device-scoped state (`src/stores/preferences-store.ts`: `theme`, `language`, `watchPushPrompt`) stays.
+- A user-scoped store lives in `src/stores` (`auth-store`, `push-prompt-store`, `copilot-thread-store`), exposes `reset()` (or `setSignedOut`), and `clearUserScope()` resets it and calls `queryClient.clear()`. On Android, `signOutAndClear` first deletes the FCM device registration (5 s cap per step, aborting any queued `PUT`; falls back to `unregisterForNotificationsAsync()` on failure or session expiry, flagged in `wattprint.fcm-revoke` and retried until it succeeds) and clears the tray. Device-scoped state (`src/stores/preferences-store.ts`: `theme`, `language`, `watchPushPrompt`) stays.
 
 ## Tests
 
-Reset both `storage.clearAll()` and `setState(initial)` in `beforeEach`; assert the persisted `{ state, version }` envelope; RNTL 14 is async.
+The store's test is in the `__tests__/` folder next to it. Reset both `storage.clearAll()` and `setState(initial)` in `beforeEach`; assert the persisted `{ state, version }` envelope; RNTL 14 is async.
 After a persisted shape change, force-stop and relaunch on the phone and read logcat.

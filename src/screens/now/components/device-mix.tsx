@@ -7,7 +7,6 @@ import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import type { Device } from '@/features/devices/schemas';
 import { formatNumber } from '@/lib/format';
-
 import { buildDeviceMixTiles } from '@/screens/now/device-mix-data';
 
 // Only the largest is solid; the others are light enough for dark text in both themes.

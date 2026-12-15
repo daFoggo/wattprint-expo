@@ -1,7 +1,7 @@
 import { memo } from 'react';
-import type { BillForecast, RunningBill } from '@/features/billing/schemas';
 import { Trans, useTranslation } from 'react-i18next';
 
+import type { BillForecast, RunningBill } from '@/features/billing/schemas';
 import { EyebrowCard } from '@/components/shared/eyebrow-card';
 import { Headline, HeadlineEm } from '@/components/shared/headline';
 import { Text } from '@/components/ui/text';

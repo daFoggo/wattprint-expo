@@ -1,5 +1,3 @@
-import { ActivityHourRow } from './components/activity-hour-row';
-import { deviceTypes } from '@/features/devices/device-helpers';
 import { useMemo } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import { useQuery } from '@tanstack/react-query';
@@ -8,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { deviceTypes } from '@/features/devices/device-helpers';
 import { DetailHeader } from '@/components/layout/detail-header';
 import { ListGroup, RowChevron } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
@@ -21,6 +20,8 @@ import { activityQuery } from '@/features/energy/queries';
 import { homeQuery } from '@/features/household/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { showSnackbar } from '@/stores/snackbar-store';
+
+import { ActivityHourRow } from './components/activity-hour-row';
 
 const hourKey = (group: ActivityHour) => String(group.hour);
 

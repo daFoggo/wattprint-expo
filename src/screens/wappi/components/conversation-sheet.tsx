@@ -2,8 +2,6 @@ import { FlashList, type ListRenderItem } from '@shopify/flash-list';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
-import { ConversationRenameRow, ConversationRowItem } from './conversation-row';
-import { WappiSheetFrame } from './wappi-sheet';
 
 import { Banner } from '@/components/shared/banner';
 import { EmptyState } from '@/components/states/empty-state';
@@ -16,6 +14,9 @@ import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { conversationRows, type ConversationRow } from '@/features/copilot/chat/history';
 import type { Conversation } from '@/features/copilot/schemas';
+
+import { WappiSheetFrame } from './wappi-sheet';
+import { ConversationRenameRow, ConversationRowItem } from './conversation-row';
 
 type Props = {
   conversations?: Conversation[];

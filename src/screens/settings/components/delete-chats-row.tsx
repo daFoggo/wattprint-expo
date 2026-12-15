@@ -1,6 +1,7 @@
 import { onlineManager } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { TrashIcon } from '@/components/ui/icon';
@@ -37,7 +38,7 @@ export function DeleteChatsRow({
       <ConfirmDialog
         open={deleteChatsOpen}
         title={t('wappi.history.deleteAll')}
-        body={`${t('wappi.history.deleteAllBody')} ${t('privacy.deleteChats.sent')}`}
+        body={t('privacy.deleteChats.body')}
         confirmLabel={t('wappi.history.confirmDelete')}
         cancelLabel={t('privacy.cancel')}
         tone="danger"

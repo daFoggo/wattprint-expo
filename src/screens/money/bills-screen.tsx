@@ -1,4 +1,3 @@
-import { PastBillsSkeleton } from './components/past-bills-skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -16,8 +15,9 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatVnTime } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
-
 import { PastBillsView } from '@/screens/money/components/past-bills-view';
+
+import { PastBillsSkeleton } from './components/past-bills-skeleton';
 import { SAMPLE_PAST_BILLS } from './preview-data';
 
 export function BillsScreen() {

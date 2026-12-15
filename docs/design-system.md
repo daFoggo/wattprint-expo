@@ -158,7 +158,7 @@ No custom font or `--text-*` token is defined (verified: `src/global.css`).
 
 | Role                  | Classes in use                                               | Seen in                                        |
 | --------------------- | ------------------------------------------------------------ | ---------------------------------------------- |
-| Screen title          | `text-foreground text-3xl font-bold`, `text-2xl font-bold`    | `ScreenHeader`, `screens/not-found` |
+| Screen title          | `text-foreground text-3xl font-bold`, `text-2xl font-bold`    | `AppHeader` `title`, `ScreenHeader`, `screens/not-found` |
 | Section or card title | `text-foreground text-lg font-semibold`                      | state titles, modal title         |
 | Row title, list body  | `text-foreground text-base font-semibold`, `text-base`       | list rows                   |
 | Secondary text        | `text-muted-foreground text-sm` (`text-center` in states)    | descriptions, banners            |
@@ -199,7 +199,7 @@ Radius: `rounded-3xl` Card (24 dp), `rounded-full` Button, `rounded-2xl` Input (
   Whether the first release frame flashes the wrong theme is open (backlog, "T4").
 - **Status bar:** `<StatusBar style="auto" />` from `expo-status-bar` in the root layout (verified: `src/app/_layout.tsx`).
 - **Safe areas:** on iOS `NativeTabs` handles the tab bar bottom inset; on Android a tab screen ends its content with
-  `useTabBarInset()` (`src/hooks/use-tab-bar-inset.ts`) so the floating bar never covers it. `ScreenHeader` and `DetailHeader` add the top inset with
+  `useTabBarInset()` (`src/hooks/use-tab-bar-inset.ts`) so the floating bar never covers it. `AppHeader`, `ScreenHeader` and `DetailHeader` add the top inset with
   `useSafeAreaInsets` (see "Headers and tab bar" in section 6).
 - **Predictive back** is off (`predictiveBackGestureEnabled: false`, verified: `app.json`).
 - **Keyboard:** set `keyboardShouldPersistTaps="handled"` on scroll views that contain inputs (opinion).
@@ -207,7 +207,7 @@ Radius: `rounded-3xl` Card (24 dp), `rounded-full` Button, `rounded-2xl` Input (
 ## 6. Component usage
 
 Detailed composition rules: [components.md](components.md). The components are vendored gluestack v5 under
-`src/components/ui` skinned by `src/skin/<part>.ts` (verified: `README.md`, `src/skin/skin.test.ts`).
+`src/components/ui` skinned by `src/skin/<part>.ts` (verified: `README.md`, `skin.test.ts`).
 
 ### Button
 
@@ -252,13 +252,18 @@ Placeholder, cursor and selection colours come from `*ClassName` bindings alread
 ### Headers and tab bar
 
 The signed-in Stack hides native headers (`<Stack screenOptions={{ headerShown: false }}>`, verified:
-`src/app/(app)/_layout.tsx`). Tab screens start with `AppHeader` (`src/shell/app-header.tsx`: home switcher,
-bell, avatar, on `bg-background`, no blur, border or shadow); `ScreenHeader` (`src/screens/wappi/components/screen-header.tsx`) is the
-large title for screens without the home switcher. The native large title is iOS only, so Android draws its own. Jest has a
-global Reanimated mock in `jest.setup.ts` (the official mock does not load without the native worklets runtime).
-`DetailHeader` (`src/components/layout/detail-header.tsx`) is the same idea for a detail screen: a `RoundIconButton`
-(`src/components/shared/round-icon-button.tsx`, 48 dp, `bg-card`, no border or shadow) for back, an optional centred title and a
-trailing slot (verified: `src/components/layout/detail-header.test.tsx`).
+`src/app/(app)/_layout.tsx`). Which header a screen uses:
+
+| Screen                        | Header         | What it draws (verified: the file named)                                        |
+| ----------------------------- | -------------- | ------------------------------------------------------------------------------- |
+| Now, Stats, Money, Devices    | `AppHeader`    | home name, inbox button (unread dot), settings avatar, optional large `title` (`src/shell/app-header.tsx`) |
+| Wappi                         | `ScreenHeader` | large title, optional subtitle and action (`src/screens/wappi/components/screen-header.tsx`) |
+| Pushed screens                | `DetailHeader` | back button, optional centred title, trailing slot (`src/components/layout/detail-header.tsx`); `DetailScreen` wraps it in the page frame |
+
+All sit on `bg-background` with no blur, border or shadow. The back button is a `RoundIconButton` (48 dp, `bg-card`)
+(verified: `src/components/shared/round-icon-button.tsx`). The native large title is iOS only, so Android draws its own.
+Jest has a global Reanimated mock in `jest.setup.ts` (the official mock does not load without the native worklets
+runtime).
 
 The tab bar follows the iOS 26 floating bar (verified: `src/app/(app)/(tabs)/_layout.ios.tsx`, `_layout.tsx`):
 
@@ -284,9 +289,11 @@ a `ModalCloseButton` with `accessibilityLabel`, 48 dp) + `ModalBody` + `ModalFoo
 ### Actionsheet
 
 Use `Actionsheet isOpen onClose` with `ActionsheetBackdrop` and `ActionsheetContent` (`bg-popover`, top radius 24 dp, 32 x 4 dp grabber) for choices within a screen.
+For a sheet with a title, close and confirm use `BottomSheet`
+([components.md](components.md#shared-building-blocks)), not this frame by hand.
 Give content an accessibility label and put each action in an `ActionsheetItem` (56 dp tall) with `ActionsheetItemText`.
 Use `ActionsheetScrollView` for a list that exceeds the panel height
-(verified: `src/skin/actionsheet.ts` and `src/components/ui/actionsheet/actionsheet.test.tsx`).
+(verified: `src/skin/actionsheet.ts` and `actionsheet.test.tsx`).
 
 ### Icon
 
@@ -303,6 +310,7 @@ Use `ActionsheetScrollView` for a list that exceeds the panel height
 | Loaded, zero rows                      | `EmptyState` (+ children)    | title, optional description, action as children                 |
 | Failed, nothing cached                 | `ErrorState`                 | message from `errorMessage`, `selectable`, polite live region, retry |
 | Query paused offline, nothing cached   | `OfflineState`               | variant of `EmptyState`                                         |
+| One query not ready (the three above)  | `QueryState`                 | pass the query and its skeleton                                 |
 | Failed or paused refresh with cached data | banner text, not a state  | a text banner with `accessibilityLiveRegion="polite"` (example feature removed 2026-10-26) |
 
 A skeleton stands only for what an API call delivers. Icons, chevrons, fixed labels, fixed buttons and
@@ -350,6 +358,8 @@ the Skia canvas so they follow the font scale (opinion). Token colours are read 
 `toCssColor` (verified: `src/components/charts/line-chart.tsx`, `src/screens/now/components/device-mix.tsx`).
 
 ### Shared design components
+
+Sheets, steppers and confidence badges: [components.md](components.md#shared-building-blocks).
 
 | Component | Parts and props | Usage |
 | --- | --- | --- |

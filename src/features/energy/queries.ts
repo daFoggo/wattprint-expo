@@ -10,7 +10,6 @@ import {
   fetchDailyStats,
   fetchPowerSeries,
 } from './api';
-
 import type { PowerRange } from './expected';
 
 export const energyKeys = {

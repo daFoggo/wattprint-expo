@@ -1,5 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { FlashList, type ListRenderItem } from '@shopify/flash-list';
+import { useCallback, useMemo, type ReactElement } from 'react';
+
 import { DeviceIcon } from '@/components/shared/device-icon';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { Text } from '@/components/ui/text';
@@ -14,8 +17,6 @@ import {
   alertIconType,
 } from '@/features/alerts/presentation';
 import { formatVnDayLabel } from '@/lib/format';
-import { FlashList, type ListRenderItem } from '@shopify/flash-list';
-import { useCallback, useMemo, type ReactElement } from 'react';
 import type { Alert } from '@/features/alerts/schemas';
 import type { RunningBill } from '@/features/billing/schemas';
 

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
+
 import { Banner } from '@/components/shared/banner';
 import { ChoiceGroup, ChoiceItem } from '@/components/shared/choice';
 import { FormField } from '@/components/shared/form-field';
@@ -18,6 +19,7 @@ import { useUpdateHome } from '@/features/household/hooks/use-household-actions'
 import { provincesQuery } from '@/features/household/queries';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { buildHomePatch } from '@/features/household/home-patch';
+
 import { HomeOptionPicker } from './home-option-picker';
 
 const BILLING_DAYS = Array.from({ length: 28 }, (_, i) => i + 1);

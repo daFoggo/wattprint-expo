@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 import { apiClient } from '@/lib/auth/session';
 import { ContractError } from '@/lib/errors';
-
 import { readChatEvents } from '@/features/copilot/chat/stream';
 import { maxAudio, VoiceError } from '@/features/copilot/voice/voice-errors';
+
 import {
   conversationReadSchema,
   conversationSummaryReadSchema,

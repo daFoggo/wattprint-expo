@@ -94,7 +94,7 @@ export const devices = z.array(deviceSchema).parse([
   },
 ]);
 
-export function withoutLivePower<T extends Device>(device: T): T {
+function withoutLivePower<T extends Device>(device: T): T {
   return { ...device, on: null, watts: null };
 }
 

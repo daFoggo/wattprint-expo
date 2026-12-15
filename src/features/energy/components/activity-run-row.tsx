@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+
 import { DeviceIcon } from '@/components/shared/device-icon';
 import { ListRow } from '@/components/shared/list-group';
 import type { Activity } from '@/features/energy/schemas';

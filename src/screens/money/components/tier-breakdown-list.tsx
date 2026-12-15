@@ -1,9 +1,9 @@
 import { memo } from 'react';
-import type { RunningBill } from '@/features/billing/schemas';
-import { SectionLabel } from '@/components/shared/section-label';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import type { RunningBill } from '@/features/billing/schemas';
+import { SectionLabel } from '@/components/shared/section-label';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { Text } from '@/components/ui/text';
 import { TIER_BG_CLASSES } from '@/features/billing/tier-colors';

@@ -1,5 +1,1 @@
-import { StatsUsageScreen } from '@/screens/stats/usage-screen';
-
-export default function StatsUsageRoute() {
-  return <StatsUsageScreen />;
-}
+export { StatsUsageScreen as default } from '@/screens/stats/usage-screen';

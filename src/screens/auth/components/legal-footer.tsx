@@ -2,6 +2,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { env } from '@/env';

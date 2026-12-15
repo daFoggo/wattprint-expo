@@ -12,7 +12,6 @@ import { Text } from '@/components/ui/text';
 import { percentChange } from '@/features/billing/forecast';
 import { pastBillsQuery } from '@/features/billing/queries';
 import { formatMoneyShort, formatNumber, formatSignedPercent } from '@/lib/format';
-
 import { formatCycleMonth } from '@/features/billing/format';
 
 export function PastBillsRow({ hasHome }: { hasHome: boolean }) {

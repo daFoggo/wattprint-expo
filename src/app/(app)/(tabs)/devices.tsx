@@ -1,5 +1,1 @@
-import { DevicesScreen } from '@/screens/devices/devices-screen';
-
-export default function DevicesRoute() {
-  return <DevicesScreen />;
-}
+export { DevicesScreen as default } from '@/screens/devices/devices-screen';

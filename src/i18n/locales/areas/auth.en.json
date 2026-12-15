@@ -21,7 +21,8 @@
     "agree": "By continuing, you agree to the",
     "terms": "Terms",
     "and": "and",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "offline": "$t(states.pausedTitle). $t(states.pausedDescription)"
   },
   "forgotPassword": {
     "title": "Forgot password",

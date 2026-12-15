@@ -1,5 +1,4 @@
 import { formatVnDayLabel, vnDayKey } from '@/lib/format';
-
 import { DAY_MS as DAY, monthBefore, vnMidnight } from '@/lib/time';
 
 export type BaselineDay = { date: string; watts: number };

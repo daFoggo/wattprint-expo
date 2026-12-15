@@ -65,7 +65,8 @@
   "deleteChats": {
     "subtitle": "Delete your Wappi conversations in this home",
     "sent": "Copies already sent to external services cannot be recalled.",
-    "done": "Wappi conversations deleted."
+    "done": "Wappi conversations deleted.",
+    "body": "$t(wappi.history.deleteAllBody) $t(privacy.deleteChats.sent)"
   },
   "errors": {
     "forbidden": "You can only view this home.",

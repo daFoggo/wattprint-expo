@@ -32,5 +32,7 @@ deviation. New files under `src/components/ui` are only for gluestack parts. Eve
 - `<Button className="h-8 px-2 text-xs">` (use `size="sm"`, which is still 48 dp).
 - `forwardRef` or `useContext` in non-vendored code (no lint rule catches it today; review does).
 - Extract to shared before a second feature needs it.
+- Write a second bottom sheet, query state or stepper: see
+  [shared building blocks](../../../../docs/components.md#shared-building-blocks).
 
 A new variant also needs a test that asserts the class token (`button.test.tsx` is the model) and an updated usage table in the same commit.

@@ -8,8 +8,8 @@
 | T2 dời, đổi tên | xong |
 | T3 primitive chung, gộp `stats` vào `energy` | xong (191 suite, 1483 test) |
 | T4 tách màn | xong (207 suite, 1521 test; tên test đối chiếu đủ) |
-| T5 lint, guard, docs | đang làm |
-| T6 thiết bị, review | chờ |
+| T5 lint, guard, docs | xong (209 suite, 1558 test; expo-doctor 20/20) |
+| T6 thiết bị, review | đang làm |
 
 ## Phần T3 để lại, T4 hoặc T5 phải đóng
 
@@ -60,4 +60,5 @@ Chi tiết Wappi/stats/devices/alerts: `report-t4bd.md`.
 - Render helper test chung và dọn locale `vi` trong test (C TEST-01); câu ghép chuỗi chuyển vào file locale (C I18N-01).
 - Jest cảnh báo "worker failed to exit gracefully": tìm timer/handle bị rò.
 - PERF-03: `lib/auth/session.ts` listener flag. `use-chat`/`use-voice-task` giữ memo tay (compiler bỏ qua hai file).
+- Chủ project (2026-12-15): test trong `src/` gom vào thư mục `__tests__/` như `wattprint-nextjs`.
 - Đề xuất giữ vì đổi UI/a11y: COMP-02 (SectionLabel, SwitchRow), C STATE-01/02, UI-01/02, DUP-05.

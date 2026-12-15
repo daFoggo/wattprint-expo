@@ -1,5 +1,4 @@
 import { formatNumber, getDateTimeFormatter, VN_TIMEZONE } from '@/lib/format';
-
 import type { Widget } from '@/features/copilot/schemas';
 
 type Chart = Extract<Widget, { kind: 'chart' }>;

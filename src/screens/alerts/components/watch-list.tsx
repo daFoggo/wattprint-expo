@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
+import type { ReactElement, ReactNode } from 'react';
+
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonText } from '@/components/ui/button';
 import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
 import { type Watch } from '@/features/alerts/schemas';
-import type { ReactElement, ReactNode } from 'react';
 import { watchSubtitle } from '@/features/alerts/presentation';
 export function WatchList({
   refreshControl,

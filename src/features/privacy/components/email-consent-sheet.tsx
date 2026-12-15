@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+
 import { ListGroup } from '@/components/shared/list-group';
 import { SheetHeader } from '@/components/shared/sheet-header';
 import { SwitchRow } from '@/components/shared/switch-row';

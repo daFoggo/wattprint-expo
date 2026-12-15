@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import type { UseQueryResult } from '@tanstack/react-query';
+
 import { ListGroup } from '@/components/shared/list-group';
 import { RadioRow } from '@/components/shared/radio-row';
 import { Bone, Skeleton } from '@/components/states/skeleton';
@@ -12,7 +14,6 @@ import { type AiDetail, type Consent } from '@/features/privacy/schemas';
 import { ConsentSheet } from '@/features/privacy/components/consent-sheet';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { QueryState } from '@/components/states/query-state';
-import type { UseQueryResult } from '@tanstack/react-query';
 import type { Home } from '@/features/household/schemas';
 
 const wappiDetails = ['daily', 'hourly'] as const;

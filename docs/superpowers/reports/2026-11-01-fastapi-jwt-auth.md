@@ -50,7 +50,7 @@ or LAN IP reachability, SecureStore on Android. No run against the live FastAPI 
 - `signIn` and `signUp` hooks prime the provider (`primeAccessToken`, `prime` in `src/lib/auth/token.ts`).
 - `signIn` logs the new token out when `/users/me` fails and throws a plain `Error`, never a 401 `ApiError`.
 - i18n key `auth.errors.inactiveUser` (en, vi) for the backend 400 "Inactive user".
-- Tests use a fake server with single-use refresh tokens and family revocation (`src/lib/auth/service.test.ts`).
+- Tests use a fake server with single-use refresh tokens and family revocation (`src/lib/auth/__tests__/service.test.ts`).
 - Deferred (no code): refresh token lost if SecureStore fails after a successful rotation; cleanup of legacy SecureStore
   entries; `handleSessionExpired` swallowing keystore errors. The backend will add a short reuse grace window separately.
 

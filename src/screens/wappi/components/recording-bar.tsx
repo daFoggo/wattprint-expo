@@ -3,7 +3,6 @@ import { View } from 'react-native';
 
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-
 import { VoiceIcon } from '@/features/copilot/voice/voice-icon';
 
 type Stage = 'starting' | 'recording' | 'transcribing';

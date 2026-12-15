@@ -17,7 +17,7 @@ Read by the sdlc reviewer and by any PR review before every review. Keep it unde
 
 ## Do not report
 
-- What ESLint, tsc, Prettier, commitlint or the guard tests in `scripts/` enforce: import boundaries, `forwardRef` outside
+- What ESLint, tsc, Prettier, commitlint or the guard tests in `tests/guards/` enforce: import boundaries, `forwardRef` outside
   `src/components/ui`, hard-coded colours, unsupported Uniwind variants, `react-native-web` imports, broken doc links.
 - Vendored: `src/components/ui/**` (upstream gluestack). Generated: `src/uniwind-types.d.ts`, `pnpm-lock.yaml`.
 

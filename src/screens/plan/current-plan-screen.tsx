@@ -1,14 +1,10 @@
-import { QueryState } from '@/components/states/query-state';
-
-import { LivePlanProgress } from './components/live-plan-progress';
-import { PlanProgressSkeleton } from './components/plan-progress-skeleton';
-import { usePlanHome } from './use-plan-home';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { QueryState } from '@/components/states/query-state';
 import { Banner } from '@/components/shared/banner';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
@@ -25,9 +21,12 @@ import { planQuery } from '@/features/plan/queries';
 import { backgroundLoad } from '@/features/energy/days';
 import { dailyStatsQuery } from '@/features/energy/queries';
 import { errorMessage } from '@/lib/errors';
-
 import { PlanPage } from '@/screens/plan/components/plan-page';
 import { PlanProgress } from '@/screens/plan/components/plan-progress';
+
+import { usePlanHome } from './use-plan-home';
+import { LivePlanProgress } from './components/live-plan-progress';
+import { PlanProgressSkeleton } from './components/plan-progress-skeleton';
 import { SAMPLE_PLAN_TODAY, samplePlan } from './preview-data';
 
 export function CurrentPlanScreen() {

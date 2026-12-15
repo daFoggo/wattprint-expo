@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-
 import type { Widget } from '@/features/copilot/schemas';
 import { formatWatchUntil } from '@/features/copilot/widgets/chart';
 

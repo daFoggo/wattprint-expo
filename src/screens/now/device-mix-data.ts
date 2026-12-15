@@ -1,5 +1,6 @@
-import { treemapRects } from './share-geometry';
 import type { Device } from '@/features/devices/schemas';
+
+import { treemapRects } from './share-geometry';
 
 const TOP = 5;
 

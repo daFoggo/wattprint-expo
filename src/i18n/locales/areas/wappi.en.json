@@ -152,7 +152,8 @@
       "id": "an ID number",
       "phone": "a phone number",
       "account": "an account number"
-    }
+    },
+    "blockedBody": "$t(wappi.privacy.blocked) $t(wappi.privacy.body)"
   },
   "sent": {
     "title": "Data sent outside WattPrint",

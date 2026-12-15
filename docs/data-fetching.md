@@ -20,18 +20,22 @@ Backend: external FastAPI (no Expo `+api` routes). Every feature calls it throug
   more refresh through the provider (its token stays cached) and signs the user out only when Keycloak rejected the refresh token
   (null); a network failure or 5xx keeps the user signed in; a refresh that throws (offline, timeout) never fires
   `onSessionExpired` nor a second refresh. Sign-in primes the provider with its access token (verified:
-  `src/lib/auth/service.test.ts`, `src/lib/auth/session.test.ts`). The token calls use form bodies outside `createApiClient` (they are
+  `service.test.ts`, `session.test.ts`). The token calls use form bodies outside `createApiClient` (they are
   the auth calls themselves). Sign-in sends `kc_idp_hint=google` only from the Google button (the email button shows Keycloak's
   own page: sign-in, register, reset, verify) and always `ui_locales` = the app language (verified:
-  `src/lib/auth/client.test.ts`). Native account settings (`src/features/profile`) use the account service routes directly with `X-Step-Up` (or a fresh browser re-sign-in via `authService.reauthenticate` for TOTP users), keeping only 2FA setup (`CONFIGURE_TOTP`) and Google linking (`idp_link:google`) on `kc_action`; forgot password calls `POST /users/password-reset` with `auth: false`. A 409 with `code: account_deleting` has its own message
+  `client.test.ts`). Native account settings (`src/features/profile`) use the account service routes directly with `X-Step-Up` (or a fresh browser re-sign-in via `authService.reauthenticate` for TOTP users), keeping only 2FA setup (`CONFIGURE_TOTP`) and Google linking (`idp_link:google`) on `kc_action`; forgot password calls `POST /users/password-reset` with `auth: false`. A 409 with `code: account_deleting` has its own message
   (`src/features/auth/auth-error.ts`). FastAPI errors use `{detail}`; Keycloak's `{error, error_description}` is mapped to `ApiError`.
 - Errors (`src/lib/errors.ts`): `ApiError` (FastAPI `{detail}` string or 422 list), `NetworkError`, `ContractError` (never retried). Throw; never return fallback data. `isRetryable` = network or 5xx.
 - One `<feature>/api.ts` calls the client and parses; `<feature>/queries.ts` holds the key factory and `queryOptions`; the key contains every variable `queryFn` uses.
+- Screens and `src/shell` read through a feature's `queries.ts` and `hooks/`, never its `api.ts`; one endpoint belongs to one
+  feature. Exception: the data export reads other endpoints in `features/privacy/api.ts` with its own contract, and
+  `export.ts` only assembles. `src/lib/auth/session.ts` is the one caller of `apiClient` outside `features/*/api.ts`
+  (checks: [architecture.md](architecture.md#rules)).
 - Query defaults (`src/lib/query-client.ts`): `staleTime 30_000`, `retry` only if retryable and < 2, mutations never retry. Tune `staleTime` per query; do not default it to 0 (the profile query used to, while it only served a check screen; now every tab header reads it, so it uses the default).
 - Detail screens use the cached list row as `placeholderData` (opinion: first content shows at once while the real request runs; an earlier emulator measurement was removed and not repeated).
 - Search inputs: debounce 300 ms with a small in-repo hook (no Pacer; none is needed yet) plus `keepPreviousData`.
 - Connectivity: `initOnlineManager` (expo-network); focus: `useAppStateFocus`; gate screen polling with `subscribed: useIsFocused()` when needed.
-- Loading is a skeleton per section (`src/components/states/skeleton.tsx`, `.claude/rules/ui.md`): each section waits for its own `useQuery`. Not `useSuspenseQuery`: queries in one component then run in serial, and `enabled` and `placeholderData` do not exist there (verified: <https://tanstack.com/query/latest/docs/framework/react/guides/suspense>). Use the shared empty, error and offline states in `src/components/states`. A failed refresh keeps cached data visible
+- Loading is a skeleton per section (`src/components/states/skeleton.tsx`, `.claude/rules/ui.md`): each section waits for its own `useQuery`. Not `useSuspenseQuery`: queries in one component then run in serial, and `enabled` and `placeholderData` do not exist there (verified: <https://tanstack.com/query/latest/docs/framework/react/guides/suspense>). Use the shared empty, error and offline states in `src/components/states`; `QueryState` picks error, offline or skeleton for one query. A failed refresh keeps cached data visible
   with a banner. When a successful response has too little data to draw the screen, use `PreviewState` for labeled samples.
   Keep the sample out of the query cache (verified: `src/screens/stats/stats-screen.tsx`).
 - Long lists (a few hundred rows or more): FlashList v2. FlatList is acceptable around ~100 rows. (opinion: an earlier text-only emulator comparison favoured FlashList at 500 and 1000 rows; that data was removed and not repeated. Measure with image rows on a device.)

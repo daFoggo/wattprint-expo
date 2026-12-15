@@ -65,7 +65,8 @@
   "deleteChats": {
     "subtitle": "Xoá hội thoại Wappi của bạn trong nhà này",
     "sent": "Bản sao đã gửi cho dịch vụ bên ngoài không thể thu hồi.",
-    "done": "Đã xoá hội thoại Wappi."
+    "done": "Đã xoá hội thoại Wappi.",
+    "body": "$t(wappi.history.deleteAllBody) $t(privacy.deleteChats.sent)"
   },
   "errors": {
     "forbidden": "Bạn chỉ xem được nhà này.",

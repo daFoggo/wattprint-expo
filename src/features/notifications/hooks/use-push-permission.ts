@@ -1,8 +1,8 @@
-import { notificationKeys, pushPermissionQuery } from '@/features/notifications/queries';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform } from 'react-native';
 
+import { notificationKeys, pushPermissionQuery } from '@/features/notifications/queries';
 import { preparePushPermission } from '@/lib/push-device';
 import { showSnackbar } from '@/stores/snackbar-store';
 

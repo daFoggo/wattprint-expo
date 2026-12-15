@@ -6,8 +6,8 @@ import { KeyboardChatScrollView } from 'react-native-keyboard-controller';
 import type { useChat } from '@/features/copilot/chat/use-chat';
 import type { AssistantMessage, Message, Rating } from '@/features/copilot/schemas';
 import type { Home } from '@/features/household/schemas';
+import type { useChatScroll } from '@/screens/wappi/use-chat-scroll';
 
-import type { useChatScroll } from '../use-chat-scroll';
 import { AnswerCard, type AnswerSheet } from './answer-card';
 import { ChatBubble } from './chat-bubble';
 import { JumpToLatest } from './jump-to-latest';

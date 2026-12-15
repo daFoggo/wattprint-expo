@@ -42,7 +42,7 @@ prop per part. Existing examples, all vendored gluestack (verified: `src/compone
 - `Modal` + `ModalBackdrop` + `ModalContent` + `ModalHeader` + `ModalBody` + `ModalFooter` + `ModalCloseButton`
   (verified: `src/components/ui/modal/index.tsx`).
 - `Actionsheet` + `ActionsheetBackdrop` + `ActionsheetContent`, with `ActionsheetItem` and `ActionsheetItemText` for
-  action rows (verified: `src/components/ui/actionsheet/actionsheet.test.tsx`).
+  action rows (verified: `actionsheet.test.tsx`).
 - `Input` + `InputField` + `InputIcon` + `InputSlot`.
 
 ```tsx
@@ -111,7 +111,7 @@ type EmptyStateProps = Omit<ViewProps, 'children' | 'className'> & {
 ```
 
 ```tsx
-// src/components/states/states.test.tsx (verified): the caller decides the action.
+// states.test.tsx (verified): the caller decides the action.
 <EmptyState title="No data">
   <Button onPress={onPress}>
     <ButtonText>Add</ButtonText>
@@ -132,7 +132,7 @@ like `EmptyState` (opinion).
 
 A render prop is right when the parent produces a value the child needs per call (skill rule 7).
 Use `renderItem` for FlashList or FlatList because the list supplies the row's `item` and `index`
-(verified: `src/screens/wappi/components/workspace.tsx`).
+(verified: `src/screens/wappi/components/chat-list.tsx`).
 
 Do not add `renderHeader`, `renderFooter`, `renderIcon` to our own components; accept children. A value-in, value-out wrapper
 (`value`, `onChangeText`, `label`, `placeholder`) has no slots because it has one job.
@@ -202,7 +202,7 @@ For example, `Headline` passes `bold` as a weight toggle (verified: `src/compone
 API for clean re-copies. Add new files under `src/components/ui` for vendored gluestack parts only.
 
 **Skin layer (`src/skin/`).** Visual styling (`tva` blocks and `buttonHitSlop`) for the 13 vendored parts lives in
-`src/skin/<part>.ts` (verified: `src/skin/skin.test.ts`). Each vendored `src/components/ui/<part>/index.tsx` imports
+`src/skin/<part>.ts` (verified: `skin.test.ts`). Each vendored `src/components/ui/<part>/index.tsx` imports
 its styles from `@/skin/<part>` as its single recorded deviation (see `README.md` "Decisions and recorded deviations").
 `eslint.boundaries.js` allows `src/components` to import `src/skin`, while `src/skin` imports nothing from app layers
 (verified: `tests/guards/boundaries.test.ts`). `tests/guards/design-guard.test.ts` scans `src/skin` with no hex colours and no
@@ -212,20 +212,44 @@ its styles from `@/skin/<part>` as its single recorded deviation (see `README.md
 
 Consistent with [architecture.md](architecture.md): extract to shared (`src/components`, `src/lib`) only when
 **a second feature needs it, it has a nameable role, and its API is smaller than its implementation**; until then
-duplicate. `components` never imports `features`, `screens` or `app` (enforced by `eslint.boundaries.js`).
+duplicate. `components` never imports `features`, `shell`, `screens` or `app` (enforced by `eslint.boundaries.js`).
 
-| Situation                                                                          | Do                                                      |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Used once, inside one screen                                                       | Keep inline or a local function in the screen file      |
-| Used by several screens of **one** feature                                         | `src/features/<name>/components/<name>-thing.tsx`       |
-| Needed by a second feature and has a role name (`EmptyState`)                      | `src/components/<group>/`                               |
-| Only style repeated (a container class string)                                     | A `tva` next to the components (`state-style.ts`)       |
-| Wrapper around a third-party component that needs Uniwind                          | `withUniwind` once in one file, reuse (`StyledUIIcon`) |
-| Needs a visual change that `variant`/`size` cannot express                         | Add a variant (section 3), not a call-site override     |
+| Situation                                                        | Do                                                       |
+| ---------------------------------------------------------------- | -------------------------------------------------------- |
+| Used once, inside one screen                                     | Keep it a local function in the screen file              |
+| UI of one screen area, or the screen file passes 300 lines       | `src/screens/<area>/components/<thing>.tsx`              |
+| Used by several screen areas, and it is one feature's UI         | `src/features/<name>/components/<thing>.tsx`             |
+| Used by 2+ screen areas and composes 2+ features                 | `src/shell/<thing>.tsx`                                  |
+| No feature data, needed by a second feature, has a role name     | `src/components/<group>/`                                |
+| Only style repeated (a container class string)                   | A `tva` next to the components (`state-style.ts`)        |
+| Wrapper around a third-party component that needs Uniwind        | `withUniwind` once in one file, reuse (`StyledImage`)    |
+| Needs a visual change that `variant`/`size` cannot express       | Add a variant (section 3), not a call-site override      |
 
-Naming: kebab-case files, feature-prefixed component files (`<feature>-row.tsx`), tests colocated. A wrapper such as `withUniwind(Image)` is defined once;
-a second feature using it is the signal to move it to `src/components` (opinion). The example feature that held `StyledImage`
-was removed 2026-10-26.
+Names: kebab-case files with no folder prefix (`features/alerts/components/alert-sheet.tsx` is named for what it
+shows); tests in a `__tests__/` folder next to the file ([architecture.md](architecture.md#tests)).
+
+## Shared building blocks
+
+Check this list before you write a new one.
+
+| Need                                   | Use                                  | File                                             |
+| -------------------------------------- | ------------------------------------ | ------------------------------------------------ |
+| Bottom sheet with title, close, confirm | `BottomSheet`                        | `src/components/shared/bottom-sheet.tsx`         |
+| Error / offline / loading of one query | `QueryState`                         | `src/components/states/query-state.tsx`          |
+| Pushed screen with its header          | `DetailScreen`                       | `src/components/layout/detail-screen.tsx`        |
+| Minus / value / plus                   | `NumberStepper`                      | `src/components/shared/number-stepper.tsx`       |
+| High / medium / low confidence         | `ConfidenceBadge`                    | `src/components/shared/confidence-badge.tsx`     |
+| Image or SF/Material symbol with class | `StyledImage`, `StyledSymbol`        | `src/components/shared/styled-image.tsx`, `styled-symbol.tsx` |
+| Safe area with class                   | `SafeArea`                           | `src/components/shared/safe-area.tsx`            |
+| App icons not in the vendored set      | `HomeIcon`, `BoltIcon`, ...          | `src/components/shared/icons.tsx`                |
+| Online flag                            | `useOnline`                          | `src/hooks/use-online.ts`                        |
+| Today in Vietnam, kept fresh           | `useVietnamDay`                      | `src/hooks/use-vietnam-day.ts`                   |
+| Vietnam midnight, month before, ms     | `vnMidnight`, `monthBefore`, `DAY_MS` | `src/lib/time.ts`                               |
+| One value of a route param             | `firstParam`                         | `src/lib/route-params.ts`                        |
+
+`BottomSheet` renders its header only when both `title` and `closeLabel` are given; `onHeaderClose` replaces the
+close action for a step back (verified: file). `QueryState` shows `ErrorState` on error, `OfflineState` when the
+query is paused, else the `skeleton` prop (verified: file).
 
 ### Shared chart, badge and refresh building blocks
 
@@ -267,5 +291,5 @@ Shared pieces reused across multiple feature stages (verified: `src/components/c
 - React `forwardRef`: <https://react.dev/reference/react/forwardRef>; React `use`: <https://react.dev/reference/react/use>.
 - gluestack-ui v5 / Uniwind (project decisions): `README.md` "Decisions and recorded deviations".
 - Our code: `src/components/ui/**`, `src/skin/**`, `src/components/states/**`,
-  `src/components/shared/segmented-control.tsx`, `src/components/charts/bar-chart.tsx`, `src/components/charts/line-chart.tsx`,
+  `src/components/shared/**`, `src/components/charts/bar-chart.tsx`, `src/components/charts/line-chart.tsx`,
   `src/hooks/use-pull-refresh.ts`, `src/screens/money/components/tier-ladder.tsx`.

@@ -1,21 +1,21 @@
 import '../global.css';
 import '@/i18n';
 
-import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import { useAppStateFocus } from '@/hooks/use-app-state-focus';
-import { useNavTheme } from '@/hooks/use-nav-theme';
-import { useSessionGate } from '@/hooks/use-session-gate';
-import { initOnlineManager } from '@/lib/online-manager';
-import { queryClient } from '@/lib/query-client';
-import { RouteError } from '@/screens/route-error/route-error-screen';
-import { usePreferencesStore } from '@/stores/preferences-store';
-
 import { QueryClientProvider } from '@tanstack/react-query';
 import { SplashScreen, Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Uniwind } from 'uniwind';
+
+import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { useAppStateFocus } from '@/hooks/use-app-state-focus';
+import { useNavTheme } from '@/hooks/use-nav-theme';
+import { useSessionGate } from '@/hooks/use-session-gate';
+import { initOnlineManager } from '@/lib/online-manager';
+import { queryClient } from '@/lib/query-client';
+import { RouteErrorScreen } from '@/screens/route-error/route-error-screen';
+import { usePreferencesStore } from '@/stores/preferences-store';
 
 // Apply the stored theme before the first render so the first frame is not the wrong theme.
 Uniwind.setTheme(usePreferencesStore.getState().theme);
@@ -27,7 +27,7 @@ initOnlineManager();
 void SplashScreen.preventAutoHideAsync();
 
 export function ErrorBoundary(props: ErrorBoundaryProps) {
-  return <RouteError {...props} />;
+  return <RouteErrorScreen {...props} />;
 }
 
 export default function RootLayout() {

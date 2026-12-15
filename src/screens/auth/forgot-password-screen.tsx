@@ -9,8 +9,9 @@ import { FormField } from '@/components/shared/form-field';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
+import { forgotPasswordErrorKey } from '@/features/auth/auth-error';
 import { useForgotPassword } from '@/features/auth/hooks/use-forgot-password';
-import { ApiError, errorCode, errorMessage } from '@/lib/errors';
+import { errorMessage } from '@/lib/errors';
 import { emailInputSchema } from '@/lib/validation';
 
 export function ForgotPasswordScreen() {
@@ -29,10 +30,10 @@ export function ForgotPasswordScreen() {
     forgotPassword.mutate(parsed.data);
   };
 
+  const errorKey = forgotPasswordErrorKey(forgotPassword.error);
   const errorBanner = forgotPassword.isError
-    ? forgotPassword.error instanceof ApiError &&
-      (forgotPassword.error.status === 429 || errorCode(forgotPassword.error) === 'rate_limited')
-      ? t('auth.forgotPassword.rateLimited')
+    ? errorKey
+      ? t(errorKey)
       : errorMessage(forgotPassword.error, t)
     : null;
 

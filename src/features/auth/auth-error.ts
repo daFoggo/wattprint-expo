@@ -18,3 +18,10 @@ export function authErrorKey(error: unknown): string | null {
   if (code === 'inactive_user') return 'auth.errors.inactiveUser';
   return null;
 }
+
+// The reset endpoint limits by address: 429, or `rate_limited` in the body.
+export function forgotPasswordErrorKey(error: unknown) {
+  const limited =
+    error instanceof ApiError && (error.status === 429 || errorCode(error) === 'rate_limited');
+  return limited ? ('auth.forgotPassword.rateLimited' as const) : null;
+}

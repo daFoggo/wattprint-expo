@@ -1,6 +1,5 @@
 import { ContractError, NetworkError } from '@/lib/errors';
 import { readSseEvents } from '@/lib/sse';
-
 import { chatEventSchema, type AssistantMessage, type ChatEvent } from '@/features/copilot/schemas';
 
 export async function* readChatEvents(

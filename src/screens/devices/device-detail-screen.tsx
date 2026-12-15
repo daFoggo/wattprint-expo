@@ -1,6 +1,3 @@
-import { DeviceStatsCards } from './components/device-stats-cards';
-import { DeviceDailyChart } from './components/device-daily-chart';
-import { DetailSkeleton, DeviceForecastSkeleton } from './components/device-detail-skeleton';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -37,6 +34,10 @@ import { pricePerKwh } from '@/lib/pricing';
 import { AddWatchSheet } from '@/shell/add-watch-sheet';
 import { DeviceAlertOptions } from '@/screens/devices/components/device-alert-options';
 import { showSnackbar } from '@/stores/snackbar-store';
+
+import { DetailSkeleton, DeviceForecastSkeleton } from './components/device-detail-skeleton';
+import { DeviceDailyChart } from './components/device-daily-chart';
+import { DeviceStatsCards } from './components/device-stats-cards';
 
 type DeviceDetailScreenProps = {
   deviceId: string;

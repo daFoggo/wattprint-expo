@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
+import type { UseQueryResult } from '@tanstack/react-query';
+
 import { SCREEN } from '@/components/layout/spacing';
 import { Avatar } from '@/components/shared/avatar';
 import { Banner } from '@/components/shared/banner';
@@ -15,7 +17,6 @@ import { Text } from '@/components/ui/text';
 import { type SupportedLanguage } from '@/i18n';
 import { initialsOf } from '@/lib/initials';
 import { DevicesIcon, KeyIcon, ShieldLockIcon } from '@/components/shared/icons';
-import type { UseQueryResult } from '@tanstack/react-query';
 import type { Account, Me } from '@/features/profile/schemas';
 
 const noop = () => undefined;

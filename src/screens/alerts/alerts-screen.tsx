@@ -1,7 +1,3 @@
-import { AlertInboxList } from './components/alert-inbox-list';
-import { WatchList } from './components/watch-list';
-import { AlertsHeader } from './components/alerts-header';
-import { AlertsPendingBody, AlertRowSkeleton, type Tab } from './components/alerts-pending';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -33,9 +29,13 @@ import type { Home } from '@/features/household/schemas';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { cyclePrice } from '@/lib/pricing';
 import { showSnackbar } from '@/stores/snackbar-store';
-
 import { AddWatchSheet } from '@/shell/add-watch-sheet';
 import { WatchDetailsSheet } from '@/screens/alerts/components/watch-details-sheet';
+
+import { AlertsPendingBody, AlertRowSkeleton, type Tab } from './components/alerts-pending';
+import { AlertsHeader } from './components/alerts-header';
+import { WatchList } from './components/watch-list';
+import { AlertInboxList } from './components/alert-inbox-list';
 
 function AlertsInbox({
   home,

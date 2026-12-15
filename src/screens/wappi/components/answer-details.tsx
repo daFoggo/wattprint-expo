@@ -1,9 +1,9 @@
-import { outboundLabelKey } from '@/features/copilot/chat/text';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
 
+import { outboundLabelKey } from '@/features/copilot/chat/text';
 import { Banner } from '@/components/shared/banner';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';

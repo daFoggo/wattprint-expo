@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { UseQueryResult } from '@tanstack/react-query';
+
 import { Banner } from '@/components/shared/banner';
 import { EmptyState } from '@/components/states/empty-state';
 import { Button, ButtonText } from '@/components/ui/button';
@@ -10,9 +12,9 @@ import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
 import { formatNotificationTime } from '@/features/notifications/inbox';
 import type { InboxNotification } from '@/features/notifications/schemas';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
-import type { UseQueryResult } from '@tanstack/react-query';
 import type { Me } from '@/features/profile/schemas';
 import { QueryState } from '@/components/states/query-state';
+
 import { InboxGroups } from './inbox-groups';
 import { InboxSkeleton } from './inbox-skeleton';
 

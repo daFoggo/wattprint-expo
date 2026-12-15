@@ -1,4 +1,3 @@
-import { ForecastDeltaBadge } from './forecast-delta-badge';
 import { Trans, useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -7,6 +6,8 @@ import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import type { BillForecast } from '@/features/billing/schemas';
 import { formatMoneyShort } from '@/lib/format';
+
+import { ForecastDeltaBadge } from './forecast-delta-badge';
 
 export function ForecastOverview({
   forecast,

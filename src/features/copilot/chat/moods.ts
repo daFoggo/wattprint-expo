@@ -1,5 +1,4 @@
 import { MOODS } from '@/components/shared/wappi-avatar/moods';
-
 import type { AssistantMessage } from '@/features/copilot/schemas';
 
 const TOOL_STATES: Record<string, string> = {

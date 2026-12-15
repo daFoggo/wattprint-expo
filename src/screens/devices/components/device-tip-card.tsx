@@ -1,8 +1,8 @@
-import { adviceLabel } from '@/features/devices/advice';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { adviceLabel } from '@/features/devices/advice';
 import { Card } from '@/components/ui/card';
 import { Heading } from '@/components/ui/heading';
 import { Text } from '@/components/ui/text';

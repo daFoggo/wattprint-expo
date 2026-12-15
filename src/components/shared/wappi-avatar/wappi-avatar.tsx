@@ -15,9 +15,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
 
 import { GESTURES } from './moods';
-
 import definition from './wappi-avatar.json';
-
 import { WappiSkia } from './wappi-skia';
 
 // The web's Wappi (same character file and engine). A resting avatar is a still react-native-svg drawing (cheap, and

@@ -4,6 +4,7 @@ import { Keyboard } from 'react-native';
 import { plainText } from '@/features/copilot/chat/text';
 import { useVoiceTask } from '@/features/copilot/voice/use-voice-task';
 import { copilotThreads } from '@/stores/copilot-thread-store';
+
 import { createAnswerPlayback } from './answer-playback';
 import { recordAudio } from './audio';
 import { VoiceError, type VoiceIssue } from './voice-errors';

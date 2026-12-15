@@ -1,4 +1,3 @@
-import type { planTariff } from '@/lib/pricing';
 import { vnDayKey } from '@/lib/format';
 import { DAY_MS } from '@/lib/time';
 
@@ -7,7 +6,6 @@ import type { Plan, PlanDay, PlanRecord } from './schemas';
 
 type PlanBill = { tiers: Tier[]; vatRate: number };
 type Tariff = { forecastKwh: number; tiers: Tier[]; vat: number };
-type LegacyTariff = NonNullable<ReturnType<typeof planTariff>>;
 
 export function planStartOptions(earliest: string, end: string, now: number) {
   const today = vnDayKey(now);
@@ -33,23 +31,13 @@ export function planWeeklyOutcomes(days: PlanDay[], start: string, sigma: number
   }));
 }
 
-export function planProgress(
-  days: PlanDay[],
-  actions: { kwh: number }[],
-  tariff?: Tariff | LegacyTariff,
-) {
+export function planProgress(days: PlanDay[], actions: { kwh: number }[], tariff?: Tariff) {
   const saved = days.reduce((sum, day) => sum + day.expected - day.actual, 0);
   const target = actions.reduce((sum, action) => sum + action.kwh, 0);
   const percent = (actual: number, goal: number) =>
     goal > 0 ? Math.max(0, Math.min(100, (actual / goal) * 100)) : 0;
   if (!tariff?.tiers.length) return { saved, target, percent: percent(saved, target) };
-  // The Now tab still passes the old tariff shape.
-  const tiers = tariff.tiers.map((tier) =>
-    'fromKwh' in tier
-      ? tier
-      : { fromKwh: tier.from_kwh, toKwh: tier.to_kwh, price: tier.price_per_kwh },
-  );
-  const worth = (kwh: number) => saving(tariff.forecastKwh, kwh, tiers, tariff.vat);
+  const worth = (kwh: number) => saving(tariff.forecastKwh, kwh, tariff.tiers, tariff.vat);
   const savedAmount = worth(saved);
   const targetAmount = worth(target);
   return { saved, target, savedAmount, targetAmount, percent: percent(savedAmount, targetAmount) };

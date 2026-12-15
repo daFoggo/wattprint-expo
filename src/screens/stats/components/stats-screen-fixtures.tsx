@@ -1,8 +1,7 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react-native';
-import type { ReactNode } from 'react';
+import { QueryClient } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 
-import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { createTestQueryClient, renderWithProviders } from '@/test/render';
 import { profileKeys } from '@/lib/profile-keys';
 import type { DailyStatsData, PowerSeriesData, Cohort } from '@/features/energy/schemas';
 import { vnMidnight as dateStart, DAY_MS as DAY } from '@/lib/time';
@@ -103,9 +102,7 @@ export const roomForecasts = {
 };
 
 export function makeClient() {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
-  });
+  const client = createTestQueryClient({ staleTime: Infinity });
   client.setQueryData(profileKeys.me, {
     id: 'u1',
     email: 'an@example.com',
@@ -115,10 +112,6 @@ export function makeClient() {
   return client;
 }
 
-export function renderWithClient(ui: ReactNode, client: QueryClient) {
-  return render(
-    <QueryClientProvider client={client}>
-      <GluestackUIProvider>{ui}</GluestackUIProvider>
-    </QueryClientProvider>,
-  );
+export function renderWithClient(ui: ReactElement, client: QueryClient) {
+  return renderWithProviders(ui, client);
 }
