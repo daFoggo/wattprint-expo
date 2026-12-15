@@ -22,7 +22,7 @@ export function HomeInviteCard({
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const homeErrorText = useHomeErrorText();
-  const [invite, setInvite] = useState<{ code: string; expires_at: string } | null>(null);
+  const [invite, setInvite] = useState<{ code: string; expiresAt: string } | null>(null);
   const createInvite = useCreateInvite();
   const handleGenerateInvite = async (rotated: boolean) => {
     onError(null);
@@ -63,7 +63,7 @@ export function HomeInviteCard({
             </Text>
             <Text size="sm" className="text-muted-foreground text-center">
               {t('home.inviteExpiry', {
-                date: formatVnDayLabel(invite.expires_at, locale, {
+                date: formatVnDayLabel(invite.expiresAt, locale, {
                   dateStyle: 'medium',
                   timeStyle: 'short',
                 }),

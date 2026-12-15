@@ -57,8 +57,8 @@ beforeEach(async () => {
   useAuthStore.getState().setSignedIn({
     id: 'u1',
     email: 'owner@example.com',
-    full_name: 'Trần Đình',
-    is_active: true,
+    fullName: 'Trần Đình',
+    isActive: true,
     roles: [],
   });
   fetchMeMock.mockRejectedValue(new Error('offline'));
@@ -84,9 +84,9 @@ test('shows error state when preferences fail to load', async () => {
 
 test('toggling a switch optimistically updates and rolls back on API error with snackbar', async () => {
   fetchPrefsMock.mockResolvedValue({
-    notify_anomaly: true,
-    notify_tier: false,
-    weekly_summary: false,
+    notifyAnomaly: true,
+    notifyTier: false,
+    weeklySummary: false,
   });
   patchPrefsMock.mockRejectedValue(new Error('server error'));
 
@@ -98,7 +98,7 @@ test('toggling a switch optimistically updates and rolls back on API error with 
   await fireEvent.press(weeklySwitch);
 
   await waitFor(() => {
-    expect(patchPrefsMock).toHaveBeenCalledWith({ weekly_summary: true });
+    expect(patchPrefsMock).toHaveBeenCalledWith({ weeklySummary: true });
   });
   await waitFor(() => {
     expect(
@@ -114,14 +114,14 @@ test('guests see hint and disabled notification switches', async () => {
   useAuthStore.getState().setSignedIn({
     id: 'g1',
     email: 'demo@guest.wattprint.local',
-    full_name: 'Guest',
-    is_active: true,
+    fullName: 'Guest',
+    isActive: true,
     roles: [],
   });
   fetchPrefsMock.mockResolvedValue({
-    notify_anomaly: true,
-    notify_tier: false,
-    weekly_summary: false,
+    notifyAnomaly: true,
+    notifyTier: false,
+    weeklySummary: false,
   });
 
   await renderScreen();
@@ -136,14 +136,14 @@ test('guests are recognised from /users/me when the store has no user (after a r
   fetchMeMock.mockResolvedValue({
     id: 'g1',
     email: 'demo@guest.wattprint.local',
-    full_name: 'Guest',
-    is_active: true,
+    fullName: 'Guest',
+    isActive: true,
     roles: [],
   });
   fetchPrefsMock.mockResolvedValue({
-    notify_anomaly: true,
-    notify_tier: false,
-    weekly_summary: false,
+    notifyAnomaly: true,
+    notifyTier: false,
+    weeklySummary: false,
   });
 
   await renderScreen();
@@ -159,14 +159,14 @@ describe('Android push permission row and switch prompt', () => {
     Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
     Object.defineProperty(Platform, 'Version', { value: 33, configurable: true });
     fetchPrefsMock.mockResolvedValue({
-      notify_anomaly: false,
-      notify_tier: false,
-      weekly_summary: false,
+      notifyAnomaly: false,
+      notifyTier: false,
+      weeklySummary: false,
     });
     patchPrefsMock.mockResolvedValue({
-      notify_anomaly: true,
-      notify_tier: false,
-      weekly_summary: false,
+      notifyAnomaly: true,
+      notifyTier: false,
+      weeklySummary: false,
     });
   });
 
@@ -234,7 +234,7 @@ describe('Android push permission row and switch prompt', () => {
     const anomalySwitch = await screen.findByRole('switch', { name: /Bất thường/i });
     await fireEvent.press(anomalySwitch);
 
-    await waitFor(() => expect(patchPrefsMock).toHaveBeenCalledWith({ notify_anomaly: true }));
+    await waitFor(() => expect(patchPrefsMock).toHaveBeenCalledWith({ notifyAnomaly: true }));
     await waitFor(() => expect(requestPermissionsAsync).toHaveBeenCalledTimes(1));
     await waitFor(() =>
       expect(useSnackbarStore.getState().message).toMatch(/Máy đang chặn thông báo/i),
@@ -259,9 +259,9 @@ describe('Android push permission row and switch prompt', () => {
 
 test('does not show Email Off while consent is loading or after it fails', async () => {
   fetchPrefsMock.mockResolvedValue({
-    notify_anomaly: true,
-    notify_tier: false,
-    weekly_summary: false,
+    notifyAnomaly: true,
+    notifyTier: false,
+    weeklySummary: false,
   });
   let rejectConsent!: (error: Error) => void;
   fetchConsentsMock.mockImplementation(
@@ -281,9 +281,9 @@ test('does not show Email Off while consent is loading or after it fails', async
 
 test('disables the other preference switches while a save is pending', async () => {
   fetchPrefsMock.mockResolvedValue({
-    notify_anomaly: true,
-    notify_tier: false,
-    weekly_summary: false,
+    notifyAnomaly: true,
+    notifyTier: false,
+    weeklySummary: false,
   });
   patchPrefsMock.mockImplementation(() => new Promise(() => {}));
   await renderScreen();
@@ -296,9 +296,9 @@ test('disables the other preference switches while a save is pending', async () 
 
 test('explains email is off without hiding push preference choices', async () => {
   fetchPrefsMock.mockResolvedValue({
-    notify_anomaly: true,
-    notify_tier: false,
-    weekly_summary: false,
+    notifyAnomaly: true,
+    notifyTier: false,
+    weeklySummary: false,
   });
   fetchConsentsMock.mockResolvedValue([{ purpose: 'email', granted: false }]);
   await renderScreen();

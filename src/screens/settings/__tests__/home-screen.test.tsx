@@ -91,8 +91,8 @@ beforeEach(async () => {
   useAuthStore.getState().setSignedIn({
     id: 'u1',
     email: 'owner@example.com',
-    full_name: 'Trần Đình',
-    is_active: true,
+    fullName: 'Trần Đình',
+    isActive: true,
     roles: [],
   });
   fetchMeMock.mockRejectedValue(new Error('offline'));
@@ -106,8 +106,8 @@ test('marks the signed-in member as you from /users/me when the store has no use
   fetchMeMock.mockResolvedValue({
     id: 'u1',
     email: 'owner@example.com',
-    full_name: 'Trần Đình',
-    is_active: true,
+    fullName: 'Trần Đình',
+    isActive: true,
     roles: [],
   });
   fetchCurrentHomeMock.mockResolvedValue(ownerHome);
@@ -131,7 +131,7 @@ test('shows error state when home query fails', async () => {
 
 test('owner creates and shares an invite code via Share.share', async () => {
   fetchCurrentHomeMock.mockResolvedValue(ownerHome);
-  createInviteMock.mockResolvedValue({ code: 'K7Q4ZP1234', expires_at: '2026-12-15T00:00:00Z' });
+  createInviteMock.mockResolvedValue({ code: 'K7Q4ZP1234', expiresAt: '2026-12-15T00:00:00Z' });
   const shareSpy = jest
     .spyOn(Share, 'share')
     .mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
@@ -203,8 +203,8 @@ test('member sees Leave home row and calls leaveHome after confirming', async ()
   useAuthStore.getState().setSignedIn({
     id: 'u2',
     email: 'member@example.com',
-    full_name: 'Nguyễn Mai',
-    is_active: true,
+    fullName: 'Nguyễn Mai',
+    isActive: true,
     roles: [],
   });
   fetchCurrentHomeMock.mockResolvedValue(memberHome);
@@ -228,8 +228,8 @@ test('a failed leave with home_read_only says the home could not be left', async
   useAuthStore.getState().setSignedIn({
     id: 'u2',
     email: 'member@example.com',
-    full_name: 'Nguyễn Mai',
-    is_active: true,
+    fullName: 'Nguyễn Mai',
+    isActive: true,
     roles: [],
   });
   fetchCurrentHomeMock.mockResolvedValue(memberHome);
@@ -246,7 +246,7 @@ test('a failed leave with home_read_only says the home could not be left', async
 
 test('shows a snackbar when Share.share rejects, and stays silent on dismiss', async () => {
   fetchCurrentHomeMock.mockResolvedValue(ownerHome);
-  createInviteMock.mockResolvedValue({ code: 'K7Q4ZP1234', expires_at: '2026-12-15T00:00:00Z' });
+  createInviteMock.mockResolvedValue({ code: 'K7Q4ZP1234', expiresAt: '2026-12-15T00:00:00Z' });
   const shareSpy = jest
     .spyOn(Share, 'share')
     .mockResolvedValueOnce({ action: Share.dismissedAction } as never)
@@ -271,8 +271,8 @@ test('non-owner does not see edit pencil, invite card, or member remove controls
   useAuthStore.getState().setSignedIn({
     id: 'u2',
     email: 'member@example.com',
-    full_name: 'Nguyễn Mai',
-    is_active: true,
+    fullName: 'Nguyễn Mai',
+    isActive: true,
     roles: [],
   });
   fetchCurrentHomeMock.mockResolvedValue(memberHome);
@@ -343,8 +343,8 @@ test('a guest demo viewer does not get an invite form', async () => {
   const guest = {
     id: 'g1',
     email: 'demo@guest.wattprint.local',
-    full_name: 'Guest',
-    is_active: true,
+    fullName: 'Guest',
+    isActive: true,
     roles: [],
   };
   useAuthStore.getState().setSignedIn(guest);

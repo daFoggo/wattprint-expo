@@ -43,9 +43,9 @@ export function RetentionSheet({ open, onClose, kept }: RetentionSheetProps) {
                     : t('privacy.kept.none')
                 }
                 value={
-                  level.keep_days === null
+                  level.keepDays === null
                     ? t('privacy.kept.forever')
-                    : t('privacy.kept.days', { days: level.keep_days })
+                    : t('privacy.kept.days', { days: level.keepDays })
                 }
                 trailing="none"
               />
@@ -54,10 +54,10 @@ export function RetentionSheet({ open, onClose, kept }: RetentionSheetProps) {
         ) : (
           <EmptyState className="flex-none" title={t('privacy.kept.none')} />
         )}
-        {kept?.erased_before ? (
+        {kept?.erasedBefore ? (
           <Text size="sm" className="text-muted-foreground px-2">
             {t('privacy.kept.erased', {
-              date: formatVnDayLabel(kept.erased_before, locale, dateOptions),
+              date: formatVnDayLabel(kept.erasedBefore, locale, dateOptions),
             })}
           </Text>
         ) : null}

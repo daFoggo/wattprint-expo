@@ -136,7 +136,7 @@ export function makeClient() {
   client.setQueryData(['profile', 'me'], {
     id: 'u1',
     email: 'user@example.com',
-    full_name: 'Minh An',
+    fullName: 'Minh An',
   });
   return client;
 }

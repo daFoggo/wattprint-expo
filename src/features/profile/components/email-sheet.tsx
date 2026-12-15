@@ -98,9 +98,9 @@ function EmailSheetBody({ currentEmail, stepUpMethod, StepUp, onClose, onSaved }
     setSubmitError(null);
     try {
       const result = await confirmChange.mutateAsync(parsed.data);
-      onSaved?.(result.sessions_revoked);
+      onSaved?.(result.sessionsRevoked);
       showSnackbar(
-        result.sessions_revoked ? t('account.email.saved') : t('account.email.savedSessionsLeft'),
+        result.sessionsRevoked ? t('account.email.saved') : t('account.email.savedSessionsLeft'),
       );
       onClose();
     } catch (error) {

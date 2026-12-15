@@ -52,14 +52,20 @@ export type AuthServiceOptions = {
   timeoutMs?: number;
 };
 
-export const userSchema = z.object({
-  id: z.string(),
-  email: z.string(),
-  full_name: z.string().nullable(),
-  is_active: z.boolean(),
-  roles: z.array(z.string()),
-});
-export type AuthUser = z.infer<typeof userSchema>;
+export const userSchema = z
+  .object({
+    id: z.string(),
+    email: z.string(),
+    full_name: z.string().nullable(),
+    is_active: z.boolean(),
+    roles: z.array(z.string()),
+  })
+  .transform(({ full_name, is_active, ...rest }) => ({
+    ...rest,
+    fullName: full_name,
+    isActive: is_active,
+  }));
+export type AuthUser = z.output<typeof userSchema>;
 
 // Keycloak rotates the refresh token only when the realm turns that on, so it is optional on refresh.
 const tokenSchema = z.object({ access_token: z.string(), refresh_token: z.string().optional() });

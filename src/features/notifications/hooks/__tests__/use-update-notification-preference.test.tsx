@@ -21,9 +21,9 @@ function makeWrapper(client: QueryClient) {
 }
 
 const initial: NotificationPreferences = {
-  notify_anomaly: true,
-  notify_tier: false,
-  weekly_summary: false,
+  notifyAnomaly: true,
+  notifyTier: false,
+  weeklySummary: false,
 };
 
 beforeEach(() => patchMock.mockReset());
@@ -50,13 +50,13 @@ test('optimistically toggles preference and rolls back on API error', async () =
   });
 
   await act(async () => {
-    result.current.mutate({ weekly_summary: true });
+    result.current.mutate({ weeklySummary: true });
   });
 
   await waitFor(() => {
     expect(client.getQueryData<NotificationPreferences>(notificationKeys.preferences())).toEqual({
       ...initial,
-      weekly_summary: true,
+      weeklySummary: true,
     });
   });
 
@@ -81,7 +81,7 @@ test('updates cache with server response on success', async () => {
     },
   });
   client.setQueryData(notificationKeys.preferences(), initial);
-  const saved: NotificationPreferences = { ...initial, notify_tier: true };
+  const saved: NotificationPreferences = { ...initial, notifyTier: true };
   patchMock.mockResolvedValue(saved);
 
   const { result } = await renderHook(() => useUpdateNotificationPreference(), {
@@ -89,7 +89,7 @@ test('updates cache with server response on success', async () => {
   });
 
   await act(async () => {
-    await result.current.mutateAsync({ notify_tier: true });
+    await result.current.mutateAsync({ notifyTier: true });
   });
 
   expect(client.getQueryData<NotificationPreferences>(notificationKeys.preferences())).toEqual(
@@ -127,17 +127,17 @@ test('ends on the last user intent after a rapid double toggle', async () => {
   });
 
   await act(async () => {
-    result.current.mutate({ weekly_summary: true });
-    result.current.mutate({ weekly_summary: false });
+    result.current.mutate({ weeklySummary: true });
+    result.current.mutate({ weeklySummary: false });
   });
 
   const cached = () =>
-    client.getQueryData<NotificationPreferences>(notificationKeys.preferences())?.weekly_summary;
+    client.getQueryData<NotificationPreferences>(notificationKeys.preferences())?.weeklySummary;
   expect(cached()).toBe(false);
 
   await act(async () => {
-    resolveFirst({ ...initial, weekly_summary: true });
-    resolveSecond({ ...initial, weekly_summary: false });
+    resolveFirst({ ...initial, weeklySummary: true });
+    resolveSecond({ ...initial, weeklySummary: false });
   });
 
   await waitFor(() => {

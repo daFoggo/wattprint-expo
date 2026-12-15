@@ -19,7 +19,7 @@ it('shows a new question once after the server stores it, while the answer is st
   const held = new Promise<void>((resolve) => (release = resolve));
   jest.mocked(streamChat).mockResolvedValue(
     (async function* () {
-      yield { event: 'meta', data: { conversation_id: 'c1' } };
+      yield { event: 'meta', data: { conversationId: 'c1' } };
       await held;
     })() as unknown as Awaited<ReturnType<typeof streamChat>>,
   );

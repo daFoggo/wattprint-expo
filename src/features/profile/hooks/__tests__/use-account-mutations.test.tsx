@@ -59,8 +59,8 @@ describe('account mutations', () => {
     jest.mocked(renameMe).mockResolvedValue({
       id: '11111111-1111-4111-8111-111111111111',
       email: 'an@example.com',
-      full_name: 'Trần An',
-      is_active: true,
+      fullName: 'Trần An',
+      isActive: true,
     });
     const { client, wrapper } = makeWrapper();
     const invalidate = jest.spyOn(client, 'invalidateQueries');
@@ -98,7 +98,7 @@ describe('account mutations', () => {
   });
 
   it('verifyStepUp returns the token string', async () => {
-    jest.mocked(verifyStepUp).mockResolvedValue({ token: 'step-tok', expires_in: 300 });
+    jest.mocked(verifyStepUp).mockResolvedValue({ token: 'step-tok', expiresIn: 300 });
     const { wrapper } = makeWrapper();
     const { result } = await renderHook(() => useVerifyStepUp(), { wrapper });
 
@@ -113,14 +113,14 @@ describe('account mutations', () => {
 
   it('sends step-up, changes password, changes email, unlinks Google and disables TOTP with proper invalidations', async () => {
     jest.mocked(sendStepUp).mockResolvedValue(undefined);
-    jest.mocked(changePassword).mockResolvedValue({ sessions_revoked: true });
+    jest.mocked(changePassword).mockResolvedValue({ sessionsRevoked: true });
     jest.mocked(requestEmailChange).mockResolvedValue(undefined);
     jest.mocked(confirmEmailChange).mockResolvedValue({
       id: '11111111-1111-4111-8111-111111111111',
       email: 'new@example.com',
-      full_name: 'Trần An',
-      is_active: true,
-      sessions_revoked: true,
+      fullName: 'Trần An',
+      isActive: true,
+      sessionsRevoked: true,
     });
     jest.mocked(unlinkGoogle).mockResolvedValue(undefined);
     jest.mocked(disableTotp).mockResolvedValue(undefined);

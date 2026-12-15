@@ -175,11 +175,11 @@ export function AccountScreen() {
     }
   };
 
-  const hasPassword = account.data?.has_password ?? true;
-  const totpEnabled = account.data?.totp_enabled ?? false;
-  const googleLinked = account.data?.google_linked ?? false;
+  const hasPassword = account.data?.hasPassword ?? true;
+  const totpEnabled = account.data?.totpEnabled ?? false;
+  const googleLinked = account.data?.googleLinked ?? false;
   const email = account.data?.email ?? me.data?.email ?? '';
-  const fullName = (account.data?.full_name ?? me.data?.full_name)?.trim() || null;
+  const fullName = (account.data?.fullName ?? me.data?.fullName)?.trim() || null;
 
   return (
     <DetailScreen

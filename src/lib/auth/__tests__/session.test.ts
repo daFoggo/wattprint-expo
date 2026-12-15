@@ -375,8 +375,8 @@ describe('user scope', () => {
       user: {
         id: 'g1',
         email: 'g1@guest.wattprint.local',
-        full_name: null,
-        is_active: true,
+        fullName: null,
+        isActive: true,
         roles: [],
       },
     });

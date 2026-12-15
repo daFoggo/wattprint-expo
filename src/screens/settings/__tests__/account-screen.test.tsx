@@ -68,18 +68,18 @@ jest.mock('@/features/auth/hooks/use-reauthenticate', () => ({
 const sampleMe: Me = {
   id: '11111111-1111-4111-8111-111111111111',
   email: 'dinh@example.com',
-  full_name: 'Trần Đình',
-  is_active: true,
+  fullName: 'Trần Đình',
+  isActive: true,
   roles: ['user'],
 };
 
 const sampleAccount: Account = {
   email: 'dinh@example.com',
-  email_verified: true,
-  full_name: 'Trần Đình',
-  has_password: true,
-  totp_enabled: false,
-  google_linked: true,
+  emailVerified: true,
+  fullName: 'Trần Đình',
+  hasPassword: true,
+  totpEnabled: false,
+  googleLinked: true,
 };
 
 const runAccountActionMock = jest.fn();
@@ -105,21 +105,21 @@ beforeEach(async () => {
   jest.mocked(fetchAccount).mockResolvedValue(sampleAccount);
   jest.mocked(signOutAndClear).mockResolvedValue();
   jest.mocked(sendStepUp).mockResolvedValue(undefined);
-  jest.mocked(verifyStepUp).mockResolvedValue({ token: 'step-tok', expires_in: 300 });
+  jest.mocked(verifyStepUp).mockResolvedValue({ token: 'step-tok', expiresIn: 300 });
   jest.mocked(renameMe).mockResolvedValue({
     id: sampleMe.id,
     email: sampleMe.email,
-    full_name: 'Trần Văn An',
-    is_active: true,
+    fullName: 'Trần Văn An',
+    isActive: true,
   });
-  jest.mocked(changePassword).mockResolvedValue({ sessions_revoked: true });
+  jest.mocked(changePassword).mockResolvedValue({ sessionsRevoked: true });
   jest.mocked(requestEmailChange).mockResolvedValue(undefined);
   jest.mocked(confirmEmailChange).mockResolvedValue({
     id: sampleMe.id,
     email: 'new@example.com',
-    full_name: sampleMe.full_name,
-    is_active: true,
-    sessions_revoked: true,
+    fullName: sampleMe.fullName,
+    isActive: true,
+    sessionsRevoked: true,
   });
   jest.mocked(unlinkGoogle).mockResolvedValue(undefined);
   jest.mocked(disableTotp).mockResolvedValue(undefined);
@@ -192,8 +192,8 @@ describe('AccountScreen', () => {
   it('Google unlink is disabled without a password', async () => {
     jest.mocked(fetchAccount).mockResolvedValue({
       ...sampleAccount,
-      has_password: false,
-      google_linked: true,
+      hasPassword: false,
+      googleLinked: true,
     });
 
     await renderAccount();
@@ -302,7 +302,7 @@ describe('AccountScreen', () => {
   it('asks confirmation before turning 2FA off, then reauthenticates on 403 step_up_required and retries', async () => {
     jest.mocked(fetchAccount).mockResolvedValue({
       ...sampleAccount,
-      totp_enabled: true,
+      totpEnabled: true,
     });
     jest
       .mocked(disableTotp)
@@ -385,7 +385,7 @@ describe('AccountScreen', () => {
   it('a TOTP user sees the browser check, not a code', async () => {
     jest.mocked(fetchAccount).mockResolvedValue({
       ...sampleAccount,
-      totp_enabled: true,
+      totpEnabled: true,
     });
     reauthenticateMock.mockResolvedValue('success');
 
@@ -436,8 +436,8 @@ describe('AccountScreen', () => {
     const guestMe: Me = {
       id: 'g1',
       email: 'demo-1@guest.wattprint.local',
-      full_name: 'Guest',
-      is_active: true,
+      fullName: 'Guest',
+      isActive: true,
       roles: ['user'],
     };
     useAuthStore.getState().setSignedIn(guestMe);
@@ -469,7 +469,7 @@ describe('AccountScreen', () => {
   });
 
   it('keeps a session warning with a route to Sessions after changing the password', async () => {
-    jest.mocked(changePassword).mockResolvedValueOnce({ sessions_revoked: false });
+    jest.mocked(changePassword).mockResolvedValueOnce({ sessionsRevoked: false });
     await renderAccount();
     const row = await screen.findByRole('button', { name: 'Mật khẩu' });
     await waitFor(() => expect(row.props.accessibilityState?.disabled).not.toBe(true));

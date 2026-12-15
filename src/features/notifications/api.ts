@@ -5,6 +5,7 @@ import { apiClient } from '@/lib/auth/session';
 import {
   inboxSchema,
   notificationPreferencesSchema,
+  toNotificationPreferencesPatchBody,
   type NotificationPreferences,
   type NotificationPreferencesPatch,
 } from './schemas';
@@ -34,6 +35,6 @@ export const patchNotificationPreferences = (
 ): Promise<NotificationPreferences> =>
   apiClient.request('/users/me/preferences', {
     method: 'PATCH',
-    body: patch,
+    body: toNotificationPreferencesPatchBody(patch),
     schema: notificationPreferencesSchema,
   });

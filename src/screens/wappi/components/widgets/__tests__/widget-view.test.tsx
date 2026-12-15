@@ -155,7 +155,7 @@ test('formats watch expiry as the previous Vietnam day, formats VND, hides lower
           value: 450_000,
           op: 'gt',
           unit: 'vnd',
-          ends_at: '2026-12-12T17:00:00Z',
+          endsAt: '2026-12-12T17:00:00Z',
         }}
       />
     </GluestackUIProvider>,
@@ -180,7 +180,7 @@ test('hides power threshold when daily detail receives lowercase w unit', async 
           value: 1200,
           op: 'gt',
           unit: 'w',
-          ends_at: '2026-12-12T17:00:00Z',
+          endsAt: '2026-12-12T17:00:00Z',
         }}
         daily
       />
@@ -227,7 +227,7 @@ test('shows a previously created watch as ended', async () => {
           value: null,
           op: 'gt',
           unit: 'kWh',
-          ends_at: '2026-12-05T12:00:00Z',
+          endsAt: '2026-12-05T12:00:00Z',
         }}
         ended
       />

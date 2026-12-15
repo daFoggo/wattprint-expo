@@ -91,7 +91,7 @@ beforeEach(async () => {
   fetchOutboundMock.mockResolvedValue({
     rows: [
       {
-        created_at: '2026-12-07T08:00:00+07:00',
+        createdAt: '2026-12-07T08:00:00+07:00',
         party: 'OpenRouter',
         purpose: 'wappi',
         data: ['daily_kwh'],
@@ -101,11 +101,11 @@ beforeEach(async () => {
     missing: null,
   });
   fetchHomePrivacyMock.mockResolvedValue({
-    levels: [{ level: '1d', keep_days: 365, oldest: '2026-01-01' }],
-    erased_before: null,
-    can_erase: true,
+    levels: [{ level: '1d', keepDays: 365, oldest: '2026-01-01' }],
+    erasedBefore: null,
+    canErase: true,
   });
-  fetchAiHomeMock.mockResolvedValue({ ai_detail_effective: 'daily' });
+  fetchAiHomeMock.mockResolvedValue({ aiDetailEffective: 'daily' });
   putConsentMock.mockResolvedValue({ purpose: 'wappi', granted: false });
   patchAiDetailMock.mockResolvedValue(undefined);
   deleteHistoryMock.mockResolvedValue(undefined);
@@ -139,9 +139,9 @@ test('renders privacy banner, Wappi visibility radios, and single owner erase-hi
 test('non-owner does not see danger rows, sees owner-only note, and gets no saved snackbar on detail choices', async () => {
   fetchCurrentHomeMock.mockResolvedValue(memberHome);
   fetchHomePrivacyMock.mockResolvedValue({
-    levels: [{ level: '1d', keep_days: 365, oldest: '2026-01-01' }],
-    erased_before: null,
-    can_erase: false,
+    levels: [{ level: '1d', keepDays: 365, oldest: '2026-01-01' }],
+    erasedBefore: null,
+    canErase: false,
   });
 
   await renderScreen();
@@ -220,7 +220,7 @@ test('shows mapped snackbar message when a privacy mutation fails', async () => 
 
 test('changing detail while off never grants consent, including on save failure', async () => {
   fetchConsentsMock.mockResolvedValue([{ purpose: 'wappi', granted: false }]);
-  fetchAiHomeMock.mockResolvedValue({ ai_detail_effective: 'hourly' });
+  fetchAiHomeMock.mockResolvedValue({ aiDetailEffective: 'hourly' });
   patchAiDetailMock.mockRejectedValueOnce(new Error('save failed'));
   await renderScreen();
 

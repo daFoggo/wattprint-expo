@@ -22,7 +22,7 @@ export function useSetAiDetail() {
   return useMutation({
     mutationFn: (ai_detail: AiDetail) => patchAiDetail(ai_detail),
     onSuccess: (_data, ai_detail: AiDetail) =>
-      client.setQueryData(privacyKeys.aiHome(), { ai_detail_effective: ai_detail }),
+      client.setQueryData(privacyKeys.aiHome(), { aiDetailEffective: ai_detail }),
   });
 }
 

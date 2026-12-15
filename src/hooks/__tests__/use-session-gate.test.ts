@@ -12,8 +12,8 @@ const mockBootstrap = bootstrapAuth as unknown as jest.Mock;
 const user = (id: string) => ({
   id,
   email: `${id}@example.com`,
-  full_name: null,
-  is_active: true,
+  fullName: null,
+  isActive: true,
   roles: [],
 });
 

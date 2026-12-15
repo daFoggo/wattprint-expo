@@ -18,14 +18,14 @@ test('OutboundDataSheet renders grouped rows and missing-services warning', asyn
         onClose={jest.fn()}
         rows={[
           {
-            created_at: '2026-12-07T08:00:00+07:00',
+            createdAt: '2026-12-07T08:00:00+07:00',
             party: 'openrouter',
             purpose: 'wappi',
             data: ['home numbers'],
             detail: 'daily',
           },
           {
-            created_at: '2026-12-07T09:00:00+07:00',
+            createdAt: '2026-12-07T09:00:00+07:00',
             party: 'openrouter',
             purpose: 'wappi',
             data: ['home numbers'],
@@ -65,11 +65,11 @@ test('RetentionSheet renders retention levels and erased date', async () => {
         onClose={jest.fn()}
         kept={{
           levels: [
-            { level: 'raw', keep_days: 7, oldest: '2026-12-01' },
-            { level: '1d', keep_days: null, oldest: '2026-01-01' },
+            { level: 'raw', keepDays: 7, oldest: '2026-12-01' },
+            { level: '1d', keepDays: null, oldest: '2026-01-01' },
           ],
-          erased_before: '2026-01-01',
-          can_erase: true,
+          erasedBefore: '2026-01-01',
+          canErase: true,
         }}
       />
     </GluestackUIProvider>,

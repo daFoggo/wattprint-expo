@@ -100,10 +100,12 @@ export const memberReadSchema = z.object({
   role: z.enum(['owner', 'member']),
   detail: z.enum(['full', 'daily']),
 });
-export const inviteSchema = z.object({
-  code: z.string(),
-  expires_at: z.iso.datetime({ offset: true }),
-});
+export const inviteSchema = z
+  .object({
+    code: z.string(),
+    expires_at: z.iso.datetime({ offset: true }),
+  })
+  .transform(({ expires_at, ...rest }) => ({ ...rest, expiresAt: expires_at }));
 
 export const provinceSchema = z.object({ code: z.string(), name: z.string() });
 

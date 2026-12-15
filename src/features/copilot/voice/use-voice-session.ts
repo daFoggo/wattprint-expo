@@ -64,9 +64,9 @@ export function useVoiceSession(
         switch (event.event) {
           case 'meta':
             if (conversation.current === null) {
-              copilotThreads.assignNewThread(homeId, event.data.conversation_id);
+              copilotThreads.assignNewThread(homeId, event.data.conversationId);
             }
-            conversation.current = event.data.conversation_id;
+            conversation.current = event.data.conversationId;
             break;
           case 'token':
             text += event.data.text;
@@ -74,7 +74,7 @@ export function useVoiceSession(
             playback.feed(text);
             break;
           case 'done':
-            messageId = event.data.message_id;
+            messageId = event.data.messageId;
             if (conversation.current) {
               void client.invalidateQueries({ queryKey: copilotKeys.conversations(homeId) });
               void client.invalidateQueries({

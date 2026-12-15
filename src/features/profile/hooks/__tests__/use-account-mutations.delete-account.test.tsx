@@ -26,7 +26,7 @@ beforeEach(() => {
 describe('useDeleteAccount', () => {
   it.each([
     ['done (204)', undefined],
-    ['started in the background (202)', { saga_id: 's1' }],
+    ['started in the background (202)', { sagaId: 's1' }],
   ])('signs out when the deletion is %s', async (_name, reply) => {
     jest.mocked(deleteMe).mockResolvedValue(reply);
     const { result } = await renderHook(() => useDeleteAccount(), { wrapper });

@@ -34,7 +34,7 @@ const originalVersion = Platform.Version;
 const owner = {
   id: 'u1',
   email: 'owner@example.com',
-  full_name: 'Trần Đình',
+  fullName: 'Trần Đình',
 };
 
 const sampleRows: InboxNotification[] = [
@@ -46,9 +46,9 @@ const sampleRows: InboxNotification[] = [
     title: 'Kỳ này sắp sang bậc 5',
     body: 'Từ 300 kWh mỗi kWh giá 3.050 đ.',
     target: 'bill',
-    created_at: new Date().toISOString(),
-    sent_at: new Date().toISOString(),
-    read_at: null,
+    createdAt: new Date().toISOString(),
+    sentAt: new Date().toISOString(),
+    readAt: null,
   },
   {
     id: '3e15155b-35f1-4d77-b3f0-9cb976791454',
@@ -58,9 +58,9 @@ const sampleRows: InboxNotification[] = [
     title: 'Thông báo chung',
     body: 'Dòng một\nDòng hai chi tiết.',
     target: null,
-    created_at: new Date(Date.now() - 3 * 86_400_000).toISOString(),
-    sent_at: new Date(Date.now() - 3 * 86_400_000).toISOString(),
-    read_at: new Date().toISOString(),
+    createdAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+    sentAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+    readAt: new Date().toISOString(),
   },
 ];
 
@@ -74,13 +74,11 @@ async function renderScreen({
   initialExpandedId?: string;
 } = {}) {
   const client = createTestQueryClient({ staleTime: Infinity });
-  const account = guest
-    ? { id: 'g1', email: 'demo@guest.wattprint.local', full_name: null }
-    : owner;
+  const account = guest ? { id: 'g1', email: 'demo@guest.wattprint.local', fullName: null } : owner;
   client.setQueryData(profileKeys.me, account);
   useAuthStore.setState({
     status: 'signedIn',
-    user: { ...account, is_active: true, roles: guest ? [] : ['user'] },
+    user: { ...account, isActive: true, roles: guest ? [] : ['user'] },
   });
   if (rows !== undefined) {
     client.setQueryData(notificationKeys.inbox(), rows);
@@ -172,7 +170,7 @@ it('groups notifications, marks one read and opens its allowed target, and expan
 it('marks all notifications read and shows confirmation snackbar', async () => {
   const allRead = sampleRows.map((row) => ({
     ...row,
-    read_at: row.read_at ?? new Date().toISOString(),
+    readAt: row.readAt ?? new Date().toISOString(),
   }));
   jest.mocked(fetchInbox).mockResolvedValue(allRead);
   await renderScreen({ rows: sampleRows });
@@ -208,11 +206,11 @@ it('supports pull to refresh and reports failures with a snackbar', async () => 
 it('shows day and month for notifications in the older group', async () => {
   await renderScreen({ rows: sampleRows });
 
-  const olderDate = formatVnDayLabel(sampleRows[1].created_at, 'vi');
+  const olderDate = formatVnDayLabel(sampleRows[1].createdAt, 'vi');
   const olderRow = screen.getByRole('button', { name: /Thông báo chung/ });
   expect(olderRow.props.accessibilityLabel).toContain(olderDate);
 
-  const todayDate = formatVnDayLabel(sampleRows[0].created_at, 'vi');
+  const todayDate = formatVnDayLabel(sampleRows[0].createdAt, 'vi');
   const todayRow = screen.getByRole('button', { name: /Kỳ này sắp sang bậc 5/ });
   expect(todayRow.props.accessibilityLabel).not.toContain(todayDate);
 });
@@ -237,7 +235,7 @@ it('expands the new item when initialExpandedId changes on an already-open list'
   client.setQueryData(notificationKeys.inbox(), rows);
   useAuthStore.setState({
     status: 'signedIn',
-    user: { ...owner, is_active: true, roles: ['user'] },
+    user: { ...owner, isActive: true, roles: ['user'] },
   });
 
   const view = await renderWithProviders(

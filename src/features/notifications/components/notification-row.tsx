@@ -35,7 +35,7 @@ export function NotificationRow({
   onPress: () => void;
 }) {
   const { t } = useTranslation();
-  const unread = item.read_at === null;
+  const unread = item.readAt === null;
   const collapsedBody = item.body.replace(/\s+/g, ' ').trim();
   return (
     <ActionRow

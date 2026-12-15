@@ -134,7 +134,7 @@ export function useChat(
       for await (const event of events) {
         if (active.current !== controller) return;
         if (event.event === 'meta') {
-          threadId = event.data.conversation_id;
+          threadId = event.data.conversationId;
           accepted = true;
           select(threadId);
         }

@@ -106,17 +106,19 @@ const WidgetSchema = z.discriminatedUnion('kind', [
     columns: z.array(z.string()),
     rows: z.array(z.array(z.union([z.string(), z.number(), z.null()]))),
   }),
-  /** An alert Wappi just saved; its card links to the row on the alerts page. `ends_at` stays ISO. */
-  z.object({
-    kind: z.literal('watch'),
-    id: z.string(),
-    label: z.string(),
-    op: z.enum(['gt', 'lt']),
-    threshold: z.number(),
-    unit: z.string(),
-    value: z.number().nullable(),
-    ends_at: z.iso.datetime({ offset: true }),
-  }),
+  /** An alert Wappi just saved; its card links to the row on the alerts page. `endsAt` stays ISO. */
+  z
+    .object({
+      kind: z.literal('watch'),
+      id: z.string(),
+      label: z.string(),
+      op: z.enum(['gt', 'lt']),
+      threshold: z.number(),
+      unit: z.string(),
+      value: z.number().nullable(),
+      ends_at: z.iso.datetime({ offset: true }),
+    })
+    .transform(({ ends_at, ...rest }) => ({ ...rest, endsAt: ends_at })),
 ]);
 export type Widget = z.infer<typeof WidgetSchema>;
 
@@ -178,13 +180,20 @@ export const conversationReadSchema = conversationSummaryReadSchema.extend({
 export const chatEventSchema = z.discriminatedUnion('event', [
   z.object({
     event: z.literal('meta'),
-    data: z.object({ conversation_id: z.string(), message_id: z.string() }),
+    data: z
+      .object({ conversation_id: z.string(), message_id: z.string() })
+      .transform(({ conversation_id, message_id }) => ({
+        conversationId: conversation_id,
+        messageId: message_id,
+      })),
   }),
   z.object({ event: z.literal('step'), data: StepSchema }),
   z.object({ event: z.literal('token'), data: z.object({ text: z.string() }) }),
   z.object({
     event: z.literal('done'),
-    data: z.object({ message_id: z.string(), reply: ReplySchema }),
+    data: z
+      .object({ message_id: z.string(), reply: ReplySchema })
+      .transform(({ message_id, ...rest }) => ({ ...rest, messageId: message_id })),
   }),
   z.object({
     event: z.literal('error'),
@@ -195,7 +204,7 @@ export const chatEventSchema = z.discriminatedUnion('event', [
     }),
   }),
 ]);
-export type ChatEvent = z.infer<typeof chatEventSchema>;
+export type ChatEvent = z.output<typeof chatEventSchema>;
 
 export type Rating = 'up' | 'down' | null;
 export type UserMessage = { id: string; role: 'user'; text: string };

@@ -8,8 +8,8 @@ export function groupOutbound(rows: Outbound) {
     string,
     { day: string; party: string; data: string[]; detail: string | null; count: number }
   >();
-  for (const { created_at, party, data, detail } of rows) {
-    const day = vnDayKey(created_at);
+  for (const { createdAt, party, data, detail } of rows) {
+    const day = vnDayKey(createdAt);
     const key = JSON.stringify([day, party, data, detail]);
     const group = groups.get(key);
     if (group) group.count++;

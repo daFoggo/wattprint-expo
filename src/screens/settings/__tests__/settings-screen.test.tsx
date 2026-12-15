@@ -47,16 +47,16 @@ jest.mock('@/features/household/api', () => ({
 const sampleMe: Me = {
   id: 'u1',
   email: 'dinh@example.com',
-  full_name: 'Trần Đình',
-  is_active: true,
+  fullName: 'Trần Đình',
+  isActive: true,
   roles: ['user'],
 };
 
 const guestMe: Me = {
   id: 'g1',
   email: 'demo-1@guest.wattprint.local',
-  full_name: 'Guest',
-  is_active: true,
+  fullName: 'Guest',
+  isActive: true,
   roles: ['user'],
 };
 

@@ -39,7 +39,7 @@ beforeEach(async () => {
   jest.clearAllMocks();
   await i18n.changeLanguage('vi');
   jest.mocked(sendStepUp).mockResolvedValue(undefined);
-  jest.mocked(verifyStepUp).mockResolvedValue({ token: 'pw-step-tok', expires_in: 300 });
+  jest.mocked(verifyStepUp).mockResolvedValue({ token: 'pw-step-tok', expiresIn: 300 });
 });
 
 describe('PasswordSheet', () => {
@@ -53,7 +53,7 @@ describe('PasswordSheet', () => {
           code: 'step_up_required',
         }),
       )
-      .mockResolvedValueOnce({ sessions_revoked: true });
+      .mockResolvedValueOnce({ sessionsRevoked: true });
 
     await renderSheet(onClose);
 
@@ -77,7 +77,7 @@ describe('PasswordSheet', () => {
 
   it('says other sessions may still be signed in when the backend could not end them', async () => {
     const onClose = jest.fn();
-    jest.mocked(changePassword).mockResolvedValueOnce({ sessions_revoked: false });
+    jest.mocked(changePassword).mockResolvedValueOnce({ sessionsRevoked: false });
 
     await renderSheet(onClose);
 

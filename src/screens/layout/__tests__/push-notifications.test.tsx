@@ -29,7 +29,7 @@ jest.mock('@/lib/auth/session', () => ({
 const originalOs = Platform.OS;
 const originalVersion = Platform.Version;
 
-function makeClient(user: { id: string; email: string; full_name: string | null }) {
+function makeClient(user: { id: string; email: string; fullName: string | null }) {
   const client = createTestQueryClient({ staleTime: Infinity });
   client.setQueryData(profileKeys.me, user);
   return client;
@@ -53,8 +53,8 @@ beforeEach(async () => {
     user: {
       id: 'u1',
       email: 'owner@example.com',
-      full_name: 'Owner',
-      is_active: true,
+      fullName: 'Owner',
+      isActive: true,
       roles: ['user'],
     },
   });
@@ -75,7 +75,7 @@ it('registers on sign-in when granted and re-syncs when Android rotates the FCM 
     expires: 'never',
   } as Awaited<ReturnType<typeof getPermissionsAsync>>);
   jest.mocked(getDevicePushTokenAsync).mockResolvedValue({ type: 'android', data: 'fcm-1' });
-  const client = makeClient({ id: 'u1', email: 'owner@example.com', full_name: 'Owner' });
+  const client = makeClient({ id: 'u1', email: 'owner@example.com', fullName: 'Owner' });
 
   await renderWithProviders(<PushNotifications />, client);
 
@@ -96,13 +96,13 @@ it('never asks, registers or shows the watch prompt for a demo guest', async () 
     user: {
       id: 'g1',
       email: 'demo@guest.wattprint.local',
-      full_name: null,
-      is_active: true,
+      fullName: null,
+      isActive: true,
       roles: [],
     },
   });
   usePushPromptStore.getState().request();
-  const client = makeClient({ id: 'g1', email: 'demo@guest.wattprint.local', full_name: null });
+  const client = makeClient({ id: 'g1', email: 'demo@guest.wattprint.local', fullName: null });
 
   await renderWithProviders(<PushNotifications />, client);
 
@@ -120,7 +120,7 @@ it('shows the watch permission sheet and postpones for 30 days on "Để sau"', 
     expires: 'never',
   } as Awaited<ReturnType<typeof getPermissionsAsync>>);
   usePushPromptStore.getState().request();
-  const client = makeClient({ id: 'u1', email: 'owner@example.com', full_name: 'Owner' });
+  const client = makeClient({ id: 'u1', email: 'owner@example.com', fullName: 'Owner' });
 
   await renderWithProviders(<PushNotifications />, client);
 
@@ -146,7 +146,7 @@ it('calls Android permission dialog only after pressing "Bật thông báo" in t
     expires: 'never',
   } as Awaited<ReturnType<typeof requestPermissionsAsync>>);
   usePushPromptStore.getState().request();
-  const client = makeClient({ id: 'u1', email: 'owner@example.com', full_name: 'Owner' });
+  const client = makeClient({ id: 'u1', email: 'owner@example.com', fullName: 'Owner' });
 
   await renderWithProviders(<PushNotifications />, client);
 

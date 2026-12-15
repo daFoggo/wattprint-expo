@@ -46,12 +46,12 @@ describe('profile account API', () => {
     mockFetch.mockResolvedValueOnce(reply(200, { sessions_revoked: true }));
     mockFetch.mockResolvedValueOnce(reply(200, { sessions_revoked: false }));
 
-    await expect(changePassword('StrongPass!123')).resolves.toEqual({ sessions_revoked: true });
+    await expect(changePassword('StrongPass!123')).resolves.toEqual({ sessionsRevoked: true });
     const withoutStepUp = mockFetch.mock.calls[0][1].headers as Record<string, string>;
     expect(withoutStepUp['X-Step-Up']).toBeUndefined();
 
     await expect(changePassword('StrongPass!123', 'step-tok-1')).resolves.toEqual({
-      sessions_revoked: false,
+      sessionsRevoked: false,
     });
     const withStepUp = mockFetch.mock.calls[1][1].headers as Record<string, string>;
     expect(withStepUp['X-Step-Up']).toBe('step-tok-1');
@@ -84,7 +84,7 @@ describe('profile account API', () => {
     expect(mockFetch.mock.calls[0][1].headers['X-Step-Up']).toBeUndefined();
 
     mockFetch.mockResolvedValueOnce(reply(202, { saga_id: 'saga-1' }));
-    await expect(deleteMe('del-tok')).resolves.toEqual({ saga_id: 'saga-1' });
+    await expect(deleteMe('del-tok')).resolves.toEqual({ sagaId: 'saga-1' });
     expect(mockFetch.mock.calls[1][1].headers['X-Step-Up']).toBe('del-tok');
   });
 
@@ -98,7 +98,14 @@ describe('profile account API', () => {
       google_linked: true,
     };
     mockFetch.mockResolvedValueOnce(reply(200, account));
-    await expect(fetchAccount()).resolves.toEqual(account);
+    await expect(fetchAccount()).resolves.toEqual({
+      email: 'an@example.com',
+      emailVerified: true,
+      fullName: 'Trần An',
+      hasPassword: true,
+      totpEnabled: false,
+      googleLinked: true,
+    });
     expect(mockFetch.mock.calls[0][0]).toBe('http://api.test/api/v1/users/me/account');
 
     const updatedUser = {
@@ -107,8 +114,14 @@ describe('profile account API', () => {
       full_name: 'Trần Văn An',
       is_active: true,
     };
+    const expectedUpdatedUser = {
+      id: '11111111-1111-4111-8111-111111111111',
+      email: 'an@example.com',
+      fullName: 'Trần Văn An',
+      isActive: true,
+    };
     mockFetch.mockResolvedValueOnce(reply(200, updatedUser));
-    await expect(renameMe('Trần Văn An')).resolves.toEqual(updatedUser);
+    await expect(renameMe('Trần Văn An')).resolves.toEqual(expectedUpdatedUser);
     expect(mockFetch.mock.calls[1][0]).toBe('http://api.test/api/v1/users/me');
     expect(mockFetch.mock.calls[1][1].method).toBe('PATCH');
 
@@ -116,9 +129,9 @@ describe('profile account API', () => {
       reply(200, { ...updatedUser, email: 'new@example.com', sessions_revoked: true }),
     );
     await expect(confirmEmailChange('123456')).resolves.toEqual({
-      ...updatedUser,
+      ...expectedUpdatedUser,
       email: 'new@example.com',
-      sessions_revoked: true,
+      sessionsRevoked: true,
     });
     expect(mockFetch.mock.calls[2][0]).toBe('http://api.test/api/v1/users/me/email/confirm');
 
@@ -129,7 +142,7 @@ describe('profile account API', () => {
     mockFetch.mockResolvedValueOnce(reply(200, { token: 'tok-xyz', expires_in: 300 }));
     await expect(verifyStepUp('password', '654321')).resolves.toEqual({
       token: 'tok-xyz',
-      expires_in: 300,
+      expiresIn: 300,
     });
     expect(mockFetch.mock.calls[4][0]).toBe('http://api.test/api/v1/users/me/step-up/verify');
 

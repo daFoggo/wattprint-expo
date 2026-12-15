@@ -24,7 +24,7 @@ const sampleSessions: AccountSession[] = [
     id: 's1',
     ip: '10.0.0.1',
     started: '2026-12-11T04:00:00Z',
-    last_access: '2026-12-11T05:30:00Z',
+    lastAccess: '2026-12-11T05:30:00Z',
     clients: ['wattprint-mobile'],
     current: true,
   },
@@ -32,7 +32,7 @@ const sampleSessions: AccountSession[] = [
     id: 's2',
     ip: '10.0.0.2',
     started: '2026-12-10T10:00:00Z',
-    last_access: '2026-12-11T05:00:00Z',
+    lastAccess: '2026-12-11T05:00:00Z',
     clients: ['wattprint-web'],
     current: false,
   },
@@ -123,7 +123,7 @@ test('shows a date in the active locale at seven days, and relative time just be
       .mocked(fetchSessions)
       .mockResolvedValue([
         sampleSessions[0]!,
-        { ...sampleSessions[1]!, last_access: '2026-12-11T05:31:00Z' },
+        { ...sampleSessions[1]!, lastAccess: '2026-12-11T05:31:00Z' },
       ]);
     await renderSessions();
     expect(await screen.findByText(/10\.0\.0\.1 · .*11.*12/)).toBeOnTheScreen();

@@ -45,7 +45,7 @@ export function NotificationsScreen({ initialExpandedId }: NotificationsScreenPr
   });
 
   const rows = inbox.data ?? [];
-  const hasUnread = rows.some((item) => item.read_at === null);
+  const hasUnread = rows.some((item) => item.readAt === null);
   const showPermissionBanner =
     !guest && supported && permission !== undefined && permission !== 'on';
 
@@ -58,7 +58,7 @@ export function NotificationsScreen({ initialExpandedId }: NotificationsScreenPr
   };
 
   const handlePressRow = (item: InboxNotification) => {
-    if (item.read_at === null) {
+    if (item.readAt === null) {
       markRead.mutate(item.id, {
         onError: () => showSnackbar(t('notifications.inbox.actionFailed')),
       });

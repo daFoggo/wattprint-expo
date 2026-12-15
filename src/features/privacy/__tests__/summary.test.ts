@@ -4,8 +4,8 @@ import { summarizeRetention } from '@/features/privacy/summary';
 
 const t = ((key: string, values?: { days: number }) =>
   values ? `${key}:${values.days}` : key) as unknown as TFunction;
-const level = (keep_days: number | null) =>
-  ({ keep_days }) as Parameters<typeof summarizeRetention>[0][number];
+const level = (keepDays: number | null) =>
+  ({ keepDays }) as Parameters<typeof summarizeRetention>[0][number];
 
 test('shows the longest retention, and forever wins', () => {
   expect(summarizeRetention([], t)).toBe('privacy.kept.none');

@@ -106,7 +106,7 @@ export function makeClient() {
   client.setQueryData(profileKeys.me, {
     id: 'u1',
     email: 'an@example.com',
-    full_name: 'An',
+    fullName: 'An',
     status: 'active',
   });
   return client;

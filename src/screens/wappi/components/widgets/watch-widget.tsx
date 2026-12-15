@@ -29,7 +29,7 @@ export function WatchWidget({
         : `${number(value)} ${unit === 'w' ? 'W' : widget.unit}`;
   // Daily-detail homes have no live power reading to compare a W threshold against.
   const showValue = !daily || unit !== 'w';
-  const until = formatWatchUntil(widget.ends_at, locale);
+  const until = formatWatchUntil(widget.endsAt, locale);
   return (
     <>
       <View className="flex-row flex-wrap items-center gap-2">

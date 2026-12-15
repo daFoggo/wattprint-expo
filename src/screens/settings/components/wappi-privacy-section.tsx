@@ -70,7 +70,7 @@ export function WappiPrivacySection({
   homeLoaded: boolean;
   homeQueryState: Pick<UseQueryResult, 'isError' | 'error' | 'refetch' | 'fetchStatus'>;
   consents: UseQueryResult<Consent[]>;
-  aiHome: UseQueryResult<{ ai_detail_effective: AiDetail } | null>;
+  aiHome: UseQueryResult<{ aiDetailEffective: AiDetail } | null>;
   online: boolean;
   onError: (error: unknown) => void;
 }) {
@@ -79,7 +79,7 @@ export function WappiPrivacySection({
   const setAiDetail = useSetAiDetail();
   const [consentOpen, setConsentOpen] = useState(false);
   const wappiGranted = consents.data?.some((c) => c.purpose === 'wappi' && c.granted) ?? false;
-  const aiDetail = aiHome.data?.ai_detail_effective;
+  const aiDetail = aiHome.data?.aiDetailEffective;
   const wappiBusy = !online || consentOpen || setConsent.isPending || setAiDetail.isPending;
 
   const handleSelectWappi = async (next: AiDetail) => {

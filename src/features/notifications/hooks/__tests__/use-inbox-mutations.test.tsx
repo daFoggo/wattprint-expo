@@ -26,9 +26,9 @@ const rows: InboxNotification[] = [
     title: 'Tier near',
     body: 'Approaching tier 5',
     target: 'bill',
-    created_at: '2026-12-11T10:00:00Z',
-    sent_at: '2026-12-11T10:00:01Z',
-    read_at: null,
+    createdAt: '2026-12-11T10:00:00Z',
+    sentAt: '2026-12-11T10:00:01Z',
+    readAt: null,
   },
   {
     id: '3e15155b-35f1-4d77-b3f0-9cb976791454',
@@ -38,9 +38,9 @@ const rows: InboxNotification[] = [
     title: 'Weekly summary',
     body: 'Used 40 kWh',
     target: 'stats',
-    created_at: '2026-12-10T01:00:00Z',
-    sent_at: '2026-12-10T01:00:01Z',
-    read_at: null,
+    createdAt: '2026-12-10T01:00:00Z',
+    sentAt: '2026-12-10T01:00:01Z',
+    readAt: null,
   },
 ];
 
@@ -75,15 +75,15 @@ it('optimistically marks one notification read and rolls back on failure', async
 
   await waitFor(() => {
     const cached = client.getQueryData<InboxNotification[]>(notificationKeys.inbox());
-    expect(cached?.[0].read_at).not.toBeNull();
-    expect(cached?.[1].read_at).toBeNull();
+    expect(cached?.[0].readAt).not.toBeNull();
+    expect(cached?.[1].readAt).toBeNull();
   });
 
   rejectCall(new Error('offline'));
 
   await waitFor(() => {
     const cached = client.getQueryData<InboxNotification[]>(notificationKeys.inbox());
-    expect(cached?.[0].read_at).toBeNull();
+    expect(cached?.[0].readAt).toBeNull();
   });
 });
 
@@ -96,7 +96,7 @@ it('optimistically marks all notifications read', async () => {
 
   await waitFor(() => {
     const cached = client.getQueryData<InboxNotification[]>(notificationKeys.inbox());
-    expect(cached?.every((item) => item.read_at !== null)).toBe(true);
+    expect(cached?.every((item) => item.readAt !== null)).toBe(true);
   });
   expect(markInboxRead).toHaveBeenCalledWith();
 });

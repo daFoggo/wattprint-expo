@@ -95,7 +95,7 @@ export function SessionsScreen() {
         <ListGroup>
           {sessions.data.map((session) => {
             const title = clientLabel(session.clients);
-            const lastAccess = formatRelativeTime(session.last_access, locale);
+            const lastAccess = formatRelativeTime(session.lastAccess, locale);
             const subtitle = session.ip ? `${session.ip} · ${lastAccess}` : lastAccess;
 
             if (session.current) {

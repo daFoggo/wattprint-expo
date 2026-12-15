@@ -45,13 +45,13 @@ beforeEach(async () => {
   jest.clearAllMocks();
   await i18n.changeLanguage('vi');
   jest.mocked(sendStepUp).mockResolvedValue(undefined);
-  jest.mocked(verifyStepUp).mockResolvedValue({ token: 'email-step-tok', expires_in: 300 });
+  jest.mocked(verifyStepUp).mockResolvedValue({ token: 'email-step-tok', expiresIn: 300 });
   jest.mocked(confirmEmailChange).mockResolvedValue({
     id: '11111111-1111-4111-8111-111111111111',
     email: 'new@example.com',
-    full_name: 'An',
-    is_active: true,
-    sessions_revoked: true,
+    fullName: 'An',
+    isActive: true,
+    sessionsRevoked: true,
   });
 });
 

@@ -104,7 +104,16 @@ describe('signIn', () => {
       [`GET ${API}/users/me`]: () => reply(200, user),
     });
 
-    await expect(service.signIn()).resolves.toEqual({ accessToken: 'a1', user });
+    await expect(service.signIn()).resolves.toEqual({
+      accessToken: 'a1',
+      user: {
+        id: 'u1',
+        email: 'a@example.com',
+        fullName: 'An',
+        isActive: true,
+        roles: ['admin'],
+      },
+    });
 
     const form = bodyOf(calls[0]!.init);
     expect(Object.fromEntries(form)).toEqual({
@@ -482,7 +491,13 @@ describe('guest (demo) session', () => {
     const { service, data, calls } = setup(guestRoutes);
     await expect(service.signInGuest('2')).resolves.toEqual({
       accessToken: 'ga1',
-      user: guestUser,
+      user: {
+        id: 'u1',
+        email: 'g1@guest.wattprint.local',
+        fullName: 'An',
+        isActive: true,
+        roles: [],
+      },
     });
     expect(calls[0]!.init.headers).not.toHaveProperty('Authorization');
     expect(data.get(KEY)).toBe('gr1');

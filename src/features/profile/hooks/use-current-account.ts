@@ -14,7 +14,7 @@ export function useCurrentAccount() {
     id,
     notificationId: email && !guest ? id : undefined,
     email,
-    fullName: me.data?.full_name?.trim() || user?.full_name?.trim(),
+    fullName: me.data?.fullName?.trim() || user?.fullName?.trim(),
     guest,
     ready: Boolean(email) || !me.isPending,
     me,

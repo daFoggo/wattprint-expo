@@ -30,7 +30,7 @@ export function applyEvent(
     message.duration ?? (message.startedAt === undefined ? undefined : now - message.startedAt);
   switch (event.event) {
     case 'meta':
-      return { ...message, id: event.data.message_id };
+      return { ...message, id: event.data.messageId };
     case 'step':
       return {
         ...message,
@@ -43,7 +43,7 @@ export function applyEvent(
     case 'done':
       return {
         ...message,
-        id: event.data.message_id,
+        id: event.data.messageId,
         phase: 'done',
         duration,
         text: event.data.reply.text,

@@ -68,7 +68,7 @@ export function PrivacySettingsScreen() {
   const distinctParties = countOutboundParties(outbound.data?.rows ?? []);
   const retentionSummary = summarizeRetention(kept.data?.levels ?? [], t);
   const isOwner = home.data?.role === 'owner' && !home.data.isDemo;
-  const canErase = isOwner && kept.data?.can_erase === true;
+  const canErase = isOwner && kept.data?.canErase === true;
   const showMappedError = (error: unknown) => {
     showSnackbar(t(privacyErrorKey(error)));
   };
@@ -152,7 +152,7 @@ export function PrivacySettingsScreen() {
           homeId={home.data?.id}
           online={online}
           canErase={canErase}
-          showRestricted={kept.data?.can_erase === false}
+          showRestricted={kept.data?.canErase === false}
         />
         <DeleteChatsRow homeId={home.data?.id} online={online} />
       </ScrollView>

@@ -18,7 +18,7 @@ export function InboxButton() {
   const { t } = useTranslation();
   const { notificationId: id } = useCurrentAccount();
   const inbox = useQuery(inboxQuery(Boolean(id)));
-  const hasUnread = Boolean(inbox.data?.some((item) => item.read_at === null));
+  const hasUnread = Boolean(inbox.data?.some((item) => item.readAt === null));
 
   return (
     <RoundIconButton

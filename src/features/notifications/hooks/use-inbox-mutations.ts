@@ -18,7 +18,7 @@ export function useMarkNotificationRead() {
         client.setQueryData<InboxNotification[]>(
           key,
           previous.map((item) =>
-            item.id === id && item.read_at === null ? { ...item, read_at: now } : item,
+            item.id === id && item.readAt === null ? { ...item, readAt: now } : item,
           ),
         );
       }
@@ -46,7 +46,7 @@ export function useMarkAllNotificationsRead() {
         const now = new Date().toISOString();
         client.setQueryData<InboxNotification[]>(
           key,
-          previous.map((item) => (item.read_at === null ? { ...item, read_at: now } : item)),
+          previous.map((item) => (item.readAt === null ? { ...item, readAt: now } : item)),
         );
       }
       return { previous };

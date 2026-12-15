@@ -42,7 +42,7 @@ export function notificationGroups(rows: InboxNotification[], now = Date.now()) 
   };
 
   for (const row of rows) {
-    const day = vnDayKey(row.created_at);
+    const day = vnDayKey(row.createdAt);
     groups[day === today ? 'today' : day === yesterday ? 'yesterday' : 'older'].push(row);
   }
   return groups;

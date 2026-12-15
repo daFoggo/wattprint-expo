@@ -36,7 +36,7 @@ export function InboxGroups({
                   key={item.id}
                   item={item}
                   expanded={expandedId === item.id}
-                  time={formatNotificationTime(item.created_at, locale, group === 'older')}
+                  time={formatNotificationTime(item.createdAt, locale, group === 'older')}
                   onPress={() => onPressRow(item)}
                 />
               ))}

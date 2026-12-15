@@ -148,22 +148,25 @@ export function NotificationsSettingsScreen() {
         {showDeviceRow || consents.data !== undefined || consentsPending ? (
           <ListGroup>
             {showDeviceRow ? (
-              <ActionRow
-                icon={InboxIcon}
-                title={t('notifications.device.title')}
-                value={
-                  !isGuest && permission === 'on'
-                    ? t('notifications.device.on')
-                    : t('notifications.device.off')
-                }
-                disabled={isGuest || permission === undefined}
-                onPress={
-                  isGuest || permission === undefined || permission === 'on' ? undefined : enable
-                }
-                trailing={
-                  isGuest || permission === undefined || permission === 'on' ? 'none' : 'chevron'
-                }
-              />
+              isGuest || permission === undefined || permission === 'on' ? (
+                <InfoRow
+                  icon={InboxIcon}
+                  title={t('notifications.device.title')}
+                  value={
+                    !isGuest && permission === 'on'
+                      ? t('notifications.device.on')
+                      : t('notifications.device.off')
+                  }
+                />
+              ) : (
+                <ActionRow
+                  icon={InboxIcon}
+                  title={t('notifications.device.title')}
+                  value={t('notifications.device.off')}
+                  onPress={enable}
+                  trailing="chevron"
+                />
+              )
             ) : null}
             {consents.data !== undefined ? (
               <ActionRow
@@ -197,9 +200,9 @@ export function NotificationsSettingsScreen() {
               <SwitchRow
                 title={t('notifications.anomaly.title')}
                 subtitle={t('notifications.anomaly.subtitle')}
-                value={prefs.data.notify_anomaly}
+                value={prefs.data.notifyAnomaly}
                 disabled={prefsDisabled}
-                onValueChange={(value) => handleToggle({ notify_anomaly: value })}
+                onValueChange={(value) => handleToggle({ notifyAnomaly: value })}
               />
             </ListGroup>
           ) : (
@@ -216,16 +219,16 @@ export function NotificationsSettingsScreen() {
               <SwitchRow
                 title={t('notifications.weekly.title')}
                 subtitle={t('notifications.weekly.subtitle')}
-                value={prefs.data.weekly_summary}
+                value={prefs.data.weeklySummary}
                 disabled={prefsDisabled}
-                onValueChange={(value) => handleToggle({ weekly_summary: value })}
+                onValueChange={(value) => handleToggle({ weeklySummary: value })}
               />
               <SwitchRow
                 title={t('notifications.tier.title')}
                 subtitle={t('notifications.tier.subtitle')}
-                value={prefs.data.notify_tier}
+                value={prefs.data.notifyTier}
                 disabled={prefsDisabled}
-                onValueChange={(value) => handleToggle({ notify_tier: value })}
+                onValueChange={(value) => handleToggle({ notifyTier: value })}
               />
             </ListGroup>
           ) : (

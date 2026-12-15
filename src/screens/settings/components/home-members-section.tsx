@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import type { UseQueryResult } from '@tanstack/react-query';
 
 import { Avatar } from '@/components/shared/avatar';
-import { ActionRow, ListGroup } from '@/components/shared/list-group';
+import { ActionRow, InfoRow, ListGroup } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
@@ -94,24 +94,30 @@ export function HomeMembersSection({
                 const isMe = myId === member.id;
                 const displayName = member.name || t('home.unnamed');
                 const canManage = isOwner && !isMe && member.role !== 'owner';
-                return (
+                const subtitle =
+                  [isMe ? t('home.you') : null, member.email !== displayName ? member.email : null]
+                    .filter(Boolean)
+                    .join(' · ') || undefined;
+                const leading = (
+                  <Avatar initials={initialsOf(displayName)} tone={isMe ? 'me' : 'default'} />
+                );
+                return canManage ? (
                   <ActionRow
                     key={member.id}
-                    leading={
-                      <Avatar initials={initialsOf(displayName)} tone={isMe ? 'me' : 'default'} />
-                    }
+                    leading={leading}
                     title={displayName}
-                    subtitle={
-                      [
-                        isMe ? t('home.you') : null,
-                        member.email !== displayName ? member.email : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ') || undefined
-                    }
+                    subtitle={subtitle}
                     value={roleLabel(member)}
-                    onPress={canManage ? () => onSelect(member) : undefined}
-                    trailing={canManage ? 'chevron' : 'none'}
+                    onPress={() => onSelect(member)}
+                    trailing="chevron"
+                  />
+                ) : (
+                  <InfoRow
+                    key={member.id}
+                    leading={leading}
+                    title={displayName}
+                    subtitle={subtitle}
+                    value={roleLabel(member)}
                   />
                 );
               })}

@@ -106,7 +106,7 @@ export function SettingsScreen() {
 
     const displayName = guest
       ? t('settings.guest.name')
-      : me.data?.full_name?.trim() || me.data?.email || '';
+      : me.data?.fullName?.trim() || me.data?.email || '';
     const homePending = home.data === undefined && !home.isError && home.fetchStatus !== 'paused';
     const memberCount = canListMembers && members.data ? members.data.length : null;
     const version = getAppVersion();

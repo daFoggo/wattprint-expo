@@ -49,9 +49,9 @@ function PasswordSheetBody({ mode, stepUpMethod, StepUp, onClose, onSaved }: Pas
         password: nextPassword,
         stepUp: token ?? undefined,
       });
-      onSaved?.(result.sessions_revoked);
+      onSaved?.(result.sessionsRevoked);
       showSnackbar(
-        result.sessions_revoked
+        result.sessionsRevoked
           ? t('account.passwordSheet.saved')
           : t('account.passwordSheet.savedSessionsLeft'),
       );

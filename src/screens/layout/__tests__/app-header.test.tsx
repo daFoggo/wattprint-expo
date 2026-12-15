@@ -21,7 +21,7 @@ function makeClient(inbox: InboxNotification[] = []) {
   client.setQueryData(profileKeys.me, {
     id: 'u1',
     email: 'dinh@example.com',
-    full_name: 'Trần Đình',
+    fullName: 'Trần Đình',
   });
   client.setQueryData(notificationKeys.inbox(), inbox);
   return client;
@@ -33,14 +33,14 @@ beforeEach(async () => {
   jest.mocked(apiClient.request).mockResolvedValue({
     id: 'u1',
     email: 'dinh@example.com',
-    full_name: 'Trần Đình',
+    fullName: 'Trần Đình',
   });
   useAuthStore.setState({
     user: {
       id: 'u1',
       email: 'dinh@example.com',
-      full_name: 'Trần Đình',
-      is_active: true,
+      fullName: 'Trần Đình',
+      isActive: true,
       roles: ['user'],
     },
   });
@@ -69,7 +69,7 @@ describe('AppHeader', () => {
     const guestMe = {
       id: 'g1',
       email: 'demo@guest.wattprint.local',
-      full_name: null,
+      fullName: null,
     };
     jest.mocked(apiClient.request).mockResolvedValue(guestMe);
     const client = makeClient();
@@ -78,8 +78,8 @@ describe('AppHeader', () => {
       user: {
         id: 'g1',
         email: 'demo@guest.wattprint.local',
-        full_name: null,
-        is_active: true,
+        fullName: null,
+        isActive: true,
         roles: [],
       },
     });
@@ -100,9 +100,9 @@ describe('AppHeader', () => {
       title: 'Sắp lên bậc 5',
       body: 'Còn 2 ngày',
       target: 'bill',
-      created_at: '2026-12-11T10:00:00Z',
-      sent_at: '2026-12-11T10:00:01Z',
-      read_at: null,
+      createdAt: '2026-12-11T10:00:00Z',
+      sentAt: '2026-12-11T10:00:01Z',
+      readAt: null,
     };
     const client = makeClient([unreadRow]);
     await renderWithProviders(<AppHeader />, client);
@@ -123,9 +123,9 @@ describe('AppHeader', () => {
       title: 'Tóm tắt tuần',
       body: 'Tuần qua dùng 40 kWh',
       target: 'stats',
-      created_at: '2026-12-11T10:00:00Z',
-      sent_at: '2026-12-11T10:00:01Z',
-      read_at: '2026-12-11T10:05:00Z',
+      createdAt: '2026-12-11T10:00:00Z',
+      sentAt: '2026-12-11T10:00:01Z',
+      readAt: '2026-12-11T10:05:00Z',
     };
     const client = makeClient([readRow]);
     await renderWithProviders(<InboxButton />, client);
@@ -136,14 +136,14 @@ describe('AppHeader', () => {
 
   it('skips inbox fetching and hides the unread dot for demo guests', async () => {
     const guestClient = createTestQueryClient({ staleTime: Infinity });
-    const guestMe = { id: 'g1', email: 'demo@guest.wattprint.local', full_name: null };
+    const guestMe = { id: 'g1', email: 'demo@guest.wattprint.local', fullName: null };
     guestClient.setQueryData(profileKeys.me, guestMe);
     useAuthStore.setState({
       user: {
         id: 'g1',
         email: 'demo@guest.wattprint.local',
-        full_name: null,
-        is_active: true,
+        fullName: null,
+        isActive: true,
         roles: [],
       },
     });

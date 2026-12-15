@@ -6,21 +6,31 @@ const aiDetailSchema = z.enum(['daily', 'hourly']);
 export type AiDetail = z.infer<typeof aiDetailSchema>;
 
 // GET /homes/current/privacy: what is kept of the home's use, for how long, since when.
-export const privacySchema = z.object({
-  levels: z.array(
-    z.object({
-      level: z.enum(['raw', '1m', '1h', '1d']),
-      keep_days: z.number().int().nullable(),
-      oldest: z.iso.date().nullable(),
-    }),
-  ),
-  erased_before: z.iso.date().nullable(),
-  can_erase: z.boolean(),
-});
-export type Privacy = z.infer<typeof privacySchema>;
+export const privacySchema = z
+  .object({
+    levels: z.array(
+      z
+        .object({
+          level: z.enum(['raw', '1m', '1h', '1d']),
+          keep_days: z.number().int().nullable(),
+          oldest: z.iso.date().nullable(),
+        })
+        .transform(({ keep_days, ...rest }) => ({ ...rest, keepDays: keep_days })),
+    ),
+    erased_before: z.iso.date().nullable(),
+    can_erase: z.boolean(),
+  })
+  .transform(({ erased_before, can_erase, ...rest }) => ({
+    ...rest,
+    erasedBefore: erased_before,
+    canErase: can_erase,
+  }));
+export type Privacy = z.output<typeof privacySchema>;
 
 // The two fields of GET /homes/current this feature needs.
-export const aiHomeSchema = z.object({ ai_detail_effective: aiDetailSchema });
+export const aiHomeSchema = z
+  .object({ ai_detail_effective: aiDetailSchema })
+  .transform(({ ai_detail_effective }) => ({ aiDetailEffective: ai_detail_effective }));
 
 export const consentSchema = z.object({
   purpose: z.enum(['wappi', 'voice', 'email']),
@@ -30,15 +40,17 @@ export type Consent = z.infer<typeof consentSchema>;
 export const consentsSchema = z.array(consentSchema);
 
 export const outboundSchema = z.array(
-  z.object({
-    created_at: z.iso.datetime({ offset: true }),
-    party: z.string(),
-    purpose: z.string(),
-    data: z.array(z.string()),
-    detail: z.string().nullable(),
-  }),
+  z
+    .object({
+      created_at: z.iso.datetime({ offset: true }),
+      party: z.string(),
+      purpose: z.string(),
+      data: z.array(z.string()),
+      detail: z.string().nullable(),
+    })
+    .transform(({ created_at, ...rest }) => ({ ...rest, createdAt: created_at })),
 );
-export type Outbound = z.infer<typeof outboundSchema>;
+export type Outbound = z.output<typeof outboundSchema>;
 
 export const membersSchema = z.array(
   z.object({
