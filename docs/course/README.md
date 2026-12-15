@@ -92,7 +92,7 @@ Mỗi tính năng lấy dữ liệu qua mô-đun API tương ứng.
 | Wappi | Hội thoại văn bản qua luồng SSE, ghi âm, đọc câu trả lời và hội thoại rảnh tay | `src/features/copilot/api.ts`, `src/features/copilot/voice/live-speech.ts` |
 | Thông báo | Nhận cảnh báo bất thường, chuyển bậc giá và tổng kết tuần qua FCM. Danh sách trong ứng dụng lưu trạng thái đã đọc. | `src/features/notifications/api.ts`, `src/lib/push-device.ts` |
 
-Ứng dụng lấy đơn giá cho thiết bị và phòng bằng cách chia tiền điện trong kỳ cho số kWh của chính kỳ đó. Nguồn: `src/lib/pricing.ts`.
+Ứng dụng lấy đơn giá cho thiết bị và phòng bằng cách chia tiền điện trong kỳ cho số kWh của chính kỳ đó. Nguồn: `src/lib/domain/pricing.ts`.
 Khi chưa đủ dữ liệu, các màn Tiền, Thống kê, Thiết bị và Kế hoạch hiển thị mẫu có nhãn qua `PreviewState`.
 
 ## Kiểm tra tự động

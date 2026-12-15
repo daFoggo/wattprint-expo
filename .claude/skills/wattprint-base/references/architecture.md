@@ -13,7 +13,7 @@ Imports point one way: `app` -> `screens` -> `shell` -> `features` -> `component
 | A screen                               | `src/screens/<area>/<name>-screen.tsx`; the area is the tab or flow                   |
 | UI of one area                         | `src/screens/<area>/components/`                                                      |
 | Domain logic or UI of one domain       | `src/features/<name>` (`api.ts`, `schemas.ts`, `queries.ts`, `hooks/`, `components/`) |
-| Composes 2+ features, used by 2+ areas | `src/shell`                                                                           |
+| Composes 2+ features, used by 2+ areas | `src/screens/layout`                                                                  |
 | UI with no feature data                | `src/components` (only on the second use)                                             |
 | Pure helper, app-wide store            | `src/lib`, `src/stores`                                                               |
 

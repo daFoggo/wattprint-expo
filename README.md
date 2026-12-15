@@ -68,7 +68,7 @@ Device check (debug app id `com.dafoggo.wattprint.dev`): start Metro, relaunch t
 ```
 src/app/                routes only
 src/screens/<area>/     screens, and components/ for what only that area renders
-src/shell/              pieces that compose several features, shared by areas or layouts
+src/screens/layout/              pieces that compose several features, shared by areas or layouts
 src/features/<name>/    one domain: api, schemas, queries, hooks, components, logic
 src/components/         layout/, charts/, shared/, states/, ui/ (vendored gluestack)
 src/lib/ hooks/ stores/ i18n/ skin/   wiring, hooks, client state, locales, style tokens
@@ -182,7 +182,7 @@ comment in `src/components/ui/button/index.tsx`); and `opacity: 0` removed from 
 DateTimePicker, Skeleton, Grid, Liquid Glass, Image Viewer).
 
 **Skin layer deviation (vendored UI).** All `tva` style definitions for the 13 vendored gluestack parts live in
-`src/skin/<part>.ts` (button, input, text, heading, card, badge, switch, progress, modal, actionsheet, divider,
+`src/components/ui/skin/<part>.ts` (button, input, text, heading, card, badge, switch, progress, modal, actionsheet, divider,
 pressable, icon) using role tokens only (no `dark:` colour pairs; scanned by `tests/guards/design-guard.test.ts`). The
 one recorded deviation in vendored `src/components/ui/<part>/index.tsx` is importing its styles (and `buttonHitSlop`
 for 40 dp visible / 48 dp touch-target buttons) from `@/skin/<part>` instead of defining `tva` blocks inline.
@@ -199,7 +199,7 @@ them otherwise. Recorded exception: they are never imported under `src/` (guarde
 
 **Wappi and sheets.** Static Wappi PNGs are rendered from the web avatar by the
 [render script](docs/work/2026-12-05-mobile-full-mock/render-wappi.mjs). The Wappi tab uses the original image colours
-(verified: `src/components/layout/floating-tab-bar.tsx`). In-screen sheets use `BottomSheet`
+(verified: `src/screens/layout/floating-tab-bar.tsx`). In-screen sheets use `BottomSheet`
 (`src/components/shared/bottom-sheet.tsx`) over the hand-copied gluestack Actionsheet. The panel anchors to the bottom and uses the
 existing Reanimated fade-in. Gluestack core handles the overlay and drag. The copy reuses `StyledUIIcon` and uses
 semantic panel and overlay tokens. It drops web-only states and palette highlighting, and adds safe-area padding and

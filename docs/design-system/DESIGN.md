@@ -204,7 +204,7 @@ colors:
 
 Một họ chữ cho toàn app: Allo, đủ dấu tiếng Việt.
 
-- **Allo** cho mọi chữ và số của giao diện (opsz 14, roundness 50, đóng gói 400–700). Số cần thẳng cột dùng `tabular-nums`. Tiêu đề Bold, siết khoảng cách chữ -0.025em; thân bài Regular 16/24. Chữ nhỏ cần nhấn dùng 600; 700 chỉ cho tiêu đề và số lớn (`src/skin/text.ts` tự hạ `bold` cỡ ≤16 xuống 600).
+- **Allo** cho mọi chữ và số của giao diện (opsz 14, roundness 50, đóng gói 400–700). Số cần thẳng cột dùng `tabular-nums`. Tiêu đề Bold, siết khoảng cách chữ -0.025em; thân bài Regular 16/24. Chữ nhỏ cần nhấn dùng 600; 700 chỉ cho tiêu đề và số lớn (`src/components/ui/skin/text.ts` tự hạ `bold` cỡ ≤16 xuống 600).
 - Chiều cao dòng của cỡ 24 trở lên ít nhất 1,35 lần cỡ chữ: tiếng Việt chồng dấu trên và dưới, thấp hơn là Android cắt mất (`src/global.css`).
 - Không dùng font mono: cùng một loại số thì cùng một kiểu chữ ở mọi nơi.
 - Không dùng font serif. Lời chào của Wappi là Allo Bold cỡ 30.
@@ -390,7 +390,7 @@ Mọi component được vẽ với đủ trạng thái (Default, Pressed, Focus
 - **Buttons** → `@gallery.html#buttons`: `button-primary`, `button-secondary`, `button-outline`, `button-ghost`, `button-link`, `button-destructive`, `button-icon`. Mỗi màn có một nút Primary. Nút xoá luôn đứng cuối và luôn hỏi lại.
 - **Control** → `@gallery.html#control`: `switch`, `segmented`, `chip`, `chip-selected`. Đổi khoảng thời gian bằng segmented, không bằng dropdown.
 - **Selection** → `@gallery.html#control`: `choice`, `radio`, `pick`, `slider`. Đang chọn = nền tint primary + dấu check, không bao giờ dùng viền.
-- **Navigation** → `@gallery.html#navigation`: `tab-bar`, `tab-active`, `header`. Tab bar theo tỉ lệ iOS 26: capsule nổi 296 × 52 ở giữa màn, cách đáy `max(safe area, 16)`, chỉ có icon 24 (tên tab nằm trong `aria-label`); mỗi tab chạm đủ cao 52. Icon chưa chọn là nét màu `foreground`; tab đang chọn tô đặc trên capsule `muted` 58 × 40, dẹt chứ không tròn. Năm tab, Wappi ở giữa: Đang dùng, Thống kê, Wappi, Tiền điện, Thiết bị; tab Wappi là avatar Wappi (PNG màu gốc), mặt cao khoảng 22 cho ngang các icon. Thanh giữ nguyên khi cuộn, không thu nhỏ; ẩn khi bàn phím mở. iOS dùng tab bar hệ thống, Android dùng thanh này (`src/components/layout/floating-tab-bar.tsx`).
+- **Navigation** → `@gallery.html#navigation`: `tab-bar`, `tab-active`, `header`. Tab bar theo tỉ lệ iOS 26: capsule nổi 296 × 52 ở giữa màn, cách đáy `max(safe area, 16)`, chỉ có icon 24 (tên tab nằm trong `aria-label`); mỗi tab chạm đủ cao 52. Icon chưa chọn là nét màu `foreground`; tab đang chọn tô đặc trên capsule `muted` 58 × 40, dẹt chứ không tròn. Năm tab, Wappi ở giữa: Đang dùng, Thống kê, Wappi, Tiền điện, Thiết bị; tab Wappi là avatar Wappi (PNG màu gốc), mặt cao khoảng 22 cho ngang các icon. Thanh giữ nguyên khi cuộn, không thu nhỏ; ẩn khi bàn phím mở. iOS dùng tab bar hệ thống, Android dùng thanh này (`src/screens/layout/floating-tab-bar.tsx`).
 - **Forms** → `@gallery.html#forms`: `input`, `input-focus`, `input-error`, `composer`. Chọn một trong nhiều thì mở sheet.
 - **Cards** → `@gallery.html#cards`: `card`, `card-stat`. Mỗi card một ý, một hình.
 - **Lists** → `@gallery.html#lists`: `list-row`, `list-row-tall`, `device-tile`. Danh sách thay cho bảng trên mobile.

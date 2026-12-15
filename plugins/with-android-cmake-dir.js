@@ -20,7 +20,9 @@ function findCmakeDir() {
     return 0;
   };
   const versions = fs
-    .readdirSync(root)
+    .readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
     .filter((v) => /^\d+\.\d+(\.\d+)?/.test(v) && parseInt(v, 10) >= 4)
     .sort((a, b) => cmp(parse(a), parse(b)));
   if (!versions.length) return null;
@@ -51,3 +53,5 @@ module.exports = function withAndroidCmakeDir(config) {
     },
   ]);
 };
+
+module.exports.findCmakeDir = findCmakeDir;

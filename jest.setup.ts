@@ -33,20 +33,25 @@ jest.mock('react-native-reanimated', () => {
     useAnimatedStyle: (factory: () => object) => factory(),
     withTiming: <T>(value: T) => value,
     withRepeat: <T>(value: T) => value,
-    useDerivedValue: <T>(factory: () => T) => ({
-      get: factory,
-      get value() {
-        return factory();
-      },
-    }),
-    interpolate: (x: number, input: number[], output: number[]) =>
-      Math.min(
-        Math.max(
-          output[0] + ((x - input[0]) / (input[1] - input[0])) * (output[1] - output[0]),
-          output[0],
-        ),
-        output[1],
-      ),
+    useDerivedValue: <T>(factory: () => T) => {
+      const { useRef } = jest.requireActual('react');
+      const factoryRef = useRef(factory);
+      factoryRef.current = factory;
+      const held = useRef(null);
+      held.current ??= {
+        get: () => factoryRef.current(),
+        get value() {
+          return factoryRef.current();
+        },
+      };
+      return held.current;
+    },
+    interpolate: (x: number, input: number[], output: number[]) => {
+      const raw = output[0] + ((x - input[0]) / (input[1] - input[0])) * (output[1] - output[0]);
+      const low = Math.min(output[0], output[1]);
+      const high = Math.max(output[0], output[1]);
+      return Math.min(Math.max(raw, low), high);
+    },
     Extrapolation: { CLAMP: 'clamp' },
     Easing: { linear: 'linear' },
     FadeIn: chain,

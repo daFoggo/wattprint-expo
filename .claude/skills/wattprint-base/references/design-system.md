@@ -26,7 +26,7 @@ table: [docs/design-system.md](../../../../docs/design-system.md); native pitfal
 ## Guards
 
 `tests/guards/design-guard.test.ts` fails on hex, `rgb()`/`hsl()`, literal `*Color` values and `dark:` colour pairs outside
-`src/components/ui` (including `src/skin/`). `tests/guards/uniwind-guard.test.ts` fails on unsupported classes in string literals and missing colour bindings on
+`src/components/ui` (including `src/components/ui/skin/`). `tests/guards/uniwind-guard.test.ts` fails on unsupported classes in string literals and missing colour bindings on
 `ActivityIndicator` and `TextInput`. Palette classes (`bg-red-500`), Svg/Lucide icons and arbitrary sizes are not guarded.
 
 ## Never do

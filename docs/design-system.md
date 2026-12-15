@@ -59,9 +59,9 @@ Rules:
 
 - Use only these token class names for colour: `bg-*`, `text-*`, `border-*`, `accent-*` (non-style colour props such as
   `ActivityIndicator`, see `README.md` "Uniwind native rules"). No hex, `rgb()`, `hsl()` or palette classes
-  (`bg-red-500`). Enforced by `tests/guards/design-guard.test.ts` across `src/` (including `src/skin/`) for hex colours in a colour position, colour functions (`rgb()`, `hsl()`, `color-mix()`, ...), literal values of `*Color` style props (`color: 'white'`) and `dark:` colour pairs;
+  (`bg-red-500`). Enforced by `tests/guards/design-guard.test.ts` across `src/` (including `src/components/ui/skin/`) for hex colours in a colour position, colour functions (`rgb()`, `hsl()`, `color-mix()`, ...), literal values of `*Color` style props (`color: 'white'`) and `dark:` colour pairs;
   palette classes are not guarded (opinion: add if they appear).
-- No `dark:` colour pairs outside `src/components/ui` (the tokens already switch, and `src/skin/` uses role tokens only). The guard allows `dark:` pairs only
+- No `dark:` colour pairs outside `src/components/ui` (the tokens already switch, and `src/components/ui/skin/` uses role tokens only). The guard allows `dark:` pairs only
   under `src/components/ui/` (vendored upstream code). One `rgb(` template is
   allow-listed in `src/lib/nav-theme.ts`: the exact literal `rgb(${parts.join(', ')})`, which turns a token triple into the CSS
   colour React Navigation needs.
@@ -188,8 +188,8 @@ Radius: `rounded-3xl` Card (24 dp), `rounded-full` Button, `rounded-2xl` Input (
 - **Touch targets: 48dp minimum**
   (verified: <https://support.google.com/accessibility/android/answer/7101858>: "a width and height of at least 48dp").
   `Button` enforces it: `default` and `sm` are 40 dp visible (`min-h-10`) with 4 dp vertical `hitSlop`, `lg` is `min-h-12`, `icon` is `min-h-12 min-w-12`; Tailwind `h-12` is
-  48 dp (verified: `src/skin/button.ts`, `button/index.tsx`, `button.test.tsx`). `ModalCloseButton` uses `min-h-12 min-w-12`
-  (verified: `src/skin/modal.ts`). A pressable row sets its own `min-h-12`; do not rely on content height (see Pressable). `Input` is `min-h-12` (48 dp; tested in `input.test.tsx`).
+  48 dp (verified: `src/components/ui/skin/button.ts`, `button/index.tsx`, `button.test.tsx`). `ModalCloseButton` uses `min-h-12 min-w-12`
+  (verified: `src/components/ui/skin/modal.ts`). A pressable row sets its own `min-h-12`; do not rely on content height (see Pressable). `Input` is `min-h-12` (48 dp; tested in `input.test.tsx`).
   **Known gap:** `InputSlot` has no minimum size (verified: `input/index.tsx`); no screen uses a slot yet.
 - **Dark mode:** the preference is `system | light | dark` in `usePreferencesStore`; the root layout calls
   `Uniwind.setTheme(usePreferencesStore.getState().theme)` at module load, before the first render (comment in
@@ -207,7 +207,7 @@ Radius: `rounded-3xl` Card (24 dp), `rounded-full` Button, `rounded-2xl` Input (
 ## 6. Component usage
 
 Detailed composition rules: [components.md](components.md). The components are vendored gluestack v5 under
-`src/components/ui` skinned by `src/skin/<part>.ts` (verified: `README.md`, `skin.test.ts`).
+`src/components/ui` skinned by `src/components/ui/skin/<part>.ts` (verified: `README.md`, `skin.test.ts`).
 
 ### Button
 
@@ -256,7 +256,7 @@ The signed-in Stack hides native headers (`<Stack screenOptions={{ headerShown: 
 
 | Screen                        | Header         | What it draws (verified: the file named)                                        |
 | ----------------------------- | -------------- | ------------------------------------------------------------------------------- |
-| Now, Stats, Money, Devices    | `AppHeader`    | home name, inbox button (unread dot), settings avatar, optional large `title` (`src/shell/app-header.tsx`) |
+| Now, Stats, Money, Devices    | `AppHeader`    | home name, inbox button (unread dot), settings avatar, optional large `title` (`src/screens/layout/app-header.tsx`) |
 | Wappi                         | `ScreenHeader` | large title, optional subtitle and action (`src/screens/wappi/components/screen-header.tsx`) |
 | Pushed screens                | `DetailHeader` | back button, optional centred title, trailing slot (`src/components/layout/detail-header.tsx`); `DetailScreen` wraps it in the page frame |
 
@@ -271,7 +271,7 @@ The tab bar follows the iOS 26 floating bar (verified: `src/app/(app)/(tabs)/_la
   `useTabBarTheme` (`src/hooks/use-tab-bar-theme.ts`, pure part `src/lib/tab-bar-theme.ts`) passes token colours as
   props, read with `useCSSVariable` like `use-nav-theme`. Not run on a device yet (no iOS build).
 - **Android:** Material has no floating tab bar, so the layout uses expo-router JS `Tabs` with `FloatingTabBar`
-  (`src/components/layout/floating-tab-bar.tsx`): a `bg-card` capsule 296 x 52 dp with a shadow, icons only, the selected tab
+  (`src/screens/layout/floating-tab-bar.tsx`): a `bg-card` capsule 296 x 52 dp with a shadow, icons only, the selected tab
   on a `bg-muted` capsule 40 dp tall that slides there in 150 ms (not under reduced motion), centred at `max(safe-area bottom, 16)` dp. Nothing is drawn behind it, so content
   scrolls visibly under and around it, and it does not change while scrolling. It is hidden while the keyboard is up.
 
@@ -283,7 +283,7 @@ A `live` avatar keeps moving, the others settle after 3 s; reduced motion shows 
 ### Modal
 
 `Modal isOpen onClose` > `ModalBackdrop` + `ModalContent` (`bg-popover`, radius 28 dp, `p-6`, `gap-4`) > `ModalHeader` (title `Text` with `accessibilityRole="header"` and
-a `ModalCloseButton` with `accessibilityLabel`, 48 dp) + `ModalBody` + `ModalFooter` (verified: `src/skin/modal.ts`). Sizes
+a `ModalCloseButton` with `accessibilityLabel`, 48 dp) + `ModalBody` + `ModalFooter` (verified: `src/components/ui/skin/modal.ts`). Sizes
 `xs` to `full`, default `md`. Use for short confirmations; a full-screen task is a route, not a modal (opinion).
 
 ### Actionsheet
@@ -293,7 +293,7 @@ For a sheet with a title, close and confirm use `BottomSheet`
 ([components.md](components.md#shared-building-blocks)), not this frame by hand.
 Give content an accessibility label and put each action in an `ActionsheetItem` (56 dp tall) with `ActionsheetItemText`.
 Use `ActionsheetScrollView` for a list that exceeds the panel height
-(verified: `src/skin/actionsheet.ts` and `actionsheet.test.tsx`).
+(verified: `src/components/ui/skin/actionsheet.ts` and `actionsheet.test.tsx`).
 
 ### Icon
 
@@ -322,7 +322,7 @@ Full screen by default; pass `className="flex-none p-2"` to embed (verified: `st
 ### Card, Heading, Text, Divider
 
 `Card` is `bg-card rounded-3xl` (no border, no shadow); `size="default"` is `p-4 gap-3`, `size="sm"` is `p-3 gap-3`
-(verified: `src/skin/card.ts`). The dashboard and list screens use `size="sm"`. `Heading` takes `size` and
+(verified: `src/components/ui/skin/card.ts`). The dashboard and list screens use `size="sm"`. `Heading` takes `size` and
 carries `accessibilityRole="header"` at the call site; `Text` takes `size` (`2xs` to `3xl`) and class colour tokens
 (`text-muted-foreground`). `Text` `isTruncated` maps to `line-clamp-1`; it is not used by our code and was not exercised on a
 device (verified: `README.md` "gluestack-ui"; opinion: wrap long names). `Divider` is `h-px bg-border`
@@ -333,18 +333,18 @@ and no screen uses it yet (verified: grep of `src` outside `components/ui`).
 The whole row is the control: a `Pressable` with `accessibilityRole="switch"`, `accessibilityState={{ checked, disabled }}`,
 `accessibilityLabel` and `min-h-12`, containing a `Switch` wrapped in a `View` with `pointerEvents="none"` and
 `importantForAccessibility="no-hide-descendants"`, so TalkBack sees one node and the small native Switch is only an indicator
-(opinion). Skin (`src/skin/switch.ts`) defines 52 x 32 dp pill sizing and `accent-primary-strong` / `accent-input` /
+(opinion). Skin (`src/components/ui/skin/switch.ts`) defines 52 x 32 dp pill sizing and `accent-primary-strong` / `accent-input` /
 `accent-switch-thumb` track and thumb bindings.
 
 ### Badge
 
-`Badge variant="default | secondary | destructive | outline | success | warning"` (`rounded-full`) with a `BadgeText` child (`text-sm font-semibold`, sentence case); `success` (`bg-primary/15`, `text-primary-strong`) and `warning` (`bg-warning/15`, `text-warning`) reuse the same semantic tint pairs as `Banner`. Put them on a `Card` only: on `background` the light theme falls below 4.5:1 (verified: `src/skin/badge.ts`).
+`Badge variant="default | secondary | destructive | outline | success | warning"` (`rounded-full`) with a `BadgeText` child (`text-sm font-semibold`, sentence case); `success` (`bg-primary/15`, `text-primary-strong`) and `warning` (`bg-warning/15`, `text-warning`) reuse the same semantic tint pairs as `Banner`. Put them on a `Card` only: on `background` the light theme falls below 4.5:1 (verified: `src/components/ui/skin/badge.ts`).
 
 ### Progress
 
 `<Progress value={n}><ProgressFilledTrack /></Progress>` takes a 0–100 percentage. The default `md` track is 8 dp thick
 and `size="lg"` is 12 dp. The track uses `bg-muted` and the fill uses `bg-primary`
-(verified: `src/skin/progress.ts`). Guard the calculation when the total is zero (opinion).
+(verified: `src/components/ui/skin/progress.ts`). Guard the calculation when the total is zero (opinion).
 
 ### Pressable
 

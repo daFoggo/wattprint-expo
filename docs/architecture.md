@@ -8,7 +8,7 @@ How the code is laid out and which layer may import which. Written 2026-10-25, r
 Labels: **(verified: ...)** names the file or command checked. **(opinion)** is our choice, not proven.
 
 The decision is **feature slices with thin routes** (2026-10-25, research in
-`docs/superpowers/specs/2026-10-25-data-architecture-design.md`). The 2026-12-15 standard adds `src/shell`, fixed places
+`docs/superpowers/specs/2026-10-25-data-architecture-design.md`). The 2026-12-15 standard adds `src/screens/layout`, fixed places
 inside a screen area, a file size limit and machine checks (record: `docs/work/2026-12-15-codebase-standard/spec.md`).
 Expo has no official feature-based layout, so this one is ours (opinion). The app calls the same Envoy gateway as the
 web dashboard.
@@ -68,7 +68,7 @@ Three more limits apply:
 | A new page | A file in `src/app` and `src/screens/<area>/<name>-screen.tsx` |
 | UI that one area renders | `src/screens/<area>/components/` |
 | UI of one feature that two or more areas render | `src/features/<name>/components/` |
-| UI that composes several features, for two or more areas or a layout | `src/shell/` |
+| UI that composes several features, for two or more areas or a layout | `src/screens/layout/` |
 | UI that knows nothing about app data | `src/components/shared/` or `src/components/charts/` |
 | A header, tab bar, page frame or toast | `src/components/layout/` |
 | A loading, empty, error or offline state | `src/components/states/` |

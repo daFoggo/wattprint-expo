@@ -27,7 +27,7 @@ Backend: external FastAPI (no Expo `+api` routes). Every feature calls it throug
   (`src/features/auth/auth-error.ts`). FastAPI errors use `{detail}`; Keycloak's `{error, error_description}` is mapped to `ApiError`.
 - Errors (`src/lib/errors.ts`): `ApiError` (FastAPI `{detail}` string or 422 list), `NetworkError`, `ContractError` (never retried). Throw; never return fallback data. `isRetryable` = network or 5xx.
 - One `<feature>/api.ts` calls the client and parses; `<feature>/queries.ts` holds the key factory and `queryOptions`; the key contains every variable `queryFn` uses.
-- Screens and `src/shell` read through a feature's `queries.ts` and `hooks/`, never its `api.ts`; one endpoint belongs to one
+- Screens and `src/screens/layout` read through a feature's `queries.ts` and `hooks/`, never its `api.ts`; one endpoint belongs to one
   feature. Exception: the data export reads other endpoints in `features/privacy/api.ts` with its own contract, and
   `export.ts` only assembles. `src/lib/auth/session.ts` is the one caller of `apiClient` outside `features/*/api.ts`
   (checks: [architecture.md](architecture.md#rules)).

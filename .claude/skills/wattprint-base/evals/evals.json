@@ -75,7 +75,7 @@
       "prompt": "In src/features/dashboard I want to show the energy usage list. Just `import { UsageRow } from '../energy/components/usage-row'` and reuse it.",
       "expectations": [
         "Refuses the import: a feature never imports another feature, and never uses `../` (use `./` or `@/features/<self>/...`); `eslint.boundaries.js` fails the lint",
-        "Says cross-feature composition happens in `src/screens` or `src/shell`, never inside a feature",
+        "Says cross-feature composition happens in `src/screens` or `src/screens/layout`, never inside a feature",
         "Applies the extraction rule: move to `src/components` only when a second feature needs it, it has a nameable role and its API is smaller than its implementation; otherwise duplicate",
         "Notes `components` may not import `features`, so a shared row cannot depend on another feature's types",
         "Mentions `tests/guards/boundaries.test.ts` proves the lint and that no barrel file should be added"

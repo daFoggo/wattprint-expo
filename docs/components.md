@@ -75,7 +75,7 @@ interaction state, and `data-[invalid=true]:` styling reads them (verified: `Inp
 
 ### Add a variant
 
-1. Add the key to the `variants` object of the component's `tva` in `src/skin/<part>.ts` (and to `parentVariants` blocks of every part that
+1. Add the key to the `variants` object of the component's `tva` in `src/components/ui/skin/<part>.ts` (and to `parentVariants` blocks of every part that
    reads it: text, icon, spinner), using semantic tokens only.
 2. Keep the Android 48 dp touch target: `default`/`sm` `Button` sizes use `min-h-10` with 4 dp vertical `hitSlop`, and `lg`/`icon` use `min-h-12` (`button.test.tsx` asserts it). See [design-system.md](design-system.md).
 3. Add a test that the host element receives the class or binding (Uniwind does not resolve classes to numbers
@@ -201,11 +201,11 @@ Vendored `Text` and `Heading` expose typography props such as `bold`, `italic`, 
 For example, `Headline` passes `bold` as a weight toggle (verified: `src/components/shared/headline.tsx`). Keep the upstream
 API for clean re-copies. Add new files under `src/components/ui` for vendored gluestack parts only.
 
-**Skin layer (`src/skin/`).** Visual styling (`tva` blocks and `buttonHitSlop`) for the 13 vendored parts lives in
-`src/skin/<part>.ts` (verified: `skin.test.ts`). Each vendored `src/components/ui/<part>/index.tsx` imports
+**Skin layer (`src/components/ui/skin/`).** Visual styling (`tva` blocks and `buttonHitSlop`) for the 13 vendored parts lives in
+`src/components/ui/skin/<part>.ts` (verified: `skin.test.ts`). Each vendored `src/components/ui/<part>/index.tsx` imports
 its styles from `@/skin/<part>` as its single recorded deviation (see `README.md` "Decisions and recorded deviations").
-`eslint.boundaries.js` allows `src/components` to import `src/skin`, while `src/skin` imports nothing from app layers
-(verified: `tests/guards/boundaries.test.ts`). `tests/guards/design-guard.test.ts` scans `src/skin` with no hex colours and no
+`eslint.boundaries.js` allows `src/components` to import `src/components/ui/skin`, while `src/components/ui/skin` imports nothing from app layers
+(verified: `tests/guards/boundaries.test.ts`). `tests/guards/design-guard.test.ts` scans `src/components/ui/skin` with no hex colours and no
 `dark:` colour pairs.
 
 ## 8. When to extract a component
@@ -219,7 +219,7 @@ duplicate. `components` never imports `features`, `shell`, `screens` or `app` (e
 | Used once, inside one screen                                     | Keep it a local function in the screen file              |
 | UI of one screen area, or the screen file passes 300 lines       | `src/screens/<area>/components/<thing>.tsx`              |
 | Used by several screen areas, and it is one feature's UI         | `src/features/<name>/components/<thing>.tsx`             |
-| Used by 2+ screen areas and composes 2+ features                 | `src/shell/<thing>.tsx`                                  |
+| Used by 2+ screen areas and composes 2+ features                 | `src/screens/layout/<thing>.tsx`                                  |
 | No feature data, needed by a second feature, has a role name     | `src/components/<group>/`                                |
 | Only style repeated (a container class string)                   | A `tva` next to the components (`state-style.ts`)        |
 | Wrapper around a third-party component that needs Uniwind        | `withUniwind` once in one file, reuse (`StyledImage`)    |
@@ -240,7 +240,7 @@ Check this list before you write a new one.
 | Minus / value / plus                   | `NumberStepper`                      | `src/components/shared/number-stepper.tsx`       |
 | High / medium / low confidence         | `ConfidenceBadge`                    | `src/components/shared/confidence-badge.tsx`     |
 | Image or SF/Material symbol with class | `StyledImage`, `StyledSymbol`        | `src/components/shared/styled-image.tsx`, `styled-symbol.tsx` |
-| Safe area with class                   | `SafeArea`                           | `src/components/shared/safe-area.tsx`            |
+| Safe area with class                   | `SafeArea`                           | `src/components/layout/safe-area.tsx`            |
 | App icons not in the vendored set      | `HomeIcon`, `BoltIcon`, ...          | `src/components/shared/icons.tsx`                |
 | Online flag                            | `useOnline`                          | `src/hooks/use-online.ts`                        |
 | Today in Vietnam, kept fresh           | `useVietnamDay`                      | `src/hooks/use-vietnam-day.ts`                   |
@@ -254,13 +254,13 @@ query is paused, else the `skeleton` prop (verified: file).
 ### Shared chart, badge and refresh building blocks
 
 Shared pieces reused across multiple feature stages (verified: `src/components/charts/line-chart.tsx`,
-`src/components/charts/bar-chart.tsx`, `src/skin/badge.ts`, `src/hooks/use-pull-refresh.ts`):
+`src/components/charts/bar-chart.tsx`, `src/components/ui/skin/badge.ts`, `src/hooks/use-pull-refresh.ts`):
 
 | Part | File | Role and key props |
 | --- | --- | --- |
 | `LineChart` | `src/components/charts/line-chart.tsx` | `victory-native` line chart (`series`, optional `projected`, `comparison`, `band`, `reference`, `highlightIndex`); `accessibilityLabel` summary and RN `Text` `xLabels` and `formatY` (top and bottom of the scale) outside the canvas. |
 | `BarChart` | `src/components/charts/bar-chart.tsx` | Relative bars (`bars`, `accessibilityLabel`) with optional dashed `projected` outline, `used` fill, and optional `target` dashed reference line (bars over `target` turn `warning`). `variant="actual"` uses the primary fill for measured bars. |
-| `Badge` (`success`, `warning`) | `src/skin/badge.ts` | Status pill variants using `bg-primary/15` + `text-primary-strong` (`success`) and `bg-warning/15` + `text-warning` (`warning`), matching `Banner`. |
+| `Badge` (`success`, `warning`) | `src/components/ui/skin/badge.ts` | Status pill variants using `bg-primary/15` + `text-primary-strong` (`success`) and `bg-warning/15` + `text-warning` (`warning`), matching `Banner`. |
 | `usePullRefresh` | `src/hooks/use-pull-refresh.ts` | `RefreshControl` `{ refreshing, onRefresh }` around one or more query `refetch` tasks; spinner runs only for user pulls, optional `onError` callback fires once on rejection or `{ isError: true }`. |
 
 ## Checklist
@@ -290,6 +290,6 @@ Shared pieces reused across multiple feature stages (verified: `src/components/c
   (local copy `~/.claude/skills/vercel-composition-patterns`).
 - React `forwardRef`: <https://react.dev/reference/react/forwardRef>; React `use`: <https://react.dev/reference/react/use>.
 - gluestack-ui v5 / Uniwind (project decisions): `README.md` "Decisions and recorded deviations".
-- Our code: `src/components/ui/**`, `src/skin/**`, `src/components/states/**`,
+- Our code: `src/components/ui/**`, `src/components/ui/skin/**`, `src/components/states/**`,
   `src/components/shared/**`, `src/components/charts/bar-chart.tsx`, `src/components/charts/line-chart.tsx`,
   `src/hooks/use-pull-refresh.ts`, `src/screens/money/components/tier-ladder.tsx`.
