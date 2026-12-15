@@ -1,1 +1,1 @@
-export { default } from '@/screens/settings/privacy-screen';
+export { PrivacySettingsScreen as default } from '@/screens/settings/privacy-screen';

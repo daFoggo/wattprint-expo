@@ -1,3 +1,8 @@
+import { QueryState } from '@/components/states/query-state';
+
+import { LivePlanProgress } from './components/live-plan-progress';
+import { PlanProgressSkeleton } from './components/plan-progress-skeleton';
+import { usePlanHome } from './use-plan-home';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -9,8 +14,6 @@ import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { RoundIconButton } from '@/components/shared/round-icon-button';
 import { SheetHeader } from '@/components/shared/sheet-header';
-import { ErrorState } from '@/components/states/error-state';
-import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Button, ButtonText } from '@/components/ui/button';
@@ -23,14 +26,14 @@ import { backgroundLoad } from '@/features/energy/days';
 import { dailyStatsQuery } from '@/features/energy/queries';
 import { errorMessage } from '@/lib/errors';
 
-import { PlanPage, usePlanHome } from '@/screens/plan/components/plan-page';
-import { PlanProgress, PlanProgressSkeleton } from '@/screens/plan/components/plan-progress';
-import { SAMPLE_PLAN_AS_OF, samplePlan } from './sample';
+import { PlanPage } from '@/screens/plan/components/plan-page';
+import { PlanProgress } from '@/screens/plan/components/plan-progress';
+import { SAMPLE_PLAN_TODAY, samplePlan } from './preview-data';
 
-export function CurrentPlan() {
+export function CurrentPlanScreen() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
-  const { homeId, home, problem } = usePlanHome();
+  const { homeId, home, homeQueryResult } = usePlanHome();
   const current = useQuery({ ...planQuery(homeId), enabled: Boolean(homeId) });
   const bill = useQuery({ ...currentBillQuery(), enabled: Boolean(current.data) });
   const forecasts = useQuery({ ...deviceForecastsQuery(), enabled: Boolean(current.data) });
@@ -91,21 +94,16 @@ export function CurrentPlan() {
       }
     >
       {!homeId ? (
-        (problem ?? <PlanProgressSkeleton />)
+        <QueryState query={homeQueryResult} skeleton={<PlanProgressSkeleton />} />
       ) : current.data === undefined ? (
-        current.isError ? (
-          <ErrorState error={current.error} onRetry={() => void current.refetch()} />
-        ) : current.fetchStatus === 'paused' ? (
-          <OfflineState />
-        ) : (
-          <PlanProgressSkeleton />
-        )
+        <QueryState query={current} skeleton={<PlanProgressSkeleton />} />
       ) : current.data ? (
         <>
           {current.isError ? <Banner tone="error">{errorMessage(current.error, t)}</Banner> : null}
           {bill.data === null ? <Banner tone="info">{t('plan.noTariff')}</Banner> : null}
           {stop.isError ? <Banner tone="error">{errorMessage(stop.error, t)}</Banner> : null}
-          <PlanProgress
+          <LivePlanProgress
+            mode="active"
             key={current.data.id}
             plan={current.data}
             bill={bill.data}
@@ -151,7 +149,7 @@ export function CurrentPlan() {
       ) : (
         <PreviewState title={t('plan.empty')} hint={t('plan.previewHint')}>
           <View className="gap-3">
-            <PlanProgress plan={samplePlan(t)} asOf={SAMPLE_PLAN_AS_OF} />
+            <PlanProgress mode="preview" plan={samplePlan(t)} today={SAMPLE_PLAN_TODAY} />
           </View>
         </PreviewState>
       )}

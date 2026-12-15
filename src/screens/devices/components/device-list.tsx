@@ -36,13 +36,13 @@ export function DeviceListSkeleton() {
 export function DeviceList({
   devices,
   totalKwh,
-  daily,
+  granularity,
   rate,
   onSelect,
 }: {
   devices: readonly Device[];
   totalKwh: number;
-  daily: boolean;
+  granularity: 'daily' | 'hourly';
   rate: number | null;
   onSelect?: (device: Device) => void;
 }) {
@@ -53,7 +53,8 @@ export function DeviceList({
     <ListGroup>
       {devices.map((device) => {
         const unmatched = isUnmatchedDevice(device);
-        const active = !daily && !unmatched && device.on === true && device.watts !== null;
+        const active =
+          granularity === 'hourly' && !unmatched && device.on === true && device.watts !== null;
         const subtitle = unmatched
           ? t('devices.learning')
           : active && device.watts !== null

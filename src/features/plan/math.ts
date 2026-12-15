@@ -1,25 +1,25 @@
 import { vnDayKey as localDate } from '@/lib/format';
 import { DAY_MS } from '@/lib/time';
 
-/** A tariff tier as `GET /billing/current` gives it: it prices the kWh in (from_kwh, to_kwh]. */
+/** A tariff tier as `GET /billing/current` gives it: it prices the kWh in (fromKwh, toKwh]. */
 export type Tier = {
-  from_kwh: number;
-  to_kwh: number | null;
-  price_per_kwh: number;
+  fromKwh: number;
+  toKwh: number | null;
+  price: number;
 };
 
 /** A cycle's amount with VAT (VND) for `kwh`, priced tier by tier as the backend does. */
 export function billFor(kwh: number, tiers: Tier[], vat: number) {
   const before = tiers.reduce((sum, t) => {
-    const top = t.to_kwh === null ? kwh : Math.min(kwh, t.to_kwh);
-    return sum + Math.max(top - t.from_kwh, 0) * t.price_per_kwh;
+    const top = t.toKwh === null ? kwh : Math.min(kwh, t.toKwh);
+    return sum + Math.max(top - t.fromKwh, 0) * t.price;
   }, 0);
   return Math.round(before * (1 + vat));
 }
 
 /** The tier (1 first) a cycle of `kwh` ends in, as the backend places it. */
 export const tierOf = (kwh: number, tiers: Tier[]) =>
-  Math.max(tiers.filter((t) => kwh > t.from_kwh).length, 1);
+  Math.max(tiers.filter((t) => kwh > t.fromKwh).length, 1);
 
 /** What `delta` kWh off a cycle heading for `forecast` kWh is worth: the top of the bill, the marginal tiers. */
 export const saving = (forecast: number, delta: number, tiers: Tier[], vat: number) =>
@@ -94,6 +94,7 @@ export const weekOf = (start: string, date: string) =>
   Math.floor((Date.parse(date) - Date.parse(start)) / DAY_MS / 7);
 
 /** A device's mean kWh a day over the local dates in [from, to); null with none. */
+/** @internal */
 export function meanKwh(days: { date: string; kwh: number }[], from: string, to: string) {
   const inside = days.filter((d) => d.date >= from && d.date < to);
   return inside.length ? inside.reduce((s, d) => s + d.kwh, 0) / inside.length : null;
@@ -101,24 +102,24 @@ export function meanKwh(days: { date: string; kwh: number }[], from: string, to:
 
 /**
  * How a finished plan ended and what it came to against the frozen expectation: the kWh saved (negative: more used),
- * the verdict, the ±2σ√n band, and whether it ran its whole cycle (stopped after `end_on`, a Vietnam day, or never
+ * the verdict, the ±2σ√n band, and whether it ran its whole cycle (stopped after `endOn`, a Vietnam day, or never
  * stopped) or for how many days.
  */
 export function outcomeOf(p: {
-  start_on: string;
-  end_on: string;
+  startOn: string;
+  endOn: string;
   sigma: number | null;
-  stopped_at: string | null;
+  stoppedAt: string | null;
   days: { expected: number; actual: number }[];
 }) {
   const saved = p.days.reduce((s, d) => s + d.expected - d.actual, 0);
-  const stoppedOn = p.stopped_at ? localDate(Date.parse(p.stopped_at)) : null;
+  const stoppedOn = p.stoppedAt ? localDate(Date.parse(p.stoppedAt)) : null;
   return {
     saved,
     verdict: verdict(saved, p.sigma, p.days.length),
     band: p.sigma === null ? null : 2 * p.sigma * Math.sqrt(p.days.length),
-    whole: stoppedOn === null || stoppedOn > p.end_on,
-    ranDays: stoppedOn ? Math.round((Date.parse(stoppedOn) - Date.parse(p.start_on)) / DAY_MS) : 0,
+    whole: stoppedOn === null || stoppedOn > p.endOn,
+    ranDays: stoppedOn ? Math.round((Date.parse(stoppedOn) - Date.parse(p.startOn)) / DAY_MS) : 0,
   };
 }
 
@@ -128,41 +129,41 @@ export function outcomeOf(p: {
  */
 export function measuredBy(
   plan: {
-    end_on: string;
-    forecast_kwh: number;
-    model_version: string;
+    endOn: string;
+    forecastKwh: number;
+    modelVersion: string;
     sigma: number | null;
   } | null,
   basis: {
-    period_end: string;
-    model_version: string;
+    periodEnd: string;
+    modelVersion: string;
     sigma: number | null;
-    earliest_start: string;
+    earliestStart: string;
   } | null,
   forecast: { kwh: number } | null,
 ) {
   if (basis && forecast)
     return {
-      periodEnd: basis.period_end,
+      periodEnd: basis.periodEnd,
       forecastKwh: forecast.kwh,
-      model: basis.model_version,
+      model: basis.modelVersion,
       sigma: basis.sigma,
-      earliestStart: basis.earliest_start as string | null,
+      earliestStart: basis.earliestStart as string | null,
     };
   if (!plan) return null;
   return {
-    periodEnd: plan.end_on,
-    forecastKwh: plan.forecast_kwh,
-    model: plan.model_version,
+    periodEnd: plan.endOn,
+    forecastKwh: plan.forecastKwh,
+    model: plan.modelVersion,
     sigma: plan.sigma,
     earliestStart: null,
   };
 }
 
 /** The planned devices, once each (two actions on one heater are one device), in plan order. */
-export function plannedDevices<A extends { device_id: string | null }>(actions: A[]) {
+export function plannedDevices<A extends { deviceId: string | null }>(actions: A[]) {
   return [
-    ...new Map(actions.flatMap((a) => (a.device_id ? [[a.device_id, a] as const] : []))).values(),
+    ...new Map(actions.flatMap((a) => (a.deviceId ? [[a.deviceId, a] as const] : []))).values(),
   ];
 }
 

@@ -1,4 +1,3 @@
-import { QueryState } from '@/components/states/query-state';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Banner } from '@/components/shared/banner';
 import { DetailScreen } from '@/components/layout/detail-screen';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
@@ -26,7 +24,8 @@ import { formatNumber } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { PeerScale } from '@/screens/stats/components/peer-scale';
-import { SAMPLE_COHORT } from './sample';
+import { homeGuard } from './components/home-guard';
+import { SAMPLE_COHORT } from './preview-data';
 
 type PeersBreakdownProps = {
   data: Cohort;
@@ -152,10 +151,8 @@ export function StatsPeersScreen() {
   });
 
   const renderBody = () => {
-    if (home.data === null) return <EmptyState title={t('stats.noHome')} />;
-    if (!home.data && (home.isError || home.fetchStatus === 'paused')) {
-      return <QueryState query={home} skeleton={null} />;
-    }
+    const blocked = homeGuard(home, t('stats.noHome'));
+    if (blocked) return blocked;
 
     if (cohort.data === undefined) {
       if (cohort.isError) {

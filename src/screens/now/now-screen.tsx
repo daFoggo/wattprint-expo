@@ -1,5 +1,6 @@
+import { nowMeasurements } from '@/features/energy/now-measurements';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
@@ -11,12 +12,11 @@ import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
-import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { alertCopy } from '@/features/alerts/presentation';
 import { recentAlertsQuery } from '@/features/alerts/queries';
 import { useVietnamDay } from '@/hooks/use-vietnam-day';
-import { billingKeys, billForecastQuery, currentBillQuery } from '@/features/billing/queries';
+import { billingKeys, currentBillQuery } from '@/features/billing/queries';
 import { devicesKeys, devicesQuery } from '@/features/devices/queries';
 import { activityQuery, overviewQuery, todayUsualQuery } from '@/features/energy/queries';
 import { usualDelta } from '@/features/energy/usual';
@@ -34,9 +34,9 @@ import { showSnackbar } from '@/stores/snackbar-store';
 
 import { ActivityList } from '@/screens/now/components/activity-list';
 import { DeviceMix, DeviceMixSkeleton } from '@/screens/now/components/device-mix';
-import { PlanCard } from '@/screens/now/components/plan-card';
+import { NowPlan } from '@/screens/now/components/now-plan';
+import { NowWeather } from '@/screens/now/components/now-weather';
 import { usePrefetchTabs } from './use-prefetch-tabs';
-import { WeatherPill } from '@/screens/now/components/weather-pill';
 
 /** The headline and its badge: two lines of large type over one pill. */
 function HeadlineSkeleton() {
@@ -80,13 +80,11 @@ function NowContent() {
   const usual = useQuery({ ...todayUsualQuery(id, day), enabled: enabled && !daily });
   const activity = useQuery({ ...activityQuery(id), enabled: enabled && !daily });
   const alerts = useQuery({ ...recentAlertsQuery(id, daily), enabled });
-  const plan = useQuery({ ...planQuery(id), enabled });
-  // Only the offer to start a plan needs the forecast.
-  const forecast = useQuery({ ...billForecastQuery(), enabled: enabled && plan.data === null });
-  const weather = useQuery({
+  // The weather and the plan are read by their own sections: here only their keys, for a pull.
+  const weather = {
     ...weatherQuery(id, locale.startsWith('vi') ? 'vi' : 'en', home.data?.province),
     enabled,
-  });
+  };
   usePrefetchTabs(id, daily, overview.data !== undefined);
   const core = [home, bill, devices, overview];
   const queries = [...core, alerts, ...(daily ? [] : [activity])];
@@ -97,8 +95,8 @@ function NowContent() {
           // Weather, the plan and the usual-usage model are extras: their failure is not a failed refresh.
           async () => {
             await Promise.all([
-              weather.refetch(),
-              plan.refetch(),
+              queryClient.refetchQueries({ queryKey: weather.queryKey, exact: true }),
+              queryClient.refetchQueries({ queryKey: planQuery(id).queryKey, exact: true }),
               ...(daily ? [] : [usual.refetch()]),
             ]);
           },
@@ -111,12 +109,12 @@ function NowContent() {
   const blocking = core.find((query) => query.data === undefined && query.isError);
   const runningBill = vnDayKey(bill.dataUpdatedAt) === day ? bill.data : undefined;
   const deviceRows = vnDayKey(devices.dataUpdatedAt) === day ? devices.data : undefined;
-  const usage = daily
-    ? (runningBill?.todayKwh ?? overview.data?.todayKwh ?? null)
-    : (overview.data?.todayKwh ?? (runningBill?.todayKwh || null));
-  const hasUsableData =
-    usage !== null || (deviceRows?.some((device) => device.todayKwh > 0) ?? false);
-  const canShowMeasurements = hasUsableData || (!daily && overview.data?.watts != null);
+  const { usage, canShowMeasurements, cost } = nowMeasurements(
+    daily ? 'daily' : 'hourly',
+    overview.data,
+    runningBill,
+    deviceRows,
+  );
   const reportedUsage = usage ?? 0;
 
   if (blocking && !canShowMeasurements && !loadingHome) {
@@ -141,28 +139,12 @@ function NowContent() {
     );
   }
 
-  const cost = usage === null ? null : (runningBill?.todayAmount ?? null);
   const withCost = cost !== null;
   const delta = usualDelta(daily || usual.isError ? null : usual.data, cyclePrice(runningBill));
   const latest = alerts.data?.recent[0];
   const latestCopy = latest ? alertCopy(latest, t, locale, daily, runningBill) : null;
   const readingsReady = usage !== null;
-  const weatherPill =
-    weather.isError || !weather.data ? null : weather.data === 'unset' ? (
-      home.data?.role === 'owner' ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/settings/home')}
-          className="min-h-12 justify-center px-2"
-        >
-          <Text size="sm" className="text-primary-strong">
-            {t('now.setWeatherProvince')}
-          </Text>
-        </Pressable>
-      ) : null
-    ) : (
-      <WeatherPill weather={weather.data} />
-    );
+  const weatherPill = <NowWeather query={weather} canSetProvince={home.data?.role === 'owner'} />;
 
   return (
     <ScrollView refreshControl={<RefreshControl {...refresh} />}>
@@ -232,17 +214,14 @@ function NowContent() {
         ) : devices.isLoading ? (
           <DeviceMixSkeleton />
         ) : null}
-        {/* The plan is an extra like the weather: shown once loaded, never an error on Now. */}
-        {plan.data !== undefined ? (
-          <PlanCard plan={plan.data} bill={runningBill} forecast={forecast.data} />
-        ) : null}
+        <NowPlan homeId={id} bill={runningBill} />
         <ActivityList
           key={id}
           activity={!daily && overview.data?.watts != null ? activity.data : undefined}
           devices={deviceRows ?? []}
           alert={latest}
           alertTitle={latestCopy?.title}
-          daily={daily}
+          granularity={daily ? 'daily' : 'hourly'}
           loading={
             !daily && (overview.isLoading || (overview.data?.watts != null && activity.isLoading))
           }
@@ -253,7 +232,7 @@ function NowContent() {
   );
 }
 
-export function Now() {
+export function NowScreen() {
   return (
     <View className="bg-background flex-1">
       <AppHeader />

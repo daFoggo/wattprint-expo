@@ -1,5 +1,5 @@
 import { formatFigure } from './presentation';
-import { alertSources, lineScale, toKwh } from './sources';
+import { alertSources, lineScale, toKwh, billHistory } from './sources';
 
 const days = [
   { date: '2026-11-19', value: 10 },
@@ -93,4 +93,16 @@ describe('unitLabel', () => {
     expect(formatFigure(1, 'min', 'en')).toBe('1 minute');
     expect(formatFigure(1200, 'w', 'vi')).toBe('1.200 W');
   });
+});
+
+test('past bills go in oldest first, cost as the amount', () => {
+  expect(
+    billHistory([
+      { periodStart: '2026-11-01', month: '2026-11', cost: 2 },
+      { periodStart: '2026-10-01', month: '2026-10', cost: 1 },
+    ]),
+  ).toEqual([
+    { month: '2026-10', amount: 1 },
+    { month: '2026-11', amount: 2 },
+  ]);
 });

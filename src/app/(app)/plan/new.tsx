@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { NewPlan } from '@/screens/plan/new-plan-screen';
+import { NewPlanScreen as NewPlan } from '@/screens/plan/new-plan-screen';
 
 export default function NewPlanRoute() {
   const { add } = useLocalSearchParams<{ add?: string | string[] }>();

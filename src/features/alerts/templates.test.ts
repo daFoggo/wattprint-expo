@@ -1,3 +1,4 @@
+import { alertSources } from './sources';
 import type { AlertSource } from './sources';
 import {
   activeDeviceDays,
@@ -158,4 +159,20 @@ it('counts the days a device ran in the last 7 Vietnam days, today included', ()
     { date: '2026-12-13', kwh: 1 }, // tomorrow: outside
   ];
   expect(activeDeviceDays(days, now)).toBe(2);
+});
+
+it('previews and saves an above-threshold money alert with the same operator', () => {
+  const sources = alertSources({ days: [], bills: [], power: [], price: 3000, locale: 'en' });
+  const daily = templatesFor(sources, false).find((template) => template.key === 'daily')!;
+  expect(previewCount([10, 20, 30], 10)).toBe(2);
+  expect(
+    watchInput({
+      template: daily,
+      value: 6000,
+      price: 3000,
+      repeat: false,
+      deviceId: '',
+      label: 'Daily',
+    }),
+  ).toMatchObject({ op: 'gt', threshold: 2 });
 });

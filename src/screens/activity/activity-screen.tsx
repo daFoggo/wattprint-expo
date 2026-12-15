@@ -1,3 +1,6 @@
+import { ActivityHourRow } from './components/activity-hour-row';
+import { deviceTypes } from '@/features/devices/device-helpers';
+import { useMemo } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -11,16 +14,15 @@ import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
-import { Text } from '@/components/ui/text';
 import { useVietnamDay } from '@/hooks/use-vietnam-day';
 import { devicesQuery } from '@/features/devices/queries';
 import { activityByHour, type ActivityHour } from '@/features/energy/activity';
 import { activityQuery } from '@/features/energy/queries';
 import { homeQuery } from '@/features/household/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
-import { formatNumber, formatVnDayLabel, vnDayKey } from '@/lib/format';
-import { ActivityRunRow, deviceTypes } from '@/screens/now/components/activity-list';
 import { showSnackbar } from '@/stores/snackbar-store';
+
+const hourKey = (group: ActivityHour) => String(group.hour);
 
 /** One hour group: its heading, then `ActivityRunRow`s. */
 function ActivityHourSkeleton() {
@@ -51,8 +53,7 @@ function ActivityHourSkeleton() {
 
 /** The last 24 hours of runs, one group per hour, newest first. */
 export function ActivityScreen() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
   const { bottom } = useSafeAreaInsets();
   const home = useQuery(homeQuery());
   const id = home.data?.id ?? '';
@@ -62,13 +63,11 @@ export function ActivityScreen() {
   const refresh = usePullRefresh([() => activity.refetch()], {
     onError: () => showSnackbar(t('errors.refreshFailed')),
   });
-  const types = deviceTypes(devices.data ?? []);
+  const deviceData = devices.data;
+  const types = useMemo(() => deviceTypes(deviceData ?? []), [deviceData]);
+  const runs = activity.data;
+  const groups = useMemo(() => (runs ? activityByHour(runs) : []), [runs]);
   const today = useVietnamDay();
-
-  const hourLabel = (hour: number) => {
-    const time = formatVnDayLabel(hour, locale, { hour: '2-digit', minute: '2-digit' });
-    return vnDayKey(hour) === today ? time : t('now.yesterdayHour', { time });
-  };
 
   const body = () => {
     const failed = [home, activity].find((query) => query.data === undefined && query.isError);
@@ -83,36 +82,11 @@ export function ActivityScreen() {
     }
     return (
       <FlashList
-        data={activityByHour(activity.data)}
-        keyExtractor={(group: ActivityHour) => String(group.hour)}
+        data={groups}
+        keyExtractor={hourKey}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom + 16 }}
         refreshControl={<RefreshControl {...refresh} />}
-        renderItem={({ item }) => (
-          <View className="gap-2 pt-3">
-            <View className="flex-row items-baseline justify-between px-2">
-              <Text size="sm" bold accessibilityRole="header" className="text-foreground">
-                {hourLabel(item.hour)}
-              </Text>
-              <Text size="sm" className="text-muted-foreground">
-                {t('now.hourRuns', {
-                  count: item.runs.length,
-                  kwh: t('plan.kwh', {
-                    kwh: formatNumber(item.kwh, locale, { maximumFractionDigits: 2 }),
-                  }),
-                })}
-              </Text>
-            </View>
-            <ListGroup>
-              {item.runs.map((run) => (
-                <ActivityRunRow
-                  key={`${run.device}.${run.start}`}
-                  run={run}
-                  type={types.get(run.device) ?? 'unknown'}
-                />
-              ))}
-            </ListGroup>
-          </View>
-        )}
+        renderItem={({ item }) => <ActivityHourRow item={item} types={types} today={today} />}
       />
     );
   };

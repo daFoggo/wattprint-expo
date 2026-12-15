@@ -99,7 +99,8 @@ describe('buildDeviceDailyBars', () => {
       fDay('2026-12-02', null),
       fDay('2026-12-03', 7.2),
     ];
-    const bars = buildDeviceDailyBars(actual, forecastDays);
+    const { bars, lastForecastDate } = buildDeviceDailyBars(actual, forecastDays);
+    expect(lastForecastDate).toBe('2026-12-03');
     expect(bars).toHaveLength(32); // 30 actual + 2 non-null non-duplicate forecast
     expect(bars[0].key).toBe('2026-11-01');
     expect(bars[29]).toMatchObject({ key: '2026-11-30', current: true });

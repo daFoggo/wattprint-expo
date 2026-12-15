@@ -1,146 +1,48 @@
-import { SectionLabel } from '@/components/shared/section-label';
-import { useQuery } from '@tanstack/react-query';
+import { MoneyPlanRow } from './components/money-plan-row';
+import {
+  latestBillCost,
+  cycleDay,
+  cycleForecast,
+  percentChange,
+} from '@/features/billing/forecast';
+import { BillSkeleton } from './components/bill-skeleton';
+import { BillTierCard } from './components/bill-tier-card';
+import { TierBreakdownList } from './components/tier-breakdown-list';
+import { PastBillsRow } from './components/past-bills-row';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { TAB_SCREEN } from '@/components/layout/spacing';
 import { Banner } from '@/components/shared/banner';
 import { EyebrowCard } from '@/components/shared/eyebrow-card';
-import { Headline, HeadlineEm } from '@/components/shared/headline';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
 import { Button, ButtonText } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Divider } from '@/components/ui/divider';
-import { CalendarDaysIcon } from '@/components/ui/icon';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
 import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
-import { TierLadder } from '@/screens/money/components/tier-ladder';
-import {
-  cycleDay,
-  cycleForecast,
-  percentChange,
-  remainingToNextTier,
-} from '@/features/billing/forecast';
 import { useBillingCycleRefresh } from '@/features/billing/hooks/use-billing-day';
 import { useVietnamDay } from '@/hooks/use-vietnam-day';
 import { billForecastQuery, pastBillsQuery, currentBillQuery } from '@/features/billing/queries';
-import { TIER_BG_CLASSES } from '@/features/billing/tier-colors';
 import { homeQuery } from '@/features/household/queries';
-import { planProgress } from '@/features/plan/presentation';
 import { planQuery } from '@/features/plan/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { errorMessage } from '@/lib/errors';
-import {
-  formatCurrency,
-  formatMoneyShort,
-  formatNumber,
-  formatSignedPercent,
-  formatVnDayLabel,
-  formatVnTime,
-} from '@/lib/format';
-import { planTariff } from '@/lib/pricing';
+import { formatCurrency, formatNumber, formatVnDayLabel, formatVnTime } from '@/lib/format';
 import { AppHeader } from '@/shell/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import {
   ForecastOverview,
   ForecastOverviewSkeleton,
-} from '@/screens/money/components/forecast-summary';
-import { formatCycleMonth } from './format-helpers';
-import { SAMPLE_FORECAST, SAMPLE_FORECAST_VS_LAST } from './sample';
-
-/** The sections that wait for the running bill: this cycle, the tiers and the VAT list. */
-function BillSkeleton() {
-  const { t } = useTranslation();
-  return (
-    <>
-      <EyebrowCard eyebrow={t('money.thisCycleEyebrow')}>
-        <Skeleton className="gap-3">
-          <Bone className="h-5 w-3/4" />
-          <Bone className="h-[42px] w-44" />
-          <Bone className="h-2" />
-          <Bone className="h-5 w-2/3" />
-        </Skeleton>
-        <Divider />
-        <ForecastOverviewSkeleton />
-      </EyebrowCard>
-
-      <EyebrowCard eyebrow={t('money.tiersEyebrow')}>
-        <Skeleton className="gap-3">
-          <Bone className="h-[34px] w-2/3" />
-          <View className="gap-2">
-            <Bone className="h-[198px] rounded-2xl" />
-            <Bone className="h-4" />
-          </View>
-          <Bone className="h-5 w-3/4" />
-        </Skeleton>
-      </EyebrowCard>
-
-      <View className="gap-2">
-        <SectionLabel>{t('money.how.vatTitle')}</SectionLabel>
-        <ListGroup>
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="min-h-14 flex-row items-center gap-3 px-4 py-2">
-              <Bone className="size-3" />
-              <View className="flex-1 gap-1">
-                <Bone className="h-6 w-40" />
-                <Bone className="h-5 w-32" />
-              </View>
-              <Bone className="h-6 w-20" />
-            </Skeleton>
-          ))}
-          <ListRow
-            title={t('money.how.subtotal')}
-            value={
-              <Skeleton>
-                <Bone className="h-6 w-20" />
-              </Skeleton>
-            }
-          />
-          <Skeleton className="min-h-14 flex-row items-center justify-between gap-3 px-4 py-2">
-            <Bone className="h-6 w-20" />
-            <Bone className="h-6 w-20" />
-          </Skeleton>
-          <ListRow
-            title={t('money.how.total')}
-            value={
-              <Skeleton>
-                <Bone className="h-6 w-20" />
-              </Skeleton>
-            }
-          />
-        </ListGroup>
-      </View>
-    </>
-  );
-}
-
-/** The past-bills row on its way. */
-function PastRowSkeleton() {
-  const { t } = useTranslation();
-  return (
-    <ListGroup>
-      <ListRow
-        icon={CalendarDaysIcon}
-        title={t('money.pastBillsTitle')}
-        trailing="chevron"
-        value={
-          <Skeleton>
-            <Bone className="h-6 w-16" />
-          </Skeleton>
-        }
-      />
-    </ListGroup>
-  );
-}
+} from '@/screens/money/components/forecast-overview';
+import { SAMPLE_FORECAST, SAMPLE_FORECAST_VS_LAST } from './preview-data';
 
 function MoneyContent() {
   const { t, i18n } = useTranslation();
@@ -148,28 +50,16 @@ function MoneyContent() {
   const tabBarInset = useTabBarInset();
   const today = useVietnamDay();
 
+  const client = useQueryClient();
   const home = useQuery(homeQuery());
+  const homeId = home.data?.id ?? '';
   const hasHome = Boolean(home.data);
   const bill = useQuery({ ...currentBillQuery(), enabled: hasHome });
   const forecast = useQuery({ ...billForecastQuery(), enabled: hasHome });
   useBillingCycleRefresh(today, bill.data?.periodEnd);
-  const past = useQuery({ ...pastBillsQuery(), enabled: hasHome });
-  const plan = useQuery({ ...planQuery(home.data?.id ?? ''), enabled: hasHome });
-  const progress = plan.data
-    ? planProgress(plan.data.days, plan.data.actions, planTariff(bill.data, plan.data.forecastKwh))
-    : null;
-  const activePlan = progress ? (
-    <ListRow
-      title={t('plan.running')}
-      onPress={() => router.push('/plan')}
-      value={
-        <Progress className="w-20" value={progress.percent} accessibilityLabel={t('plan.progress')}>
-          <ProgressFilledTrack />
-        </Progress>
-      }
-    />
-  ) : null;
-
+  const past = useQuery({ ...pastBillsQuery(), enabled: hasHome, select: latestBillCost });
+  const planOptions = planQuery(homeId);
+  const plan = useQuery({ ...planOptions, enabled: hasHome, notifyOnChangeProps: [] });
   const { refreshing, onRefresh } = usePullRefresh(
     [() => bill.refetch(), () => forecast.refetch(), () => past.refetch(), () => plan.refetch()],
     { onError: () => showSnackbar(t('errors.refreshFailed')) },
@@ -181,65 +71,6 @@ function MoneyContent() {
     if (forecast.isError) void forecast.refetch();
     if (past.isError) void past.refetch();
   };
-
-  const pastList = past.data ?? [];
-  const latestPast = pastList[pastList.length - 1];
-  const previousPast = pastList[pastList.length - 2];
-  const latestPastChange =
-    latestPast && previousPast ? percentChange(latestPast.cost, previousPast.cost) : null;
-  // The past bills wait only for their own query.
-  const pastSection =
-    past.data === undefined && past.isError ? (
-      <Card>
-        <ErrorState
-          className="flex-none p-2"
-          title={t('money.pastBillsTitle')}
-          error={past.error}
-          onRetry={() => void past.refetch()}
-        />
-      </Card>
-    ) : past.data !== undefined ? (
-      <ListGroup>
-        {latestPast ? (
-          <ListRow
-            testID="money-past-bills-row"
-            icon={CalendarDaysIcon}
-            title={t('money.billMonth', { month: formatCycleMonth(latestPast.periodStart) })}
-            subtitle={t('money.kwhValue', {
-              kwh: formatNumber(Math.round(latestPast.kwh), locale),
-            })}
-            value={
-              <View className="items-end">
-                <Text size="md" className="text-foreground font-semibold tabular-nums">
-                  {formatMoneyShort(latestPast.cost, locale)}
-                </Text>
-                {latestPastChange !== null ? (
-                  <Text
-                    size="xs"
-                    className={`font-semibold tabular-nums ${
-                      latestPastChange > 0 ? 'text-warning-strong' : 'text-primary-strong'
-                    }`}
-                  >
-                    {formatSignedPercent(latestPastChange, locale)}
-                  </Text>
-                ) : null}
-              </View>
-            }
-            onPress={() => router.push('/money/bills')}
-          />
-        ) : (
-          <ListRow
-            testID="money-past-bills-row"
-            icon={CalendarDaysIcon}
-            title={t('money.pastBillsTitle')}
-            subtitle={t('money.noPastBills')}
-            onPress={() => router.push('/money/bills')}
-          />
-        )}
-      </ListGroup>
-    ) : past.fetchStatus !== 'paused' ? (
-      <PastRowSkeleton />
-    ) : null;
 
   if (!home.data) {
     if (home.isError) return <ErrorState error={home.error} onRetry={retry} />;
@@ -258,7 +89,7 @@ function MoneyContent() {
         contentContainerClassName={TAB_SCREEN}
       >
         <BillSkeleton />
-        {pastSection}
+        <PastBillsRow hasHome={hasHome} />
         <View style={{ height: tabBarInset }} />
       </ScrollView>
     );
@@ -279,7 +110,7 @@ function MoneyContent() {
             <ButtonText>{t('money.electricityInfo')}</ButtonText>
           </Button>
         </EmptyState>
-        {activePlan ? <ListGroup className="mx-4">{activePlan}</ListGroup> : null}
+        <MoneyPlanRow mode="no-tariff" homeId={homeId} />
         <View style={{ height: tabBarInset }} />
       </ScrollView>
     );
@@ -291,16 +122,13 @@ function MoneyContent() {
     running.periodEnd,
     Date.parse(today + 'T00:00:00+07:00'),
   );
-  const remaining = remainingToNextTier(running);
-  const topTier = running.tiers[running.tiers.length - 1];
   const vnd = (amount: number) => formatCurrency(amount, locale, 'VND');
-  const kwh = (value: number) => formatNumber(value, locale, { maximumFractionDigits: 1 });
   const usedLabel = formatNumber(running.kwh, locale, { maximumFractionDigits: 1 });
   const forecastData =
     today <= running.periodEnd ? cycleForecast(running, forecast.data) : undefined;
 
   const forecastVsLast =
-    forecastData && latestPast ? percentChange(forecastData.amount, latestPast.cost) : null;
+    forecastData && past.data != null ? percentChange(forecastData.amount, past.data) : null;
 
   const refreshError = bill.isError
     ? bill.error
@@ -369,7 +197,8 @@ function MoneyContent() {
             error={forecast.error}
             onRetry={() => {
               void forecast.refetch();
-              if (plan.isError) void plan.refetch();
+              if (client.getQueryState(planOptions.queryKey)?.status === 'error')
+                void plan.refetch();
             }}
           />
         ) : forecastData === undefined ? (
@@ -387,116 +216,26 @@ function MoneyContent() {
         ) : (
           <ForecastOverview forecast={forecastData} vsLast={forecastVsLast} />
         )}
-        {activePlan ??
-          (forecastData && plan.data === null ? (
-            <Button onPress={() => router.push('/plan/new')}>
-              <ButtonText>
-                {forecastData.next
-                  ? t('plan.createAvoidTier', { tier: forecastData.next.tier })
-                  : t('plan.createSavings')}
-              </ButtonText>
-            </Button>
-          ) : plan.isError && !(forecastData === undefined && forecast.isError) ? (
-            <ErrorState
-              className="flex-none p-2"
-              error={plan.error}
-              onRetry={() => void plan.refetch()}
-            />
-          ) : null)}
-      </EyebrowCard>
-
-      <EyebrowCard eyebrow={t('money.tiersEyebrow')}>
-        <Headline>
-          <Trans
-            i18nKey="money.currentTier"
-            values={{ tier: running.tier }}
-            components={{ em: <HeadlineEm /> }}
-          />
-        </Headline>
-        <TierLadder
-          tiers={running.tiers}
-          usedKwh={running.kwh}
-          usedTier={running.tier}
-          forecastTier={forecastData?.tier}
-          forecastKwh={forecastData ? forecastData.kwh : running.kwh}
-          todayLabel={t('money.today')}
-          endLabel={t('money.periodEnd')}
-          accessibilityLabel={
-            forecastData
-              ? t('money.tierChart', {
-                  tier: running.tier,
-                  used: usedLabel,
-                  forecast: formatNumber(forecastData.kwh, locale, { maximumFractionDigits: 1 }),
-                })
-              : t('money.tierChartNoForecast', { tier: running.tier, used: usedLabel })
-          }
+        <MoneyPlanRow
+          mode="cycle"
+          homeId={homeId}
+          running={running}
+          forecastData={forecastData}
+          forecastFailed={forecastData === undefined && forecast.isError}
         />
-        <Text size="sm" className="text-muted-foreground tabular-nums">
-          {remaining
-            ? t('money.remainingToTier', {
-                kwh: formatNumber(Math.round(remaining.kwhLeft), locale),
-                tier: remaining.nextTier,
-                price: formatCurrency(remaining.nextPrice, locale, 'VND'),
-              })
-            : t('money.topTierSummary', {
-                price: formatCurrency(topTier.price, locale, 'VND'),
-              })}
-        </Text>
       </EyebrowCard>
 
-      <View className="gap-2">
-        <SectionLabel>{t('money.how.vatTitle')}</SectionLabel>
-        {running.tariffStraddle ? (
-          <Text size="sm" className="text-muted-foreground">
-            {t('money.currentTariffTiers')}
-          </Text>
-        ) : null}
-        <ListGroup>
-          {running.tiers
-            .filter((tier) => tier.kwh > 0)
-            .map((tier) => (
-              <ListRow
-                key={tier.index}
-                testID={`tier-row-${tier.index}`}
-                leading={
-                  <View
-                    className={`size-3 shrink-0 rounded-full ${TIER_BG_CLASSES[(tier.index - 1) % TIER_BG_CLASSES.length]}`}
-                  />
-                }
-                title={t('money.tierDetail', {
-                  tier: tier.index,
-                  range:
-                    tier.toKwh === null
-                      ? t('money.tierAbove', { from: kwh(tier.fromKwh) })
-                      : t('money.tierBetween', { from: kwh(tier.fromKwh), to: kwh(tier.toKwh) }),
-                })}
-                subtitle={t('money.tierUse', { kwh: kwh(tier.kwh), rate: vnd(tier.price) })}
-                value={vnd(tier.amount)}
-              />
-            ))}
-          <ListRow title={t('money.how.subtotal')} value={vnd(running.amountBeforeVat)} />
-          <ListRow
-            title={
-              running.tariffStraddle
-                ? t('money.how.vatMixed')
-                : t('money.how.vat', {
-                    pct: formatNumber(Math.round(running.vatRate * 100), locale),
-                  })
-            }
-            value={vnd(running.vatAmount)}
-          />
-          <ListRow title={t('money.how.total')} value={vnd(running.amountTotal)} />
-        </ListGroup>
-      </View>
+      <BillTierCard running={running} forecastData={forecastData} />
+      <TierBreakdownList running={running} />
 
-      {pastSection}
+      <PastBillsRow hasHome={hasHome} />
 
       <View style={{ height: tabBarInset }} />
     </ScrollView>
   );
 }
 
-export function Money() {
+export function MoneyScreen() {
   const { t } = useTranslation();
   return (
     <View className="bg-background flex-1">

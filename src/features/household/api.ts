@@ -91,14 +91,14 @@ export const setMemberDetail = (id: string, detail: 'hourly' | 'daily') =>
   apiClient.request(`/homes/current/members/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     body: { detail: detail === 'hourly' ? 'full' : 'daily' },
-    schema: z.unknown(),
+    schema: z.undefined(),
   });
 
 export const removeMember = (id: string) =>
   apiClient.request(`/homes/current/members/${encodeURIComponent(id)}`, {
     method: 'DELETE',
-    schema: z.unknown(),
+    schema: z.undefined(),
   });
 
 export const leaveHome = () =>
-  apiClient.request('/homes/current/membership', { method: 'DELETE', schema: z.unknown() });
+  apiClient.request('/homes/current/membership', { method: 'DELETE', schema: z.undefined() });

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const homeProfileSchema = z.object({
+const homeProfileSchema = z.object({
   type: z.enum(['apartment', 'house', 'other']).nullable(),
   // The backend keeps two decimals; a tolerance because 72.57 * 100 is not an integer in floats.
   area: z
@@ -80,7 +80,7 @@ export const toHome = (read: z.infer<typeof homeReadSchema>): Home => ({
   },
 });
 
-export const demoDeviceSchema = z.object({
+const demoDeviceSchema = z.object({
   label: z.string(),
   name: z.string(),
 });
@@ -106,7 +106,8 @@ export const inviteSchema = z.object({
 });
 
 export const provinceSchema = z.object({ code: z.string(), name: z.string() });
-export type Province = z.infer<typeof provinceSchema>;
 
 // Backend HomeUpdate: omitted fields stay unchanged and null clears optional fields.
 export type HomePatch = z.infer<typeof homePatchSchema>;
+
+export const inviteCodeSchema = z.string().trim().min(1).max(32);

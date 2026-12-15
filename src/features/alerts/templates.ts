@@ -144,3 +144,5 @@ export function watchInput({
     repeat: isDevice ? true : repeat,
   };
 }
+
+export const watchTemplateGroups = ['money', 'device', 'home'] as const;

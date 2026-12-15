@@ -1,1 +1,1 @@
-export { default } from '@/screens/settings/account-screen';
+export { AccountScreen as default } from '@/screens/settings/account-screen';

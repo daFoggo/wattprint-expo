@@ -29,7 +29,7 @@ import { AppHeader } from '@/shell/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { DeviceList, DeviceListSkeleton } from '@/screens/devices/components/device-list';
-import { SAMPLE_DEVICE_RATE, SAMPLE_DEVICES_TOTAL_KWH, sampleDevices } from './sample';
+import { SAMPLE_DEVICE_RATE, SAMPLE_DEVICES_TOTAL_KWH, sampleDevices } from './preview-data';
 
 export function DevicesScreen() {
   const { t, i18n } = useTranslation();
@@ -123,7 +123,7 @@ export function DevicesScreen() {
             <DeviceList
               devices={sampleDevices(t)}
               totalKwh={SAMPLE_DEVICES_TOTAL_KWH}
-              daily={daily}
+              granularity={daily ? 'daily' : 'hourly'}
               rate={SAMPLE_DEVICE_RATE}
             />
           </PreviewState>
@@ -142,7 +142,7 @@ export function DevicesScreen() {
                 <DeviceList
                   devices={filtered}
                   totalKwh={totalKwh}
-                  daily={daily}
+                  granularity={daily ? 'daily' : 'hourly'}
                   rate={rate}
                   onSelect={(device) =>
                     router.push({ pathname: '/devices/[id]', params: { id: device.id } })

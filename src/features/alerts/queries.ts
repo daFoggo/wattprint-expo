@@ -2,6 +2,7 @@ import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 
 import { fetchAlerts, fetchWatches, type AlertPage } from './api';
 
+// Separate daily and hourly inbox caches across permission changes.
 export const alertsKeys = {
   inbox: (homeId: string) => ['alerts', 'inbox', homeId] as const,
   list: (homeId: string, daily: boolean) => [...alertsKeys.inbox(homeId), 'list', daily] as const,

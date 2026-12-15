@@ -3,84 +3,40 @@ import { onlineManager, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
-
-import { SCREEN } from '@/components/layout/spacing';
-import { Avatar } from '@/components/shared/avatar';
-import { Banner } from '@/components/shared/banner';
-import { ChoiceGroup, ChoiceItem } from '@/components/shared/choice';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { DetailScreen } from '@/components/layout/detail-screen';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { SheetHeader } from '@/components/shared/sheet-header';
-import { ErrorState } from '@/components/states/error-state';
-import { Bone, Skeleton } from '@/components/states/skeleton';
-import { OfflineState } from '@/components/states/offline-state';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
-import { Card } from '@/components/ui/card';
-import { EditIcon, GlobeIcon, LinkIcon, MailIcon, TrashIcon } from '@/components/ui/icon';
-import { Button, ButtonText } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
 import { useAccountAction } from '@/features/auth/hooks/use-account-action';
-import {
-  deleteAccountErrorKey,
-  isOfflineDeleteError,
-} from '@/features/profile/delete-account-error';
 import { accountQuery } from '@/features/profile/queries';
-import { useDisableTotp, useUnlinkGoogle } from '@/features/profile/hooks/use-account-mutations';
-import { useDeleteAccount } from '@/features/profile/hooks/use-delete-account';
+import {
+  useDeleteAccount,
+  useDisableTotp,
+  useUnlinkGoogle,
+} from '@/features/profile/hooks/use-account-mutations';
 import { useMyPicture } from '@/features/profile/hooks/use-my-picture';
 import { useCurrentAccount } from '@/features/profile/hooks/use-current-account';
 import type { StepUpPurpose } from '@/features/profile/schemas';
-import { formatAccountError, isStepUpRequired } from '@/features/profile/step-up-error';
-import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@/i18n';
+import {
+  deleteAccountErrorKey,
+  isOfflineDeleteError,
+  formatAccountError,
+  isStepUpRequired,
+} from '@/features/profile/errors';
+import { type SupportedLanguage } from '@/i18n';
 import type { AccountAction } from '@/lib/auth/service';
 import { errorMessage } from '@/lib/errors';
-import { initialsOf } from '@/lib/initials';
 import { usePreferencesStore } from '@/stores/preferences-store';
 import { showSnackbar } from '@/stores/snackbar-store';
+import { EmailSheet } from '@/features/profile/components/email-sheet';
+import { NameSheet } from '@/features/profile/components/name-sheet';
+import { PasswordSheet } from '@/features/profile/components/password-sheet';
+import { AccountStepUpSheet } from './components/account-step-up-sheet';
+import { AccountDetails } from './components/account-details';
+import { AccountLanguageSheet } from './components/account-language-sheet';
 
-import { EmailSheet } from '@/screens/settings/components/email-sheet';
-import { NameSheet } from '@/screens/settings/components/name-sheet';
-import { PasswordSheet } from '@/screens/settings/components/password-sheet';
-import { DevicesIcon, KeyIcon, ShieldLockIcon } from '@/components/shared/icons';
-import { StepUpSheet } from '@/screens/settings/components/step-up-sheet';
-
-const noop = () => undefined;
-
-/** The avatar, name and email of the profile card. */
-function ProfileCardSkeleton() {
-  return (
-    <Skeleton>
-      <Card>
-        <View className="flex-row items-center gap-3">
-          <Bone className="size-10" />
-          <View className="flex-1 gap-1">
-            <Bone className="h-7 w-36" />
-            <Bone className="h-5 w-48" />
-          </View>
-        </View>
-      </Card>
-    </Skeleton>
-  );
-}
-
-/** The value at the end of a row that waits for the account. */
-function ValueSkeleton() {
-  return (
-    <Skeleton>
-      <Bone className="h-5 w-16" />
-    </Skeleton>
-  );
-}
-
-export default function AccountScreen() {
+export function AccountScreen() {
   const picture = useMyPicture();
   const { t, i18n } = useTranslation();
-  const [languageOpen, setLanguageOpen] = useState(false);
-  const [nameOpen, setNameOpen] = useState(false);
-  const [emailOpen, setEmailOpen] = useState(false);
-  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [editor, setEditor] = useState<'name' | 'email' | 'password' | 'language' | null>(null);
   // The action stays set while the dialog fades out, so its copy does not flip to the other action.
   const [confirmAction, setConfirmAction] = useState<'totp_off' | 'unlink_google' | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -155,7 +111,7 @@ export default function AccountScreen() {
 
   const handleSelectLanguage = (next: SupportedLanguage) => {
     setLanguage(next);
-    setLanguageOpen(false);
+    setEditor(null);
   };
 
   const handlePressDelete = () => {
@@ -198,6 +154,15 @@ export default function AccountScreen() {
     }
   };
 
+  const handleSecurityAction = (action: 'toggle-totp' | 'toggle-google') => {
+    if (action === 'toggle-totp' ? totpEnabled : googleLinked) {
+      setConfirmAction(action === 'toggle-totp' ? 'totp_off' : 'unlink_google');
+      setConfirmOpen(true);
+      return;
+    }
+    void handleAccountAction(action === 'toggle-totp' ? 'CONFIGURE_TOTP' : 'idp_link:google');
+  };
+
   const handleConfirmSecurityAction = () => {
     const action = confirmAction;
     setConfirmOpen(false);
@@ -212,269 +177,67 @@ export default function AccountScreen() {
   const totpEnabled = account.data?.totp_enabled ?? false;
   const googleLinked = account.data?.google_linked ?? false;
 
-  const renderBody = () => {
-    if (!me.data) {
-      if (me.isError) return <ErrorState error={me.error} onRetry={() => void me.refetch()} />;
-      if (me.fetchStatus === 'paused') return <OfflineState />;
-    }
-
-    const accountReady = !guest && Boolean(account.data);
-    const accountPending =
-      !guest && !account.data && !account.isError && account.fetchStatus !== 'paused';
-    const email = account.data?.email ?? me.data?.email ?? '';
-    const fullName = (account.data?.full_name ?? me.data?.full_name)?.trim() || null;
-    const displayName = guest ? t('settings.guest.name') : (fullName ?? email);
-    const busy = accountAction.isPending || unlinkGoogle.isPending || disableTotp.isPending;
-    const actionDisabled = guest || busy;
-    const needsAccountDisabled = guest || !accountReady || busy;
-    const googleUnlinkDisabled = accountReady && googleLinked && !hasPassword;
-
-    return (
-      <ScrollView className="flex-1" contentContainerClassName={SCREEN}>
-        {me.isError ? (
-          <ErrorState className="flex-none" error={me.error} onRetry={() => void me.refetch()} />
-        ) : !guest && account.isError ? (
-          <ErrorState
-            className="flex-none"
-            error={account.error}
-            onRetry={() => void account.refetch()}
-          />
-        ) : !guest && !account.data && account.fetchStatus === 'paused' ? (
-          <OfflineState className="flex-none" />
-        ) : null}
-
-        {me.data ? (
-          <Card>
-            <View className="flex-row items-center gap-3">
-              <Avatar initials={initialsOf(displayName, 'K')} uri={picture} tone="me" />
-              <View className="min-w-0 flex-1 gap-1">
-                <Text size="lg" className="text-foreground font-semibold">
-                  {displayName}
-                </Text>
-                {!guest ? (
-                  <Text size="sm" className="text-muted-foreground">
-                    {email}
-                  </Text>
-                ) : null}
-              </View>
-            </View>
-          </Card>
-        ) : (
-          <ProfileCardSkeleton />
-        )}
-
-        {guest ? <Banner tone="info">{t('settings.guest.accountHint')}</Banner> : null}
-
-        <ListGroup>
-          <ListRow
-            icon={EditIcon}
-            title={t('account.editName')}
-            value={
-              !guest && fullName ? (
-                <Text size="sm" className="text-muted-foreground">
-                  {fullName}
-                </Text>
-              ) : undefined
-            }
-            disabled={actionDisabled || !me.data}
-            trailing={guest ? 'none' : 'chevron'}
-            onPress={guest ? noop : () => setNameOpen(true)}
-          />
-          <ListRow
-            icon={MailIcon}
-            title={t('account.email.row')}
-            value={
-              accountReady ? (
-                <Text size="sm" className="text-muted-foreground">
-                  {email}
-                </Text>
-              ) : accountPending ? (
-                <ValueSkeleton />
-              ) : undefined
-            }
-            disabled={needsAccountDisabled}
-            trailing={needsAccountDisabled ? 'none' : 'chevron'}
-            onPress={needsAccountDisabled ? noop : () => setEmailOpen(true)}
-          />
-          <ListRow
-            icon={KeyIcon}
-            title={
-              accountReady && !hasPassword
-                ? t('account.passwordSheet.setRow')
-                : t('account.password')
-            }
-            disabled={needsAccountDisabled}
-            trailing={needsAccountDisabled ? 'none' : 'chevron'}
-            onPress={needsAccountDisabled ? noop : () => setPasswordOpen(true)}
-          />
-          <ListRow
-            icon={ShieldLockIcon}
-            title={t('account.twoFactor')}
-            value={
-              accountReady ? (
-                <Text size="sm" className="text-muted-foreground">
-                  {totpEnabled ? t('account.status.on') : t('account.status.off')}
-                </Text>
-              ) : accountPending ? (
-                <ValueSkeleton />
-              ) : undefined
-            }
-            disabled={needsAccountDisabled}
-            trailing={needsAccountDisabled ? 'none' : 'chevron'}
-            onPress={
-              needsAccountDisabled
-                ? noop
-                : () => {
-                    if (totpEnabled) {
-                      setConfirmAction('totp_off');
-                      setConfirmOpen(true);
-                    } else {
-                      void handleAccountAction('CONFIGURE_TOTP');
-                    }
-                  }
-            }
-          />
-          <ListRow
-            icon={LinkIcon}
-            title={t('account.google.row')}
-            subtitle={googleUnlinkDisabled ? t('account.google.needPassword') : undefined}
-            value={
-              accountReady ? (
-                <Text size="sm" className="text-muted-foreground">
-                  {googleLinked ? t('account.google.linked') : t('account.google.notLinked')}
-                </Text>
-              ) : accountPending ? (
-                <ValueSkeleton />
-              ) : undefined
-            }
-            disabled={needsAccountDisabled || googleUnlinkDisabled}
-            trailing={needsAccountDisabled || googleUnlinkDisabled ? 'none' : 'chevron'}
-            onPress={
-              needsAccountDisabled || googleUnlinkDisabled
-                ? noop
-                : () => {
-                    if (googleLinked) {
-                      setConfirmAction('unlink_google');
-                      setConfirmOpen(true);
-                    } else {
-                      void handleAccountAction('idp_link:google');
-                    }
-                  }
-            }
-          />
-          <ListRow
-            icon={DevicesIcon}
-            title={t('account.sessions')}
-            disabled={guest}
-            trailing={guest ? 'none' : 'chevron'}
-            onPress={guest ? noop : () => router.push('/settings/sessions')}
-          />
-          <ListRow
-            icon={GlobeIcon}
-            title={t('account.language')}
-            value={
-              <Text size="sm" className="text-muted-foreground">
-                {t(`languages.${currentLanguage}`)}
-              </Text>
-            }
-            onPress={() => setLanguageOpen(true)}
-          />
-        </ListGroup>
-
-        {sessionsWarning ? (
-          <View className="gap-2">
-            <Banner tone="warning">{t('account.sessionsScreen.revocationIncomplete')}</Banner>
-            <Button variant="outline" onPress={() => router.push('/settings/sessions')}>
-              <ButtonText>{t('account.sessionsScreen.view')}</ButtonText>
-            </Button>
-          </View>
-        ) : null}
-        {deleteHasMembers ? (
-          <View className="gap-2">
-            <Banner tone="error">{t('account.delete.errors.homeHasMembers')}</Banner>
-            <Button variant="outline" onPress={() => router.push('/settings/home')}>
-              <ButtonText>{t('account.delete.manageMembers')}</ButtonText>
-            </Button>
-          </View>
-        ) : null}
-        {deleteOfflineError ? <Banner tone="error">{deleteOfflineError}</Banner> : null}
-
-        <ListGroup>
-          <ListRow
-            icon={TrashIcon}
-            title={t('account.delete.title')}
-            subtitle={t('account.delete.subtitle')}
-            tone="danger"
-            size="tall"
-            trailing="none"
-            disabled={needsAccountDisabled}
-            onPress={needsAccountDisabled ? noop : handlePressDelete}
-          />
-        </ListGroup>
-      </ScrollView>
-    );
-  };
-
   return (
     <DetailScreen
       title={t('account.title')}
       backLabel={t('settings.back')}
       onBack={() => router.back()}
     >
-      {renderBody()}
+      <AccountDetails
+        me={me}
+        account={account}
+        guest={guest}
+        picture={picture}
+        busy={accountAction.isPending || unlinkGoogle.isPending || disableTotp.isPending}
+        currentLanguage={currentLanguage}
+        sessionsWarning={sessionsWarning}
+        deleteHasMembers={deleteHasMembers}
+        deleteOfflineError={deleteOfflineError}
+        onEdit={setEditor}
+        onDelete={handlePressDelete}
+        onSecurityAction={handleSecurityAction}
+      />
 
       <NameSheet
-        isOpen={nameOpen}
+        open={editor === 'name'}
         initialName={(account.data?.full_name ?? me.data?.full_name ?? '').trim()}
-        onClose={() => setNameOpen(false)}
+        onClose={() => setEditor(null)}
       />
 
       <EmailSheet
-        isOpen={emailOpen}
+        open={editor === 'email'}
         currentEmail={account.data?.email ?? me.data?.email ?? ''}
-        totp={totpEnabled}
+        stepUpMethod={totpEnabled ? 'browser' : 'code'}
+        StepUp={AccountStepUpSheet}
         onSaved={(revoked) => setSessionsWarning(!revoked)}
-        onClose={() => setEmailOpen(false)}
+        onClose={() => setEditor(null)}
       />
 
       <PasswordSheet
-        isOpen={passwordOpen}
-        hasPassword={hasPassword}
-        totp={totpEnabled}
+        open={editor === 'password'}
+        mode={hasPassword ? 'change' : 'set'}
+        stepUpMethod={totpEnabled ? 'browser' : 'code'}
+        StepUp={AccountStepUpSheet}
         onSaved={(revoked) => setSessionsWarning(!revoked)}
-        onClose={() => setPasswordOpen(false)}
+        onClose={() => setEditor(null)}
       />
 
       {stepUpPurpose ? (
-        <StepUpSheet
+        <AccountStepUpSheet
           purpose={stepUpPurpose}
-          totp={totpEnabled}
-          isOpen
+          method={totpEnabled ? 'browser' : 'code'}
+          open
           onClose={() => setStepUpPurpose(null)}
           onVerified={handleStepUpVerified}
         />
       ) : null}
 
-      <BottomSheet open={languageOpen} onClose={() => setLanguageOpen(false)}>
-        <View className="w-full pb-4">
-          <SheetHeader
-            title={t('account.language')}
-            closeLabel={t('settings.close')}
-            onClose={() => setLanguageOpen(false)}
-          />
-          <View className="px-4 pt-2">
-            <ChoiceGroup
-              value={currentLanguage}
-              onChange={handleSelectLanguage}
-              accessibilityLabel={t('account.language')}
-            >
-              {SUPPORTED_LANGUAGES.map((code) => (
-                <ChoiceItem key={code} value={code} label={t(`languages.${code}`)} />
-              ))}
-            </ChoiceGroup>
-          </View>
-        </View>
-      </BottomSheet>
+      <AccountLanguageSheet
+        open={editor === 'language'}
+        value={currentLanguage}
+        onClose={() => setEditor(null)}
+        onChange={handleSelectLanguage}
+      />
 
       <ConfirmDialog
         open={confirmOpen}

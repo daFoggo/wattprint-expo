@@ -78,7 +78,7 @@ function HomeRowsSkeleton() {
   );
 }
 
-export default function SettingsScreen() {
+export function SettingsScreen() {
   const picture = useMyPicture();
   const { t } = useTranslation();
   const [appearanceOpen, setAppearanceOpen] = useState(false);
@@ -89,15 +89,16 @@ export default function SettingsScreen() {
   const signOut = useSignOut();
   const home = useQuery(homeQuery());
   const homeId = home.data?.id ?? '';
+  const canListMembers = homeId.length > 0 && !home.data?.isDemo;
   const members = useQuery({
     ...membersQuery(homeId),
-    enabled: homeId.length > 0,
+    enabled: canListMembers,
   });
 
   const retry = () => {
     if (me.isError) void me.refetch();
     if (home.isError) void home.refetch();
-    if (members.isError && homeId.length > 0) void members.refetch();
+    if (members.isError && canListMembers) void members.refetch();
   };
 
   const renderBody = () => {
@@ -110,7 +111,7 @@ export default function SettingsScreen() {
       ? t('settings.guest.name')
       : me.data?.full_name?.trim() || me.data?.email || '';
     const homePending = home.data === undefined && !home.isError && home.fetchStatus !== 'paused';
-    const memberCount = members.data ? members.data.length : null;
+    const memberCount = canListMembers && members.data ? members.data.length : null;
     const version = getAppVersion();
     const refreshError = me.isError ? me.error : home.isError ? home.error : null;
 

@@ -17,7 +17,7 @@ import { DemoHomesSheet } from '@/features/household/components/demo-homes-sheet
 
 import { InviteForm } from '@/features/household/components/invite-form';
 
-export function NoHome() {
+export function NoHomeScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const acceptInvite = useAcceptInvite();
@@ -72,8 +72,9 @@ export function NoHome() {
 
           <InviteForm
             key={inviteFormVersion}
-            acceptInvite={acceptInvite}
-            pending={isPending}
+            onAccept={acceptInvite.mutateAsync}
+            joining={acceptInvite.isPending}
+            disabled={isPending}
             onAttempt={() => setDemoError(null)}
             onJoined={finishJoin}
           />
@@ -105,7 +106,7 @@ export function NoHome() {
       </ScrollView>
 
       <DemoHomesSheet
-        isOpen={demoOpen}
+        open={demoOpen}
         onClose={() => setDemoOpen(false)}
         onSelect={(key) => void handleSelectDemo(key)}
         isPending={isPending}

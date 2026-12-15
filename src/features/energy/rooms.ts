@@ -1,3 +1,4 @@
+import type { Tone } from '@/components/charts/stack-bar';
 import { pricePerKwh } from '@/lib/pricing';
 
 export type RoomDevice = {
@@ -114,4 +115,33 @@ export function buildRoomSpending(
     })),
   );
   return { categories, byRoom, totalAmount: categories.reduce((sum, item) => sum + item.value, 0) };
+}
+
+const TONES: readonly Tone[] = ['primary-strong', 'primary', 'grid', 'neutral'];
+
+export function buildBarBreakdown(
+  categories: readonly RoomCategory[],
+  otherLabel: (count: number) => string,
+): { key: string; label: string; value: number; tone: Tone }[] {
+  if (categories.length <= 4) {
+    return categories.map((c, index) => ({
+      key: c.id,
+      label: c.label,
+      value: c.value,
+      tone: TONES[index] ?? 'neutral',
+    }));
+  }
+  const top = categories.slice(0, 3).map((c, index) => ({
+    key: c.id,
+    label: c.label,
+    value: c.value,
+    tone: TONES[index],
+  }));
+  const rest = categories.slice(3);
+  const restValue = rest.reduce((sum, c) => sum + c.value, 0);
+  const restCount = rest.reduce((sum, c) => sum + (c.children?.length ?? 1), 0);
+  return [
+    ...top,
+    { key: 'other-devices', label: otherLabel(restCount), value: restValue, tone: 'neutral' },
+  ];
 }

@@ -7,8 +7,11 @@ import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 
-import { PasswordSheet } from './password-sheet';
+import { PasswordSheet } from '@/features/profile/components/password-sheet';
 
+import { AccountStepUpSheet } from './account-step-up-sheet';
+
+jest.mock('@/lib/auth/session', () => ({ signOutAndClear: jest.fn() }));
 jest.mock('@/features/profile/api', () => ({
   changePassword: jest.fn(),
   sendStepUp: jest.fn(),
@@ -26,7 +29,13 @@ function renderSheet(onClose = jest.fn()) {
   return render(
     <QueryClientProvider client={client}>
       <GluestackUIProvider>
-        <PasswordSheet isOpen hasPassword totp={false} onClose={onClose} />
+        <PasswordSheet
+          open
+          mode="change"
+          stepUpMethod="code"
+          StepUp={AccountStepUpSheet}
+          onClose={onClose}
+        />
       </GluestackUIProvider>
     </QueryClientProvider>,
   );

@@ -1,4 +1,9 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { QueryState } from '@/components/states/query-state';
+import { PlanVerdict } from '@/features/plan/components/plan-verdict';
+import { summarizePlanHistory } from '@/features/plan/presentation';
+
+import { usePlanHome } from './use-plan-home';
+import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -6,27 +11,15 @@ import { View } from 'react-native';
 import { Banner } from '@/components/shared/banner';
 import { ListGroup, ListRow, RowChevron } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
-import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
-import { OfflineState } from '@/components/states/offline-state';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { currentBillQuery } from '@/features/billing/queries';
-import { outcomeOf } from '@/features/plan/math';
-import { planProgress } from '@/features/plan/presentation';
-import { planHistoryQuery, planKeys, planRecordQuery } from '@/features/plan/queries';
-import type { PlanRecord } from '@/features/plan/schemas';
+import { planHistoryQuery } from '@/features/plan/queries';
 import { errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
 
-import { planTariff } from '@/lib/pricing';
-
-import { PlanPage, usePlanHome } from '@/screens/plan/components/plan-page';
-import {
-  PlanProgress,
-  PlanProgressSkeleton,
-  PlanVerdict,
-} from '@/screens/plan/components/plan-progress';
+import { PlanPage } from '@/screens/plan/components/plan-page';
 
 /** The total card, then one year of past plans. */
 function HistorySkeleton() {
@@ -65,41 +58,13 @@ function HistorySkeleton() {
   );
 }
 
-export function PlanHistory() {
+export function PlanHistoryScreen() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
-  const { homeId, problem } = usePlanHome();
+  const { homeId, homeQueryResult } = usePlanHome();
   const history = useQuery({ ...planHistoryQuery(homeId), enabled: Boolean(homeId) });
   const bill = useQuery({ ...currentBillQuery(), enabled: Boolean(history.data?.length) });
-  const plans =
-    history.data?.map((plan) => ({
-      plan,
-      result: outcomeOf({
-        start_on: plan.startOn,
-        end_on: plan.endOn,
-        stopped_at: plan.stoppedAt,
-        days: plan.days,
-        sigma: plan.sigma,
-      }),
-    })) ?? [];
-  const byYear = new Map<string, typeof plans>();
-  for (const row of plans) {
-    const year = row.plan.startOn.slice(0, 4);
-    const group = byYear.get(year) ?? [];
-    group.push(row);
-    byYear.set(year, group);
-  }
-  const total = plans.reduce((sum, { result }) => sum + result.saved, 0);
-  const currentBill = bill.data;
-  const worth = currentBill?.tiers.length
-    ? plans.reduce(
-        (sum, { plan }) =>
-          sum +
-          (planProgress(plan.days, plan.actions, planTariff(currentBill, plan.forecastKwh))
-            .savedAmount ?? 0),
-        0,
-      )
-    : null;
+  const { plans, byYear, total, worth } = summarizePlanHistory(history.data ?? [], bill.data);
   const number = (value: number) => formatNumber(value, locale, { maximumFractionDigits: 1 });
   return (
     <PlanPage
@@ -107,15 +72,9 @@ export function PlanHistory() {
       tasks={homeId ? [history.refetch, ...(plans.length ? [bill.refetch] : [])] : []}
     >
       {!homeId ? (
-        (problem ?? <HistorySkeleton />)
+        <QueryState query={homeQueryResult} skeleton={<HistorySkeleton />} />
       ) : !history.data ? (
-        history.isError ? (
-          <ErrorState error={history.error} onRetry={() => void history.refetch()} />
-        ) : history.fetchStatus === 'paused' ? (
-          <OfflineState />
-        ) : (
-          <HistorySkeleton />
-        )
+        <QueryState query={history} skeleton={<HistorySkeleton />} />
       ) : !plans.length ? (
         <EmptyState title={t('plan.noHistory')} />
       ) : (
@@ -168,50 +127,6 @@ export function PlanHistory() {
             </View>
           ))}
         </>
-      )}
-    </PlanPage>
-  );
-}
-
-export function PlanDetail({ id }: { id: string }) {
-  const { t } = useTranslation();
-  const { homeId, problem } = usePlanHome();
-  const client = useQueryClient();
-  const record = useQuery({
-    ...planRecordQuery(homeId, id),
-    enabled: Boolean(homeId),
-    placeholderData: () =>
-      client.getQueryData<PlanRecord[]>(planKeys.history(homeId))?.find((plan) => plan.id === id),
-  });
-  const bill = useQuery({ ...currentBillQuery(), enabled: Boolean(record.data) });
-  return (
-    <PlanPage
-      title={t('plan.result')}
-      tasks={homeId ? [record.refetch, ...(record.data ? [bill.refetch] : [])] : []}
-    >
-      {!homeId ? (
-        (problem ?? <PlanProgressSkeleton />)
-      ) : record.data === undefined ? (
-        record.isError ? (
-          <ErrorState error={record.error} onRetry={() => void record.refetch()} />
-        ) : record.fetchStatus === 'paused' ? (
-          <OfflineState />
-        ) : (
-          <PlanProgressSkeleton />
-        )
-      ) : record.data ? (
-        <>
-          {record.isError ? <Banner tone="error">{errorMessage(record.error, t)}</Banner> : null}
-          {!record.data.mine ? <Banner tone="info">{t('plan.sample')}</Banner> : null}
-          <PlanProgress
-            key={record.data.id}
-            plan={record.data}
-            record={record.data}
-            bill={bill.data}
-          />
-        </>
-      ) : (
-        <EmptyState title={t('plan.notFound')} />
       )}
     </PlanPage>
   );

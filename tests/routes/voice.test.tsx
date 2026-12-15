@@ -1,10 +1,10 @@
-import { AccessibilityInfo } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { createAudioPlayer, requestRecordingPermissionsAsync, type AudioStatus } from 'expo-audio';
 import { File, Paths } from 'expo-file-system';
 import { ExpoRoot } from 'expo-router';
 import type { ComponentType } from 'react';
+import { AccessibilityInfo } from 'react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { conversationsQuery } from '@/features/copilot/queries';
@@ -12,11 +12,11 @@ import { home } from '@/features/household/fixtures';
 import { homeQuery } from '@/features/household/queries';
 import { consentsQuery } from '@/features/privacy/queries';
 import { i18n } from '@/i18n';
-import { ApiError } from '@/lib/errors';
 import { apiClient } from '@/lib/auth/session';
+import { ApiError } from '@/lib/errors';
 
-import { Wappi } from '@/screens/wappi/wappi-screen';
 import WappiVoice from '@/app/(app)/wappi/voice';
+import { WappiScreen as Wappi } from '@/screens/wappi/wappi-screen';
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn(), stream: jest.fn() } }));
 jest.mock('expo-audio', () => ({

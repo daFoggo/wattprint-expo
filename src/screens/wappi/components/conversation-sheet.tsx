@@ -1,61 +1,21 @@
-import { FlashList } from '@shopify/flash-list';
-import { useState, type ReactNode } from 'react';
+import { FlashList, type ListRenderItem } from '@shopify/flash-list';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
+import { ConversationRenameRow, ConversationRowItem } from './conversation-row';
+import { WappiSheetFrame } from './wappi-sheet';
 
 import { Banner } from '@/components/shared/banner';
-import { RoundIconButton } from '@/components/shared/round-icon-button';
-import { SheetHeader } from '@/components/shared/sheet-header';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
-import { ActionsheetScrollView } from '@/components/ui/actionsheet';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Button, ButtonText } from '@/components/ui/button';
-import { EditIcon, Icon, StarIcon, TrashIcon } from '@/components/ui/icon';
+import { EditIcon, Icon, TrashIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
-import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
-import { historyGroups } from '@/features/copilot/history';
+import { conversationRows, type ConversationRow } from '@/features/copilot/chat/history';
 import type { Conversation } from '@/features/copilot/schemas';
-import { getDateTimeFormatter, VN_TIMEZONE } from '@/lib/format';
-
-function SheetFrame({
-  title,
-  close,
-  children,
-}: {
-  title: string;
-  close: () => void;
-  children: ReactNode;
-}) {
-  const { t } = useTranslation();
-  return (
-    <BottomSheet open onClose={close}>
-      <SheetHeader title={title} onClose={close} closeLabel={t('wappi.close')} />
-      {children}
-    </BottomSheet>
-  );
-}
-
-export function WappiSheet({
-  title,
-  close,
-  children,
-}: {
-  title: string;
-  close: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <SheetFrame title={title} close={close}>
-      <ActionsheetScrollView keyboardShouldPersistTaps="handled">
-        <View className="w-full gap-3 px-4 pb-6">{children}</View>
-      </ActionsheetScrollView>
-    </SheetFrame>
-  );
-}
 
 type Props = {
   conversations?: Conversation[];
@@ -77,12 +37,8 @@ type Props = {
   undo: (id: string) => void;
 };
 
-type Row = Conversation | { header: string };
-
-const fold = (text: string) =>
-  text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
-const rowKey = (row: Row) => ('header' in row ? `header:${row.header}` : row.id);
-const rowType = (row: Row) => ('header' in row ? 'header' : 'chat');
+const rowKey = (row: ConversationRow) => ('header' in row ? `header:${row.header}` : row.id);
+const rowType = (row: ConversationRow) => ('header' in row ? 'header' : 'chat');
 
 /** The history on its way, as tall as the list: a group label, then chats with their three actions. */
 function HistorySkeleton({ height }: { height: number }) {
@@ -135,29 +91,50 @@ export function ConversationSheet({
   const [search, setSearch] = useState('');
   const [rename, setRename] = useState<{ id: string; title: string }>();
   const searchLabel = t('wappi.history.search');
-  const query = fold(search);
-  const titleFor = (row: Conversation) => row.title || t('wappi.history.untitled');
-  const visible = conversations?.filter(
-    (row) => !deleting.has(row.id) && fold(titleFor(row)).includes(query),
+
+  const untitled = t('wappi.history.untitled');
+  const rows = useMemo(
+    () =>
+      conversations
+        ? conversationRows(conversations, deleting, search, untitled, now, locale, (group) =>
+            t(`wappi.history.groups.${group}`),
+          )
+        : undefined,
+    [conversations, deleting, search, untitled, now, locale, t],
   );
-  // Search ignores Vietnamese marks (dien finds Điện); groups follow the web history.
-  const groupTitle = (group: string) => {
-    if (!/^\d+-\d+$/.test(group)) return t(`wappi.history.groups.${group}`);
-    const [year, month] = group.split('-').map(Number);
-    return getDateTimeFormatter(locale, {
-      timeZone: VN_TIMEZONE,
-      month: 'long',
-      year: year === new Date(now).getFullYear() ? undefined : 'numeric',
-    }).format(Date.UTC(year, month - 1, 15));
-  };
-  const rows = visible
-    ? historyGroups(visible, now).flatMap(([group, chats]): Row[] => [
-        { header: groupTitle(group) },
-        ...chats,
-      ])
-    : undefined;
+
+  const beginRename = useCallback((item: Conversation) => {
+    setRename({ id: item.id, title: item.title ?? '' });
+  }, []);
+  const renderRow = useCallback<ListRenderItem<ConversationRow>>(
+    ({ item }) =>
+      'header' in item ? (
+        <Text size="xs" bold className="pt-3 pb-1 text-muted-foreground">
+          {item.header}
+        </Text>
+      ) : rename?.id === item.id ? (
+        <ConversationRenameRow
+          title={rename.title}
+          busy={busy}
+          onChangeTitle={(title) => setRename({ id: item.id, title })}
+          onCancel={() => setRename(undefined)}
+          onSave={() => edit.rename(item.id, rename.title.trim(), () => setRename(undefined))}
+        />
+      ) : (
+        <ConversationRowItem
+          item={item}
+          busy={busy}
+          untitled={untitled}
+          open={open}
+          pin={edit.pin}
+          remove={edit.remove}
+          rename={beginRename}
+        />
+      ),
+    [beginRename, busy, edit, open, rename, untitled],
+  );
   return (
-    <SheetFrame title={t('wappi.history.title')} close={close}>
+    <WappiSheetFrame title={t('wappi.history.title')} close={close}>
       <View className="w-full gap-2 px-4 pb-4">
         <Input>
           <InputField
@@ -192,75 +169,12 @@ export function ConversationSheet({
               getItemType={rowType}
               keyboardShouldPersistTaps="handled"
               ListEmptyComponent={
-                <EmptyState title={t(query ? 'wappi.history.empty' : 'wappi.history.none')} />
+                <EmptyState
+                  title={t(search.trim() ? 'wappi.history.empty' : 'wappi.history.none')}
+                />
               }
-              renderItem={({ item }) =>
-                'header' in item ? (
-                  <Text size="xs" bold className="pt-3 pb-1 text-muted-foreground">
-                    {item.header}
-                  </Text>
-                ) : rename?.id === item.id ? (
-                  <View className="gap-2">
-                    <Input>
-                      <InputField
-                        aria-label={t('wappi.history.rename')}
-                        value={rename.title}
-                        maxLength={200}
-                        onChangeText={(title) => setRename({ id: item.id, title })}
-                      />
-                    </Input>
-                    <View className="flex-row justify-end gap-2">
-                      <Button variant="ghost" onPress={() => setRename(undefined)}>
-                        <ButtonText>{t('wappi.cancel')}</ButtonText>
-                      </Button>
-                      <Button
-                        isDisabled={busy || !rename.title.trim()}
-                        onPress={() => {
-                          edit.rename(item.id, rename.title.trim(), () => setRename(undefined));
-                        }}
-                      >
-                        <ButtonText>{t('wappi.save')}</ButtonText>
-                      </Button>
-                    </View>
-                  </View>
-                ) : (
-                  <View className="flex-row items-center border-b border-border">
-                    <Pressable
-                      accessibilityRole="button"
-                      className="min-h-12 flex-1 justify-center"
-                      onPress={() => open(item.id)}
-                    >
-                      <Text numberOfLines={2}>{titleFor(item)}</Text>
-                    </Pressable>
-                    <RoundIconButton
-                      disabled={busy}
-                      accessibilityLabel={t(
-                        item.pinned ? 'wappi.history.unpin' : 'wappi.history.pin',
-                      )}
-                      onPress={() => edit.pin(item.id, !item.pinned)}
-                    >
-                      <Icon
-                        as={StarIcon}
-                        className={item.pinned ? 'text-primary-strong' : 'text-muted-foreground'}
-                      />
-                    </RoundIconButton>
-                    <RoundIconButton
-                      disabled={busy}
-                      accessibilityLabel={t('wappi.history.rename')}
-                      onPress={() => setRename({ id: item.id, title: item.title ?? '' })}
-                    >
-                      <Icon as={EditIcon} />
-                    </RoundIconButton>
-                    <RoundIconButton
-                      disabled={busy}
-                      accessibilityLabel={t('wappi.history.delete')}
-                      onPress={() => edit.remove(item)}
-                    >
-                      <Icon as={TrashIcon} className="text-muted-foreground" />
-                    </RoundIconButton>
-                  </View>
-                )
-              }
+              renderItem={renderRow}
+              extraData={renderRow}
             />
           </View>
         )}
@@ -270,6 +184,6 @@ export function ConversationSheet({
           </Button>
         ) : null}
       </View>
-    </SheetFrame>
+    </WappiSheetFrame>
   );
 }

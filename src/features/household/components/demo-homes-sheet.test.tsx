@@ -45,7 +45,7 @@ describe('DemoHomesSheet', () => {
       { key: 'td', house: 3, name: 'Căn hộ Thủ Đức', devices: [] },
     ]);
 
-    await renderSheet(<DemoHomesSheet isOpen onClose={jest.fn()} onSelect={onSelect} />);
+    await renderSheet(<DemoHomesSheet open onClose={jest.fn()} onSelect={onSelect} />);
 
     expect(await screen.findByText('Nhà Cầu Giấy')).toBeTruthy();
     expect(screen.getByText('CG')).toBeTruthy();
@@ -59,7 +59,7 @@ describe('DemoHomesSheet', () => {
   it('shows loading state while fetching demo homes', async () => {
     mockFetchDemoHomes.mockReturnValue(new Promise(() => undefined));
 
-    await renderSheet(<DemoHomesSheet isOpen onClose={jest.fn()} onSelect={jest.fn()} />);
+    await renderSheet(<DemoHomesSheet open onClose={jest.fn()} onSelect={jest.fn()} />);
 
     expect((await screen.findAllByRole('progressbar')).length).toBeGreaterThan(0);
   });
@@ -69,7 +69,7 @@ describe('DemoHomesSheet', () => {
       .mockRejectedValueOnce(new NetworkError('offline'))
       .mockResolvedValueOnce([{ key: 'hc', house: 5, name: 'Nhà phố Hải Châu', devices: [] }]);
 
-    await renderSheet(<DemoHomesSheet isOpen onClose={jest.fn()} onSelect={jest.fn()} />);
+    await renderSheet(<DemoHomesSheet open onClose={jest.fn()} onSelect={jest.fn()} />);
 
     const retry = await screen.findByRole('button', { name: 'Thử lại' });
     await fireEvent.press(retry);
@@ -81,7 +81,7 @@ describe('DemoHomesSheet', () => {
   it('shows empty state when no demo homes are returned', async () => {
     mockFetchDemoHomes.mockResolvedValue([]);
 
-    await renderSheet(<DemoHomesSheet isOpen onClose={jest.fn()} onSelect={jest.fn()} />);
+    await renderSheet(<DemoHomesSheet open onClose={jest.fn()} onSelect={jest.fn()} />);
 
     expect(await screen.findByText('Chưa có nhà mẫu nào.')).toBeTruthy();
   });

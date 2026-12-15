@@ -3,7 +3,6 @@ import { View } from 'react-native';
 
 import { SectionLabel } from '@/components/shared/section-label';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { SheetHeader } from '@/components/shared/sheet-header';
 import { ActionsheetScrollView } from '@/components/ui/actionsheet';
 import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Text } from '@/components/ui/text';
@@ -12,13 +11,13 @@ import type { BillForecast, RunningBill } from '@/features/billing/schemas';
 import { formatCurrency, formatNumber, formatSignedCurrency } from '@/lib/format';
 
 type HowForecastSheetProps = {
-  isOpen: boolean;
+  open: boolean;
   onClose: () => void;
   bill: RunningBill;
   forecast: BillForecast;
 };
 
-export function HowForecastSheet({ isOpen, onClose, bill, forecast }: HowForecastSheetProps) {
+export function HowForecastSheet({ open, onClose, bill, forecast }: HowForecastSheetProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const confidence = forecastConfidence(forecast);
@@ -41,14 +40,13 @@ export function HowForecastSheet({ isOpen, onClose, bill, forecast }: HowForecas
 
   return (
     <BottomSheet
-      open={isOpen}
+      open={open}
       onClose={onClose}
       accessibilityLabel={t('money.howTitle')}
+      title={t('money.howTitle')}
+      closeLabel={t('money.close')}
       contentClassName="pb-4"
     >
-      <View className="w-full">
-        <SheetHeader title={t('money.howTitle')} closeLabel={t('money.close')} onClose={onClose} />
-      </View>
       <ActionsheetScrollView className="w-full" contentContainerClassName="gap-4 px-4 pb-6">
         <ListGroup>
           <ListRow

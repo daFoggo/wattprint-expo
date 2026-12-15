@@ -4,19 +4,19 @@ import { useTranslation } from 'react-i18next';
 import { FormField } from '@/components/shared/form-field';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Input, InputField } from '@/components/ui/input';
-import type { useAcceptInvite } from '@/features/household/hooks/use-accept-invite';
+import { inviteCodeSchema } from '@/features/household/schemas';
 import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
 
-const MAX_INVITE_LENGTH = 32;
-
 export function InviteForm({
-  acceptInvite,
-  pending = acceptInvite.isPending,
+  onAccept,
+  joining,
+  disabled = joining,
   onAttempt,
   onJoined,
 }: {
-  acceptInvite: ReturnType<typeof useAcceptInvite>;
-  pending?: boolean;
+  onAccept: (code: string) => Promise<unknown>;
+  joining: boolean;
+  disabled?: boolean;
   onAttempt?: () => void;
   onJoined: () => void;
 }) {
@@ -26,20 +26,16 @@ export function InviteForm({
   const [codeError, setCodeError] = useState<string | null>(null);
 
   const handleJoin = async () => {
-    if (pending) return;
-    const trimmed = code.trim();
-    if (trimmed.length === 0) {
-      setCodeError(t('noHome.codeRequired'));
-      return;
-    }
-    if (trimmed.length > MAX_INVITE_LENGTH) {
-      setCodeError(t('noHome.codeTooLong'));
+    if (disabled) return;
+    const parsed = inviteCodeSchema.safeParse(code);
+    if (!parsed.success) {
+      setCodeError(t(code.trim() ? 'noHome.codeTooLong' : 'noHome.codeRequired'));
       return;
     }
     setCodeError(null);
     onAttempt?.();
     try {
-      await acceptInvite.mutateAsync(trimmed);
+      await onAccept(parsed.data);
       onJoined();
     } catch (error) {
       setCodeError(homeErrorText(error));
@@ -49,7 +45,7 @@ export function InviteForm({
   return (
     <>
       <FormField label={t('noHome.codeLabel')} error={codeError ?? undefined}>
-        <Input isInvalid={codeError !== null} isDisabled={pending}>
+        <Input isInvalid={codeError !== null} isDisabled={disabled}>
           <InputField
             value={code}
             onChangeText={(value) => {
@@ -69,14 +65,12 @@ export function InviteForm({
 
       <Button
         size="lg"
-        isDisabled={pending}
+        isDisabled={disabled}
         accessibilityLabel={t('noHome.join')}
-        accessibilityState={{ busy: acceptInvite.isPending, disabled: pending }}
+        accessibilityState={{ busy: joining, disabled }}
         onPress={() => void handleJoin()}
       >
-        {acceptInvite.isPending ? (
-          <ButtonSpinner importantForAccessibility="no-hide-descendants" />
-        ) : null}
+        {joining ? <ButtonSpinner importantForAccessibility="no-hide-descendants" /> : null}
         <ButtonText>{t('noHome.join')}</ButtonText>
       </Button>
     </>

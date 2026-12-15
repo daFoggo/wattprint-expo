@@ -1,6 +1,14 @@
 import { i18n } from '@/i18n';
 import { ApiError, NetworkError } from '@/lib/errors';
-import { alertCopy, groupAlerts, saveError, watchEndDate, watchReading } from './presentation';
+import {
+  alertCopy,
+  alertIconType,
+  groupAlerts,
+  saveError,
+  watchEndDate,
+  watchReading,
+  watchSubtitle,
+} from './presentation';
 import { alertKinds, toWatch, watchReadSchema, type Alert } from './schemas';
 
 const title = {
@@ -159,4 +167,35 @@ it('shows cost, progress and the creation date for a watch with no check time', 
   expect(reading.progress).toBe(50);
   expect(reading.checkedAt).toBe(Date.parse(created));
   expect(watchReading({ ...watch, op: 'lt' }, 'vi', null).progress).toBeNull();
+});
+
+it('describes a watch by its condition and how often it repeats', () => {
+  const t = i18n.getFixedT('en');
+  const watch = toWatch(
+    watchReadSchema.parse({
+      id: '01234567-89ab-4def-a123-456789abcdef',
+      label: 'Washer',
+      metric: 'device_on',
+      op: 'gt',
+      threshold: '0',
+      unit: 'kwh',
+      status: 'active',
+      repeat: true,
+      device_id: null,
+      last_value: null,
+      last_checked_at: null,
+      fired_at: null,
+      ends_at: '2026-12-10T17:30:00Z',
+    }),
+  );
+  expect(watchSubtitle(watch, 'en', null, t)).toBe(
+    `${t('alerts.device.on')} · ${t('alerts.watch.repeat.run')}`,
+  );
+  expect(watchSubtitle({ ...watch, repeat: false }, 'en', null, t)).toBe(t('alerts.device.on'));
+});
+
+it('picks the icon of the device, else of a home alert kind', () => {
+  expect(alertIconType(title)).toBe('washer');
+  expect(alertIconType({ ...title, device: null })).toBe('alert');
+  expect(alertIconType({ ...title, device: null, kind: 'tier_near' })).toBe('tier_near');
 });

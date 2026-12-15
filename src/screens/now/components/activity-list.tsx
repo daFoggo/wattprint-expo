@@ -1,3 +1,5 @@
+import { ActivityRunRow } from '@/features/energy/components/activity-run-row';
+import { deviceTypes } from '@/features/devices/device-helpers';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Bone, Skeleton } from '@/components/states/skeleton';
@@ -12,36 +14,8 @@ import { rowTitle, signalLabel, alertTime, isModelAlert } from '@/features/alert
 import type { Alert } from '@/features/alerts/schemas';
 import type { Device } from '@/features/devices/schemas';
 import type { Activity } from '@/features/energy/schemas';
-import { formatNumber, formatVnDayLabel } from '@/lib/format';
 
 const PREVIEW = 5;
-
-/** One run: the device, how long and how much, and when; opens the device. */
-export function ActivityRunRow({ run, type }: { run: Activity; type: string }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
-  return (
-    <ListRow
-      leading={<DeviceIcon type={type} />}
-      title={run.name}
-      subtitle={
-        run.end === null
-          ? t('now.activeRun')
-          : t('now.minuteRun', {
-              minutes: Math.max(1, Math.round((run.end - run.start) / 60_000)),
-              kwh: t('plan.kwh', {
-                kwh: formatNumber(run.kwh, locale, { maximumFractionDigits: 2 }),
-              }),
-            })
-      }
-      value={formatVnDayLabel(run.at, locale, { hour: 'numeric', minute: '2-digit' })}
-      onPress={() => router.push({ pathname: '/devices/[id]', params: { id: run.device } })}
-    />
-  );
-}
-
-export const deviceTypes = (devices: Device[]) =>
-  new Map(devices.map((d) => [d.id, d.catalogType ?? d.type]));
 
 /** The latest runs still on their way: icon, two lines and the time of each row. */
 function RunRowSkeleton() {
@@ -63,7 +37,7 @@ export function ActivityList({
   devices,
   alert,
   alertTitle,
-  daily,
+  granularity,
   loading,
 }: {
   loading: boolean;
@@ -71,7 +45,7 @@ export function ActivityList({
   devices: Device[];
   alert?: Alert;
   alertTitle?: string;
-  daily: boolean;
+  granularity: 'daily' | 'hourly';
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -108,7 +82,7 @@ export function ActivityList({
             leading={<DeviceIcon type={alert.device?.type ?? alert.kind} />}
             title={rowTitle(alert, alertTitle, t)}
             subtitle={isModelAlert(alert) ? signalLabel(alert, t) : undefined}
-            value={daily ? undefined : alertTime(alert.ts, locale)}
+            value={granularity === 'daily' ? undefined : alertTime(alert.ts, locale)}
             accessibilityLabel={alertTitle}
             onPress={openAlerts}
           />

@@ -28,7 +28,7 @@ import { useAuthStore } from '@/stores/auth-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 
-import AccountScreen from './account-screen';
+import { AccountScreen } from './account-screen';
 
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn() },

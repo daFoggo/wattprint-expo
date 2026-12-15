@@ -6,7 +6,7 @@ import { ApiError } from '@/lib/errors';
 import { signOutAndClear } from '@/lib/auth/session';
 
 import { deleteMe } from '@/features/profile/api';
-import { useDeleteAccount } from './use-delete-account';
+import { useDeleteAccount } from './use-account-mutations';
 
 jest.mock('@/features/profile/api', () => ({ deleteMe: jest.fn() }));
 jest.mock('@/lib/auth/session', () => ({ signOutAndClear: jest.fn() }));

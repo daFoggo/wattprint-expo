@@ -167,3 +167,31 @@ export function buildDailyTrend(days: readonly Day[]): DailyTrendData | null {
   });
   return { days: slice, total, previousTotal, rollingAverage };
 }
+
+const HOURS_IN_30_DAYS = 24 * 30;
+const HOURS_PER_YEAR = 8_760;
+
+export function standbyEstimates(watts: number, price: number | null) {
+  const thirtyDayKwh = (watts * HOURS_IN_30_DAYS) / 1000;
+  const yearKwh = (watts * HOURS_PER_YEAR) / 1000;
+
+  return {
+    yearKwh,
+    thirtyDayCost: price === null ? null : thirtyDayKwh * price,
+    yearCost: price === null ? null : yearKwh * price,
+  };
+}
+
+export function periodDelta(current: number, previous: number | null) {
+  return previous !== null && previous > 0 ? (current - previous) / previous : null;
+}
+
+export function usagePeriodSummary(pairs: readonly PeriodPair[]) {
+  const totalCurrent = pairs.reduce((sum, pair) => sum + pair.current, 0);
+  const totalPrevious = pairs.reduce((sum, pair) => sum + pair.previous, 0);
+  return { average: totalCurrent / pairs.length, delta: periodDelta(totalCurrent, totalPrevious) };
+}
+
+export function usageCycleStart(now: number, bill: { periodStart: string } | null) {
+  return bill === null ? `${vnDayKey(now).slice(0, 8)}01` : bill.periodStart;
+}

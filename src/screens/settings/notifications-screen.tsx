@@ -4,16 +4,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 import { Banner } from '@/components/shared/banner';
-import { DetailHeader } from '@/components/layout/detail-header';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { SheetHeader } from '@/components/shared/sheet-header';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
-import { OfflineState } from '@/components/states/offline-state';
 import { SwitchRow } from '@/components/shared/switch-row';
-import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { InboxIcon, MailIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { usePushPermission } from '@/features/notifications/hooks/use-push-permission';
@@ -25,8 +20,9 @@ import { privacyErrorKey } from '@/features/privacy/privacy-error';
 import { consentsQuery } from '@/features/privacy/queries';
 import { useCurrentAccount } from '@/features/profile/hooks/use-current-account';
 import { showSnackbar } from '@/stores/snackbar-store';
-
 import { QueryState } from '@/components/states/query-state';
+import { DetailScreen } from '@/components/layout/detail-screen';
+import { EmailConsentSheet } from '@/features/privacy/components/email-consent-sheet';
 
 const preferenceMutation = { mutationKey: notificationKeys.preferences(), exact: true };
 
@@ -97,18 +93,15 @@ export function NotificationsSettingsScreen() {
   // Error and offline take the whole screen; while pending, only the switches wait.
   if (prefs.data === undefined && (prefs.isError || prefs.fetchStatus === 'paused')) {
     return (
-      <View className="bg-background flex-1 px-4">
-        <DetailHeader
-          onBack={() => router.back()}
-          backLabel={t('notifications.back')}
-          title={t('notifications.title')}
-        />
-        {prefs.isError ? (
-          <ErrorState error={prefs.error} onRetry={() => void prefs.refetch()} />
-        ) : (
-          <OfflineState />
-        )}
-      </View>
+      <DetailScreen
+        onBack={() => router.back()}
+        backLabel={t('notifications.back')}
+        title={t('notifications.title')}
+      >
+        <View className="flex-1 px-4">
+          <QueryState query={prefs} skeleton={null} />
+        </View>
+      </DetailScreen>
     );
   }
 
@@ -130,21 +123,17 @@ export function NotificationsSettingsScreen() {
       { purpose: 'email', granted },
       {
         onSuccess: () => showSnackbar(t('notifications.email.saved')),
-        onError: (error) => showSnackbar(t(privacyErrorKey(error) as 'privacy.errors.failed')),
+        onError: (error) => showSnackbar(t(privacyErrorKey(error))),
       },
     );
   };
 
   return (
-    <View className="bg-background flex-1">
-      <View className="px-4">
-        <DetailHeader
-          onBack={() => router.back()}
-          backLabel={t('notifications.back')}
-          title={t('notifications.title')}
-        />
-      </View>
-
+    <DetailScreen
+      onBack={() => router.back()}
+      backLabel={t('notifications.back')}
+      title={t('notifications.title')}
+    >
       <ScrollView
         contentContainerClassName="gap-6 px-4 pt-2"
         contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) }}
@@ -244,31 +233,13 @@ export function NotificationsSettingsScreen() {
         </View>
       </ScrollView>
 
-      <BottomSheet
+      <EmailConsentSheet
         open={emailSheetOpen && consents.data !== undefined}
         onClose={() => setEmailSheetOpen(false)}
-      >
-        <SheetHeader
-          title={t('notifications.email.sheetTitle')}
-          onClose={() => setEmailSheetOpen(false)}
-          closeLabel={t('notifications.close')}
-        />
-        <View className="w-full gap-3 px-4 pb-6">
-          <Text size="sm" className="text-muted-foreground">
-            {t('notifications.email.sheetDesc')}
-          </Text>
-          <ListGroup>
-            <SwitchRow
-              title={t('notifications.email.allow')}
-              value={emailGranted}
-              disabled={isGuest || setConsent.isPending}
-              onValueChange={handleToggleEmail}
-            />
-          </ListGroup>
-        </View>
-      </BottomSheet>
-    </View>
+        granted={emailGranted}
+        disabled={isGuest || setConsent.isPending}
+        onToggle={handleToggleEmail}
+      />
+    </DetailScreen>
   );
 }
-
-export default NotificationsSettingsScreen;

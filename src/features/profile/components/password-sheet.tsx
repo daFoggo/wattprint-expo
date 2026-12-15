@@ -1,0 +1,154 @@
+import { useState, type ComponentType } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ScrollView, View } from 'react-native';
+
+import { Banner } from '@/components/shared/banner';
+import { FormField } from '@/components/shared/form-field';
+import { SheetHeader } from '@/components/shared/sheet-header';
+import { BottomSheet } from '@/components/shared/bottom-sheet';
+import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
+import { EyeIcon, EyeOffIcon } from '@/components/ui/icon';
+import { Input, InputField, InputIcon } from '@/components/ui/input';
+import { Pressable } from '@/components/ui/pressable';
+import { useChangePassword } from '@/features/profile/hooks/use-account-mutations';
+import { passwordInputSchema } from '@/features/profile/schemas';
+import { formatAccountError, isStepUpRequired } from '@/features/profile/errors';
+import { showSnackbar } from '@/stores/snackbar-store';
+
+import type { StepUpSheetProps } from './step-up-sheet';
+
+type PasswordSheetProps = {
+  open: boolean;
+  mode: 'set' | 'change';
+  stepUpMethod: StepUpSheetProps['method'];
+  StepUp: ComponentType<StepUpSheetProps>;
+  onClose: () => void;
+  onSaved?: (sessionsRevoked: boolean) => void;
+};
+
+export function PasswordSheet(props: PasswordSheetProps) {
+  if (!props.open) return null;
+  return <PasswordSheetBody {...props} />;
+}
+
+function PasswordSheetBody({ mode, stepUpMethod, StepUp, onClose, onSaved }: PasswordSheetProps) {
+  const hasPassword = mode === 'change';
+  const { t } = useTranslation();
+  const changePassword = useChangePassword();
+
+  const [password, setPassword] = useState('');
+  const [revealed, setRevealed] = useState(false);
+  const [fieldError, setFieldError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [stepUpToken, setStepUpToken] = useState<string | null>(null);
+  const [stepUpOpen, setStepUpOpen] = useState(false);
+
+  const submitWithToken = async (nextPassword: string, token: string | null) => {
+    setSubmitError(null);
+    try {
+      const result = await changePassword.mutateAsync({
+        password: nextPassword,
+        stepUp: token ?? undefined,
+      });
+      onSaved?.(result.sessions_revoked);
+      showSnackbar(
+        result.sessions_revoked
+          ? t('account.passwordSheet.saved')
+          : t('account.passwordSheet.savedSessionsLeft'),
+      );
+      onClose();
+    } catch (error) {
+      if (isStepUpRequired(error)) {
+        setStepUpToken(null);
+        setStepUpOpen(true);
+        return;
+      }
+      setSubmitError(formatAccountError(error, t));
+    }
+  };
+
+  const handleSubmit = () => {
+    const parsed = passwordInputSchema.safeParse(password);
+    if (!parsed.success) {
+      setFieldError(
+        t(password.length ? 'account.passwordSheet.tooLong' : 'account.passwordSheet.required'),
+      );
+      return;
+    }
+    setFieldError(null);
+    void submitWithToken(parsed.data, stepUpToken);
+  };
+
+  const handleStepUpVerified = (token: string | null) => {
+    setStepUpOpen(false);
+    setStepUpToken(token);
+    void submitWithToken(password, token);
+  };
+
+  const title = hasPassword
+    ? t('account.passwordSheet.changeTitle')
+    : t('account.passwordSheet.setTitle');
+  const saveLabel = hasPassword
+    ? t('account.passwordSheet.save')
+    : t('account.passwordSheet.setSave');
+
+  return (
+    <>
+      <BottomSheet open={!stepUpOpen} onClose={onClose}>
+        <View className="w-full pb-6">
+          <SheetHeader title={title} closeLabel={t('settings.close')} onClose={onClose} />
+          <ScrollView
+            className="w-full"
+            contentContainerClassName="gap-4 px-4 pt-2"
+            keyboardShouldPersistTaps="handled"
+          >
+            {submitError ? <Banner tone="error">{submitError}</Banner> : null}
+            <FormField label={t('account.passwordSheet.newLabel')} error={fieldError ?? undefined}>
+              <Input isInvalid={fieldError !== null} isDisabled={changePassword.isPending}>
+                <InputField
+                  value={password}
+                  onChangeText={(value) => {
+                    setPassword(value);
+                    if (fieldError) setFieldError(null);
+                  }}
+                  secureTextEntry={!revealed}
+                  textContentType="newPassword"
+                  autoComplete="password-new"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  placeholder={t('account.passwordSheet.newPlaceholder')}
+                  aria-label={t('account.passwordSheet.newLabel')}
+                  accessibilityLabel={t('account.passwordSheet.newLabel')}
+                  returnKeyType="done"
+                  onSubmitEditing={handleSubmit}
+                />
+                <Pressable
+                  className="min-h-12 min-w-12 items-center justify-center"
+                  accessibilityRole="button"
+                  accessibilityLabel={t(
+                    revealed ? 'account.passwordSheet.hide' : 'account.passwordSheet.show',
+                  )}
+                  onPress={() => setRevealed(!revealed)}
+                >
+                  <InputIcon as={revealed ? EyeOffIcon : EyeIcon} />
+                </Pressable>
+              </Input>
+            </FormField>
+            <Button size="lg" isDisabled={changePassword.isPending} onPress={handleSubmit}>
+              {changePassword.isPending ? <ButtonSpinner /> : null}
+              <ButtonText>{saveLabel}</ButtonText>
+            </Button>
+          </ScrollView>
+        </View>
+      </BottomSheet>
+
+      <StepUp
+        purpose="password"
+        method={stepUpMethod}
+        open={stepUpOpen}
+        onClose={() => setStepUpOpen(false)}
+        onVerified={handleStepUpVerified}
+      />
+    </>
+  );
+}

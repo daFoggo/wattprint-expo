@@ -1,4 +1,14 @@
-import { planStartOptions, planWeeklyOutcomes, planProgress } from './presentation';
+import {
+  planActionComparisons,
+  planDeviceSeries,
+  planDeviceWindow,
+  planMetrics,
+  planProgress,
+  planStartOptions,
+  planWeeklyOutcomes,
+  summarizePlanHistory,
+} from './presentation';
+import type { Plan, PlanRecord } from './schemas';
 
 test('offers all eligible plan start dates in Vietnam', () => {
   const now = Date.parse('2026-12-10T18:00:00Z');
@@ -33,8 +43,8 @@ test('prices progress at the frozen forecast across a tier boundary', () => {
   const tariff = {
     forecastKwh: 55,
     tiers: [
-      { from_kwh: 0, to_kwh: 50, price_per_kwh: 2000 },
-      { from_kwh: 50, to_kwh: null, price_per_kwh: 3000 },
+      { fromKwh: 0, toKwh: 50, price: 2000 },
+      { fromKwh: 50, toKwh: null, price: 3000 },
     ],
     vat: 0.08,
   };
@@ -45,4 +55,81 @@ test('prices progress at the frozen forecast across a tier boundary', () => {
     targetAmount: 27000,
     percent: 36,
   });
+});
+
+const active: Plan = {
+  id: 'recent',
+  startOn: '2026-12-01',
+  endOn: '2026-12-10',
+  forecastKwh: 55,
+  sigma: 2,
+  modelVersion: 'v3',
+  status: 'active',
+  days,
+  actions: [
+    {
+      deviceId: 'heater',
+      key: 'heater_setpoint',
+      label: 'Heater',
+      baseline: 3,
+      kwh: 10,
+      amount: 0,
+      watts: null,
+    },
+    {
+      deviceId: 'fridge',
+      key: 'fridge_check',
+      label: 'Fridge',
+      baseline: 2,
+      kwh: 10,
+      amount: 0,
+      watts: null,
+    },
+  ],
+};
+
+test('uses recorded device readings first and restricts the fallback to the stop date', () => {
+  const stoppedAt = '2026-12-04T17:00:00Z';
+  const { until, deviceIds } = planDeviceWindow(active, '2026-12-08', stoppedAt);
+  expect(until).toBe('2026-12-05');
+  expect(deviceIds).toEqual(['fridge']);
+  expect(planDeviceWindow(active, active.startOn).deviceIds).toEqual([]);
+  const rows = planActionComparisons(
+    active,
+    until,
+    new Map([
+      [
+        'fridge',
+        [
+          { date: '2026-12-03', kwh: 1 },
+          { date: '2026-12-05', kwh: 4 },
+        ],
+      ],
+    ]),
+  );
+  expect(rows.map(({ vs }) => vs)).toEqual([
+    { now: 2.5, before: 3, weather: true },
+    { now: 1, before: 2, weather: false },
+  ]);
+  expect(planDeviceSeries(active, 'heater')).toEqual([
+    { expected: 3, actual: 2 },
+    { expected: 3, actual: 3 },
+    null,
+  ]);
+});
+
+test('summarizes completed plans by year and preserves the measured usage target', () => {
+  const recent: PlanRecord = { ...active, status: 'stopped', stoppedAt: null, mine: true };
+  const older: PlanRecord = { ...recent, id: 'older', startOn: '2025-12-01', days: [] };
+  expect(planMetrics(recent, recent, '2026-12-31')).toMatchObject({
+    duration: 10,
+    day: 10,
+    allowed: 8,
+    actualDays: 3,
+    completed: { whole: true, saved: 5 },
+  });
+  const history = summarizePlanHistory([recent, older]);
+  expect([...history.byYear.keys()]).toEqual(['2026', '2025']);
+  expect(history.total).toBe(5);
+  expect(history.worth).toBeNull();
 });

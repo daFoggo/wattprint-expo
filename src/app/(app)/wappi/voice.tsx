@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 
 import { firstParam } from '@/lib/route-params';
-import { WappiVoice } from '@/screens/wappi/voice-screen';
+import { VoiceScreen as WappiVoice } from '@/screens/wappi/voice-screen';
 
 export default function VoiceRoute() {
   const { home, conversation } = useLocalSearchParams<{

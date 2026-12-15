@@ -7,7 +7,7 @@ import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 
-import { WappiSheet } from './conversation-sheet';
+import { WappiSheet } from './wappi-sheet';
 
 export function FeedbackSheet({
   close,

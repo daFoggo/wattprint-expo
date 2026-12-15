@@ -85,3 +85,6 @@ export function annualDeviceCost(monthKwh: number, rate: number, now: number) {
   const elapsed = (now - monthStart) / DAY_MS;
   return elapsed > 0 ? (monthKwh / elapsed) * 365 * rate : 0;
 }
+
+export const deviceTypes = (devices: Device[]) =>
+  new Map(devices.map((d) => [d.id, d.catalogType ?? d.type]));

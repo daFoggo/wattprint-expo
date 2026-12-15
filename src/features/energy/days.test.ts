@@ -8,6 +8,10 @@ import {
   buildDailyTrend,
   comparePeriods,
   dayLabel,
+  periodDelta,
+  standbyEstimates,
+  usageCycleStart,
+  usagePeriodSummary,
 } from './days';
 
 const days = Array.from({ length: 16 }, (_, i) => ({
@@ -155,4 +159,41 @@ describe('buildDailyTrend', () => {
     expect(buildDailyTrend(manyDays.slice(0, 37))).toBeNull();
     expect(buildDailyTrend(manyDays.slice(0, 38))?.days).toHaveLength(30);
   });
+});
+
+test('standby estimates scale a constant load to 30 days and a year', () => {
+  expect(standbyEstimates(100, 2000)).toEqual({
+    yearKwh: 876,
+    thirtyDayCost: 144_000,
+    yearCost: 1_752_000,
+  });
+  expect(standbyEstimates(100, null)).toEqual({
+    yearKwh: 876,
+    thirtyDayCost: null,
+    yearCost: null,
+  });
+});
+
+test('a period delta needs a positive previous period', () => {
+  expect(periodDelta(12, 10)).toBeCloseTo(0.2);
+  expect(periodDelta(12, 0)).toBeNull();
+  expect(periodDelta(12, null)).toBeNull();
+});
+
+test('a usage period summary averages the runs and compares their totals', () => {
+  const pair = (current: number, previous: number) => ({
+    first: '2026-11-01',
+    last: '2026-11-01',
+    current,
+    previous,
+  });
+  const summary = usagePeriodSummary([pair(6, 4), pair(2, 4)]);
+  expect(summary.average).toBe(4);
+  expect(summary.delta).toBe(0);
+});
+
+test('the usage cycle starts with the bill, or on the first of the Vietnam month without one', () => {
+  const now = Date.parse('2026-11-30T18:00:00Z');
+  expect(usageCycleStart(now, { periodStart: '2026-11-12' })).toBe('2026-11-12');
+  expect(usageCycleStart(now, null)).toBe('2026-12-01');
 });

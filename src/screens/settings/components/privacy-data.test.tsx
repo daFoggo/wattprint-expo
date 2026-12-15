@@ -4,7 +4,8 @@ import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { i18n } from '@/i18n';
 import { formatVnDayLabel } from '@/lib/format';
 
-import { OutboundDataSheet, RetentionSheet } from './privacy-data';
+import { OutboundDataSheet } from '@/features/privacy/components/outbound-data-sheet';
+import { RetentionSheet } from '@/features/privacy/components/retention-sheet';
 
 test('OutboundDataSheet renders grouped rows and missing-services warning', async () => {
   await render(

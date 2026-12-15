@@ -231,3 +231,7 @@ export function pastBillsSummary(bills: readonly PastBill[]): {
 export function sortDeviceForecasts(devices: readonly DeviceForecast[]): DeviceForecast[] {
   return [...devices].sort((a, b) => b.amount - a.amount);
 }
+
+export function latestBillCost(bills: PastBill[]): number | null {
+  return bills[bills.length - 1]?.cost ?? null;
+}

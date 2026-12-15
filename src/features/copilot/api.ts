@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
-import { ContractError } from '@/lib/errors';
 import { apiClient } from '@/lib/auth/session';
+import { ContractError } from '@/lib/errors';
 
+import { readChatEvents } from '@/features/copilot/chat/stream';
+import { maxAudio, VoiceError } from '@/features/copilot/voice/voice-errors';
 import {
   conversationReadSchema,
   conversationSummaryReadSchema,
@@ -11,8 +13,6 @@ import {
   transcriptSchema,
   type Rating,
 } from './schemas';
-import { readChatEvents } from './stream';
-import { maxAudio, VoiceError } from './voice-errors';
 
 const conversationsPath = '/copilot/conversations';
 const conversationPath = (id: string) => `${conversationsPath}/${encodeURIComponent(id)}`;

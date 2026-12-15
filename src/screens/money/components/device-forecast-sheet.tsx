@@ -6,7 +6,6 @@ import { ConfidenceBadge } from '@/components/shared/confidence-badge';
 import { SectionLabel } from '@/components/shared/section-label';
 import { DeviceIcon } from '@/components/shared/device-icon';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { SheetHeader } from '@/components/shared/sheet-header';
 import { ActionsheetScrollView } from '@/components/ui/actionsheet';
 import { BottomSheet } from '@/components/shared/bottom-sheet';
 import { Badge, BadgeText } from '@/components/ui/badge';
@@ -17,7 +16,7 @@ import type { DeviceForecast } from '@/features/billing/schemas';
 import { formatCurrency, formatNumber, formatSignedCurrency, formatVnDayLabel } from '@/lib/format';
 
 type DeviceForecastSheetProps = {
-  device: DeviceForecast | null;
+  device: DeviceForecast;
   periodEnd: string;
   onClose: () => void;
 };
@@ -25,8 +24,6 @@ type DeviceForecastSheetProps = {
 export function DeviceForecastSheet({ device, periodEnd, onClose }: DeviceForecastSheetProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
-
-  if (!device) return null;
 
   const week = forecastWeekTotals(device.nextDays);
   const explain = device.explain;
@@ -43,10 +40,14 @@ export function DeviceForecastSheet({ device, periodEnd, onClose }: DeviceForeca
     : null;
 
   return (
-    <BottomSheet open onClose={onClose} accessibilityLabel={device.name} contentClassName="pb-4">
-      <View className="w-full">
-        <SheetHeader title={device.name} closeLabel={t('money.close')} onClose={onClose} />
-      </View>
+    <BottomSheet
+      open
+      onClose={onClose}
+      accessibilityLabel={device.name}
+      title={device.name}
+      closeLabel={t('money.close')}
+      contentClassName="pb-4"
+    >
       <ActionsheetScrollView className="w-full" contentContainerClassName="gap-4 px-4 pb-6">
         <Card size="sm">
           <View className="flex-row items-center gap-3">

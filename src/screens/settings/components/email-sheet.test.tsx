@@ -12,8 +12,11 @@ import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 
-import { EmailSheet } from './email-sheet';
+import { EmailSheet } from '@/features/profile/components/email-sheet';
 
+import { AccountStepUpSheet } from './account-step-up-sheet';
+
+jest.mock('@/lib/auth/session', () => ({ signOutAndClear: jest.fn() }));
 jest.mock('@/features/profile/api', () => ({
   requestEmailChange: jest.fn(),
   confirmEmailChange: jest.fn(),
@@ -32,7 +35,13 @@ function renderSheet(onClose = jest.fn()) {
   return render(
     <QueryClientProvider client={client}>
       <GluestackUIProvider>
-        <EmailSheet isOpen currentEmail="old@example.com" totp={false} onClose={onClose} />
+        <EmailSheet
+          open
+          currentEmail="old@example.com"
+          stepUpMethod="code"
+          StepUp={AccountStepUpSheet}
+          onClose={onClose}
+        />
       </GluestackUIProvider>
     </QueryClientProvider>,
   );

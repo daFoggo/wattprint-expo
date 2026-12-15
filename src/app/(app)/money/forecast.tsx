@@ -1,1 +1,1 @@
-export { default } from '@/screens/money/forecast-screen';
+export { ForecastScreen as default } from '@/screens/money/forecast-screen';

@@ -14,6 +14,12 @@ import { ActivityScreen } from './activity-screen';
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 
+const mockGetMappingKey = jest.fn((key: string | number, _index: number) => key);
+jest.mock('@shopify/flash-list', () => ({
+  ...jest.requireActual('@shopify/flash-list'),
+  useMappingHelper: () => ({ getMappingKey: mockGetMappingKey }),
+}));
+
 const HOUR = 3_600_000;
 const base = Math.floor(Date.now() / HOUR) * HOUR;
 const run = (i: number, at: number) => ({
@@ -48,6 +54,13 @@ test('lists every run of the last 24 hours, grouped by hour (title plus two hour
   expect(screen.getByText('Run 2')).toBeTruthy();
   expect(screen.getByText('Run 3')).toBeTruthy();
   expect(screen.getAllByRole('header')).toHaveLength(3);
+});
+
+test('uses recyclable keys for runs nested within an hour', async () => {
+  const at = base + 5 * 60_000;
+  await mount([run(1, at)]);
+  expect(await screen.findByText('Run 1')).toBeTruthy();
+  expect(mockGetMappingKey).toHaveBeenCalledWith(`${devices[0].id}.${at - 60_000}`, 0);
 });
 
 test('says so when nothing ran', async () => {

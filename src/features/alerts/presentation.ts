@@ -205,3 +205,37 @@ export const excessMoney = (alert: Alert, locale: string) => {
   const vnd = Number(alert.payload.excess_vnd);
   return vnd > 0 ? `+${formatNumber(Math.round(vnd), locale)} ₫` : undefined;
 };
+
+const watchPeriods: Record<string, 'day' | 'cycle' | 'hour' | 'run'> = {
+  today_kwh: 'day',
+  device_kwh_today: 'day',
+  bill_vnd: 'cycle',
+  bill_kwh: 'cycle',
+  forecast_vnd: 'cycle',
+  power_w: 'hour',
+  sql: 'day',
+  device_on: 'run',
+  device_off: 'run',
+  device_run_min: 'run',
+  device_power_w: 'run',
+};
+
+export function watchSubtitle(item: Watch, locale: string, price: number | null, t: TFunction) {
+  const value = watchReading(item, locale, price).threshold;
+  const event = item.metric === 'device_on' || item.metric === 'device_off';
+  return [
+    event
+      ? t(item.metric === 'device_on' ? 'alerts.device.on' : 'alerts.device.off')
+      : t(`alerts.watch.condition.${item.op}`, { value }),
+    item.repeat && watchPeriods[item.metric]
+      ? t(`alerts.watch.repeat.${watchPeriods[item.metric]}`)
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+const homeAlertIcons = ['tier_near', 'usage_anomaly', 'standby_high', 'unexplained_load'];
+
+export const alertIconType = (alert: Alert) =>
+  alert.device?.type ?? (homeAlertIcons.includes(alert.kind) ? alert.kind : 'alert');

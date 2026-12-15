@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 // Backend shapes (snake_case), as in the web app's features/privacy/schemas.ts.
 
-export const aiDetailSchema = z.enum(['daily', 'hourly']);
+const aiDetailSchema = z.enum(['daily', 'hourly']);
 export type AiDetail = z.infer<typeof aiDetailSchema>;
 
 // GET /homes/current/privacy: what is kept of the home's use, for how long, since when.

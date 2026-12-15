@@ -15,7 +15,7 @@ import { ApiError } from '@/lib/errors';
 import { useAuthStore } from '@/stores/auth-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
 
-import SettingsScreen from './settings-screen';
+import { SettingsScreen } from './settings-screen';
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 
@@ -99,6 +99,7 @@ beforeEach(async () => {
   usePreferencesStore.getState().setTheme('system');
   usePreferencesStore.getState().setLanguage('vi');
   await i18n.changeLanguage('vi');
+  jest.mocked(useSignOut).mockReturnValue({ mutate: jest.fn(), isPending: false } as never);
 });
 
 describe('SettingsScreen', () => {
@@ -212,6 +213,8 @@ describe('SettingsScreen', () => {
     await renderSettings();
 
     expect(await screen.findByText('Khách')).toBeTruthy();
+    expect(await screen.findByText('Nhà Cầu Giấy')).toBeTruthy();
+    expect(fetchMembers).not.toHaveBeenCalled();
     expect(screen.getByText('Đăng nhập để quản lý tài khoản')).toBeTruthy();
     expect(screen.getByText('Đăng nhập để cài đặt thông báo')).toBeTruthy();
 

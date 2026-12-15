@@ -89,7 +89,7 @@ Mỗi tính năng lấy dữ liệu qua mô-đun API tương ứng.
 | Thiết bị | Danh sách, điện tiêu thụ và lượt chạy chi tiết | `src/features/devices/api.ts` |
 | Cảnh báo | Hộp thư cảnh báo, đánh dấu đã xem, phản hồi và theo dõi | `src/features/alerts/api.ts` |
 | Kế hoạch tiết kiệm | Kế hoạch hiện tại, cơ sở tính, tạo, dừng và xem lịch sử | `src/features/plan/api.ts` |
-| Wappi | Hội thoại văn bản qua luồng SSE, ghi âm, đọc câu trả lời và hội thoại rảnh tay | `src/features/copilot/api.ts`, `src/features/copilot/live-speech.ts` |
+| Wappi | Hội thoại văn bản qua luồng SSE, ghi âm, đọc câu trả lời và hội thoại rảnh tay | `src/features/copilot/api.ts`, `src/features/copilot/voice/live-speech.ts` |
 | Thông báo | Nhận cảnh báo bất thường, chuyển bậc giá và tổng kết tuần qua FCM. Danh sách trong ứng dụng lưu trạng thái đã đọc. | `src/features/notifications/api.ts`, `src/lib/push-device.ts` |
 
 Ứng dụng lấy đơn giá cho thiết bị và phòng bằng cách chia tiền điện trong kỳ cho số kWh của chính kỳ đó. Nguồn: `src/lib/pricing.ts`.

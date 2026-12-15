@@ -35,7 +35,7 @@ export function deviceMonthDays<T extends Pick<DeviceDay, 'date'>>(days: readonl
 export function buildDeviceDailyBars(
   days: readonly DeviceDay[],
   forecastDays: readonly DeviceForecastDay[] = [],
-): Bar[] {
+) {
   const recent = deviceMonthDays(days);
   const lastActualDay = recent.at(-1)?.date;
   const actualBars: Bar[] = recent.map((day, index) => ({
@@ -45,9 +45,11 @@ export function buildDeviceDailyBars(
   }));
 
   const projectedBars: Bar[] = [];
+  let lastForecastDate: string | undefined;
   for (const day of forecastDays) {
     if (projectedBars.length >= MAX_FORECAST_DAYS) break;
     if (day.kwh === null || (lastActualDay !== undefined && day.date <= lastActualDay)) continue;
+    lastForecastDate = day.date;
     projectedBars.push({
       key: `forecast-${day.date}`,
       value: day.kwh,
@@ -55,5 +57,12 @@ export function buildDeviceDailyBars(
     });
   }
 
-  return [...actualBars, ...projectedBars];
+  return {
+    bars: [...actualBars, ...projectedBars],
+    actualCount: actualBars.length,
+    projectedCount: projectedBars.length,
+    firstActualDate: recent[0]?.date,
+    lastActualDate: lastActualDay,
+    lastForecastDate,
+  };
 }

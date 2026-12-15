@@ -1,3 +1,4 @@
+import { PastBillsSkeleton } from './components/past-bills-skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -16,10 +17,10 @@ import { errorMessage } from '@/lib/errors';
 import { formatVnTime } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
 
-import { PastBillsSkeleton, PastBillsView } from '@/screens/money/components/past-bills-view';
-import { SAMPLE_PAST_BILLS } from './sample';
+import { PastBillsView } from '@/screens/money/components/past-bills-view';
+import { SAMPLE_PAST_BILLS } from './preview-data';
 
-export default function MoneyBills() {
+export function BillsScreen() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const past = useQuery(pastBillsQuery());

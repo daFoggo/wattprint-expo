@@ -23,9 +23,10 @@ const isKnownCode = (code: string | undefined): code is keyof typeof KEYS =>
 // User text for a failed household call; a network failure asks for a retry, the rest is generic.
 export function useHomeErrorText() {
   const { t } = useTranslation();
-  return (error: unknown): string => {
+  return (error: unknown, action?: 'leave'): string => {
     if (error instanceof NetworkError) return t('noHome.retry');
     const code = errorCode(error);
+    if (action === 'leave' && code === 'home_read_only') return t('home.leave.failed');
     return t(isKnownCode(code) ? KEYS[code] : 'noHome.failed');
   };
 }

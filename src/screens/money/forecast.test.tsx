@@ -17,8 +17,8 @@ import { buildDailySeries } from '@/features/energy/days';
 import { energyKeys } from '@/features/energy/queries';
 import { i18n } from '@/i18n';
 
-import MoneyForecast from './forecast-screen';
-import { ForecastOverview } from '@/screens/money/components/forecast-summary';
+import { ForecastScreen as MoneyForecast } from './forecast-screen';
+import { ForecastOverview } from '@/screens/money/components/forecast-overview';
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));

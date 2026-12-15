@@ -12,6 +12,7 @@ import {
   leaveHome,
   removeMember,
   setMemberDetail,
+  updateHome,
 } from '@/features/household/api';
 import { householdKeys } from '@/features/household/queries';
 import type { Home, Member } from '@/features/household/schemas';
@@ -367,4 +368,20 @@ test('a guest demo viewer does not get an invite form', async () => {
   await renderScreen();
   expect(await screen.findByText(i18n.t('home.demoReadOnly'))).toBeOnTheScreen();
   expect(screen.queryByLabelText(i18n.t('noHome.codeLabel'))).toBeNull();
+});
+
+test('changing province invalidates weather for this home', async () => {
+  fetchCurrentHomeMock.mockResolvedValue(ownerHome);
+  fetchProvincesMock.mockResolvedValue([
+    { code: '01', name: 'Hà Nội' },
+    { code: '79', name: 'TP.HCM' },
+  ]);
+  jest.mocked(updateHome).mockResolvedValue({ ...ownerHome, province: '79' });
+  const { queryClient } = await renderScreen();
+  await fireEvent.press(await screen.findByRole('button', { name: i18n.t('home.editLabel') }));
+  const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
+  await fireEvent.press(screen.getByRole('button', { name: /Province|Tỉnh/i }));
+  await fireEvent.press(await screen.findByRole('radio', { name: 'TP.HCM' }));
+  await fireEvent.press(screen.getByRole('button', { name: /Save changes|Lưu thay đổi/i }));
+  await waitFor(() => expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['weather', 'h1'] }));
 });

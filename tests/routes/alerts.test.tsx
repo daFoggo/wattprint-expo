@@ -23,6 +23,23 @@ import { AddWatchSheet } from '@/shell/add-watch-sheet';
 import { DeviceAlertOptions } from '@/screens/devices/components/device-alert-options';
 import AlertsScreen from '@/app/(app)/alerts';
 
+const mockFlashList = jest.fn();
+let mockManualPagination = false;
+jest.mock('@shopify/flash-list', () => {
+  const actual = jest.requireActual('@shopify/flash-list');
+  return {
+    ...actual,
+    FlashList: (props: object) => {
+      mockFlashList(props);
+      return jest
+        .requireActual<typeof import('react')>('react')
+        .createElement(
+          actual.FlashList,
+          mockManualPagination ? { ...props, onEndReached: undefined } : props,
+        );
+    },
+  };
+});
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 let mockParams: { watch?: string } = {};
 jest.mock('expo-router', () => ({
@@ -68,11 +85,20 @@ async function openAlerts(home: Home, total = 1) {
 beforeEach(() => {
   jest.clearAllMocks();
   mockParams = {};
+  mockManualPagination = false;
   jest.mocked(apiClient.request).mockReset();
   usePushPromptStore.getState().reset();
 });
 
 afterEach(() => useSnackbarStore.getState().hide());
+
+it('uses a recyclable inbox for paginated results', async () => {
+  await openAlerts(viewerHome);
+  expect(await screen.findByRole('button', { name: /Washer used more/ })).toBeOnTheScreen();
+  expect(mockFlashList).toHaveBeenCalledWith(
+    expect.objectContaining({ onEndReached: expect.any(Function) }),
+  );
+});
 
 it('lets a demo guest open an alert device without issuing a write', async () => {
   await openAlerts(viewerHome);
@@ -102,6 +128,8 @@ it('opens Watching for a watch link received while the Alerts route is mounted',
 });
 
 it('keeps the loaded inbox and retries a failed next page from its footer', async () => {
+  // The fixed Jest viewport can reach the end before the manual button is pressed.
+  mockManualPagination = true;
   jest.mocked(apiClient.request).mockRejectedValueOnce(new NetworkError('offline'));
   await openAlerts(viewerHome, 2);
   await fireEvent.press(screen.getByRole('button', { name: 'Load more' }));

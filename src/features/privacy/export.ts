@@ -11,6 +11,7 @@ import {
 } from './api';
 
 // Everything the account may take with it, like the web's fetchMyData. Any failure fails the whole export.
+/** @internal */
 export async function fetchMyData() {
   const home = await fetchExportHome();
   const [profile, preferences, consents, outbound, kept, household] = await Promise.all([

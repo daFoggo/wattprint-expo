@@ -18,6 +18,15 @@ export type AlertSource = {
   now: number | null;
 };
 
+/** Past bills as `alertSources` takes them, oldest cycle first. */
+export function billHistory(
+  bills: readonly { periodStart: string; month: string; cost: number }[],
+): { month: string; amount: number }[] {
+  return [...bills]
+    .sort((a, b) => a.periodStart.localeCompare(b.periodStart))
+    .map(({ month, cost }) => ({ month, amount: cost }));
+}
+
 /**
  * The builder's three sources: each whole day's cost (or kWh without a price) of the last 30 days, the past
  * cycles' bills, and the last week's hourly power. Today is the figure now, not a bar: it is not over yet.

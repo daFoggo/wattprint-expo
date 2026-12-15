@@ -272,7 +272,7 @@ The tab bar follows the iOS 26 floating bar (verified: `src/app/(app)/(tabs)/_la
 
 The tabs are Now, Stats, Wappi, Money and Devices. The Wappi tab uses a static PNG with original colours. Everywhere
 else Wappi is animated: `src/components/shared/wappi-avatar/wappi-avatar.tsx` draws the web's character file with
-`@bible-strong/avatar-core` and react-native-svg, and `src/features/copilot/moods.ts` picks the state like the web does.
+`@bible-strong/avatar-core` and react-native-svg, and `src/components/shared/wappi-avatar/moods.ts` picks the state like the web does.
 A `live` avatar keeps moving, the others settle after 3 s; reduced motion shows one still face.
 
 ### Modal

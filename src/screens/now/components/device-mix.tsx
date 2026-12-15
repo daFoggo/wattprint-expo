@@ -7,14 +7,9 @@ import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import type { Device } from '@/features/devices/schemas';
 import { formatNumber } from '@/lib/format';
-import { treemapRects } from '@/screens/now/share-geometry';
 
-import { buildDeviceMix } from '@/screens/now/device-mix-data';
+import { buildDeviceMixTiles } from '@/screens/now/device-mix-data';
 
-// Smaller than this a device joins the rest.
-const MIN_SHARE = 0.06;
-// The area a tile is laid out with at least, so its labels fit; the figures stay the true ones.
-const MIN_AREA = 0.1;
 // Only the largest is solid; the others are light enough for dark text in both themes.
 const TONES = [
   { box: 'bg-primary-strong', text: 'text-primary-foreground' },
@@ -51,12 +46,9 @@ export function DeviceMix({ devices }: { devices: Device[] }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
 
-  const today = buildDeviceMix(devices, 'today');
-  // Early in the day nothing has run yet: show the week instead of an empty box.
-  const week = today.slices.length ? null : buildDeviceMix(devices, 'week');
-  const { slices } = week ?? today;
+  const { tiles, total, week } = buildDeviceMixTiles(devices);
 
-  if (!slices.length) {
+  if (!tiles.length) {
     return (
       <Text size="md" className="text-muted-foreground text-center">
         {t('now.noDevices')}
@@ -64,25 +56,10 @@ export function DeviceMix({ devices }: { devices: Device[] }) {
     );
   }
 
-  const total = slices.reduce((sum, slice) => sum + slice.value, 0);
-  const named = slices.filter((slice) => slice.id !== 'rest');
-  const large = named.filter((slice) => slice.value / total >= MIN_SHARE);
-  // With many small devices none reaches the bar: name the biggest rather than one "rest" tile.
-  const big = large.length ? large : named.slice(0, 3);
-  const rest = total - big.reduce((sum, slice) => sum + slice.value, 0);
-  const tiles = [
-    ...big.map(({ id, label, value }) => ({ id, name: label, value })),
-    ...(rest / total >= 0.005 ? [{ id: 'rest', name: t('now.mix.rest'), value: rest }] : []),
-  ].sort((a, b) => b.value - a.value);
-  const rects = treemapRects(
-    tiles.map((tile) => Math.max(tile.value, total * MIN_AREA)),
-    1.5,
-  );
-
   return (
     <View className="gap-2">
       <View className="-m-1 h-64">
-        {tiles.map(({ id, name, value }, i) => {
+        {tiles.map(({ id, name: label, value, rect }, i) => {
           const kwh = formatNumber(value, locale, {
             maximumFractionDigits: value < 0.1 ? 2 : 1,
           });
@@ -90,7 +67,8 @@ export function DeviceMix({ devices }: { devices: Device[] }) {
             style: 'percent',
             maximumFractionDigits: 0,
           });
-          const { x, y, width, height } = rects[i]!;
+          const { x, y, width, height } = rect;
+          const name = id === 'rest' ? t('now.mix.rest') : label;
           // A short tile drops the energy line and tightens up.
           const tall = height >= 40;
           const tone = TONES[Math.min(i, TONES.length - 1)]!;

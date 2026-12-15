@@ -1,5 +1,5 @@
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
@@ -15,7 +15,13 @@ import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 import { apiClient } from '@/lib/auth/session';
 
-import { Money } from './money-screen';
+import { MoneyScreen as Money } from './money-screen';
+import { TierLadder } from './components/tier-ladder';
+
+jest.mock('./components/tier-ladder', () => {
+  const actual = jest.requireActual('./components/tier-ladder');
+  return { TierLadder: jest.fn(actual.TierLadder) };
+});
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
@@ -101,9 +107,10 @@ type Seed = {
   past?: PastBill[] | undefined;
   seedBill?: boolean;
   plan?: Plan;
+  seedPlanAndPast?: boolean;
 };
 
-function renderMoney(seed: Seed = {}) {
+async function renderMoney(seed: Seed = {}) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
   });
@@ -114,20 +121,25 @@ function renderMoney(seed: Seed = {}) {
   });
   client.setQueryData(householdKeys.home, home);
   client.setQueryData(notificationKeys.inbox(), []);
-  client.setQueryData(planKeys.current(home.id), seed.plan ?? null);
+  if (seed.seedPlanAndPast !== false) {
+    client.setQueryData(planKeys.current(home.id), seed.plan ?? null);
+  }
   if (seed.seedBill !== false) {
     client.setQueryData(billingKeys.current, 'bill' in seed ? seed.bill : runningBill);
   }
   client.setQueryData(billingKeys.forecast, 'forecast' in seed ? seed.forecast : forecast);
-  client.setQueryData(billingKeys.past, 'past' in seed ? seed.past : pastBills);
+  if (seed.seedPlanAndPast !== false) {
+    client.setQueryData(billingKeys.past, 'past' in seed ? seed.past : pastBills);
+  }
 
-  return render(
+  await render(
     <QueryClientProvider client={client}>
       <GluestackUIProvider>
         <Money />
       </GluestackUIProvider>
     </QueryClientProvider>,
   );
+  return client;
 }
 
 beforeEach(async () => {
@@ -138,6 +150,43 @@ beforeEach(async () => {
 });
 
 afterEach(() => jest.restoreAllMocks());
+
+test('updating past bills leaves the current tier ladder alone', async () => {
+  const client = await renderMoney();
+  const rendered = jest.mocked(TierLadder).mock.calls.length;
+  expect(rendered).toBeGreaterThan(0);
+
+  await act(() => {
+    client.setQueryData(billingKeys.past, [
+      ...pastBills,
+      { ...pastBills[1], periodStart: '2026-11-15' },
+    ]);
+  });
+
+  expect(await screen.findByText('Kỳ 11/2026')).toBeOnTheScreen();
+  expect(TierLadder).toHaveBeenCalledTimes(rendered);
+});
+
+test('does not ask again for a failed plan or history when the bill arrives', async () => {
+  const request = jest
+    .mocked(apiClient.request)
+    .mockImplementation((path) =>
+      path === '/billing/current'
+        ? new Promise(() => {})
+        : Promise.reject(new ApiError(503, 'down', null)),
+    );
+  const client = await renderMoney({ seedBill: false, seedPlanAndPast: false });
+  await screen.findByText(i18n.t('money.pastBillsTitle'));
+  await waitFor(() => expect(client.isFetching()).toBe(1));
+  const asked = request.mock.calls.length;
+
+  await act(() => {
+    client.setQueryData(billingKeys.current, runningBill);
+  });
+  await screen.findByRole('header', { name: 'Đang ở bậc 4' });
+
+  expect(request.mock.calls.length).toBe(asked);
+});
 
 test('shows current bill, tier ladder, forecast card, and latest past bill with navigation', async () => {
   await renderMoney();

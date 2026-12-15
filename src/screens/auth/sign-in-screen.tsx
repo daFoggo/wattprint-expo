@@ -1,50 +1,37 @@
 import { router } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
-
 import { Banner } from '@/components/shared/banner';
 import { FormField } from '@/components/shared/form-field';
 import { SafeArea } from '@/components/shared/safe-area';
-import { Button, ButtonIcon, ButtonSpinner, ButtonText } from '@/components/ui/button';
+import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
-import { GlobeIcon } from '@/components/ui/icon';
 import { Heading } from '@/components/ui/heading';
 import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
-import { env } from '@/env';
 import { authErrorKey } from '@/features/auth/auth-error';
 import { useSignIn } from '@/features/auth/hooks/use-sign-in';
 import { useSignInGuest } from '@/features/auth/hooks/use-sign-in-guest';
 import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
 import { useOnline } from '@/hooks/use-online';
-import { LANGUAGE_LABELS } from '@/i18n';
 import { errorMessage } from '@/lib/errors';
 import { emailInputSchema } from '@/lib/validation';
-import { usePreferencesStore } from '@/stores/preferences-store';
-
 import { DemoHomesSheet } from '@/features/household/components/demo-homes-sheet';
 import { GoogleMark } from '@/screens/auth/components/google-mark';
-
-const LEGAL = ['terms', 'privacy'] as const;
+import { LanguageToggle } from './components/language-toggle';
+import { LegalFooter } from './components/legal-footer';
 
 export function SignInScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const isOnline = useOnline();
   const signIn = useSignIn();
   const signInGuest = useSignInGuest();
-  const setLanguage = usePreferencesStore((s) => s.setLanguage);
 
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
   const [demoOpen, setDemoOpen] = useState(false);
   const [openFailed, setOpenFailed] = useState(false);
-
-  const otherLanguage =
-    i18n.language === 'en'
-      ? { value: 'vi' as const, label: LANGUAGE_LABELS.vi }
-      : { value: 'en' as const, label: LANGUAGE_LABELS.en };
 
   const isPending = signIn.isPending || signInGuest.isPending;
   const isDisabled = isPending || !isOnline;
@@ -61,9 +48,6 @@ export function SignInScreen() {
     : openFailed
       ? t('auth.errors.openPage')
       : null;
-
-  // Same paths as the web app: Vietnamese is the landing site's default, without a prefix.
-  const landing = `${env.EXPO_PUBLIC_LANDING_URL}${i18n.language === 'vi' ? '' : `/${i18n.language}`}`;
 
   const handleGoogle = () => {
     setEmailError(null);
@@ -89,11 +73,6 @@ export function SignInScreen() {
     signInGuest.mutate(homeKey);
   };
 
-  const openLegal = (page: (typeof LEGAL)[number]) => {
-    setOpenFailed(false);
-    WebBrowser.openBrowserAsync(`${landing}/${page}`).catch(() => setOpenFailed(true));
-  };
-
   return (
     <SafeArea className="bg-background flex-1">
       <ScrollView
@@ -101,16 +80,7 @@ export function SignInScreen() {
         contentContainerClassName="grow justify-center gap-4 px-6 py-6"
         keyboardShouldPersistTaps="handled"
       >
-        <Button
-          variant="ghost"
-          size="sm"
-          className="self-end"
-          accessibilityLabel={otherLanguage.label}
-          onPress={() => setLanguage(otherLanguage.value)}
-        >
-          <ButtonIcon as={GlobeIcon} />
-          <ButtonText>{otherLanguage.label}</ButtonText>
-        </Button>
+        <LanguageToggle />
 
         <View className="my-auto gap-4">
           <View className="items-center">
@@ -221,29 +191,11 @@ export function SignInScreen() {
           </Button>
         </View>
 
-        <View className="items-center">
-          <Text size="xs" className="text-muted-foreground text-center">
-            {t('auth.signIn.agree')}
-          </Text>
-          <View className="flex-row flex-wrap items-center justify-center">
-            {LEGAL.map((page, index) => (
-              <Fragment key={page}>
-                {index > 0 ? (
-                  <Text size="xs" className="text-muted-foreground">
-                    {t('auth.signIn.and')}
-                  </Text>
-                ) : null}
-                <Button variant="link" size="sm" role="link" onPress={() => openLegal(page)}>
-                  <ButtonText numberOfLines={1}>{t(`auth.signIn.${page}`)}</ButtonText>
-                </Button>
-              </Fragment>
-            ))}
-          </View>
-        </View>
+        <LegalFooter onOpenFailed={setOpenFailed} />
       </ScrollView>
 
       <DemoHomesSheet
-        isOpen={demoOpen}
+        open={demoOpen}
         onClose={() => setDemoOpen(false)}
         onSelect={handleSelectDemo}
         isPending={isPending}

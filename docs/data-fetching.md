@@ -8,7 +8,7 @@ Backend: external FastAPI (no Expo `+api` routes). Every feature calls it throug
 - Two things skip the schema, both through the same client (same 401 refresh): `rawBody` sends bytes or a Blob as they are (voice upload; give a slow one its own `timeoutMs`), and `stream()` returns the raw response with no total timeout, so the caller aborts it. SSE goes through `readSseEvents` (`src/lib/sse.ts`) with a Zod parser per event; bytes are read raw only for audio. JSON answers use `request` with a schema.
 - Wappi's `streamChat` opens an SSE response. `useChat` renders events as they arrive and aborts the request when the thread
   changes. After a reply completes, the hook invalidates the thread and conversation queries. Voice requests share the API
-  client (verified: `src/features/copilot/api.ts`, `src/features/copilot/hooks/use-chat.ts`).
+  client (verified: `src/features/copilot/api.ts`, `src/features/copilot/chat/use-chat.ts`).
 - Auth: Keycloak issues the tokens (`src/lib/auth/service.ts`: authorization code + PKCE, the browser step is injected from
   `src/lib/auth/client.ts` with `expo-auth-session`; realm URL `EXPO_PUBLIC_KEYCLOAK_URL`, default
   `https://auth-wattprint.ript.vn/realms/wattprint` (the API's issuer); redirect `<scheme>://auth`, one scheme per build

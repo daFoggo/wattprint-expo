@@ -11,7 +11,6 @@ export const userReadSchema = z.object({
   full_name: z.string().nullable(),
   is_active: z.boolean(),
 });
-export type UserRead = z.output<typeof userReadSchema>;
 
 // Password and email changes end the other sessions; false means Keycloak did not confirm it.
 export const passwordChangeResultSchema = z.object({ sessions_revoked: z.boolean() });
@@ -27,7 +26,7 @@ export const accountSchema = z.object({
 });
 export type Account = z.output<typeof accountSchema>;
 
-export const sessionSchema = z.object({
+const sessionSchema = z.object({
   id: z.string(),
   ip: z.string(),
   started: z.string(),
@@ -39,20 +38,12 @@ export type AccountSession = z.output<typeof sessionSchema>;
 
 export const sessionsSchema = z.array(sessionSchema);
 
-export const stepUpPurposeSchema = z.enum([
-  'password',
-  'email',
-  'unlink_google',
-  'totp_off',
-  'delete',
-]);
-export type StepUpPurpose = z.output<typeof stepUpPurposeSchema>;
+export type StepUpPurpose = 'password' | 'email' | 'unlink_google' | 'totp_off' | 'delete';
 
 export const stepUpTokenSchema = z.object({
   token: z.string(),
   expires_in: z.literal(300),
 });
-export type StepUpToken = z.output<typeof stepUpTokenSchema>;
 
 export const deleteResultSchema = z.union([z.undefined(), z.object({ saga_id: z.string() })]);
 

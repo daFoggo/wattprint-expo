@@ -1,3 +1,5 @@
+import { createStore } from 'zustand/vanilla';
+
 type HomeState = {
   activeId: string | null;
   drafts: Record<string, string>;
@@ -6,24 +8,14 @@ type HomeState = {
 const emptyHome: HomeState = { activeId: null, drafts: {} };
 
 export function createCopilotThreadStore() {
-  const listeners = new Set<() => void>();
-  let state: Record<string, HomeState> = {};
-
-  function emit() {
-    for (const listener of listeners) listener();
-  }
+  const store = createStore<Record<string, HomeState>>()(() => ({}));
 
   function home(homeId: string): HomeState {
-    return state[homeId] ?? emptyHome;
+    return store.getState()[homeId] ?? emptyHome;
   }
 
   return {
-    subscribe(listener: () => void) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    subscribe: store.subscribe,
     getActive(homeId: string) {
       return home(homeId).activeId;
     },
@@ -33,8 +25,7 @@ export function createCopilotThreadStore() {
     setActive(homeId: string, activeId: string | null) {
       const current = home(homeId);
       if (current.activeId === activeId) return;
-      state = { ...state, [homeId]: { ...current, activeId } };
-      emit();
+      store.setState({ [homeId]: { ...current, activeId } });
     },
     setDraft(homeId: string, threadId: string | null, value: string) {
       const key = threadId ?? '';
@@ -43,8 +34,7 @@ export function createCopilotThreadStore() {
       const drafts = { ...current.drafts };
       if (value) drafts[key] = value;
       else delete drafts[key];
-      state = { ...state, [homeId]: { ...current, drafts } };
-      emit();
+      store.setState({ [homeId]: { ...current, drafts } });
     },
     clearDraft(homeId: string, threadId: string | null) {
       const key = threadId ?? '';
@@ -52,8 +42,7 @@ export function createCopilotThreadStore() {
       if (!(key in current.drafts)) return;
       const drafts = { ...current.drafts };
       delete drafts[key];
-      state = { ...state, [homeId]: { ...current, drafts } };
-      emit();
+      store.setState({ [homeId]: { ...current, drafts } });
     },
     // Move the new-chat draft to the server-assigned ID when a new conversation starts.
     assignNewThread(homeId: string, assignedId: string) {
@@ -63,12 +52,10 @@ export function createCopilotThreadStore() {
         drafts[assignedId] = drafts[''];
         delete drafts[''];
       }
-      state = { ...state, [homeId]: { activeId: assignedId, drafts } };
-      emit();
+      store.setState({ [homeId]: { activeId: assignedId, drafts } });
     },
     reset() {
-      state = {};
-      emit();
+      store.setState({}, true);
     },
   };
 }

@@ -9,7 +9,7 @@ const FORBIDDEN = new Set([
 ]);
 
 // i18n key for what went wrong on a privacy write or export.
-export function privacyErrorKey(error: unknown): string {
+export function privacyErrorKey(error: unknown) {
   if (error instanceof NetworkError) return 'errors.network';
   const code = errorCode(error);
   if (code && FORBIDDEN.has(code)) return 'privacy.errors.forbidden';

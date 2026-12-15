@@ -6,7 +6,7 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { SCREEN } from '@/components/layout/spacing';
 import { SectionLabel } from '@/components/shared/section-label';
 import { Banner } from '@/components/shared/banner';
-import { DetailHeader } from '@/components/layout/detail-header';
+import { DetailScreen } from '@/components/layout/detail-screen';
 import { LineChart } from '@/components/charts/line-chart';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
@@ -31,7 +31,7 @@ import { errorMessage } from '@/lib/errors';
 import { formatNumber, formatVnTime } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
 
-export type DeviceRunsScreenProps = {
+type DeviceRunsScreenProps = {
   deviceId: string;
 };
 
@@ -102,14 +102,11 @@ export function DeviceRunsScreen({ deviceId }: DeviceRunsScreenProps) {
     (detail.data !== undefined && !isUnmatchedDevice(detail.data) && detail.data.on === null)
   ) {
     return (
-      <View className="bg-background flex-1">
-        <View className="px-4">
-          <DetailHeader
-            title={t('devices.runs.title')}
-            backLabel={t('devices.back')}
-            onBack={() => router.back()}
-          />
-        </View>
+      <DetailScreen
+        title={t('devices.runs.title')}
+        backLabel={t('devices.back')}
+        onBack={() => router.back()}
+      >
         <EmptyState
           title={t('devices.runs.dailyTitle')}
           description={t('devices.runs.dailyDescription')}
@@ -118,7 +115,7 @@ export function DeviceRunsScreen({ deviceId }: DeviceRunsScreenProps) {
             <ButtonText>{t('devices.back')}</ButtonText>
           </Button>
         </EmptyState>
-      </View>
+      </DetailScreen>
     );
   }
 
@@ -137,14 +134,11 @@ export function DeviceRunsScreen({ deviceId }: DeviceRunsScreenProps) {
       (query) => query.data === undefined && query.fetchStatus === 'paused',
     );
     return (
-      <View className="bg-background flex-1">
-        <View className="px-4">
-          <DetailHeader
-            title={t('devices.runs.title')}
-            backLabel={t('devices.back')}
-            onBack={() => router.back()}
-          />
-        </View>
+      <DetailScreen
+        title={t('devices.runs.title')}
+        backLabel={t('devices.back')}
+        onBack={() => router.back()}
+      >
         {failure ? (
           <ErrorState error={failure.error} onRetry={retry} />
         ) : paused ? (
@@ -152,7 +146,7 @@ export function DeviceRunsScreen({ deviceId }: DeviceRunsScreenProps) {
         ) : (
           <RunsSkeleton />
         )}
-      </View>
+      </DetailScreen>
     );
   }
 
@@ -170,14 +164,7 @@ export function DeviceRunsScreen({ deviceId }: DeviceRunsScreenProps) {
   };
 
   return (
-    <View className="bg-background flex-1">
-      <View className="px-4">
-        <DetailHeader
-          title={device.name}
-          backLabel={t('devices.back')}
-          onBack={() => router.back()}
-        />
-      </View>
+    <DetailScreen title={device.name} backLabel={t('devices.back')} onBack={() => router.back()}>
       <ScrollView
         className="flex-1"
         contentContainerClassName={SCREEN}
@@ -256,6 +243,6 @@ export function DeviceRunsScreen({ deviceId }: DeviceRunsScreenProps) {
           </ListGroup>
         )}
       </ScrollView>
-    </View>
+    </DetailScreen>
   );
 }

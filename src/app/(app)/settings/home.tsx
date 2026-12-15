@@ -1,1 +1,1 @@
-export { default } from '@/screens/settings/home-screen';
+export { HomeSettingsScreen as default } from '@/screens/settings/home-screen';

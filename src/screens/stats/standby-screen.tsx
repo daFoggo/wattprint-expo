@@ -1,4 +1,4 @@
-import { QueryState } from '@/components/states/query-state';
+import { standbyEstimates } from '@/features/energy/days';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -25,10 +25,8 @@ import { formatCurrency, formatNumber, vnDayKey } from '@/lib/format';
 import { cyclePrice } from '@/lib/pricing';
 import { showSnackbar } from '@/stores/snackbar-store';
 
-import { SAMPLE_STANDBY } from './sample';
-
-const HOURS_IN_30_DAYS = 24 * 30;
-const HOURS_PER_YEAR = 8_760;
+import { homeGuard } from './components/home-guard';
+import { sampleStandby } from './preview-data';
 
 type StandbyCardProps = {
   days: readonly BaselineDay[];
@@ -39,16 +37,15 @@ type StandbyCardProps = {
 
 function StandbyCard({ days, watts, price, locale }: StandbyCardProps) {
   const { t } = useTranslation();
-  const thirtyDayKwh = (watts * HOURS_IN_30_DAYS) / 1000;
-  const yearKwh = (watts * HOURS_PER_YEAR) / 1000;
+  const { thirtyDayCost, yearCost, yearKwh } = standbyEstimates(watts, price);
   const roundedWatts = formatNumber(Math.round(watts), locale);
   const subtitleParts = [
-    price !== null
-      ? t('stats.standby.per30Days', { money: formatCurrency(thirtyDayKwh * price, locale, 'VND') })
+    thirtyDayCost !== null
+      ? t('stats.standby.per30Days', { money: formatCurrency(thirtyDayCost, locale, 'VND') })
       : null,
     // One yearly figure: money when there is a price, energy otherwise.
-    price !== null
-      ? t('stats.standby.costPerYear', { money: formatCurrency(yearKwh * price, locale, 'VND') })
+    yearCost !== null
+      ? t('stats.standby.costPerYear', { money: formatCurrency(yearCost, locale, 'VND') })
       : t('stats.standby.perYear', { kwh: formatNumber(Math.round(yearKwh), locale) }),
   ].filter(Boolean);
 
@@ -143,10 +140,8 @@ export function StatsStandbyScreen() {
   );
 
   const renderBody = () => {
-    if (home.data === null) return <EmptyState title={t('stats.noHome')} />;
-    if (!home.data && (home.isError || home.fetchStatus === 'paused')) {
-      return <QueryState query={home} skeleton={null} />;
-    }
+    const blocked = homeGuard(home, t('stats.noHome'));
+    if (blocked) return blocked;
 
     if (daily) {
       return (
@@ -173,7 +168,7 @@ export function StatsStandbyScreen() {
     const today = vnDayKey(now);
     const last30 = baseline.filter((d) => d.date < today).slice(-30);
     const watts = backgroundLoad(baseline, now);
-
+    const sample = watts === null || last30.length === 0 ? sampleStandby() : null;
     return (
       <ScrollView
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
@@ -184,17 +179,19 @@ export function StatsStandbyScreen() {
           <Banner tone="error">{errorMessage(dailyStats.error, t)}</Banner>
         ) : null}
 
-        {watts === null || last30.length === 0 ? (
+        {sample || watts === null ? (
           <PreviewState
             title={t('stats.standby.title')}
             description={t('stats.standby.notEnoughDays')}
           >
-            <StandbyCard
-              days={SAMPLE_STANDBY.days}
-              watts={SAMPLE_STANDBY.watts}
-              price={SAMPLE_STANDBY.price}
-              locale={locale}
-            />
+            {sample ? (
+              <StandbyCard
+                days={sample.days}
+                watts={sample.watts}
+                price={sample.price}
+                locale={locale}
+              />
+            ) : null}
           </PreviewState>
         ) : (
           <>

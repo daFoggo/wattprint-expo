@@ -29,6 +29,7 @@ import {
   useVerifyStepUp,
 } from './use-account-mutations';
 
+jest.mock('@/lib/auth/session', () => ({ signOutAndClear: jest.fn() }));
 jest.mock('@/features/profile/api', () => ({
   changePassword: jest.fn(),
   confirmEmailChange: jest.fn(),

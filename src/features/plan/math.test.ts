@@ -22,11 +22,11 @@ import {
 
 // QĐ 2892 (from 2026-11-01), before VAT; VAT 8%.
 const tiers = [
-  { from_kwh: 0, to_kwh: 100, price_per_kwh: 1901 },
-  { from_kwh: 100, to_kwh: 200, price_per_kwh: 2289 },
-  { from_kwh: 200, to_kwh: 400, price_per_kwh: 2894 },
-  { from_kwh: 400, to_kwh: 700, price_per_kwh: 3456 },
-  { from_kwh: 700, to_kwh: null, price_per_kwh: 3844 },
+  { fromKwh: 0, toKwh: 100, price: 1901 },
+  { fromKwh: 100, toKwh: 200, price: 2289 },
+  { fromKwh: 200, toKwh: 400, price: 2894 },
+  { fromKwh: 400, toKwh: 700, price: 3456 },
+  { fromKwh: 700, toKwh: null, price: 3844 },
 ];
 const vat = 0.08;
 
@@ -155,8 +155,8 @@ describe('detectable', () => {
 
 describe('outcomeOf', () => {
   const plan = {
-    start_on: '2026-10-15',
-    end_on: '2026-11-14',
+    startOn: '2026-10-15',
+    endOn: '2026-11-14',
     sigma: 3,
     days: [
       { date: '2026-10-15', expected: 12, actual: 10 },
@@ -165,15 +165,15 @@ describe('outcomeOf', () => {
   };
   it('reads a plan stopped mid-cycle by the Vietnam day it stopped', () => {
     // 20:00Z on the 1st is 03:00 on the 2nd in Vietnam: 18 days after the start.
-    const o = outcomeOf({ ...plan, stopped_at: '2026-11-01T20:00:00Z' });
+    const o = outcomeOf({ ...plan, stoppedAt: '2026-11-01T20:00:00Z' });
     expect(o).toMatchObject({ whole: false, ranDays: 18, saved: 3 });
   });
   it('counts a stop on the last day as stopped, and one after it as the whole cycle', () => {
-    expect(outcomeOf({ ...plan, stopped_at: '2026-11-14T10:00:00Z' }).whole).toBe(false);
-    expect(outcomeOf({ ...plan, stopped_at: '2026-11-14T17:00:00Z' }).whole).toBe(true); // 00:00 on the 15th in Vietnam
+    expect(outcomeOf({ ...plan, stoppedAt: '2026-11-14T10:00:00Z' }).whole).toBe(false);
+    expect(outcomeOf({ ...plan, stoppedAt: '2026-11-14T17:00:00Z' }).whole).toBe(true); // 00:00 on the 15th in Vietnam
   });
   it("reads a plan never stopped (an owner's, its cycle over) as the whole cycle", () => {
-    expect(outcomeOf({ ...plan, stopped_at: null })).toMatchObject({
+    expect(outcomeOf({ ...plan, stoppedAt: null })).toMatchObject({
       whole: true,
       ranDays: 0,
     });
@@ -182,9 +182,9 @@ describe('outcomeOf', () => {
 
 describe('measuredBy', () => {
   const plan = {
-    end_on: '2026-12-14',
-    forecast_kwh: 480,
-    model_version: 'ctx-v2-a',
+    endOn: '2026-12-14',
+    forecastKwh: 480,
+    modelVersion: 'ctx-v2-a',
     sigma: 3.4,
   };
   it('takes the live basis and forecast when there are', () => {
@@ -192,10 +192,10 @@ describe('measuredBy', () => {
       measuredBy(
         plan,
         {
-          period_end: '2026-12-14',
-          model_version: 'ctx-v2-b',
+          periodEnd: '2026-12-14',
+          modelVersion: 'ctx-v2-b',
           sigma: 3.1,
-          earliest_start: '2026-11-20',
+          earliestStart: '2026-11-20',
         },
         { kwh: 500 },
       ),
@@ -317,10 +317,10 @@ describe('deviceVs', () => {
 describe('plannedDevices', () => {
   it('keeps each device once, in plan order, and leaves out the always-on cut', () => {
     const acts = [
-      { device_id: 'h', key: 'heater_setpoint' },
-      { device_id: null, key: 'always_on' },
-      { device_id: 'k', key: 'kettle_fill' },
-      { device_id: 'h', key: 'heater_earlier_off' },
+      { deviceId: 'h', key: 'heater_setpoint' },
+      { deviceId: null, key: 'always_on' },
+      { deviceId: 'k', key: 'kettle_fill' },
+      { deviceId: 'h', key: 'heater_earlier_off' },
     ];
     expect(plannedDevices(acts).map((a) => a.key)).toEqual(['heater_earlier_off', 'kettle_fill']);
   });

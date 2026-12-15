@@ -18,7 +18,7 @@ import { demoHomesQuery } from '@/features/household/queries';
 import { errorMessage } from '@/lib/errors';
 
 type DemoHomesSheetProps = {
-  isOpen: boolean;
+  open: boolean;
   onClose: () => void;
   onSelect: (homeKey: string) => void;
   isPending?: boolean;
@@ -56,13 +56,13 @@ function DemoHomesSkeleton() {
 }
 
 export function DemoHomesSheet({
-  isOpen,
+  open,
   onClose,
   onSelect,
   isPending = false,
 }: DemoHomesSheetProps) {
   const { t } = useTranslation();
-  const query = useQuery({ ...demoHomesQuery(), enabled: isOpen });
+  const query = useQuery({ ...demoHomesQuery(), enabled: open });
   const homes = query.data;
 
   let body;
@@ -120,7 +120,7 @@ export function DemoHomesSheet({
 
   return (
     <BottomSheet
-      open={isOpen}
+      open={open}
       onClose={onClose}
       accessibilityLabel={t('auth.demo.title')}
       contentClassName="pb-4"

@@ -17,16 +17,16 @@ import { showSnackbar } from '@/stores/snackbar-store';
 export function WatchDetailsSheet({
   watch,
   homeId,
-  daily,
+  granularity,
   price,
-  canWrite,
+  access,
   onClose,
 }: {
   watch: Watch;
   homeId: string;
-  daily: boolean;
+  granularity: 'daily' | 'hourly';
   price: number | null;
-  canWrite: boolean;
+  access: 'manage' | 'view';
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -38,7 +38,9 @@ export function WatchDetailsSheet({
     formatVnDayLabel(
       ms,
       locale,
-      daily ? { dateStyle: 'medium' } : { dateStyle: 'medium', timeStyle: 'short' },
+      granularity === 'daily'
+        ? { dateStyle: 'medium' }
+        : { dateStyle: 'medium', timeStyle: 'short' },
     );
   const stop = () =>
     cancel.mutate(watch.id, {
@@ -79,7 +81,7 @@ export function WatchDetailsSheet({
           ) : null}
           {/* ends_at is the midnight after the last watched day. */}
           <Text>{t('alerts.watch.ends', { at: date(watch.endsAt - 1) })}</Text>
-          {canWrite ? (
+          {access === 'manage' ? (
             <Button variant="destructive" onPress={() => setConfirm(true)}>
               <ButtonText>{t('alerts.watch.stop')}</ButtonText>
             </Button>

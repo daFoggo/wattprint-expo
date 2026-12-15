@@ -4,7 +4,7 @@ import { Stack, useSegments } from 'expo-router';
 import { SnackbarHost } from '@/components/layout/snackbar';
 import { homeQuery } from '@/features/household/queries';
 import { PushNotifications } from '@/shell/push-notifications';
-import { NoHome } from '@/screens/no-home/no-home-screen';
+import { NoHomeScreen as NoHome } from '@/screens/no-home/no-home-screen';
 
 export const unstable_settings = { anchor: '(tabs)' };
 

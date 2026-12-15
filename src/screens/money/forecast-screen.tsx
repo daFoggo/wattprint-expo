@@ -1,3 +1,8 @@
+import {
+  DeviceForecastsSection,
+  DeviceForecastsSkeleton,
+} from './components/device-forecasts-section';
+import { ForecastPreview } from './components/forecast-preview';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -5,25 +10,16 @@ import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { SCREEN } from '@/components/layout/spacing';
-import { SectionLabel } from '@/components/shared/section-label';
 import { Banner } from '@/components/shared/banner';
 import { DetailHeader } from '@/components/layout/detail-header';
-import { DeviceIcon } from '@/components/shared/device-icon';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
 import { RoundIconButton } from '@/components/shared/round-icon-button';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
-import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
-import { PreviewState } from '@/components/states/preview-state';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Icon, InfoIcon } from '@/components/ui/icon';
-import {
-  buildForecastChart,
-  cycleForecast,
-  percentChange,
-  sortDeviceForecasts,
-} from '@/features/billing/forecast';
+import { buildForecastChart, cycleForecast, percentChange } from '@/features/billing/forecast';
 import { useBillingCycleRefresh } from '@/features/billing/hooks/use-billing-day';
 import { useVietnamDay } from '@/hooks/use-vietnam-day';
 import {
@@ -37,48 +33,20 @@ import { homeQuery } from '@/features/household/queries';
 import { dailyStatsQuery } from '@/features/energy/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
-import { formatMoneyShort, formatNumber, formatVnTime } from '@/lib/format';
+import { formatVnTime } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import { DeviceForecastSheet } from '@/screens/money/components/device-forecast-sheet';
 import {
+  ForecastHeadlineCard,
+  ForecastHeadlineSkeleton,
+} from '@/screens/money/components/forecast-headline-card';
+import {
   ForecastCumulativeCard,
   ForecastCumulativeContent,
   ForecastCumulativeSkeleton,
-  ForecastHeadlineCard,
-  ForecastHeadlineSkeleton,
-} from '@/screens/money/components/forecast-summary';
+} from '@/screens/money/components/forecast-cumulative-card';
 import { HowForecastSheet } from '@/screens/money/components/how-forecast-sheet';
-import {
-  SAMPLE_FORECAST,
-  SAMPLE_FORECAST_CHART,
-  SAMPLE_FORECAST_USED_KWH,
-  SAMPLE_FORECAST_VS_LAST,
-} from './sample';
-
-/** The per-device forecasts on their way, under their label. */
-function DeviceForecastsSkeleton() {
-  const { t } = useTranslation();
-  return (
-    <View className="gap-2">
-      <SectionLabel>{t('money.byDevice')}</SectionLabel>
-      <Skeleton>
-        <ListGroup>
-          {[0, 1, 2].map((i) => (
-            <View key={i} className="min-h-16 flex-row items-center gap-3 px-4 py-2">
-              <Bone className="size-12 rounded-2xl" />
-              <View className="flex-1 gap-1">
-                <Bone className="h-6 w-28" />
-                <Bone className="h-5 w-40" />
-              </View>
-              <Bone className="h-6 w-16" />
-            </View>
-          ))}
-        </ListGroup>
-      </Skeleton>
-    </View>
-  );
-}
 
 /** The screen's sections while the bill or the forecast is on its way. */
 function ForecastSkeleton() {
@@ -97,7 +65,7 @@ function ForecastSkeleton() {
   );
 }
 
-export default function MoneyForecast() {
+export function ForecastScreen() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const [howOpen, setHowOpen] = useState(false);
@@ -176,20 +144,7 @@ export default function MoneyForecast() {
           contentContainerClassName={SCREEN}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         >
-          <PreviewState title={t('money.needSevenDays')}>
-            <View className="gap-4">
-              <ForecastHeadlineCard forecast={SAMPLE_FORECAST} vsLast={SAMPLE_FORECAST_VS_LAST} />
-              <ForecastCumulativeCard>
-                <ForecastCumulativeContent
-                  chart={SAMPLE_FORECAST_CHART}
-                  periodStart={SAMPLE_FORECAST.periodStart}
-                  periodEnd={SAMPLE_FORECAST.periodEnd}
-                  usedKwh={SAMPLE_FORECAST_USED_KWH}
-                  forecastKwh={SAMPLE_FORECAST.kwh}
-                />
-              </ForecastCumulativeCard>
-            </View>
-          </PreviewState>
+          <ForecastPreview />
         </ScrollView>
       );
     }
@@ -211,7 +166,6 @@ export default function MoneyForecast() {
     const chart = dailyStats.data
       ? buildForecastChart(running, f, dailyStats.data.days, lastBill, dailyStats.data.now)
       : null;
-    const sortedDevices = deviceForecastData ? sortDeviceForecasts(deviceForecastData.devices) : [];
 
     const refreshError = bill.isError
       ? bill.error
@@ -264,43 +218,11 @@ export default function MoneyForecast() {
           </ForecastCumulativeCard>
         )}
 
-        {deviceForecasts.isPending && deviceForecasts.data === undefined ? (
-          <DeviceForecastsSkeleton />
-        ) : deviceForecasts.isError && deviceForecasts.data === undefined ? (
-          <ErrorState
-            className="flex-none p-2"
-            error={deviceForecasts.error}
-            onRetry={() => void deviceForecasts.refetch()}
-          />
-        ) : sortedDevices.length > 0 ? (
-          <View className="gap-2">
-            <SectionLabel>{t('money.byDevice')}</SectionLabel>
-            <ListGroup>
-              {sortedDevices.map((device) => {
-                const subtitle =
-                  device.kwhP10 !== null && device.kwhP90 !== null
-                    ? t('money.deviceRange', {
-                        low: formatNumber(device.kwhP10, locale, { maximumFractionDigits: 1 }),
-                        high: formatNumber(device.kwhP90, locale, { maximumFractionDigits: 1 }),
-                      })
-                    : t('money.kwhValue', {
-                        kwh: formatNumber(device.kwh, locale, { maximumFractionDigits: 1 }),
-                      });
-                return (
-                  <ListRow
-                    key={device.deviceId}
-                    size="tall"
-                    leading={<DeviceIcon type={device.type} />}
-                    title={device.name}
-                    subtitle={subtitle}
-                    value={`~${formatMoneyShort(device.amount, locale)}`}
-                    onPress={() => setSelectedDevice(device)}
-                  />
-                );
-              })}
-            </ListGroup>
-          </View>
-        ) : null}
+        <DeviceForecastsSection
+          query={deviceForecasts}
+          devices={deviceForecastData?.devices}
+          onSelect={setSelectedDevice}
+        />
 
         <ListGroup>
           <ListRow
@@ -336,17 +258,19 @@ export default function MoneyForecast() {
       {renderBody()}
       {bill.data && forecast.data ? (
         <HowForecastSheet
-          isOpen={howOpen}
+          open={howOpen}
           onClose={() => setHowOpen(false)}
           bill={bill.data}
           forecast={forecast.data}
         />
       ) : null}
-      <DeviceForecastSheet
-        device={selectedDevice}
-        periodEnd={deviceForecastData?.periodEnd ?? forecast.data?.periodEnd ?? ''}
-        onClose={() => setSelectedDevice(null)}
-      />
+      {selectedDevice ? (
+        <DeviceForecastSheet
+          device={selectedDevice}
+          periodEnd={deviceForecastData?.periodEnd ?? forecast.data?.periodEnd ?? ''}
+          onClose={() => setSelectedDevice(null)}
+        />
+      ) : null}
     </View>
   );
 }

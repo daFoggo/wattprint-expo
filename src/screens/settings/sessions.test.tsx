@@ -7,7 +7,7 @@ import type { AccountSession } from '@/features/profile/schemas';
 import { i18n } from '@/i18n';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 
-import SessionsScreen from './sessions-screen';
+import { SessionsScreen } from './sessions-screen';
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 
@@ -142,6 +142,24 @@ test('shows a date in the active locale at seven days, and relative time just be
     expect(await screen.findByText(/10\.0\.0\.1 · .*11.*12/)).toBeOnTheScreen();
     expect(screen.getByText('10.0.0.2 · 6 ngày trước')).toBeOnTheScreen();
   } finally {
+    now.mockRestore();
+  }
+});
+
+test('reuses the relative time formatter across current session rows', async () => {
+  await i18n.changeLanguage('en');
+  const now = jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-11T06:00:00Z'));
+  const RelativeTimeFormat = Intl.RelativeTimeFormat;
+  const formatter = jest
+    .spyOn(Intl, 'RelativeTimeFormat')
+    .mockImplementation((locale, options) => new RelativeTimeFormat(locale, options));
+  try {
+    await renderSessions();
+    expect(await screen.findByText('10.0.0.1 · 30 minutes ago')).toBeOnTheScreen();
+    expect(screen.getByText('10.0.0.2 · 1 hour ago')).toBeOnTheScreen();
+    expect(formatter).toHaveBeenCalledTimes(1);
+  } finally {
+    formatter.mockRestore();
     now.mockRestore();
   }
 });

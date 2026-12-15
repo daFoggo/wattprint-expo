@@ -1,6 +1,8 @@
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { type ComponentProps } from 'react';
+import type { DeviceMix } from './components/device-mix';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { alertsKeys } from '@/features/alerts/queries';
@@ -20,10 +22,25 @@ import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 import { apiClient } from '@/lib/auth/session';
 
-import { Now } from './now-screen';
+import { NowScreen } from './now-screen';
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() }, useFocusEffect: jest.fn() }));
+
+const mockMixRender = jest.fn();
+jest.mock('./components/device-mix', () => {
+  const actual =
+    jest.requireActual<typeof import('./components/device-mix')>('./components/device-mix');
+  return {
+    ...actual,
+    DeviceMix: (props: ComponentProps<typeof DeviceMix>) => {
+      mockMixRender();
+      return jest
+        .requireActual<typeof import('react')>('react')
+        .createElement(actual.DeviceMix, props);
+    },
+  };
+});
 
 const bill: RunningBill = {
   periodStart: '2020-11-15',
@@ -57,7 +74,7 @@ const latest: Alert = {
   device: null,
 };
 
-function mount({
+async function mount({
   selected = home,
   empty = false,
   missing = false,
@@ -155,13 +172,14 @@ function mount({
           ],
         },
   );
-  return render(
+  const view = await render(
     <QueryClientProvider client={client}>
       <GluestackUIProvider>
-        <Now />
+        <NowScreen />
       </GluestackUIProvider>
     </QueryClientProvider>,
   );
+  return { ...view, client };
 }
 
 beforeEach(async () => {
@@ -443,4 +461,18 @@ test('crossing midnight in Vietnam refetches the bill and the devices', async ()
     invalidate.mockRestore();
     jest.useRealTimers();
   }
+});
+
+test('showing late weather leaves the device mix untouched', async () => {
+  const { client } = await mount({ plan: null });
+  const key = weatherQuery(home.id, 'en', home.province).queryKey;
+  mockMixRender.mockClear();
+
+  await act(() => {
+    client.setQueryData(key, 'unset');
+  });
+  expect(
+    await screen.findByRole('button', { name: i18n.t('now.setWeatherProvince') }),
+  ).toBeOnTheScreen();
+  expect(mockMixRender).not.toHaveBeenCalled();
 });

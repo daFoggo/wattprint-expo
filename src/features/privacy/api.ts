@@ -58,7 +58,7 @@ export const patchAiDetail = (ai_detail: AiDetail) =>
 export const deleteHistory = (before?: string) =>
   apiClient.request(
     `/homes/current/history${before ? `?before=${encodeURIComponent(before)}` : ''}`,
-    { method: 'DELETE', schema: z.unknown() },
+    { method: 'DELETE', schema: z.undefined() },
   );
 
 export const fetchMembers = (signal?: AbortSignal) =>

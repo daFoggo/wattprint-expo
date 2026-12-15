@@ -2,17 +2,17 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { ScreenHeader } from '@/screens/wappi/components/screen-header';
 import { EmptyState } from '@/components/states/empty-state';
-import { ErrorState } from '@/components/states/error-state';
-import { OfflineState } from '@/components/states/offline-state';
+import { QueryState } from '@/components/states/query-state';
 import { homeQuery } from '@/features/household/queries';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
+import { ScreenHeader } from '@/screens/wappi/components/screen-header';
 import { useAuthStore } from '@/stores/auth-store';
 
-import { Greeting, WappiWorkspace } from '@/screens/wappi/components/workspace';
+import { Greeting } from './components/greeting';
+import { WappiWorkspace } from './components/workspace';
 
-export function Wappi() {
+export function WappiScreen() {
   const { t } = useTranslation();
   const home = useQuery(homeQuery());
   const userId = useAuthStore((state) => state.user?.id);
@@ -38,12 +38,8 @@ export function Wappi() {
       </View>
       {home.data === null ? (
         <EmptyState title={t('wappi.noHome')} />
-      ) : home.isError ? (
-        <ErrorState error={home.error} onRetry={() => void home.refetch()} />
-      ) : home.fetchStatus === 'paused' ? (
-        <OfflineState />
       ) : (
-        <Greeting />
+        <QueryState query={home} skeleton={<Greeting />} />
       )}
     </View>
   );

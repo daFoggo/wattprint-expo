@@ -11,7 +11,7 @@ import { useViewDemoHome } from '@/features/household/hooks/use-view-demo-home';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 
-import { NoHome } from './no-home-screen';
+import { NoHomeScreen } from './no-home-screen';
 
 jest.mock('expo-router', () => ({ useRouter: jest.fn() }));
 jest.mock('@/features/auth/hooks/use-sign-out', () => ({ useSignOut: jest.fn() }));
@@ -70,7 +70,7 @@ describe('NoHome', () => {
     const accept = makeMutation({ mutateAsync: jest.fn().mockResolvedValue({ id: 'h1' }) });
     mockUseAcceptInvite.mockReturnValue(accept);
 
-    await renderScreen(<NoHome />);
+    await renderScreen(<NoHomeScreen />);
 
     const input = screen.getByLabelText('Mã mời');
     expect(input.props.autoCapitalize).toBe('characters');
@@ -85,7 +85,7 @@ describe('NoHome', () => {
     const accept = makeMutation();
     mockUseAcceptInvite.mockReturnValue(accept);
 
-    await renderScreen(<NoHome />);
+    await renderScreen(<NoHomeScreen />);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Vào nhà' }));
     expect(await screen.findByText('Nhập mã mời để tiếp tục.')).toBeTruthy();
@@ -105,7 +105,7 @@ describe('NoHome', () => {
     });
     mockUseAcceptInvite.mockReturnValue(accept);
 
-    await renderScreen(<NoHome />);
+    await renderScreen(<NoHomeScreen />);
     await fireEvent.changeText(screen.getByLabelText('Mã mời'), 'CODE123');
     await fireEvent.press(screen.getByRole('button', { name: 'Vào nhà' }));
 
@@ -119,7 +119,7 @@ describe('NoHome', () => {
       { key: 'cg', house: 2, name: 'Nhà Cầu Giấy', devices: [] },
     ]);
 
-    await renderScreen(<NoHome />);
+    await renderScreen(<NoHomeScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'Xem nhà mẫu' }));
 
     const row = await screen.findByRole('button', { name: /Nhà Cầu Giấy/ });
@@ -133,7 +133,7 @@ describe('NoHome', () => {
     const signOut = makeMutation();
     mockUseSignOut.mockReturnValue(signOut);
 
-    await renderScreen(<NoHome />);
+    await renderScreen(<NoHomeScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'Đăng xuất' }));
 
     expect(signOut.mutate).toHaveBeenCalledTimes(1);

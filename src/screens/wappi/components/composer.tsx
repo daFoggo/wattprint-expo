@@ -7,8 +7,8 @@ import { Banner } from '@/components/shared/banner';
 import { Button, ButtonIcon, ButtonText } from '@/components/ui/button';
 import { ArrowUpIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
-import { VoiceIcon } from '@/features/copilot/components/voice-icon';
-import { redactPersonal } from '@/features/copilot/privacy';
+import { redactPersonal } from '@/features/copilot/chat/privacy';
+import { VoiceIcon } from '@/features/copilot/voice/voice-icon';
 
 const swap = ZoomIn.duration(200).reduceMotion(ReduceMotion.System);
 const tap = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -17,9 +17,8 @@ export function Composer({
   draft,
   setDraft,
   lang,
+  mode,
   online,
-  replying,
-  cannotSend,
   send,
   stop,
   record,
@@ -27,14 +26,14 @@ export function Composer({
   draft: string;
   setDraft: (value: string) => void;
   lang: 'en' | 'vi';
+  mode: 'replying' | 'blocked' | 'idle';
   online: boolean;
-  replying: boolean;
-  cannotSend: boolean;
   send: (text: string) => void;
   stop: () => void;
   record: () => void;
 }) {
   const { t } = useTranslation();
+  const cannotSend = mode !== 'idle';
   const personal = redactPersonal(draft, lang);
   const blocked = personal.found.length > 0;
   const kinds = personal.found.map((kind) => t(`wappi.privacy.kinds.${kind}`)).join(', ');
@@ -79,7 +78,7 @@ export function Composer({
           onSubmitEditing={submit}
           className="my-0 h-auto max-h-32 flex-1 py-3"
         />
-        {replying ? (
+        {mode === 'replying' ? (
           <Animated.View key="stop" entering={swap}>
             <Button
               size="icon"

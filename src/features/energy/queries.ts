@@ -27,6 +27,7 @@ export const energyKeys = {
   cohort: (homeId: string) => [...energyKeys.home(homeId), 'cohort'] as const,
 };
 
+// Partition by granularity and Vietnam day so permission changes and midnight refresh cached readings.
 export const overviewQuery = (homeId: string, daily = false, day = vnDayKey(Date.now())) =>
   queryOptions({
     queryKey: energyKeys.overview(homeId, daily, day),

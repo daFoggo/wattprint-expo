@@ -4,6 +4,7 @@ import {
   changePassword,
   confirmEmailChange,
   disableTotp,
+  deleteMe,
   endOtherSessions,
   endSession,
   renameMe,
@@ -12,6 +13,7 @@ import {
   unlinkGoogle,
   verifyStepUp,
 } from '@/features/profile/api';
+import { signOutAndClear } from '@/lib/auth/session';
 import { profileKeys } from '@/lib/profile-keys';
 import type { StepUpPurpose } from '@/features/profile/schemas';
 
@@ -114,6 +116,17 @@ export function useDisableTotp() {
     mutationFn: (stepUp?: string) => disableTotp(stepUp),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: profileKeys.account });
+    },
+  });
+}
+
+// 204 (done) and 202 (finishing in the background) both end the session: the account no longer works.
+// A refusal (`home_has_members`, `account_deleting`, `account_delete_unavailable`) throws and keeps it.
+export function useDeleteAccount() {
+  return useMutation({
+    mutationFn: async (stepUp?: string) => {
+      await deleteMe(stepUp);
+      await signOutAndClear().catch(() => undefined);
     },
   });
 }
