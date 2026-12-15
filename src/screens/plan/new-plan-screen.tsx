@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -44,8 +44,12 @@ export function NewPlanScreen({ add }: { add: string[] }) {
   useBillingCycleRefresh(today, bill.data?.periodEnd);
   const { refetch: refreshBasis } = basis;
   const basisEnd = basis.data?.periodEnd;
+  const refreshedBasisEndRef = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (needsPlan && basisEnd && today > basisEnd) void refreshBasis();
+    if (needsPlan && basisEnd && today > basisEnd && refreshedBasisEndRef.current !== basisEnd) {
+      refreshedBasisEndRef.current = basisEnd;
+      void refreshBasis();
+    }
   }, [basisEnd, needsPlan, refreshBasis, today]);
   const forecast = useQuery({ ...billForecastQuery(), enabled: needsPlan });
   const devices = useQuery({ ...deviceForecastsQuery(), enabled: needsPlan });

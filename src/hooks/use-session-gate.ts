@@ -15,16 +15,19 @@ export const SESSION_WAIT_MS = 3000;
 export function useSessionGate(): { ready: boolean; signedIn: boolean } {
   const status = useAuthStore((s) => s.status);
   const userId = useAuthStore((s) => s.user?.id ?? null);
-  const [settled, setSettled] = useState(false);
-
+  const [settled, setSettled] = useState(() => useAuthStore.getState().status !== 'unknown');
   const answered = status !== 'unknown';
-  // Latch: once the session has been answered it stays answered (state set while rendering).
-  if (answered && !settled) setSettled(true);
 
   useEffect(() => {
+    const unsubscribe = useAuthStore.subscribe((state) => {
+      if (state.status !== 'unknown') setSettled(true);
+    });
     void bootstrapAuth();
     const timer = setTimeout(() => setSettled(true), SESSION_WAIT_MS);
-    return () => clearTimeout(timer);
+    return () => {
+      unsubscribe();
+      clearTimeout(timer);
+    };
   }, []);
 
   // undefined: not known yet. null: signed out. 'stored': signed in from the stored token, user not loaded.
@@ -35,8 +38,15 @@ export function useSessionGate(): { ready: boolean; signedIn: boolean } {
     if (scope === undefined) return;
     const previous = previousScope.current;
     previousScope.current = scope;
-    // Entering a session needs no cleanup: sign-out already cleared the scope.
-    if (previous !== undefined && previous !== null && previous !== scope) clearUserScope();
+    // Entering a session or resolving a stored token's profile needs no cleanup; sign-out or user switch does.
+    if (
+      previous !== undefined &&
+      previous !== null &&
+      previous !== scope &&
+      !(previous === 'stored' && scope !== null)
+    ) {
+      clearUserScope();
+    }
   }, [scope]);
 
   return { ready: settled || answered, signedIn: status === 'signedIn' };

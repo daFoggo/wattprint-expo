@@ -173,3 +173,21 @@ test('going offline mid-pull stops the spinner and reports once', async () => {
   expect(onError).toHaveBeenCalledTimes(1);
   onlineManager.setOnline(true);
 });
+
+test('unsubscribes from onlineManager when unmounted mid-pull', async () => {
+  const gate = deferred();
+  const unsubscribe = jest.fn();
+  const spy = jest.spyOn(onlineManager, 'subscribe').mockReturnValue(unsubscribe);
+  try {
+    const { result, unmount } = await renderHook(() => usePullRefresh(() => gate.promise));
+    await act(async () => {
+      result.current.onRefresh();
+    });
+    expect(unsubscribe).not.toHaveBeenCalled();
+
+    await unmount();
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+  } finally {
+    spy.mockRestore();
+  }
+});

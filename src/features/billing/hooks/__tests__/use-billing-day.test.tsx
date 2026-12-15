@@ -38,4 +38,25 @@ describe('useBillingCycleRefresh', () => {
     expect(await run('2026-12-14', '2026-12-14')).toEqual([false, false, false, false]);
     expect(await run('2026-12-15')).toEqual([false, false, false, false]);
   });
+
+  test('invalidates each stale periodEnd at most once across re-renders', async () => {
+    const client = createTestQueryClient();
+    const spy = jest.spyOn(client, 'invalidateQueries');
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const { rerender, unmount } = await renderHook(
+      ({ today, periodEnd }: { today: string; periodEnd?: string }) =>
+        useBillingCycleRefresh(today, periodEnd),
+      { wrapper, initialProps: { today: '2026-12-15', periodEnd: '2026-12-14' } },
+    );
+    expect(spy).toHaveBeenCalledTimes(4);
+
+    await rerender({ today: '2026-12-16', periodEnd: '2026-12-14' });
+    expect(spy).toHaveBeenCalledTimes(4);
+
+    await rerender({ today: '2027-01-15', periodEnd: '2027-01-14' });
+    expect(spy).toHaveBeenCalledTimes(8);
+    await unmount();
+  });
 });

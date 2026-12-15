@@ -95,4 +95,11 @@ describe('useSessionGate', () => {
     await rerender({});
     expect(mockClear).not.toHaveBeenCalled();
   });
+
+  it('does not clear the user scope when a stored session loads its user profile', async () => {
+    useAuthStore.setState({ status: 'signedIn', user: null });
+    await renderHook(() => useSessionGate());
+    await act(async () => useAuthStore.getState().setSignedIn(user('u1')));
+    expect(mockClear).not.toHaveBeenCalled();
+  });
 });

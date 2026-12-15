@@ -49,11 +49,14 @@ export function usePullRefresh(
   const [refreshing, setRefreshing] = useState(false);
   const inFlightRef = useRef(false);
   const mountedRef = useRef(true);
+  const unsubscribeRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      unsubscribeRef.current?.();
+      unsubscribeRef.current = null;
     };
   }, []);
 
@@ -73,14 +76,15 @@ export function usePullRefresh(
     const finish = (failure: ReturnType<typeof firstFailure>) => {
       if (done) return;
       done = true;
-      unsubscribe();
+      unsubscribeRef.current?.();
+      unsubscribeRef.current = null;
       inFlightRef.current = false;
       if (!mountedRef.current) return;
       setRefreshing(false);
       if (failure.failed) options?.onError?.(failure.error);
     };
     // A network drop mid-pull pauses the retry, and the refetch would not settle.
-    const unsubscribe = onlineManager.subscribe((online) => {
+    unsubscribeRef.current = onlineManager.subscribe((online) => {
       if (!online) finish({ failed: true, error: new NetworkError('Offline') });
     });
 
