@@ -4,7 +4,7 @@ import { FlashList, type ListRenderItem } from '@shopify/flash-list';
 import { useCallback, useMemo, type ReactElement } from 'react';
 
 import { DeviceIcon } from '@/components/shared/device-icon';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { Text } from '@/components/ui/text';
 import {
   excessMoney,
@@ -51,10 +51,13 @@ function AlertInboxRow({
   const iconType = alertIconType(item);
   return (
     <ListGroup>
-      <ListRow
+      <ActionRow
         title={rowTitle(item, copy.title, t)}
-        subtitle={[isModelAlert(item) && signalLabel(item, t), time].filter(Boolean).join(' · ')}
-        subtitleLines={1}
+        subtitle={
+          <Text size="sm" numberOfLines={1} className="text-muted-foreground">
+            {[isModelAlert(item) && signalLabel(item, t), time].filter(Boolean).join(' · ')}
+          </Text>
+        }
         value={excessMoney(item, locale)}
         accessibilityLabel={[copy.title, time, unread && t('alerts.unread')]
           .concat(resolved ? t('alerts.resolved') : '')

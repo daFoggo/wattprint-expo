@@ -6,7 +6,7 @@ import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/shared/banner';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, InfoRow, ListGroup } from '@/components/shared/list-group';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { ClockIcon, DownloadIcon, GlobeIcon } from '@/components/ui/icon';
@@ -30,7 +30,7 @@ import { DeleteChatsRow } from './components/delete-chats-row';
 function SummaryRowSkeleton({ icon, title }: { icon: ElementType; title: string }) {
   return (
     <ListGroup>
-      <ListRow
+      <InfoRow
         icon={icon}
         title={title}
         trailing="chevron"
@@ -105,7 +105,7 @@ export function PrivacySettingsScreen() {
           />
         ) : (
           <ListGroup>
-            <ListRow
+            <ActionRow
               icon={GlobeIcon}
               title={t('privacy.outbound.title')}
               value={t('privacy.outbound.places', { count: distinctParties })}
@@ -122,7 +122,7 @@ export function PrivacySettingsScreen() {
           />
         ) : kept.data ? (
           <ListGroup>
-            <ListRow
+            <ActionRow
               icon={ClockIcon}
               title={t('privacy.kept.title')}
               value={retentionSummary}
@@ -132,7 +132,7 @@ export function PrivacySettingsScreen() {
         ) : null}
 
         <ListGroup>
-          <ListRow
+          <ActionRow
             icon={DownloadIcon}
             title={t('privacy.export.title')}
             disabled={exportData.isPending}

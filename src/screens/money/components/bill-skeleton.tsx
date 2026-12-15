@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { SectionLabel } from '@/components/shared/section-label';
 import { EyebrowCard } from '@/components/shared/eyebrow-card';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { InfoRow, ListGroup } from '@/components/shared/list-group';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Divider } from '@/components/ui/divider';
 import { ForecastOverviewSkeleton } from '@/screens/money/components/forecast-overview';
@@ -48,7 +48,7 @@ export function BillSkeleton() {
               <Bone className="h-6 w-20" />
             </Skeleton>
           ))}
-          <ListRow
+          <InfoRow
             title={t('money.how.subtotal')}
             value={
               <Skeleton>
@@ -60,7 +60,7 @@ export function BillSkeleton() {
             <Bone className="h-6 w-20" />
             <Bone className="h-6 w-20" />
           </Skeleton>
-          <ListRow
+          <InfoRow
             title={t('money.how.total')}
             value={
               <Skeleton>

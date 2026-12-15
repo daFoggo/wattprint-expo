@@ -6,7 +6,7 @@ import { ActivityRunRow } from '@/features/energy/components/activity-run-row';
 import { deviceTypes } from '@/features/devices/device-helpers';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { DeviceIcon } from '@/components/shared/device-icon';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { SectionLabel } from '@/components/shared/section-label';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
@@ -56,7 +56,7 @@ export function ActivityList({
   if (!activity && !alert && !pending) {
     return (
       <ListGroup>
-        <ListRow title={t('alerts.title')} onPress={openAlerts} />
+        <ActionRow title={t('alerts.title')} onPress={openAlerts} />
       </ListGroup>
     );
   }
@@ -78,7 +78,7 @@ export function ActivityList({
       </View>
       <ListGroup>
         {alert && alertTitle ? (
-          <ListRow
+          <ActionRow
             leading={<DeviceIcon type={alert.device?.type ?? alert.kind} />}
             title={rowTitle(alert, alertTitle, t)}
             subtitle={isModelAlert(alert) ? signalLabel(alert, t) : undefined}
@@ -96,9 +96,13 @@ export function ActivityList({
           />
         ))}
         {activity && activity.length > PREVIEW ? (
-          <ListRow
-            title={t('now.allDay', { count: activity.length })}
-            titleWeight="regular"
+          <ActionRow
+            title={
+              <Text size="md" className="text-foreground font-normal">
+                {t('now.allDay', { count: activity.length })}
+              </Text>
+            }
+            accessibilityLabel={t('now.allDay', { count: activity.length })}
             onPress={() => router.push('/activity')}
           />
         ) : null}

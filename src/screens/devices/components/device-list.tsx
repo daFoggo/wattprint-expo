@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { DeviceIcon } from '@/components/shared/device-icon';
-import { ListGroup, ListRow, RowChevron } from '@/components/shared/list-group';
+import { ActionRow, ListGroup, RowChevron } from '@/components/shared/list-group';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Text } from '@/components/ui/text';
 import { deviceShare, isUnmatchedDevice } from '@/features/devices/device-helpers';
@@ -72,7 +72,7 @@ export function DeviceList({
         const label = [device.name, subtitle, primaryValue, sharePct].filter(Boolean).join(', ');
 
         return (
-          <ListRow
+          <ActionRow
             key={device.id}
             testID={`device-row-${device.id}`}
             size="tall"
@@ -83,8 +83,16 @@ export function DeviceList({
               />
             }
             title={device.name}
-            subtitle={subtitle}
-            subtitleTone={active ? 'primary' : 'default'}
+            subtitle={
+              subtitle ? (
+                <Text
+                  size="sm"
+                  className={active ? 'text-primary-strong font-medium' : 'text-muted-foreground'}
+                >
+                  {subtitle}
+                </Text>
+              ) : undefined
+            }
             value={
               <View className="shrink-0 items-end gap-1">
                 <Text size="md" className="text-foreground font-semibold tabular-nums">

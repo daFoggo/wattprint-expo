@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { InfoRow, ListGroup } from '@/components/shared/list-group';
 import { StyledSymbol } from '@/components/shared/styled-symbol';
 import { EmptyState } from '@/components/states/empty-state';
 import { ActionsheetScrollView } from '@/components/ui/actionsheet';
@@ -104,12 +104,12 @@ export function WeatherPill({ weather }: { weather: Weather }) {
           </View>
           {next.length ? (
             <ListGroup>
-              <ListRow
+              <InfoRow
                 title={t('now.next24')}
                 value={`${temp(Math.min(...temperatures))}–${temp(Math.max(...temperatures))}°C`}
               />
               {next.map((slot) => (
-                <ListRow
+                <InfoRow
                   key={slot.at}
                   title={hour(slot.at)}
                   subtitle={t('now.rain', {

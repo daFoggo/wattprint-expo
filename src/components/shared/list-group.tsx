@@ -11,7 +11,7 @@ const listGroupStyle = tva({
   base: 'bg-card rounded-3xl overflow-hidden',
 });
 
-const listRowStyle = tva({
+export const listRowBaseStyle = tva({
   // Full bleed: the pressed fill runs edge to edge and the card clips its corners.
   base: 'flex-row items-center gap-3 px-4 py-2',
   variants: {
@@ -36,21 +36,16 @@ const listRowStyle = tva({
 });
 
 const listRowTitleStyle = tva({
+  base: 'font-semibold',
   variants: {
     tone: {
       default: 'text-foreground',
       warning: 'text-foreground',
       danger: 'text-destructive',
     },
-    weight: {
-      regular: 'font-normal',
-      semibold: 'font-semibold',
-      bold: 'font-bold',
-    },
   },
   defaultVariants: {
     tone: 'default',
-    weight: 'semibold',
   },
 });
 
@@ -61,18 +56,6 @@ const listRowIconStyle = tva({
       default: 'text-primary-strong',
       warning: 'text-warning-strong',
       danger: 'text-destructive',
-    },
-  },
-  defaultVariants: {
-    tone: 'default',
-  },
-});
-
-const listRowSubtitleStyle = tva({
-  variants: {
-    tone: {
-      default: 'text-muted-foreground',
-      primary: 'text-primary-strong font-medium',
     },
   },
   defaultVariants: {
@@ -99,55 +82,31 @@ export function ListGroup({ children, className, ...props }: ListGroupProps) {
   );
 }
 
-export type ListRowProps = {
-  icon?: ElementType;
-  title: string;
-  titleWeight?: 'regular' | 'semibold' | 'bold';
-  /** A string, or a node such as the bone of a figure still to come. */
-  subtitle?: ReactNode;
-  subtitleLines?: number;
-  subtitleTone?: 'default' | 'primary';
-  value?: ReactNode;
-  trailing?: 'chevron' | 'none' | ReactNode;
-  size?: 'default' | 'tall';
-  tone?: 'default' | 'warning' | 'danger';
-  onPress?: () => void;
-  leading?: ReactNode;
-  disabled?: boolean;
-  accessibilityLabel?: string;
-  testID?: string;
-  className?: string;
-};
-
 /** The chevron of a pressable row, also drawn by row skeletons: it ships with the app. */
 export function RowChevron() {
   return <Icon as={ChevronRightIcon} size="md" className="text-muted-foreground" />;
 }
 
-export function ListRow({
-  icon,
-  title,
-  titleWeight = 'semibold',
-  subtitle,
-  subtitleLines,
-  subtitleTone = 'default',
-  value,
-  trailing,
-  size = 'default',
-  tone = 'default',
-  onPress,
-  leading,
-  disabled,
-  accessibilityLabel,
-  testID,
-  className,
-}: ListRowProps) {
-  const resolvedTrailing = trailing ?? (onPress ? 'chevron' : 'none');
-  const computedLabel =
-    accessibilityLabel ??
-    (typeof value === 'string' || typeof value === 'number' ? `${title}, ${value}` : title);
+type RowContentProps = {
+  icon?: ElementType;
+  leading?: ReactNode;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  value?: ReactNode;
+  trailing?: 'chevron' | 'none' | ReactNode;
+  tone?: 'default' | 'warning' | 'danger';
+};
 
-  const content = (
+function RowContent({
+  icon,
+  leading,
+  title,
+  subtitle,
+  value,
+  trailing = 'none',
+  tone = 'default',
+}: RowContentProps) {
+  return (
     <>
       {leading !== undefined ? (
         leading
@@ -155,15 +114,15 @@ export function ListRow({
         <Icon as={icon} size="xl" className={listRowIconStyle({ tone })} />
       ) : null}
       <View className="min-w-0 flex-1 gap-1">
-        <Text size="md" className={listRowTitleStyle({ tone, weight: titleWeight })}>
-          {title}
-        </Text>
+        {typeof title === 'string' ? (
+          <Text size="md" className={listRowTitleStyle({ tone })}>
+            {title}
+          </Text>
+        ) : (
+          title
+        )}
         {typeof subtitle === 'string' && subtitle ? (
-          <Text
-            size="sm"
-            numberOfLines={subtitleLines}
-            className={listRowSubtitleStyle({ tone: subtitleTone })}
-          >
+          <Text size="sm" className="text-muted-foreground">
             {subtitle}
           </Text>
         ) : (
@@ -177,48 +136,118 @@ export function ListRow({
       ) : value !== undefined && value !== null ? (
         value
       ) : null}
-      {resolvedTrailing === 'chevron' ? (
+      {trailing === 'chevron' ? (
         <View testID="list-row-chevron" className="shrink-0">
           <RowChevron />
         </View>
-      ) : resolvedTrailing === 'none' ? null : (
-        resolvedTrailing
+      ) : trailing === 'none' ? null : (
+        trailing
       )}
     </>
   );
+}
 
-  if (onPress) {
-    return (
-      <Pressable
-        testID={testID}
-        disabled={disabled}
-        accessibilityRole="button"
-        accessibilityLabel={computedLabel}
-        onPress={onPress}
-        className={listRowStyle({
-          size,
-          interactive: true,
-          disabled: Boolean(disabled),
-          class: className,
-        })}
-      >
-        {content}
-      </Pressable>
-    );
-  }
+export type ActionRowProps = RowContentProps & {
+  onPress?: () => void;
+  disabled?: boolean;
+  size?: 'default' | 'tall';
+  accessibilityLabel?: string;
+  testID?: string;
+  className?: string;
+};
 
+export function ActionRow({
+  title,
+  value,
+  trailing = 'chevron',
+  size = 'default',
+  tone = 'default',
+  onPress,
+  disabled,
+  accessibilityLabel,
+  testID,
+  className,
+  icon,
+  leading,
+  subtitle,
+}: ActionRowProps) {
+  const computedLabel =
+    accessibilityLabel ??
+    (typeof title === 'string'
+      ? typeof value === 'string' || typeof value === 'number'
+        ? `${title}, ${value}`
+        : title
+      : undefined);
+
+  return (
+    <Pressable
+      testID={testID}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={computedLabel}
+      onPress={onPress}
+      className={listRowBaseStyle({
+        size,
+        interactive: true,
+        disabled: Boolean(disabled),
+        class: className,
+      })}
+    >
+      <RowContent
+        icon={icon}
+        leading={leading}
+        title={title}
+        subtitle={subtitle}
+        value={value}
+        trailing={trailing}
+        tone={tone}
+      />
+    </Pressable>
+  );
+}
+
+export type InfoRowProps = RowContentProps & {
+  disabled?: boolean;
+  size?: 'default' | 'tall';
+  accessibilityLabel?: string;
+  testID?: string;
+  className?: string;
+};
+
+export function InfoRow({
+  title,
+  value,
+  trailing = 'none',
+  size = 'default',
+  tone = 'default',
+  disabled,
+  accessibilityLabel,
+  testID,
+  className,
+  icon,
+  leading,
+  subtitle,
+}: InfoRowProps) {
   return (
     <View
       testID={testID}
       accessibilityLabel={accessibilityLabel}
-      className={listRowStyle({
+      className={listRowBaseStyle({
         size,
         interactive: false,
         disabled: Boolean(disabled),
         class: className,
       })}
     >
-      {content}
+      <RowContent
+        icon={icon}
+        leading={leading}
+        title={title}
+        subtitle={subtitle}
+        value={value}
+        trailing={trailing}
+        tone={tone}
+      />
     </View>
   );
 }

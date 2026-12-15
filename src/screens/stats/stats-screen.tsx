@@ -7,7 +7,7 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { devicesQuery } from '@/features/devices/queries';
 import { TAB_SCREEN } from '@/components/layout/spacing';
 import { Banner } from '@/components/shared/banner';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { SegmentedControl } from '@/components/shared/segmented-control';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
@@ -203,20 +203,20 @@ function StatsContent() {
       )}
 
       <ListGroup>
-        <ListRow
+        <ActionRow
           testID="stats-row-usage"
           icon={UsageIcon}
           title={t('stats.links.usage')}
           onPress={() => router.push('/stats/usage')}
         />
-        <ListRow
+        <ActionRow
           testID="stats-row-rooms"
           icon={RoomsIcon}
           title={t(byRoom ? 'stats.links.byRoom' : 'stats.links.rooms')}
           onPress={() => router.push('/stats/rooms')}
         />
         {!daily ? (
-          <ListRow
+          <ActionRow
             testID="stats-row-standby"
             icon={StandbyIcon}
             title={t('stats.links.standby')}
@@ -230,7 +230,7 @@ function StatsContent() {
             onPress={() => router.push('/stats/standby')}
           />
         ) : null}
-        <ListRow
+        <ActionRow
           testID="stats-row-peers"
           icon={PeersIcon}
           title={t('stats.links.peers')}

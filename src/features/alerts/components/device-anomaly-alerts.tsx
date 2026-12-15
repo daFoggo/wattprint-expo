@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { Text } from '@/components/ui/text';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { SectionLabel } from '@/components/shared/section-label';
 import { AlertCircleIcon, CheckCircleIcon } from '@/components/ui/icon';
 import { alertCopy, alertTime, excessMoney, signalOf } from '@/features/alerts/presentation';
@@ -43,13 +44,16 @@ export function DeviceAnomalyAlerts({
         {alerts.map((alert) => {
           const resolved = alert.status === 'resolved';
           return (
-            <ListRow
+            <ActionRow
               key={alert.id}
               icon={resolved ? CheckCircleIcon : AlertCircleIcon}
               tone={resolved ? undefined : 'warning'}
               title={t(`alerts.signal.${signalOf(alert)}`)}
-              subtitle={resolved ? `${when(alert)} · ${t('alerts.resolved')}` : when(alert)}
-              subtitleLines={1}
+              subtitle={
+                <Text size="sm" numberOfLines={1} className="text-muted-foreground">
+                  {resolved ? `${when(alert)} · ${t('alerts.resolved')}` : when(alert)}
+                </Text>
+              }
               value={excessMoney(alert, locale)}
               onPress={() => setOpenId(alert.id)}
             />

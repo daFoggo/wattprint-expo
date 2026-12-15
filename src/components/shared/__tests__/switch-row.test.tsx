@@ -43,6 +43,7 @@ test('exposes disabled state and does not invoke onValueChange when disabled', a
     checked: true,
     disabled: true,
   });
+  expect(row.props.className.split(/\s+/)).toContain('opacity-40');
 
   await fireEvent.press(row);
   expect(onValueChange).not.toHaveBeenCalled();

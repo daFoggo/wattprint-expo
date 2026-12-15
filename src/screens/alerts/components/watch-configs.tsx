@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { BarChart } from '@/components/charts/bar-chart';
 import { Banner } from '@/components/shared/banner';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { NumberStepper } from '@/components/shared/number-stepper';
 import { SwitchRow } from '@/components/shared/switch-row';
 import { ErrorState } from '@/components/states/error-state';
@@ -32,7 +32,7 @@ function WatchSettingsGroup({ showEnds }: { showEnds: boolean }) {
   return (
     <ListGroup>
       {state.template.group === 'device' ? (
-        <ListRow
+        <ActionRow
           title={t('alerts.add.device')}
           value={state.selectedDevice?.name}
           onPress={state.canChooseDevice ? () => actions.setChooser('device') : undefined}
@@ -46,7 +46,7 @@ function WatchSettingsGroup({ showEnds }: { showEnds: boolean }) {
         />
       ) : null}
       {showEnds ? (
-        <ListRow
+        <ActionRow
           title={t('alerts.add.ends')}
           value={t(`alerts.add.${state.ends}`)}
           onPress={() => actions.setChooser('ends')}
@@ -133,7 +133,7 @@ export function RunMinutesWatchConfig() {
     <>
       <WatchSaveError />
       <ListGroup>
-        <ListRow
+        <ActionRow
           title={t('alerts.add.minutes')}
           value={figure}
           onPress={() => actions.setChooser('minutes')}

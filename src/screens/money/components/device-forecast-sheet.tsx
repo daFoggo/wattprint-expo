@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { ConfidenceBadge } from '@/components/shared/confidence-badge';
 import { SectionLabel } from '@/components/shared/section-label';
 import { DeviceIcon } from '@/components/shared/device-icon';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, InfoRow, ListGroup } from '@/components/shared/list-group';
 import {
   BottomSheet,
   BottomSheetHeader,
@@ -99,7 +99,7 @@ export function DeviceForecastSheet({ device, periodEnd, onClose }: DeviceForeca
                     })
                   : undefined;
               return (
-                <ListRow
+                <InfoRow
                   key={day.date}
                   title={label}
                   subtitle={rangeText}
@@ -145,7 +145,7 @@ export function DeviceForecastSheet({ device, periodEnd, onClose }: DeviceForeca
             ) : explain.factors.length > 0 ? (
               <ListGroup>
                 {explain.factors.map((factor) => (
-                  <ListRow
+                  <InfoRow
                     key={factor.key}
                     title={t(`money.deviceFactors.${factor.key}`)}
                     value={
@@ -188,7 +188,7 @@ export function DeviceForecastSheet({ device, periodEnd, onClose }: DeviceForeca
                   ? `${saves} · ${t('money.deviceAvoidsTier', { tier: tip.avoidsTier })}`
                   : saves;
                 return (
-                  <ListRow
+                  <ActionRow
                     key={tip.key}
                     title={t(`money.deviceTips.${tip.key}`, { replace: params })}
                     subtitle={subtitle}

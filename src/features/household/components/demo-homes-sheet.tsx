@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { Avatar } from '@/components/shared/avatar';
 import { Banner } from '@/components/shared/banner';
-import { ListGroup, ListRow, RowChevron } from '@/components/shared/list-group';
+import { ActionRow, ListGroup, RowChevron } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
@@ -92,7 +92,7 @@ export function DemoHomesSheet({
                 ? t('auth.demo.devices', { count: home.devices.length })
                 : undefined;
             return (
-              <ListRow
+              <ActionRow
                 key={home.key}
                 size="tall"
                 leading={<Avatar initials={homeInitials(home.name)} />}

@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { ListGroup, ListRow, RowChevron } from '@/components/shared/list-group';
+import { ActionRow, ListGroup, RowChevron } from '@/components/shared/list-group';
 import { SegmentedControl } from '@/components/shared/segmented-control';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 
@@ -70,7 +70,7 @@ export function AlertsPendingBody({ tab, canWrite }: { tab: Tab; canWrite: boole
       </ListGroup>
       {canWrite ? (
         <ListGroup>
-          <ListRow
+          <ActionRow
             title={t('alerts.automatic')}
             onPress={() => router.push('/settings/notifications')}
           />

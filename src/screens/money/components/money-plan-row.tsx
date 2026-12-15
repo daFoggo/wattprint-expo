@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { ErrorState } from '@/components/states/error-state';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
@@ -34,7 +34,7 @@ export function MoneyPlanRow(props: Props) {
     ? progressForPlan(plan.data, props.mode === 'cycle' ? props.running : null)
     : null;
   const activePlan = progress ? (
-    <ListRow
+    <ActionRow
       title={t('plan.running')}
       onPress={() => router.push('/plan')}
       value={

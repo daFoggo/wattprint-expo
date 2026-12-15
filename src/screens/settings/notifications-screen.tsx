@@ -6,7 +6,7 @@ import { ScrollView, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/shared/banner';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, InfoRow, ListGroup } from '@/components/shared/list-group';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { SwitchRow } from '@/components/shared/switch-row';
@@ -30,7 +30,7 @@ const preferenceMutation = { mutationKey: notificationKeys.preferences(), exact:
 function EmailRowSkeleton() {
   const { t } = useTranslation();
   return (
-    <ListRow
+    <InfoRow
       icon={MailIcon}
       title={t('notifications.email.title')}
       trailing="chevron"
@@ -148,7 +148,7 @@ export function NotificationsSettingsScreen() {
         {showDeviceRow || consents.data !== undefined || consentsPending ? (
           <ListGroup>
             {showDeviceRow ? (
-              <ListRow
+              <ActionRow
                 icon={InboxIcon}
                 title={t('notifications.device.title')}
                 value={
@@ -166,7 +166,7 @@ export function NotificationsSettingsScreen() {
               />
             ) : null}
             {consents.data !== undefined ? (
-              <ListRow
+              <ActionRow
                 icon={MailIcon}
                 title={t('notifications.email.title')}
                 value={

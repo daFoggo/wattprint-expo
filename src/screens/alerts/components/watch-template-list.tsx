@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { Text } from '@/components/ui/text';
 import { type Template } from '@/features/alerts/templates';
 import { watchTemplateGroups as groups } from '@/features/alerts/templates';
@@ -23,7 +23,7 @@ export function WatchTemplateList({
         </Text>
         <ListGroup>
           {items.map((item) => (
-            <ListRow
+            <ActionRow
               key={item.key}
               title={t(`alerts.add.templates.${item.key}.title`)}
               subtitle={t(`alerts.add.templates.${item.key}.hint`)}

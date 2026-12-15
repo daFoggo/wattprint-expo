@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { SCREEN } from '@/components/layout/spacing';
 import { DeviceIcon } from '@/components/shared/device-icon';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { InfoRow, ListGroup } from '@/components/shared/list-group';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Card } from '@/components/ui/card';
 import { Heading } from '@/components/ui/heading';
@@ -58,7 +58,7 @@ export function DetailSkeleton({
 
       {watchAction === 'visible' ? (
         <ListGroup>
-          <ListRow
+          <InfoRow
             icon={AlertCircleIcon}
             title={t('alerts.device.title')}
             trailing="chevron"

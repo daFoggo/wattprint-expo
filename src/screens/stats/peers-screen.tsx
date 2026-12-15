@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/shared/banner';
 import { DetailScreen } from '@/components/layout/detail-screen';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { InfoRow, ListGroup } from '@/components/shared/list-group';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
@@ -68,13 +68,13 @@ function PeersBreakdown({ data, kwh, locale }: PeersBreakdownProps) {
       </Card>
 
       <ListGroup>
-        <ListRow title={t('stats.peers.yourRow', { days: data.days })} value={fmtKwh(kwh)} />
-        <ListRow
+        <InfoRow title={t('stats.peers.yourRow', { days: data.days })} value={fmtKwh(kwh)} />
+        <InfoRow
           title={t('stats.peers.medianRow', { homes: data.homes })}
           value={fmtKwh(median(data))}
         />
-        <ListRow title={t('stats.peers.p10Row')} value={fmtKwh(data.p10)} />
-        <ListRow title={t('stats.peers.p90Row')} value={fmtKwh(data.p90)} />
+        <InfoRow title={t('stats.peers.p10Row')} value={fmtKwh(data.p10)} />
+        <InfoRow title={t('stats.peers.p90Row')} value={fmtKwh(data.p90)} />
       </ListGroup>
     </View>
   );
@@ -116,7 +116,7 @@ function PeersSkeleton() {
             <Bone className="h-6 w-16" />
           </Skeleton>
         ))}
-        <ListRow
+        <InfoRow
           title={t('stats.peers.p10Row')}
           value={
             <Skeleton>
@@ -124,7 +124,7 @@ function PeersSkeleton() {
             </Skeleton>
           }
         />
-        <ListRow
+        <InfoRow
           title={t('stats.peers.p90Row')}
           value={
             <Skeleton>

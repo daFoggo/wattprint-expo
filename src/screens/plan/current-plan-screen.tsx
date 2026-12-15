@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { QueryState } from '@/components/states/query-state';
 import { Banner } from '@/components/shared/banner';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { HeaderButton } from '@/components/layout/header-button';
 import { PreviewState } from '@/components/states/preview-state';
 import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
@@ -115,14 +115,14 @@ export function CurrentPlanScreen() {
               onClose={() => setMenu(false)}
             />
             <ListGroup className="w-full">
-              <ListRow
+              <ActionRow
                 title={t('plan.history')}
                 onPress={() => {
                   setMenu(false);
                   onHistory();
                 }}
               />
-              <ListRow
+              <ActionRow
                 title={t('plan.stop')}
                 tone="danger"
                 onPress={() => {

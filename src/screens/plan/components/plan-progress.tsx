@@ -7,7 +7,7 @@ import type { DeviceDay } from '@/features/devices/schemas';
 import { planActionComparisons, planDeviceSeries, planMetrics } from '@/features/plan/presentation';
 import { BarChart } from '@/components/charts/bar-chart';
 import { LineChart } from '@/components/charts/line-chart';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, InfoRow, ListGroup } from '@/components/shared/list-group';
 import { SegmentedControl } from '@/components/shared/segmented-control';
 import { EmptyState } from '@/components/states/empty-state';
 import { Card } from '@/components/ui/card';
@@ -111,7 +111,7 @@ export function PlanProgress(
         weeks.length > 0 ? (
           <ListGroup>
             {weeks.map(({ week, saved, band, outcome }) => (
-              <ListRow
+              <InfoRow
                 key={week}
                 title={t('plan.weekResult', { week, kwh: number(saved) })}
                 subtitle={band === null ? undefined : t('plan.weekNoise', { kwh: number(band) })}
@@ -160,7 +160,7 @@ export function PlanProgress(
               : null;
           const canCompare = vs?.weather === true;
           return (
-            <ListRow
+            <ActionRow
               key={`${action.deviceId ?? ''}.${action.key}.${index}`}
               title={
                 action.key === 'always_on'

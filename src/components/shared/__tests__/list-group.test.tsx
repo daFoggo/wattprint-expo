@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
+import { ActionRow, InfoRow, ListGroup } from '@/components/shared/list-group';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { InfoIcon } from '@/components/ui/icon';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
 
 const renderInProvider = (ui: React.ReactElement) =>
   render(<GluestackUIProvider>{ui}</GluestackUIProvider>);
@@ -11,10 +11,10 @@ const renderInProvider = (ui: React.ReactElement) =>
 test('ListGroup renders card container with 24 radius and dividers between rows', async () => {
   await renderInProvider(
     <ListGroup testID="list-group">
-      <ListRow title="First" />
+      <InfoRow title="First" />
       {false}
-      <ListRow title="Second" />
-      <ListRow title="Third" />
+      <InfoRow title="Second" />
+      <InfoRow title="Third" />
     </ListGroup>,
   );
 
@@ -24,11 +24,11 @@ test('ListGroup renders card container with 24 radius and dividers between rows'
   expect(screen.getAllByTestId('list-group-divider')).toHaveLength(2);
 });
 
-test('pressable ListRow has button role, label from title+value, pressed accent class, and default chevron', async () => {
+test('ActionRow has button role, label from title+value, pressed accent class, and default chevron', async () => {
   const onPress = jest.fn();
   await renderInProvider(
     <ListGroup>
-      <ListRow
+      <ActionRow
         testID="row-ac"
         icon={InfoIcon}
         title="Air conditioner"
@@ -49,10 +49,10 @@ test('pressable ListRow has button role, label from title+value, pressed accent 
   expect(onPress).toHaveBeenCalledTimes(1);
 });
 
-test('non-pressable ListRow has no button role, no default chevron, supports tall size and danger tone', async () => {
+test('InfoRow has no button role, no default chevron, supports tall size, danger tone, and ReactNode title', async () => {
   await renderInProvider(
     <ListGroup>
-      <ListRow
+      <InfoRow
         testID="row-danger"
         title="Delete account"
         size="tall"
@@ -61,6 +61,7 @@ test('non-pressable ListRow has no button role, no default chevron, supports tal
         trailing={<Text>Trail</Text>}
         value={<Text testID="custom-value">48%</Text>}
       />
+      <InfoRow title={<Text testID="rich-title">Custom title</Text>} />
     </ListGroup>,
   );
 
@@ -71,13 +72,14 @@ test('non-pressable ListRow has no button role, no default chevron, supports tal
   expect(screen.getByText('Lead')).toBeOnTheScreen();
   expect(screen.getByText('Trail')).toBeOnTheScreen();
   expect(screen.getByTestId('custom-value')).toHaveTextContent('48%');
+  expect(screen.getByTestId('rich-title')).toHaveTextContent('Custom title');
   expect(screen.queryByTestId('list-row-chevron')).toBeNull();
 });
 
-test('pressable ListRow with trailing="none" hides chevron', async () => {
+test('ActionRow with trailing="none" hides chevron', async () => {
   await renderInProvider(
     <ListGroup>
-      <ListRow title="Sign out" trailing="none" onPress={jest.fn()} />
+      <ActionRow title="Sign out" trailing="none" onPress={jest.fn()} />
     </ListGroup>,
   );
 
@@ -85,12 +87,13 @@ test('pressable ListRow with trailing="none" hides chevron', async () => {
   expect(screen.queryByTestId('list-row-chevron')).toBeNull();
 });
 
-test('disabled ListRow applies opacity-40 via the disabled prop and blocks press', async () => {
+test('disabled ActionRow keeps button role without needing noop onPress, applies opacity-40, and blocks press', async () => {
   const onPress = jest.fn();
   await renderInProvider(
     <ListGroup>
-      <ListRow testID="row-disabled" title="Notifications" disabled onPress={onPress} />
-      <ListRow testID="row-static-disabled" title="Static" disabled />
+      <ActionRow testID="row-disabled" title="Notifications" disabled onPress={onPress} />
+      <ActionRow testID="row-disabled-no-handler" title="Guest locked" disabled />
+      <InfoRow testID="row-static-disabled" title="Static" disabled />
     </ListGroup>,
   );
 
@@ -100,36 +103,10 @@ test('disabled ListRow applies opacity-40 via the disabled prop and blocks press
   await fireEvent.press(row);
   expect(onPress).not.toHaveBeenCalled();
 
+  const locked = screen.getByRole('button', { name: 'Guest locked' });
+  expect(locked.props.accessibilityState?.disabled).toBe(true);
+  expect(locked.props.className.split(/\s+/)).toContain('opacity-40');
+
   const staticRow = screen.getByTestId('row-static-disabled');
   expect(staticRow.props.className.split(/\s+/)).toContain('opacity-40');
-});
-
-test('ListRow subtitleTone highlights the subtitle with primary-strong when primary', async () => {
-  await renderInProvider(
-    <ListGroup>
-      <ListRow title="Fridge" subtitle="Kitchen" />
-      <ListRow title="Air conditioner" subtitle="820 W · on" subtitleTone="primary" />
-    </ListGroup>,
-  );
-
-  expect(screen.getByText('Kitchen').props.className.split(/\s+/)).toContain(
-    'text-muted-foreground',
-  );
-  const activeSubtitleClasses = screen.getByText('820 W · on').props.className.split(/\s+/);
-  expect(activeSubtitleClasses).toContain('text-primary-strong');
-  expect(activeSubtitleClasses).toContain('font-medium');
-});
-
-test('ListRow supports titleWeight variants and subtitleLines clamping', async () => {
-  await renderInProvider(
-    <ListGroup>
-      <ListRow title="Unread item" subtitle="Long body" titleWeight="bold" subtitleLines={1} />
-      <ListRow title="Read item" subtitle="Normal body" titleWeight="regular" />
-    </ListGroup>,
-  );
-
-  expect(screen.getByText('Unread item').props.className.split(/\s+/)).toContain('font-bold');
-  expect(screen.getByText('Long body').props.numberOfLines).toBe(1);
-  expect(screen.getByText('Read item').props.className.split(/\s+/)).toContain('font-normal');
-  expect(screen.getByText('Normal body').props.numberOfLines).toBeUndefined();
 });

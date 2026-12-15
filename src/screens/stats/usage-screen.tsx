@@ -15,7 +15,7 @@ import {
 } from '@/features/energy/days';
 import { Banner } from '@/components/shared/banner';
 import { DetailScreen } from '@/components/layout/detail-screen';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { InfoRow, ListGroup } from '@/components/shared/list-group';
 import { SegmentedControl } from '@/components/shared/segmented-control';
 import { ErrorState } from '@/components/states/error-state';
 import { OfflineState } from '@/components/states/offline-state';
@@ -99,7 +99,7 @@ export function StatsUsageScreen() {
               </Text>
               <ListGroup>
                 {recent.map((day) => (
-                  <ListRow
+                  <InfoRow
                     key={day.date}
                     title={dayLabel(day.date, locale)}
                     value={`${formatNumber(day.value, locale, { maximumFractionDigits: 1 })} kWh`}
@@ -158,7 +158,7 @@ export function StatsUsageScreen() {
                     ? `${dayLabel(p.first, locale, { day: 'numeric', month: 'numeric' })} – ${dayLabel(p.last, locale, { day: 'numeric', month: 'numeric' })}`
                     : dayLabel(p.first, locale);
                   return (
-                    <ListRow
+                    <InfoRow
                       key={p.first}
                       title={label}
                       subtitle={

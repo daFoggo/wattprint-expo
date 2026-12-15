@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import type { RunningBill } from '@/features/billing/schemas';
 import { SectionLabel } from '@/components/shared/section-label';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { InfoRow, ListGroup } from '@/components/shared/list-group';
 import { Text } from '@/components/ui/text';
 import { TIER_BG_CLASSES } from '@/features/billing/tier-colors';
 import { formatCurrency, formatNumber } from '@/lib/format';
@@ -30,7 +30,7 @@ export const TierBreakdownList = memo(function TierBreakdownList({
         {running.tiers
           .filter((tier) => tier.kwh > 0)
           .map((tier) => (
-            <ListRow
+            <InfoRow
               key={tier.index}
               testID={`tier-row-${tier.index}`}
               leading={
@@ -49,8 +49,8 @@ export const TierBreakdownList = memo(function TierBreakdownList({
               value={vnd(tier.amount)}
             />
           ))}
-        <ListRow title={t('money.how.subtotal')} value={vnd(running.amountBeforeVat)} />
-        <ListRow
+        <InfoRow title={t('money.how.subtotal')} value={vnd(running.amountBeforeVat)} />
+        <InfoRow
           title={
             running.tariffStraddle
               ? t('money.how.vatMixed')
@@ -60,7 +60,7 @@ export const TierBreakdownList = memo(function TierBreakdownList({
           }
           value={vnd(running.vatAmount)}
         />
-        <ListRow title={t('money.how.total')} value={vnd(running.amountTotal)} />
+        <InfoRow title={t('money.how.total')} value={vnd(running.amountTotal)} />
       </ListGroup>
     </View>
   );

@@ -6,7 +6,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { SCREEN } from '@/components/layout/spacing';
 import { Avatar } from '@/components/shared/avatar';
 import { Banner } from '@/components/shared/banner';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
@@ -18,8 +18,6 @@ import { type SupportedLanguage } from '@/i18n';
 import { initialsOf } from '@/lib/initials';
 import { DevicesIcon, KeyIcon, ShieldLockIcon } from '@/components/shared/icons';
 import type { Account, Me } from '@/features/profile/schemas';
-
-const noop = () => undefined;
 
 /** The avatar, name and email of the profile card. */
 function ProfileCardSkeleton() {
@@ -131,7 +129,7 @@ export function AccountDetails({
       {guest ? <Banner tone="info">{t('settings.guest.accountHint')}</Banner> : null}
 
       <ListGroup>
-        <ListRow
+        <ActionRow
           icon={EditIcon}
           title={t('account.editName')}
           value={
@@ -143,9 +141,9 @@ export function AccountDetails({
           }
           disabled={actionDisabled || !me.data}
           trailing={guest ? 'none' : 'chevron'}
-          onPress={guest ? noop : () => onEdit('name')}
+          onPress={() => onEdit('name')}
         />
-        <ListRow
+        <ActionRow
           icon={MailIcon}
           title={t('account.email.row')}
           value={
@@ -159,18 +157,18 @@ export function AccountDetails({
           }
           disabled={needsAccountDisabled}
           trailing={needsAccountDisabled ? 'none' : 'chevron'}
-          onPress={needsAccountDisabled ? noop : () => onEdit('email')}
+          onPress={() => onEdit('email')}
         />
-        <ListRow
+        <ActionRow
           icon={KeyIcon}
           title={
             accountReady && !hasPassword ? t('account.passwordSheet.setRow') : t('account.password')
           }
           disabled={needsAccountDisabled}
           trailing={needsAccountDisabled ? 'none' : 'chevron'}
-          onPress={needsAccountDisabled ? noop : () => onEdit('password')}
+          onPress={() => onEdit('password')}
         />
-        <ListRow
+        <ActionRow
           icon={ShieldLockIcon}
           title={t('account.twoFactor')}
           value={
@@ -184,9 +182,9 @@ export function AccountDetails({
           }
           disabled={needsAccountDisabled}
           trailing={needsAccountDisabled ? 'none' : 'chevron'}
-          onPress={needsAccountDisabled ? noop : () => onSecurityAction('toggle-totp')}
+          onPress={() => onSecurityAction('toggle-totp')}
         />
-        <ListRow
+        <ActionRow
           icon={LinkIcon}
           title={t('account.google.row')}
           subtitle={googleUnlinkDisabled ? t('account.google.needPassword') : undefined}
@@ -201,20 +199,16 @@ export function AccountDetails({
           }
           disabled={needsAccountDisabled || googleUnlinkDisabled}
           trailing={needsAccountDisabled || googleUnlinkDisabled ? 'none' : 'chevron'}
-          onPress={
-            needsAccountDisabled || googleUnlinkDisabled
-              ? noop
-              : () => onSecurityAction('toggle-google')
-          }
+          onPress={() => onSecurityAction('toggle-google')}
         />
-        <ListRow
+        <ActionRow
           icon={DevicesIcon}
           title={t('account.sessions')}
           disabled={guest}
           trailing={guest ? 'none' : 'chevron'}
-          onPress={guest ? noop : () => router.push('/settings/sessions')}
+          onPress={() => router.push('/settings/sessions')}
         />
-        <ListRow
+        <ActionRow
           icon={GlobeIcon}
           title={t('account.language')}
           value={
@@ -245,7 +239,7 @@ export function AccountDetails({
       {deleteOfflineError ? <Banner tone="error">{deleteOfflineError}</Banner> : null}
 
       <ListGroup>
-        <ListRow
+        <ActionRow
           icon={TrashIcon}
           title={t('account.delete.title')}
           subtitle={t('account.delete.subtitle')}
@@ -253,7 +247,7 @@ export function AccountDetails({
           size="tall"
           trailing="none"
           disabled={needsAccountDisabled}
-          onPress={needsAccountDisabled ? noop : onDelete}
+          onPress={onDelete}
         />
       </ListGroup>
     </ScrollView>

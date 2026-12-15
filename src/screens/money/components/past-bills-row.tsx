@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, InfoRow, ListGroup } from '@/components/shared/list-group';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Card } from '@/components/ui/card';
@@ -42,7 +42,7 @@ export function PastBillsRow({ hasHome }: { hasHome: boolean }) {
   ) : past.data !== undefined ? (
     <ListGroup>
       {latestPast ? (
-        <ListRow
+        <ActionRow
           testID="money-past-bills-row"
           icon={CalendarDaysIcon}
           title={t('money.billMonth', { month: formatCycleMonth(latestPast.periodStart) })}
@@ -69,7 +69,7 @@ export function PastBillsRow({ hasHome }: { hasHome: boolean }) {
           onPress={() => router.push('/money/bills')}
         />
       ) : (
-        <ListRow
+        <ActionRow
           testID="money-past-bills-row"
           icon={CalendarDaysIcon}
           title={t('money.pastBillsTitle')}
@@ -88,7 +88,7 @@ function PastRowSkeleton() {
   const { t } = useTranslation();
   return (
     <ListGroup>
-      <ListRow
+      <InfoRow
         icon={CalendarDaysIcon}
         title={t('money.pastBillsTitle')}
         trailing="chevron"

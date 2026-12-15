@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { TrashIcon } from '@/components/ui/icon';
 import { useConversationActions } from '@/features/copilot/chat/use-conversation-actions';
 import { privacyErrorKey } from '@/features/privacy/privacy-error';
@@ -23,7 +23,7 @@ export function DeleteChatsRow({
     <>
       {homeId ? (
         <ListGroup>
-          <ListRow
+          <ActionRow
             icon={TrashIcon}
             tone="danger"
             size="tall"

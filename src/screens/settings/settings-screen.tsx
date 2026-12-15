@@ -8,7 +8,7 @@ import { SCREEN } from '@/components/layout/spacing';
 import { SectionLabel } from '@/components/shared/section-label';
 import { Avatar } from '@/components/shared/avatar';
 import { DetailScreen } from '@/components/layout/detail-screen';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, InfoRow, ListGroup } from '@/components/shared/list-group';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
@@ -25,8 +25,6 @@ import { usePreferencesStore } from '@/stores/preferences-store';
 import { AboutSheet } from '@/screens/settings/components/about';
 import { AppearanceSheet } from '@/screens/settings/components/appearance';
 import { BoltIcon, HomeIcon, ShieldIcon } from '@/components/shared/icons';
-
-const noop = () => undefined;
 
 function AccountRowSkeleton() {
   const { t } = useTranslation();
@@ -63,7 +61,7 @@ function HomeRowsSkeleton() {
         </Skeleton>
         <Icon as={ChevronRightIcon} size="md" className="text-muted-foreground" />
       </View>
-      <ListRow
+      <InfoRow
         icon={BoltIcon}
         title={t('settings.electricityInfo')}
         trailing="chevron"
@@ -122,7 +120,7 @@ export function SettingsScreen() {
 
         {me.data ? (
           <ListGroup>
-            <ListRow
+            <ActionRow
               testID="settings-account-row"
               size="tall"
               leading={<Avatar initials={initialsOf(displayName, 'K')} uri={picture} tone="me" />}
@@ -141,7 +139,7 @@ export function SettingsScreen() {
             <HomeRowsSkeleton />
           ) : (
             <ListGroup>
-              <ListRow
+              <ActionRow
                 icon={HomeIcon}
                 title={home.data?.name ?? t('settings.noHome')}
                 value={
@@ -153,7 +151,7 @@ export function SettingsScreen() {
                 }
                 onPress={() => router.push('/settings/home')}
               />
-              <ListRow
+              <ActionRow
                 icon={BoltIcon}
                 title={t('settings.electricityInfo')}
                 subtitle={
@@ -170,21 +168,21 @@ export function SettingsScreen() {
         <View className="gap-2">
           <SectionLabel>{t('settings.groups.app')}</SectionLabel>
           <ListGroup>
-            <ListRow
+            <ActionRow
               testID="settings-notifications-row"
               icon={InboxIcon}
               title={t('settings.notifications')}
               subtitle={guest ? t('settings.guest.notificationsHint') : undefined}
               disabled={guest}
               trailing={guest ? 'none' : 'chevron'}
-              onPress={guest ? noop : () => router.push('/settings/notifications')}
+              onPress={() => router.push('/settings/notifications')}
             />
-            <ListRow
+            <ActionRow
               icon={ShieldIcon}
               title={t('settings.privacy')}
               onPress={() => router.push('/settings/privacy')}
             />
-            <ListRow
+            <ActionRow
               icon={MoonIcon}
               title={t('settings.appearance')}
               value={
@@ -194,7 +192,7 @@ export function SettingsScreen() {
               }
               onPress={() => setAppearanceOpen(true)}
             />
-            <ListRow
+            <ActionRow
               icon={InfoIcon}
               title={t('settings.about')}
               onPress={() => setAboutOpen(true)}

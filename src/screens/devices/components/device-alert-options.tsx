@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { SwitchRow } from '@/components/shared/switch-row';
 import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { useSetDeviceEvent } from '@/features/alerts/hooks/use-alert-mutations';
@@ -72,7 +72,7 @@ export function DeviceAlertOptions({
                 />
               ))
             : null}
-          <ListRow title={t('alerts.add.title')} disabled={toggle.isPending} onPress={onAdd} />
+          <ActionRow title={t('alerts.add.title')} disabled={toggle.isPending} onPress={onAdd} />
         </ListGroup>
       </View>
     </BottomSheet>

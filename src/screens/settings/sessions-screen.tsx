@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { DetailScreen } from '@/components/layout/detail-screen';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, InfoRow, ListGroup } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
@@ -100,7 +100,7 @@ export function SessionsScreen() {
 
             if (session.current) {
               return (
-                <ListRow
+                <InfoRow
                   key={session.id}
                   icon={DevicesIcon}
                   title={title}
@@ -116,7 +116,7 @@ export function SessionsScreen() {
             }
 
             return (
-              <ListRow
+              <ActionRow
                 key={session.id}
                 icon={DevicesIcon}
                 title={title}

@@ -8,7 +8,7 @@ import { SCREEN } from '@/components/layout/spacing';
 import { Banner } from '@/components/shared/banner';
 import { DetailScreen } from '@/components/layout/detail-screen';
 import { DeviceIcon } from '@/components/shared/device-icon';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { ErrorState } from '@/components/states/error-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
@@ -191,7 +191,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
 
         {canWatchDevice ? (
           <ListGroup>
-            <ListRow
+            <ActionRow
               icon={AlertCircleIcon}
               title={t('alerts.device.title')}
               subtitle={
@@ -226,7 +226,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
 
         {!daily ? (
           <ListGroup>
-            <ListRow
+            <ActionRow
               testID="device-runs-row"
               title={t('devices.runs.rowTitle')}
               subtitle={t('devices.runs.count', { count: device.cycles.length })}

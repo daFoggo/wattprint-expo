@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { BarChart, type Bar } from '@/components/charts/bar-chart';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { CheckIcon, Icon } from '@/components/ui/icon';
@@ -131,7 +131,7 @@ export function PastBillsView({
                 })
               : null;
           return (
-            <ListRow
+            <ActionRow
               key={row.bill.periodStart}
               testID={`bill-row-${row.bill.periodStart}`}
               title={t('money.billMonth', { month: formatCycleMonth(row.bill.periodStart) })}

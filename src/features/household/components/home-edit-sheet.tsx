@@ -12,7 +12,7 @@ import {
 } from '@/components/shared/bottom-sheet';
 import { ChoiceGroup, ChoiceItem } from '@/components/shared/choice';
 import { FormField } from '@/components/shared/form-field';
-import { ListRow } from '@/components/shared/list-group';
+import { ActionRow } from '@/components/shared/list-group';
 import { Divider } from '@/components/ui/divider';
 import { CalendarDaysIcon, GlobeIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
@@ -164,14 +164,14 @@ function HomeEditSheetBody({ home, onClose, onProvinceChanged }: Omit<HomeEditSh
           <Divider />
 
           <View>
-            <ListRow
+            <ActionRow
               icon={CalendarDaysIcon}
               title={t('home.edit.billingDay')}
               value={t('home.edit.billingDayValue', { day: billingDay })}
               onPress={() => setPicker('day')}
             />
             <Divider />
-            <ListRow
+            <ActionRow
               icon={GlobeIcon}
               title={t('home.edit.province')}
               value={provinceName}

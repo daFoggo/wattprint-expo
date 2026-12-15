@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
-import { ListRow } from '@/components/shared/list-group';
+import { ActionRow } from '@/components/shared/list-group';
 import { RadioRow } from '@/components/shared/radio-row';
 import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Divider } from '@/components/ui/divider';
@@ -93,7 +93,7 @@ export function MemberActions({
                 }}
               />
               <Divider />
-              <ListRow
+              <ActionRow
                 icon={TrashIcon}
                 tone="danger"
                 title={t('home.memberSheet.remove')}

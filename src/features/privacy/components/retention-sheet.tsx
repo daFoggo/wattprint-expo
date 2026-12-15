@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { InfoRow, ListGroup } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Text } from '@/components/ui/text';
@@ -31,7 +31,7 @@ export function RetentionSheet({ open, onClose, kept }: RetentionSheetProps) {
         {kept && kept.levels.length > 0 ? (
           <ListGroup>
             {kept.levels.map((level) => (
-              <ListRow
+              <InfoRow
                 key={level.level}
                 size="tall"
                 title={t(`privacy.kept.levels.${level.level}`)}

@@ -7,7 +7,7 @@ import { summarizePlanHistory } from '@/features/plan/presentation';
 import { PlanVerdict } from '@/features/plan/components/plan-verdict';
 import { QueryState } from '@/components/states/query-state';
 import { Banner } from '@/components/shared/banner';
-import { ListGroup, ListRow, RowChevron } from '@/components/shared/list-group';
+import { ActionRow, ListGroup, RowChevron } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Card } from '@/components/ui/card';
@@ -99,7 +99,7 @@ export function PlanHistoryScreen() {
               </Text>
               <ListGroup>
                 {rows.map(({ plan, result }) => (
-                  <ListRow
+                  <ActionRow
                     key={plan.id}
                     title={t('plan.dateSpan', {
                       from: formatVnDayLabel(plan.startOn, locale),

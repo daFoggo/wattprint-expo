@@ -8,7 +8,7 @@ import { SectionLabel } from '@/components/shared/section-label';
 import { Banner } from '@/components/shared/banner';
 import { DetailScreen } from '@/components/layout/detail-screen';
 import { LineChart } from '@/components/charts/line-chart';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { InfoRow, ListGroup } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
@@ -237,7 +237,7 @@ export function DeviceRunsScreen({ deviceId }: DeviceRunsScreenProps) {
                 kwh: formatNumber(cycle.kwh, locale, { maximumFractionDigits: 2 }),
               });
               return (
-                <ListRow key={cycle.start} title={title} subtitle={subtitle} value={kwhText} />
+                <InfoRow key={cycle.start} title={title} subtitle={subtitle} value={kwhText} />
               );
             })}
           </ListGroup>

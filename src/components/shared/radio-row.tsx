@@ -1,6 +1,7 @@
 import type { ComponentRef, Ref } from 'react';
 import { View } from 'react-native';
 
+import { listRowBaseStyle } from '@/components/shared/list-group';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 
@@ -21,11 +22,11 @@ export function RadioRow({ title, subtitle, selected, disabled, onPress, ref }: 
       accessibilityRole="radio"
       accessibilityState={{ checked: selected, disabled: Boolean(disabled) }}
       onPress={onPress}
-      className={
-        disabled
-          ? 'min-h-16 flex-row items-center gap-3 px-4 py-2 opacity-40 data-[active=true]:bg-accent'
-          : 'min-h-16 flex-row items-center gap-3 px-4 py-2 data-[active=true]:bg-accent'
-      }
+      className={listRowBaseStyle({
+        size: 'tall',
+        interactive: true,
+        disabled: Boolean(disabled),
+      })}
     >
       <View className="min-w-0 flex-1 gap-1">
         <Text size="md" className="text-foreground font-semibold">

@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import type { UseQueryResult } from '@tanstack/react-query';
 
 import { Avatar } from '@/components/shared/avatar';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
@@ -95,7 +95,7 @@ export function HomeMembersSection({
                 const displayName = member.name || t('home.unnamed');
                 const canManage = isOwner && !isMe && member.role !== 'owner';
                 return (
-                  <ListRow
+                  <ActionRow
                     key={member.id}
                     leading={
                       <Avatar initials={initialsOf(displayName)} tone={isMe ? 'me' : 'default'} />

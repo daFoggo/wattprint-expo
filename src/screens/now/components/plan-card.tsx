@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { EyebrowCard } from '@/components/shared/eyebrow-card';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { CalendarDaysIcon } from '@/components/ui/icon';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
@@ -28,18 +28,21 @@ export function PlanCard({
     if (!forecast) return null;
     return (
       <ListGroup>
-        <ListRow
+        <ActionRow
           icon={CalendarDaysIcon}
           title={
             forecast.next
               ? t('plan.createAvoidTier', { tier: forecast.next.tier })
               : t('plan.createSavings')
           }
-          subtitle={t('now.plan.forecast', {
-            money: formatMoneyShort(forecast.amount, locale),
-            tier: forecast.tier,
-          })}
-          subtitleLines={1}
+          subtitle={
+            <Text size="sm" numberOfLines={1} className="text-muted-foreground">
+              {t('now.plan.forecast', {
+                money: formatMoneyShort(forecast.amount, locale),
+                tier: forecast.tier,
+              })}
+            </Text>
+          }
           onPress={() => router.push('/plan/new')}
         />
       </ListGroup>

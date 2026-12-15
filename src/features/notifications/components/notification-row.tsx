@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { ListRow } from '@/components/shared/list-group';
+import { ActionRow } from '@/components/shared/list-group';
 import { AlertCircleIcon, InboxIcon, CalendarDaysIcon, Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { isTierWarningNotification } from '@/features/notifications/inbox';
@@ -38,13 +38,22 @@ export function NotificationRow({
   const unread = item.read_at === null;
   const collapsedBody = item.body.replace(/\s+/g, ' ').trim();
   return (
-    <ListRow
+    <ActionRow
       size="tall"
       leading={<NotificationTile item={item} />}
-      title={item.title}
-      titleWeight={unread ? 'bold' : 'regular'}
-      subtitle={expanded ? item.body : collapsedBody}
-      subtitleLines={expanded ? undefined : 1}
+      title={
+        <Text
+          size="md"
+          className={unread ? 'text-foreground font-bold' : 'text-foreground font-normal'}
+        >
+          {item.title}
+        </Text>
+      }
+      subtitle={
+        <Text size="sm" numberOfLines={expanded ? undefined : 1} className="text-muted-foreground">
+          {expanded ? item.body : collapsedBody}
+        </Text>
+      }
       value={
         <Text size="xs" className="text-muted-foreground">
           {time}

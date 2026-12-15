@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { SectionLabel } from '@/components/shared/section-label';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { InfoRow, ListGroup } from '@/components/shared/list-group';
 import {
   BottomSheet,
   BottomSheetHeader,
@@ -51,7 +51,7 @@ export function HowForecastSheet({ open, onClose, bill, forecast }: HowForecastS
       <BottomSheetHeader title={t('money.howTitle')} closeLabel={t('money.close')} />
       <BottomSheetScrollBody>
         <ListGroup>
-          <ListRow
+          <InfoRow
             title={t('money.how.method')}
             value={
               <Text size="sm" className="text-muted-foreground text-right">
@@ -59,7 +59,7 @@ export function HowForecastSheet({ open, onClose, bill, forecast }: HowForecastS
               </Text>
             }
           />
-          <ListRow
+          <InfoRow
             title={t('money.how.certainty')}
             value={
               <Text size="sm" className="text-foreground text-right font-semibold">
@@ -67,7 +67,7 @@ export function HowForecastSheet({ open, onClose, bill, forecast }: HowForecastS
               </Text>
             }
           />
-          <ListRow
+          <InfoRow
             title={t('money.how.basis')}
             value={
               <Text size="sm" className="text-muted-foreground text-right">
@@ -82,7 +82,7 @@ export function HowForecastSheet({ open, onClose, bill, forecast }: HowForecastS
           {why ? (
             <ListGroup>
               {why.parts.map(([part, amount]) => (
-                <ListRow
+                <InfoRow
                   key={part}
                   title={t(`money.changeParts.${part}`)}
                   value={
@@ -108,7 +108,7 @@ export function HowForecastSheet({ open, onClose, bill, forecast }: HowForecastS
         <View className="gap-2">
           <SectionLabel>{t('money.how.vatTitle')}</SectionLabel>
           <ListGroup>
-            <ListRow
+            <InfoRow
               title={t('money.how.subtotal')}
               value={
                 <Text size="sm" className="text-foreground text-right tabular-nums">
@@ -116,7 +116,7 @@ export function HowForecastSheet({ open, onClose, bill, forecast }: HowForecastS
                 </Text>
               }
             />
-            <ListRow
+            <InfoRow
               title={vatLabel}
               value={
                 <Text size="sm" className="text-foreground text-right tabular-nums">
@@ -124,7 +124,7 @@ export function HowForecastSheet({ open, onClose, bill, forecast }: HowForecastS
                 </Text>
               }
             />
-            <ListRow
+            <InfoRow
               title={t('money.how.total')}
               value={
                 <Text size="md" className="text-foreground text-right font-semibold tabular-nums">
@@ -133,7 +133,7 @@ export function HowForecastSheet({ open, onClose, bill, forecast }: HowForecastS
               }
             />
             {bill.tariffDoc ? (
-              <ListRow
+              <InfoRow
                 title={t('money.how.tariffDoc')}
                 value={
                   <Text size="sm" className="text-muted-foreground text-right">

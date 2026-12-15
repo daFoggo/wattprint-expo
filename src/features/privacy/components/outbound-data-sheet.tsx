@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 
 import { Banner } from '@/components/shared/banner';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { InfoRow, ListGroup } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { groupOutbound } from '@/features/privacy/outbound';
@@ -41,7 +41,7 @@ export function OutboundDataSheet({ open, onClose, rows, missing }: OutboundData
         ) : (
           <ListGroup>
             {grouped.map((g, index) => (
-              <ListRow
+              <InfoRow
                 key={`${g.day}-${g.party}-${index}`}
                 size="tall"
                 title={label('parties', g.party)}

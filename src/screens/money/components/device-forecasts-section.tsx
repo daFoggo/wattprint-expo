@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { SectionLabel } from '@/components/shared/section-label';
 import { DeviceIcon } from '@/components/shared/device-icon';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { sortDeviceForecasts } from '@/features/billing/forecast';
@@ -70,7 +70,7 @@ export function DeviceForecastsSection({
                   kwh: formatNumber(device.kwh, locale, { maximumFractionDigits: 1 }),
                 });
           return (
-            <ListRow
+            <ActionRow
               key={device.deviceId}
               size="tall"
               leading={<DeviceIcon type={device.type} />}

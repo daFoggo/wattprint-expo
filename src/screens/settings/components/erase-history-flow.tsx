@@ -10,7 +10,7 @@ import { energyKeys } from '@/features/energy/queries';
 import { planKeys } from '@/features/plan/queries';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { FormField } from '@/components/shared/form-field';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, InfoRow, ListGroup } from '@/components/shared/list-group';
 import { SegmentedControl } from '@/components/shared/segmented-control';
 import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Button, ButtonText } from '@/components/ui/button';
@@ -89,7 +89,7 @@ export function EraseHistoryFlow({
     <>
       {canErase ? (
         <ListGroup>
-          <ListRow
+          <ActionRow
             icon={ClockIcon}
             tone="danger"
             size="tall"
@@ -105,7 +105,7 @@ export function EraseHistoryFlow({
         </ListGroup>
       ) : showRestricted ? (
         <ListGroup>
-          <ListRow
+          <InfoRow
             icon={ClockIcon}
             title={t('privacy.eraseHistory.title')}
             subtitle={t('privacy.eraseHistory.cannot')}

@@ -13,7 +13,7 @@ import {
   type Opportunity,
 } from '@/features/plan/builder';
 import { Banner } from '@/components/shared/banner';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
@@ -160,7 +160,7 @@ export function PlanBuilder({
               </View>
             ) : null}
             <ListGroup>
-              <ListRow
+              <ActionRow
                 title={t('plan.startDate')}
                 value={dateLabel(startOn)}
                 onPress={() => setDateOpen(true)}

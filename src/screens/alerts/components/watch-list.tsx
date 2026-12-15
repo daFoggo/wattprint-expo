@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 import type { ReactElement, ReactNode } from 'react';
 
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { EmptyState } from '@/components/states/empty-state';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonText } from '@/components/ui/button';
@@ -35,7 +35,7 @@ export function WatchList({
       {visibleWatches.length ? (
         <ListGroup>
           {visibleWatches.map((item) => (
-            <ListRow
+            <ActionRow
               key={item.id}
               title={item.label}
               subtitle={watchSubtitle(item, locale, price, t)}
@@ -61,7 +61,7 @@ export function WatchList({
       )}
       {canWrite ? (
         <ListGroup>
-          <ListRow
+          <ActionRow
             title={t('alerts.automatic')}
             onPress={() => router.push('/settings/notifications')}
           />

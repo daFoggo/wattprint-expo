@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { DeviceIcon } from '@/components/shared/device-icon';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { ActionsheetScrollView } from '@/components/ui/actionsheet';
 import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Text } from '@/components/ui/text';
@@ -37,7 +37,7 @@ export function RoomDevicesSheet({
             <View className="w-full px-4 pb-6">
               <ListGroup>
                 {(selectedRoom.children ?? []).map((device) => (
-                  <ListRow
+                  <ActionRow
                     key={device.id}
                     testID={`room-device-${device.id}`}
                     size="tall"

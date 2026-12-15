@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { DeviceIcon } from '@/components/shared/device-icon';
-import { ListRow } from '@/components/shared/list-group';
+import { ActionRow } from '@/components/shared/list-group';
 import type { Activity } from '@/features/energy/schemas';
 import { formatNumber, formatVnDayLabel } from '@/lib/format';
 
@@ -11,7 +11,7 @@ export function ActivityRunRow({ run, type }: { run: Activity; type: string }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   return (
-    <ListRow
+    <ActionRow
       leading={<DeviceIcon type={type} />}
       title={run.name}
       subtitle={

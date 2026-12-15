@@ -7,7 +7,7 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { SCREEN } from '@/components/layout/spacing';
 import { Banner } from '@/components/shared/banner';
 import { DetailHeader } from '@/components/layout/detail-header';
-import { ListGroup, ListRow } from '@/components/shared/list-group';
+import { ActionRow, InfoRow, ListGroup } from '@/components/shared/list-group';
 import { HeaderButton } from '@/components/layout/header-button';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
@@ -59,7 +59,7 @@ function ForecastSkeleton() {
       </ForecastCumulativeCard>
       <DeviceForecastsSkeleton />
       <ListGroup>
-        <ListRow icon={InfoIcon} title={t('money.howTitle')} trailing="chevron" />
+        <InfoRow icon={InfoIcon} title={t('money.howTitle')} trailing="chevron" />
       </ListGroup>
     </View>
   );
@@ -225,7 +225,7 @@ export function ForecastScreen() {
         />
 
         <ListGroup>
-          <ListRow
+          <ActionRow
             testID="forecast-how-row"
             icon={InfoIcon}
             title={t('money.howTitle')}
