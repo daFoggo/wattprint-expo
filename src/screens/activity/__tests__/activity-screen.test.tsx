@@ -2,10 +2,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import { devices } from '@/features/devices/fixtures';
+import { devices } from '@/test/fixtures/devices';
 import { devicesKeys } from '@/features/devices/queries';
 import { activityQuery } from '@/features/energy/queries';
-import { home } from '@/features/household/fixtures';
+import { home } from '@/test/fixtures/household';
 import { householdKeys } from '@/features/household/queries';
 import { i18n } from '@/i18n';
 import { ActivityScreen } from '@/screens/activity/activity-screen';

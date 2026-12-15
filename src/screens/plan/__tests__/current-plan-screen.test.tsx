@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import { viewerHome } from '@/features/household/fixtures';
+import { viewerHome } from '@/test/fixtures/household';
 import { householdKeys } from '@/features/household/queries';
 import { planKeys } from '@/features/plan/queries';
 import { i18n } from '@/i18n';

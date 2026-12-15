@@ -1,6 +1,5 @@
 import { vnMidnight } from '@/lib/time';
-
-import type { PowerSeriesData } from './schemas';
+import type { PowerSeriesData } from '@/features/energy/schemas';
 
 const now = vnMidnight('2026-11-21');
 const points = [

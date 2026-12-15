@@ -1,4 +1,4 @@
-import { homeSchema } from './schemas';
+import { homeSchema } from '@/features/household/schemas';
 
 export const home = homeSchema.parse({
   id: 'thao-dien',

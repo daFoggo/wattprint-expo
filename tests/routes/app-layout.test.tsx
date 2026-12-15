@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react-native';
 
 import AppLayout from '@/app/(app)/_layout';
 import { fetchCurrentHome } from '@/features/household/api';
-import { home } from '@/features/household/fixtures';
+import { home } from '@/test/fixtures/household';
 import { homeQuery } from '@/features/household/queries';
 
 const mockSnackbarMounted = jest.fn();

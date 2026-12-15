@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 
 import { fetchCurrentHome } from '@/features/household/api';
-import { dailyHome, home } from '@/features/household/fixtures';
+import { dailyHome, home } from '@/test/fixtures/household';
 import { homeQuery, householdKeys } from '@/features/household/queries';
 
 jest.mock('@/features/household/api', () => ({ fetchCurrentHome: jest.fn() }));

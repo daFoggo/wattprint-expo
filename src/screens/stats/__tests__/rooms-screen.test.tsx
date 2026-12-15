@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { devicesKeys } from '@/features/devices/queries';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { billingKeys } from '@/features/billing/queries';
-import { home } from '@/features/household/fixtures';
+import { home } from '@/test/fixtures/household';
 import { householdKeys } from '@/features/household/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
@@ -17,7 +17,7 @@ import {
   roomForecasts,
   makeClient,
   renderWithClient,
-} from '@/screens/stats/components/stats-screen-fixtures';
+} from '@/test/fixtures/stats-screen';
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();

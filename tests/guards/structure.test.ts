@@ -135,6 +135,17 @@ const storeScopes = (tree: Tree) => {
   });
 };
 
+// R14: shipping files in src/ never import test libraries or src/test/ helpers.
+const TEST_IMPORT = /from\s+['"](?:@testing-library\/|@\/test\/)/;
+const noTestImportsInShipping = (tree: Tree) =>
+  Object.keys(tree).flatMap((file) =>
+    isShipping(file) && TEST_IMPORT.test(scan(tree[file]).code)
+      ? [
+          `${file}: shipping code must not import @testing-library/* or @/test/* (move to src/test/)`,
+        ]
+      : [],
+  );
+
 const tree: Tree = Object.fromEntries(
   walk(srcDir).map((full) => [
     path.relative(srcDir, full).split(path.sep).join('/'),
@@ -200,6 +211,16 @@ test.each<[string, (t: Tree) => string[], Tree[]]>([
     [
       { 'stores/cart-store.ts': '', 'lib/auth/session.ts': session },
       { 'stores/push-prompt-store.ts': '', 'lib/auth/session.ts': session },
+    ],
+  ],
+  [
+    'R14 no test imports in shipping src',
+    noTestImportsInShipping,
+    [
+      {
+        'screens/home/components/fx.tsx': "import { render } from '@testing-library/react-native';",
+      },
+      { 'screens/home/components/fx.tsx': "import { renderWithProviders } from '@/test/render';" },
     ],
   ],
 ])('%s: the tree passes and each violation is reported', (_rule, check, violations) => {

@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { billingKeys } from '@/features/billing/queries';
-import { viewerHome } from '@/features/household/fixtures';
+import { viewerHome } from '@/test/fixtures/household';
 import { householdKeys } from '@/features/household/queries';
 import { planKeys } from '@/features/plan/queries';
 import { i18n } from '@/i18n';
@@ -13,7 +13,7 @@ import { ApiError } from '@/lib/errors';
 import { apiClient } from '@/lib/auth/session';
 import { CurrentPlanScreen as CurrentPlan } from '@/screens/plan/current-plan-screen';
 import { NewPlanScreen as NewPlan } from '@/screens/plan/new-plan-screen';
-import { deviceId, planRead } from '@/screens/plan/plan-test-fixtures';
+import { deviceId, planRead } from '@/test/fixtures/plan';
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), dismissTo: jest.fn() } }));

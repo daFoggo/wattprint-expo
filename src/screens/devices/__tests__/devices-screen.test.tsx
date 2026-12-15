@@ -4,17 +4,13 @@ import { router } from 'expo-router';
 
 import { billingKeys } from '@/features/billing/queries';
 import { devicesKeys } from '@/features/devices/queries';
-import { dailyHome, home } from '@/features/household/fixtures';
+import { dailyHome, home } from '@/test/fixtures/household';
 import { householdKeys } from '@/features/household/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 import { apiClient } from '@/lib/auth/session';
 import { DevicesScreen } from '@/screens/devices/devices-screen';
-import {
-  sampleDevices,
-  makeClient,
-  wrap,
-} from '@/screens/devices/components/device-screen-fixtures';
+import { sampleDevices, makeClient, wrap } from '@/test/fixtures/device-screen';
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({

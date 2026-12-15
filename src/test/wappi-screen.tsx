@@ -4,7 +4,7 @@ import { AccessibilityInfo } from 'react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { conversationsQuery } from '@/features/copilot/queries';
-import { home, viewerHome } from '@/features/household/fixtures';
+import { home, viewerHome } from '@/test/fixtures/household';
 import { homeQuery } from '@/features/household/queries';
 import { consentsQuery } from '@/features/privacy/queries';
 import { i18n } from '@/i18n';

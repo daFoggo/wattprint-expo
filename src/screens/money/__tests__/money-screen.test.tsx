@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { billingKeys } from '@/features/billing/queries';
 import type { BillForecast, PastBill, RunningBill } from '@/features/billing/schemas';
-import { home } from '@/features/household/fixtures';
+import { home } from '@/test/fixtures/household';
 import { householdKeys } from '@/features/household/queries';
 import { notificationKeys } from '@/features/notifications/queries';
 import { planKeys } from '@/features/plan/queries';

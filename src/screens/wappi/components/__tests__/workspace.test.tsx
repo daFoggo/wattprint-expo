@@ -14,7 +14,7 @@ import {
 } from '@/test/wappi-screen';
 import { alertsKeys } from '@/features/alerts/queries';
 import { messagesQuery } from '@/features/copilot/queries';
-import { home } from '@/features/household/fixtures';
+import { home } from '@/test/fixtures/household';
 import { homeQuery } from '@/features/household/queries';
 import labels from '@/i18n/locales/areas/wappi.en.json';
 import { apiClient } from '@/lib/auth/session';

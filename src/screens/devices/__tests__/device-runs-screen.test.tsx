@@ -2,17 +2,13 @@ import { onlineManager } from '@tanstack/react-query';
 import { screen } from '@testing-library/react-native';
 
 import { devicesKeys } from '@/features/devices/queries';
-import { dailyHome, home } from '@/features/household/fixtures';
+import { dailyHome, home } from '@/test/fixtures/household';
 import { householdKeys } from '@/features/household/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 import { apiClient } from '@/lib/auth/session';
 import { DeviceRunsScreen } from '@/screens/devices/device-runs-screen';
-import {
-  sampleDetail,
-  makeClient,
-  wrap,
-} from '@/screens/devices/components/device-screen-fixtures';
+import { sampleDetail, makeClient, wrap } from '@/test/fixtures/device-screen';
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({

@@ -3,13 +3,13 @@ import { render, screen, waitFor } from '@testing-library/react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { billingKeys } from '@/features/billing/queries';
-import { viewerHome } from '@/features/household/fixtures';
+import { viewerHome } from '@/test/fixtures/household';
 import { householdKeys } from '@/features/household/queries';
 import { planKeys } from '@/features/plan/queries';
 import { i18n } from '@/i18n';
 import { apiClient } from '@/lib/auth/session';
 import { toPlanRecord, planRecordReadSchema } from '@/features/plan/schemas';
-import { planId, planRead } from '@/screens/plan/plan-test-fixtures';
+import { planId, planRead } from '@/test/fixtures/plan';
 import { PlanDetailScreen } from '@/screens/plan/plan-detail-screen';
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));

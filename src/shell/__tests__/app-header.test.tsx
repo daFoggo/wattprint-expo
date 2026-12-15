@@ -1,7 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
-import { home } from '@/features/household/fixtures';
+import { home } from '@/test/fixtures/household';
 import { householdKeys } from '@/features/household/queries';
 import { notificationKeys } from '@/features/notifications/queries';
 import type { InboxNotification } from '@/features/notifications/schemas';

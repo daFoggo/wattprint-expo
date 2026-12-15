@@ -9,8 +9,8 @@ import { toWatch, watchReadSchema, type Alert } from '@/features/alerts/schemas'
 import { billingKeys } from '@/features/billing/queries';
 import { devicesKeys } from '@/features/devices/queries';
 import { overviewQuery, energyKeys } from '@/features/energy/queries';
-import { devices } from '@/features/devices/fixtures';
-import { dailyHome, home, viewerHome } from '@/features/household/fixtures';
+import { devices } from '@/test/fixtures/devices';
+import { dailyHome, home, viewerHome } from '@/test/fixtures/household';
 import { householdKeys } from '@/features/household/queries';
 import type { Home } from '@/features/household/schemas';
 import { i18n } from '@/i18n';

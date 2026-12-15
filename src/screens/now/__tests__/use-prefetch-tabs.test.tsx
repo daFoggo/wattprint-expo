@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { devicesQuery } from '@/features/devices/queries';
 import { billForecastQuery, pastBillsQuery } from '@/features/billing/queries';
 import { cohortQuery, dailyStatsQuery } from '@/features/energy/queries';
-import { home } from '@/features/household/fixtures';
+import { home } from '@/test/fixtures/household';
 import { useSetActiveHome } from '@/features/household/hooks/use-set-active-home';
 import { createTestQueryClient } from '@/test/render';
 import { usePrefetchTabs } from '@/screens/now/use-prefetch-tabs';

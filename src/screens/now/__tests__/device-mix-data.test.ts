@@ -1,4 +1,4 @@
-import { devices } from '@/features/devices/fixtures';
+import { devices } from '@/test/fixtures/devices';
 import { buildDeviceMix, buildDeviceMixTiles } from '@/screens/now/device-mix-data';
 
 test('a positive sixth entry keeps its name beside the top five', () => {

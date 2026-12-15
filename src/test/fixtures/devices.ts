@@ -1,7 +1,7 @@
 // Test fixtures: eight parsed devices of a sample home.
 import { z } from 'zod';
 
-import { deviceSchema, type Device } from './schemas';
+import { deviceSchema, type Device } from '@/features/devices/schemas';
 
 export const devices = z.array(deviceSchema).parse([
   {

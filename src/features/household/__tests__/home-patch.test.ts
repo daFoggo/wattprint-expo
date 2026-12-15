@@ -1,4 +1,4 @@
-import { home } from '@/features/household/fixtures';
+import { home } from '@/test/fixtures/household';
 import { buildHomePatch } from '@/features/household/home-patch';
 
 const unchanged = {

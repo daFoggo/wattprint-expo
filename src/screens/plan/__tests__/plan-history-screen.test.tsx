@@ -3,12 +3,12 @@ import { render, screen } from '@testing-library/react-native';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { billingKeys } from '@/features/billing/queries';
-import { viewerHome } from '@/features/household/fixtures';
+import { viewerHome } from '@/test/fixtures/household';
 import { householdKeys } from '@/features/household/queries';
 import { i18n } from '@/i18n';
 import { apiClient } from '@/lib/auth/session';
 import { PlanHistoryScreen as PlanHistory } from '@/screens/plan/plan-history-screen';
-import { planRead } from '@/screens/plan/plan-test-fixtures';
+import { planRead } from '@/test/fixtures/plan';
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), dismissTo: jest.fn() } }));

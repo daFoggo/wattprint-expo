@@ -3,13 +3,13 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { router, useRouter } from 'expo-router';
 
 import { devicesKeys } from '@/features/devices/queries';
-import { dailyHome, home } from '@/features/household/fixtures';
+import { dailyHome, home } from '@/test/fixtures/household';
 import { householdKeys } from '@/features/household/queries';
 import { energyKeys } from '@/features/energy/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 import { apiClient } from '@/lib/auth/session';
-import { powerRangeFixtures } from '@/features/energy/fixtures';
+import { powerRangeFixtures } from '@/test/fixtures/energy';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 import { StatsScreen } from '@/screens/stats/stats-screen';
 import {
@@ -20,7 +20,7 @@ import {
   roomDevices,
   makeClient,
   renderWithClient,
-} from '@/screens/stats/components/stats-screen-fixtures';
+} from '@/test/fixtures/stats-screen';
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();

@@ -3,18 +3,14 @@ import { act, screen } from '@testing-library/react-native';
 import { useRouter } from 'expo-router';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import { home } from '@/features/household/fixtures';
+import { home } from '@/test/fixtures/household';
 import { householdKeys } from '@/features/household/queries';
 import { energyKeys } from '@/features/energy/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
 import { apiClient } from '@/lib/auth/session';
 import { StatsPeersScreen } from '@/screens/stats/peers-screen';
-import {
-  sampleCohort,
-  makeClient,
-  renderWithClient,
-} from '@/screens/stats/components/stats-screen-fixtures';
+import { sampleCohort, makeClient, renderWithClient } from '@/test/fixtures/stats-screen';
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
