@@ -6,6 +6,7 @@ import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import type { BillForecast } from '@/features/billing/schemas';
 import { formatMoneyShort } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 import { ForecastDeltaBadge } from './forecast-delta-badge';
 
@@ -16,8 +17,8 @@ export function ForecastOverview({
   forecast: BillForecast;
   vsLast: number | null;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
 
   return (
     <View className="gap-2">

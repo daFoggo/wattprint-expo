@@ -23,6 +23,7 @@ import { errorMessage } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { PeerScale } from '@/screens/stats/components/peer-scale';
+import { useLocale } from '@/i18n/use-locale';
 
 import { homeGuard } from './components/home-guard';
 import { SAMPLE_COHORT } from './preview-data';
@@ -138,8 +139,8 @@ function PeersSkeleton() {
 }
 
 export function StatsPeersScreen() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
 

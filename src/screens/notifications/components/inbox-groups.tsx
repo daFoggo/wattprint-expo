@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/text';
 import { formatNotificationTime, notificationGroups } from '@/features/notifications/inbox';
 import type { InboxNotification } from '@/features/notifications/schemas';
 import { NotificationRow } from '@/features/notifications/components/notification-row';
+import { useLocale } from '@/i18n/use-locale';
 
 const groupOrder = ['today', 'yesterday', 'older'] as const;
 export function InboxGroups({
@@ -17,8 +18,8 @@ export function InboxGroups({
   expandedId: string | null;
   onPressRow: (item: InboxNotification) => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const grouped = notificationGroups(rows);
   return (
     <>

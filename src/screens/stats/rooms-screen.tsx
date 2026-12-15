@@ -17,6 +17,7 @@ import { buildRoomSpending, selectRoomDevices } from '@/features/energy/rooms';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { showSnackbar } from '@/stores/snackbar-store';
+import { useLocale } from '@/i18n/use-locale';
 
 import { RoomsSkeleton } from './components/rooms-skeleton';
 import { RoomsBreakdown } from './components/rooms-breakdown';
@@ -25,8 +26,8 @@ import { homeGuard } from './components/home-guard';
 import { sampleRoomSpending } from './preview-data';
 
 export function StatsRoomsScreen() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);

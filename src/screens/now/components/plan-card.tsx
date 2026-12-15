@@ -10,6 +10,7 @@ import type { BillForecast, RunningBill } from '@/features/billing/schemas';
 import { progressForPlan } from '@/features/plan/presentation';
 import type { Plan } from '@/features/plan/schemas';
 import { formatCurrency, formatMoneyShort, formatNumber } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 /** The savings plan as a goal on Now: progress when one runs, a way to start one when none does. */
 export function PlanCard({
@@ -21,8 +22,8 @@ export function PlanCard({
   bill?: RunningBill | null;
   forecast?: BillForecast | null;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   // Without a plan there is something to say only when the forecast gives a reason to start one.
   if (!plan) {
     if (!forecast) return null;

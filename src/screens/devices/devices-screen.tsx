@@ -8,9 +8,9 @@ import { TAB_SCREEN } from '@/components/layout/spacing';
 import { SectionLabel } from '@/components/shared/section-label';
 import { Banner } from '@/components/shared/banner';
 import { EmptyState } from '@/components/states/empty-state';
-import { ErrorState } from '@/components/states/error-state';
-import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
+import { QueryState } from '@/components/states/query-state';
+import { StaleQueryBanner } from '@/components/states/stale-query-banner';
 import { Input, InputField } from '@/components/ui/input';
 import { currentBillQuery } from '@/features/billing/queries';
 import {
@@ -28,12 +28,13 @@ import { pricePerKwh } from '@/lib/pricing';
 import { AppHeader } from '@/screens/layout/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { DeviceList, DeviceListSkeleton } from '@/screens/devices/components/device-list';
+import { useLocale } from '@/i18n/use-locale';
 
 import { SAMPLE_DEVICE_RATE, SAMPLE_DEVICES_TOTAL_KWH, sampleDevices } from './preview-data';
 
 export function DevicesScreen() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const [search, setSearch] = useState('');
   const tabBarInset = useTabBarInset();
 
@@ -67,19 +68,20 @@ export function DevicesScreen() {
 
   const renderBody = () => {
     if (!home.data || !devices.data) {
-      const failure = failed.find((query) => query.data === undefined);
-      if (failure) return <ErrorState error={failure.error} onRetry={retry} />;
-      if (queries.some((query) => query.data === undefined && query.fetchStatus === 'paused')) {
-        return <OfflineState />;
-      }
       return (
-        <View className={TAB_SCREEN}>
-          {searchField}
-          <View className="gap-2">
-            <SectionLabel>{t('devices.groupLabel')}</SectionLabel>
-            <DeviceListSkeleton />
-          </View>
-        </View>
+        <QueryState
+          queries={queries}
+          onRetry={retry}
+          skeleton={
+            <View className={TAB_SCREEN}>
+              {searchField}
+              <View className="gap-2">
+                <SectionLabel>{t('devices.groupLabel')}</SectionLabel>
+                <DeviceListSkeleton />
+              </View>
+            </View>
+          }
+        />
       );
     }
 
@@ -105,13 +107,12 @@ export function DevicesScreen() {
       >
         {refreshError ? <Banner tone="error">{errorMessage(refreshError, t)}</Banner> : null}
 
-        {devices.fetchStatus === 'paused' && devices.dataUpdatedAt > 0 ? (
-          <Banner tone="info">
-            {t('devices.offlineCached', {
-              time: formatVnTime(devices.dataUpdatedAt, locale),
-            })}
-          </Banner>
-        ) : null}
+        <StaleQueryBanner
+          queries={[devices]}
+          message={t('devices.offlineCached', {
+            time: formatVnTime(devices.dataUpdatedAt, locale),
+          })}
+        />
 
         {daily ? <Banner tone="info">{t('devices.dailyNote')}</Banner> : null}
 

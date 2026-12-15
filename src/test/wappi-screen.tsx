@@ -10,7 +10,7 @@ import { consentsQuery } from '@/features/privacy/queries';
 import { i18n } from '@/i18n';
 import labels from '@/i18n/locales/areas/wappi.en.json';
 import { apiClient } from '@/lib/auth/session';
-import { copilotThreads } from '@/stores/copilot-thread-store';
+import { useCopilotThreadStore } from '@/stores/copilot-thread-store';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 import { WappiScreen as Wappi } from '@/screens/wappi/wappi-screen';
 
@@ -27,7 +27,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   useSnackbarStore.getState().hide();
-  copilotThreads.reset();
+  useCopilotThreadStore.getState().reset();
 });
 
 export async function openWappi({ viewer = false, granted = false, hasHistory = false } = {}) {

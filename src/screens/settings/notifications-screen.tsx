@@ -21,7 +21,7 @@ import { privacyErrorKey } from '@/features/privacy/privacy-error';
 import { consentsQuery } from '@/features/privacy/queries';
 import { useCurrentAccount } from '@/features/profile/hooks/use-current-account';
 import { showSnackbar } from '@/stores/snackbar-store';
-import { QueryState } from '@/components/states/query-state';
+import { isQueryPending, QueryState } from '@/components/states/query-state';
 import { DetailScreen } from '@/components/layout/detail-screen';
 import { EmailConsentSheet } from '@/features/privacy/components/email-consent-sheet';
 
@@ -107,8 +107,7 @@ export function NotificationsSettingsScreen() {
   }
 
   const emailGranted = consents.data?.some((c) => c.purpose === 'email' && c.granted) ?? false;
-  const consentsPending =
-    consents.data === undefined && !consents.isError && consents.fetchStatus !== 'paused';
+  const consentsPending = isQueryPending(consents);
 
   const handleToggle = (patch: NotificationPreferencesPatch) => {
     if (isGuest || client.isMutating(preferenceMutation)) return;

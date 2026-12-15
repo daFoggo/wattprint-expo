@@ -11,6 +11,7 @@ import { DetailScreen } from '@/components/layout/detail-screen';
 import { ActionRow, InfoRow, ListGroup } from '@/components/shared/list-group';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
+import { isQueryPending } from '@/components/states/query-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { Button, ButtonText } from '@/components/ui/button';
 import { ChevronRightIcon, Icon, InboxIcon, InfoIcon, MoonIcon } from '@/components/ui/icon';
@@ -107,7 +108,7 @@ export function SettingsScreen() {
     const displayName = guest
       ? t('settings.guest.name')
       : me.data?.fullName?.trim() || me.data?.email || '';
-    const homePending = home.data === undefined && !home.isError && home.fetchStatus !== 'paused';
+    const homePending = isQueryPending(home);
     const memberCount = canListMembers && members.data ? members.data.length : null;
     const version = getAppVersion();
     const refreshError = me.isError ? me.error : home.isError ? home.error : null;

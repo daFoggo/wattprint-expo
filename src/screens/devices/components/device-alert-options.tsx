@@ -9,6 +9,7 @@ import { cancelError, saveError } from '@/features/alerts/presentation';
 import type { Watch } from '@/features/alerts/schemas';
 import type { Device } from '@/features/devices/schemas';
 import type { Home } from '@/features/household/schemas';
+import { useLocale } from '@/i18n/use-locale';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 const events = ['device_on', 'device_off'] as const;
@@ -26,7 +27,8 @@ export function DeviceAlertOptions({
   onClose: () => void;
   onAdd: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const locale = useLocale();
   const toggle = useSetDeviceEvent(home.id);
   return (
     <BottomSheet open onClose={onClose}>
@@ -62,9 +64,7 @@ export function DeviceAlertOptions({
                       {
                         onError: (error) =>
                           showSnackbar(
-                            enabled
-                              ? saveError(error, metric, t, i18n.resolvedLanguage ?? i18n.language)
-                              : cancelError(error, t),
+                            enabled ? saveError(error, metric, t, locale) : cancelError(error, t),
                           ),
                       },
                     )

@@ -14,6 +14,7 @@ import type { InboxNotification } from '@/features/notifications/schemas';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import type { Me } from '@/features/profile/schemas';
 import { QueryState } from '@/components/states/query-state';
+import { useLocale } from '@/i18n/use-locale';
 
 import { InboxGroups } from './inbox-groups';
 import { InboxSkeleton } from './inbox-skeleton';
@@ -39,8 +40,8 @@ export function InboxBody({
   expandedId: string | null;
   onPressRow: (item: InboxNotification) => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const { bottom } = useSafeAreaInsets();
   const rows = inbox.data ?? [];
   const permissionBanner = showPermissionBanner ? (

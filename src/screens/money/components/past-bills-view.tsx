@@ -12,6 +12,7 @@ import { pastBillsSummary } from '@/features/billing/forecast';
 import { FULL_COVERAGE, type PastBill } from '@/features/billing/schemas';
 import { formatCurrency, formatMoneyShort, formatNumber, formatSignedPercent } from '@/lib/format';
 import { formatBarMonth, formatCycleMonth, formatCycleRange } from '@/features/billing/format';
+import { useLocale } from '@/i18n/use-locale';
 
 export function PastBillsView({
   bills,
@@ -22,8 +23,8 @@ export function PastBillsView({
   selectedStart?: string | null;
   onSelect?: (periodStart: string) => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
 
   const { recent, rows, averageCost } = pastBillsSummary(bills);
   const activeKey =

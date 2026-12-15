@@ -7,6 +7,7 @@ import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet
 import { Text } from '@/components/ui/text';
 import type { Privacy } from '@/features/privacy/schemas';
 import { formatVnDayLabel } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 const dateOptions = { dateStyle: 'medium' } as const;
 
@@ -17,8 +18,8 @@ type RetentionSheetProps = {
 };
 
 export function RetentionSheet({ open, onClose, kept }: RetentionSheetProps) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
 
   return (
     <BottomSheet open={open} onClose={onClose}>

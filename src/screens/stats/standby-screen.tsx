@@ -24,6 +24,7 @@ import { errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, vnDayKey } from '@/lib/format';
 import { cyclePrice } from '@/lib/pricing';
 import { showSnackbar } from '@/stores/snackbar-store';
+import { useLocale } from '@/i18n/use-locale';
 
 import { homeGuard } from './components/home-guard';
 import { sampleStandby } from './preview-data';
@@ -119,8 +120,8 @@ function StandbyTip() {
 }
 
 export function StatsStandbyScreen() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
 

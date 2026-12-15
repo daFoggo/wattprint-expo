@@ -19,6 +19,7 @@ import {
 import { formatVnDayLabel } from '@/lib/format';
 import type { Alert } from '@/features/alerts/schemas';
 import type { RunningBill } from '@/features/billing/schemas';
+import { useLocale } from '@/i18n/use-locale';
 
 type Section = ReturnType<typeof groupAlerts>[number];
 type InboxItem = { kind: 'header'; section: Section } | { kind: 'alert'; alert: Alert };
@@ -42,8 +43,8 @@ function AlertInboxRow({
   bill: RunningBill | null | undefined;
   onSelect: (id: string) => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const copy = alertCopy(item, t, locale, daily, bill);
   const unread = item.status === 'open';
   const resolved = item.status === 'resolved';
@@ -92,8 +93,8 @@ export function AlertInboxList({
   footer?: ReactElement;
   onEndReached: () => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const data = useMemo(
     () =>
       groupAlerts(alerts).flatMap((section): InboxItem[] => [

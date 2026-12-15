@@ -5,6 +5,7 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { SCREEN } from '@/components/layout/spacing';
 import { SectionLabel } from '@/components/shared/section-label';
+import { StaleQueryBanner } from '@/components/states/stale-query-banner';
 import { Banner } from '@/components/shared/banner';
 import { DetailScreen } from '@/components/layout/detail-screen';
 import { LineChart } from '@/components/charts/line-chart';
@@ -30,6 +31,7 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber, formatVnTime } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
+import { useLocale } from '@/i18n/use-locale';
 
 type DeviceRunsScreenProps = {
   deviceId: string;
@@ -77,8 +79,8 @@ function RunsSkeleton() {
 }
 
 export function DeviceRunsScreen({ deviceId }: DeviceRunsScreenProps) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
 
   const home = useQuery(homeQuery());
   const hasId = deviceId.length > 0;
@@ -174,13 +176,12 @@ export function DeviceRunsScreen({ deviceId }: DeviceRunsScreenProps) {
       >
         {detail.isError ? <Banner tone="error">{errorMessage(detail.error, t)}</Banner> : null}
 
-        {detail.fetchStatus === 'paused' && detail.dataUpdatedAt > 0 ? (
-          <Banner tone="info">
-            {t('devices.offlineCached', {
-              time: formatVnTime(detail.dataUpdatedAt, locale),
-            })}
-          </Banner>
-        ) : null}
+        <StaleQueryBanner
+          queries={[detail]}
+          message={t('devices.offlineCached', {
+            time: formatVnTime(detail.dataUpdatedAt, locale),
+          })}
+        />
 
         <Card>
           <View className="gap-1">

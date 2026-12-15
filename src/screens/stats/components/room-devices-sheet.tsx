@@ -8,6 +8,7 @@ import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet
 import { Text } from '@/components/ui/text';
 import { formatMoneyShort, formatNumber } from '@/lib/format';
 import type { RoomCategory } from '@/features/energy/rooms';
+import { useLocale } from '@/i18n/use-locale';
 
 import { ForecastPending } from './rooms-skeleton';
 export function RoomDevicesSheet({
@@ -21,8 +22,8 @@ export function RoomDevicesSheet({
   onClose: () => void;
   openDevice: (id: string) => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const selectedTotal = selectedRoom?.value ?? 0;
   return (
     <BottomSheet open={selectedRoom !== undefined} onClose={onClose}>

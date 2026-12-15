@@ -4,6 +4,7 @@ import { DeviceIcon } from '@/components/shared/device-icon';
 import { ActionRow } from '@/components/shared/list-group';
 import type { Activity } from '@/features/energy/schemas';
 import { formatNumber, formatVnDayLabel } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 /** One run: the device, how long and how much, and when; opens the device. */
 export function ActivityRunRow({
@@ -15,8 +16,8 @@ export function ActivityRunRow({
   type: string;
   onPress: () => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   return (
     <ActionRow
       leading={<DeviceIcon type={type} />}

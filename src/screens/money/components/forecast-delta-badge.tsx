@@ -2,10 +2,11 @@ import { useTranslation } from 'react-i18next';
 
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { formatSignedPercent } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 export function ForecastDeltaBadge({ vsLast }: { vsLast: number | null }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   return (
     <>
       {vsLast !== null ? (

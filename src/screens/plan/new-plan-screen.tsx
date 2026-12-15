@@ -25,14 +25,15 @@ import { dailyStatsQuery } from '@/features/energy/queries';
 import { ApiError, errorCode } from '@/lib/errors';
 import { PlanPage } from '@/screens/plan/components/plan-page';
 import { PlanProgress } from '@/screens/plan/components/plan-progress';
+import { useLocale } from '@/i18n/use-locale';
 
 import { usePlanHome } from './use-plan-home';
 import { PlanBuilder } from './components/plan-builder';
 import { NewPlanFooterSkeleton, NewPlanSkeleton } from './components/new-plan-skeleton';
 import { SAMPLE_PLAN_TODAY, samplePlan } from './preview-data';
 export function NewPlanScreen({ add }: { add: string[] }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const { homeId, home, homeQueryResult } = usePlanHome();
   const enabled = Boolean(homeId);
   const current = useQuery({ ...planQuery(homeId), enabled });

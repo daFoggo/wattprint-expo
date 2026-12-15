@@ -127,7 +127,7 @@ const testPlacement = (tree: Tree) =>
 // R13: every store says whose data it holds; the signed-in user's is reset on sign-out.
 const STORES: Record<string, 'session' | 'device' | 'transient' | { reset: string }> = {
   'auth-store': 'session',
-  'copilot-thread-store': { reset: 'copilotThreads.reset()' },
+  'copilot-thread-store': { reset: 'useCopilotThreadStore.getState().reset()' },
   'preferences-store': 'device',
   'push-prompt-store': { reset: 'usePushPromptStore.getState().reset()' },
   'snackbar-store': 'transient',

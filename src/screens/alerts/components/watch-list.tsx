@@ -10,6 +10,7 @@ import { Button, ButtonText } from '@/components/ui/button';
 import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
 import { type Watch } from '@/features/alerts/schemas';
 import { watchSubtitle } from '@/features/alerts/presentation';
+import { useLocale } from '@/i18n/use-locale';
 export function WatchList({
   refreshControl,
   cachedBanner,
@@ -27,8 +28,8 @@ export function WatchList({
   canWrite: boolean;
   price: number | null;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   return (
     <ScrollView contentContainerClassName="gap-3 px-4 pb-8" refreshControl={refreshControl}>
       {cachedBanner}

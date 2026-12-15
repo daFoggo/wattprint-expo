@@ -14,6 +14,7 @@ import { rowTitle, signalLabel, alertTime, isModelAlert } from '@/features/alert
 import type { Alert } from '@/features/alerts/schemas';
 import type { Device } from '@/features/devices/schemas';
 import type { Activity } from '@/features/energy/schemas';
+import { useLocale } from '@/i18n/use-locale';
 
 const PREVIEW = 5;
 
@@ -47,8 +48,8 @@ export function ActivityList({
   alertTitle?: string;
   granularity: 'daily' | 'hourly';
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const types = deviceTypes(devices);
   const openAlerts = () => router.push('/alerts');
   const pending = loading && !activity;

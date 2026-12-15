@@ -10,6 +10,7 @@ import { RangeBar } from '@/screens/money/components/range-bar';
 import { forecastConfidence } from '@/features/billing/forecast';
 import type { BillForecast } from '@/features/billing/schemas';
 import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 import { ForecastDeltaBadge } from './forecast-delta-badge';
 
@@ -46,8 +47,8 @@ export function ForecastHeadlineCard({
   forecast: BillForecast;
   vsLast: number | null;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const confidence = forecastConfidence(forecast);
   const hasRange = forecast.method === 'context' && forecast.amountP90 > forecast.amountP10;
 

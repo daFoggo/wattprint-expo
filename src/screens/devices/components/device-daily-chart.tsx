@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/text';
 import { buildDeviceDailyBars } from '@/features/devices/forecast-math';
 import { formatVnDayLabel } from '@/lib/format';
 import type { DeviceDetail, DeviceForecastDay } from '@/features/devices/schemas';
+import { useLocale } from '@/i18n/use-locale';
 export function DeviceDailyChart({
   device,
   forecastDays,
@@ -16,8 +17,8 @@ export function DeviceDailyChart({
   device: DeviceDetail;
   forecastDays?: readonly DeviceForecastDay[];
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const { bars, actualCount, projectedCount, firstActualDate, lastActualDate, lastForecastDate } =
     buildDeviceDailyBars(device.days, forecastDays);
 

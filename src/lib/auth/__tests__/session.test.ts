@@ -14,7 +14,11 @@ import { removeLegacyAuthKeys } from '@/lib/auth/legacy-storage';
 import { queryClient } from '@/lib/query-client';
 import { useAuthStore } from '@/stores/auth-store';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
-import { copilotThreads } from '@/stores/copilot-thread-store';
+import {
+  selectCopilotActiveId,
+  selectCopilotDraft,
+  useCopilotThreadStore,
+} from '@/stores/copilot-thread-store';
 import {
   apiClient,
   beforeAccountDeletion,
@@ -168,13 +172,13 @@ describe('handleSessionExpired', () => {
 
 describe('clearUserScope', () => {
   it('forgets the Wappi thread and draft of the previous user', () => {
-    copilotThreads.setActive('home-1', 'thread-a');
-    copilotThreads.setDraft('home-1', 'thread-a', 'private question');
+    useCopilotThreadStore.getState().setActive('home-1', 'thread-a');
+    useCopilotThreadStore.getState().setDraft('home-1', 'thread-a', 'private question');
 
     clearUserScope();
 
-    expect(copilotThreads.getActive('home-1')).toBeNull();
-    expect(copilotThreads.getDraft('home-1', 'thread-a')).toBe('');
+    expect(selectCopilotActiveId('home-1')(useCopilotThreadStore.getState())).toBeNull();
+    expect(selectCopilotDraft('home-1', 'thread-a')(useCopilotThreadStore.getState())).toBe('');
   });
 });
 

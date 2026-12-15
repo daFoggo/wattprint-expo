@@ -11,7 +11,7 @@ import { recordAudio } from '@/features/copilot/voice/audio';
 import { speechEnd } from '@/features/copilot/voice/live-speech';
 import { useVoiceTask } from '@/features/copilot/voice/use-voice-task';
 import { VoiceError, type VoiceIssue } from '@/features/copilot/voice/voice-errors';
-import { copilotThreads } from '@/stores/copilot-thread-store';
+import { selectCopilotActiveId, useCopilotThreadStore } from '@/stores/copilot-thread-store';
 
 import { createAnswerPlayback } from './answer-playback';
 
@@ -40,7 +40,9 @@ export function useVoiceSession(
   const [issue, setIssue] = useState<VoiceIssue>();
   const [mood, setMood] = useState<string>();
   // The same open chat as the text screen: a turn started here shows there on return.
-  const conversation = useRef(initialId ?? copilotThreads.getActive(homeId));
+  const conversation = useRef(
+    initialId ?? selectCopilotActiveId(homeId)(useCopilotThreadStore.getState()),
+  );
   const submitNow = useRef(false);
   const speaking = useRef<AbortController | null>(null);
   const interrupted = useRef(false);
@@ -64,7 +66,7 @@ export function useVoiceSession(
         switch (event.event) {
           case 'meta':
             if (conversation.current === null) {
-              copilotThreads.assignNewThread(homeId, event.data.conversationId);
+              useCopilotThreadStore.getState().assignNewThread(homeId, event.data.conversationId);
             }
             conversation.current = event.data.conversationId;
             break;

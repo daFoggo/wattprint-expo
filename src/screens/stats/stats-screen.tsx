@@ -28,6 +28,7 @@ import { formatNumber } from '@/lib/format';
 import { AppHeader } from '@/screens/layout/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { PeersIcon, RoomsIcon, StandbyIcon, UsageIcon } from '@/components/shared/icons';
+import { useLocale } from '@/i18n/use-locale';
 
 import { samplePowerSeries, sampleUsageTrend } from './preview-data';
 import { DailyPowerCard, DailyPowerSkeleton } from './components/daily-power-card';
@@ -36,8 +37,8 @@ import { PowerChartCard, PowerChartSkeleton } from './components/power-chart-car
 const RANGE_OPTIONS: readonly PowerRange[] = ['day', 'week', 'month', 'quarter'];
 
 function StatsContent() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const tabBarInset = useTabBarInset();
   const [selectedRange, setRange] = useState<PowerRange>();
 

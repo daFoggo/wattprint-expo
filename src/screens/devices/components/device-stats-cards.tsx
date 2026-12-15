@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/text';
 import { annualDeviceCost } from '@/features/devices/device-helpers';
 import { formatCurrency, formatNumber } from '@/lib/format';
 import type { DeviceDetail } from '@/features/devices/schemas';
+import { useLocale } from '@/i18n/use-locale';
 export function DeviceStatsCards({
   device,
   granularity,
@@ -17,8 +18,8 @@ export function DeviceStatsCards({
   price: number | null;
   updatedAt: number;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const daily = granularity === 'daily';
   const rate = price;
   const periodMoney = rate !== null ? formatCurrency(device.periodKwh * rate, locale, 'VND') : null;

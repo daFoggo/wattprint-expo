@@ -9,6 +9,7 @@ import { AlertCircleIcon, CheckCircleIcon } from '@/components/ui/icon';
 import { alertCopy, alertTime, excessMoney, signalOf } from '@/features/alerts/presentation';
 import type { Alert } from '@/features/alerts/schemas';
 import { formatVnDayLabel, vnDayKey } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 import { AlertSheet } from './alert-sheet';
 
@@ -23,8 +24,8 @@ export function DeviceAnomalyAlerts({
   daily: boolean;
   canWrite: boolean;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const [openId, setOpenId] = useState<string | null>(null);
   if (!alerts.length) return null;
 

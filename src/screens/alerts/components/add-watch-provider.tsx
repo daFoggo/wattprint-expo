@@ -26,6 +26,7 @@ import type { Home } from '@/features/household/schemas';
 import { cyclePrice } from '@/lib/pricing';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
 import { showSnackbar } from '@/stores/snackbar-store';
+import { useLocale } from '@/i18n/use-locale';
 
 export type WatchChooserKind = 'device' | 'ends' | 'minutes';
 
@@ -92,8 +93,8 @@ export function AddWatchProvider({
   deviceId?: string;
   children: ReactNode;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const homeResult = useQuery(homeQuery());
   const home = homeResult.data ?? undefined;
   const homeId = home?.id ?? '';

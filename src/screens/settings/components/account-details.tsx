@@ -9,6 +9,7 @@ import { Banner } from '@/components/shared/banner';
 import { ActionRow, ListGroup } from '@/components/shared/list-group';
 import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
+import { isQueryPending } from '@/components/states/query-state';
 import { OfflineState } from '@/components/states/offline-state';
 import { Card } from '@/components/ui/card';
 import { EditIcon, GlobeIcon, LinkIcon, MailIcon, TrashIcon } from '@/components/ui/icon';
@@ -88,8 +89,7 @@ export function AccountDetails({
   }
 
   const accountReady = !guest && Boolean(account.data);
-  const accountPending =
-    !guest && !account.data && !account.isError && account.fetchStatus !== 'paused';
+  const accountPending = !guest && isQueryPending(account);
   const displayName = guest ? t('settings.guest.name') : (fullName ?? email);
 
   const actionDisabled = guest || busy;

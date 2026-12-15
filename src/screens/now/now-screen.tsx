@@ -35,6 +35,7 @@ import { ActivityList } from '@/screens/now/components/activity-list';
 import { DeviceMix, DeviceMixSkeleton } from '@/screens/now/components/device-mix';
 import { NowPlan } from '@/screens/now/components/now-plan';
 import { NowWeather } from '@/screens/now/components/now-weather';
+import { useLocale } from '@/i18n/use-locale';
 
 import { usePrefetchTabs } from './use-prefetch-tabs';
 
@@ -50,8 +51,8 @@ function HeadlineSkeleton() {
 }
 
 function NowContent() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const home = useQuery(homeQuery());
   const tabBarInset = useTabBarInset();
   const id = home.data?.id ?? '';

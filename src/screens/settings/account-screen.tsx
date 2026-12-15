@@ -23,6 +23,7 @@ import {
   isStepUpRequired,
 } from '@/features/profile/errors';
 import { type SupportedLanguage } from '@/i18n';
+import { useLocale } from '@/i18n/use-locale';
 import type { AccountAction } from '@/lib/auth/service';
 import { errorMessage } from '@/lib/errors';
 import { usePreferencesStore } from '@/stores/preferences-store';
@@ -37,7 +38,8 @@ import { AccountLanguageSheet } from './components/account-language-sheet';
 
 export function AccountScreen() {
   const picture = useMyPicture();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const locale = useLocale();
   const [editor, setEditor] = useState<'name' | 'email' | 'password' | 'language' | null>(null);
   // The action stays set while the dialog fades out, so its copy does not flip to the other action.
   const [confirmAction, setConfirmAction] = useState<'totp_off' | 'unlink_google' | null>(null);
@@ -60,8 +62,7 @@ export function AccountScreen() {
   const disableTotp = useDisableTotp();
   const deleteAccount = useDeleteAccount();
 
-  const currentLanguage: SupportedLanguage =
-    storedLanguage ?? (i18n.language === 'vi' ? 'vi' : 'en');
+  const currentLanguage: SupportedLanguage = storedLanguage ?? locale;
 
   const handleAccountAction = async (action: AccountAction) => {
     try {

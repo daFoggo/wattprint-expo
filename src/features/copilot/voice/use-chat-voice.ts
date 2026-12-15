@@ -4,7 +4,11 @@ import { Keyboard } from 'react-native';
 import { transcribe } from '@/features/copilot/api';
 import { plainText } from '@/features/copilot/chat/text';
 import { useVoiceTask } from '@/features/copilot/voice/use-voice-task';
-import { copilotThreads } from '@/stores/copilot-thread-store';
+import {
+  selectCopilotActiveId,
+  selectCopilotDraft,
+  useCopilotThreadStore,
+} from '@/stores/copilot-thread-store';
 
 import { createAnswerPlayback } from './answer-playback';
 import { recordAudio } from './audio';
@@ -45,7 +49,11 @@ export function useChatVoice(
         if (signal.aborted) return;
         if (!text) throw new VoiceError('empty');
         // Dictation adds to what is already typed, like the web composer.
-        const typed = copilotThreads.getDraft(homeId, copilotThreads.getActive(homeId)).trim();
+        const threadState = useCopilotThreadStore.getState();
+        const typed = selectCopilotDraft(
+          homeId,
+          selectCopilotActiveId(homeId)(threadState),
+        )(threadState).trim();
         const next = typed ? `${typed} ${text}` : text;
         if (next.length > 2000) throw new VoiceError('questionTooLong');
         setDraft(next);

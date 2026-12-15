@@ -19,6 +19,7 @@ import { VoiceIcon } from '@/features/copilot/voice/voice-icon';
 import { formatNumber } from '@/lib/format';
 import { StreamingText } from '@/screens/wappi/components/streaming-text';
 import { WidgetView } from '@/screens/wappi/components/widgets/widget-view';
+import { useLocale } from '@/i18n/use-locale';
 
 import { actionsEnter, ElapsedTimer, followUpEnter, widgetEnter } from './answer-parts';
 
@@ -63,7 +64,7 @@ export const AnswerCard = memo(function AnswerCard({
   notify: (message: string) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const locale = useLocale();
   const { getMappingKey } = useMappingHelper();
   const message =
     useSyncExternalStore(live?.subscribe ?? noop, live?.getSnapshot ?? noAnswer) ?? row;

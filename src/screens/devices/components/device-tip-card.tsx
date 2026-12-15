@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/text';
 import { deviceTipKey } from '@/features/devices/device-helpers';
 import type { DeviceForecastAdvice } from '@/features/devices/schemas';
 import { formatMoneyShort, formatNumber } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 export type DeviceTipCardProps = {
   catalogType: string;
@@ -23,8 +24,8 @@ export function DeviceTipCard({
   advice = [],
   children,
 }: DeviceTipCardProps) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const tipKey = deviceTipKey(catalogType);
   const tipText = tipKey ? t(`devices.tips.${tipKey}`) : fallbackTip;
 

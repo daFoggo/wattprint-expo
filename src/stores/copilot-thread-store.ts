@@ -1,4 +1,4 @@
-import { createStore } from 'zustand/vanilla';
+import { create } from 'zustand';
 
 type HomeState = {
   activeId: string | null;
@@ -7,57 +7,62 @@ type HomeState = {
 
 const emptyHome: HomeState = { activeId: null, drafts: {} };
 
-export function createCopilotThreadStore() {
-  const store = createStore<Record<string, HomeState>>()(() => ({}));
+export type CopilotThreadState = {
+  homes: Record<string, HomeState>;
+  setActive: (homeId: string, activeId: string | null) => void;
+  setDraft: (homeId: string, threadId: string | null, value: string) => void;
+  clearDraft: (homeId: string, threadId: string | null) => void;
+  assignNewThread: (homeId: string, assignedId: string) => void;
+  reset: () => void;
+};
 
-  function home(homeId: string): HomeState {
-    return store.getState()[homeId] ?? emptyHome;
-  }
+export const selectCopilotActiveId =
+  (homeId: string) =>
+  (state: CopilotThreadState): string | null =>
+    state.homes[homeId]?.activeId ?? null;
 
-  return {
-    subscribe: store.subscribe,
-    getActive(homeId: string) {
-      return home(homeId).activeId;
-    },
-    getDraft(homeId: string, threadId: string | null) {
-      return home(homeId).drafts[threadId ?? ''] ?? '';
-    },
-    setActive(homeId: string, activeId: string | null) {
-      const current = home(homeId);
-      if (current.activeId === activeId) return;
-      store.setState({ [homeId]: { ...current, activeId } });
-    },
-    setDraft(homeId: string, threadId: string | null, value: string) {
+export const selectCopilotDraft =
+  (homeId: string, threadId: string | null) =>
+  (state: CopilotThreadState): string =>
+    state.homes[homeId]?.drafts[threadId ?? ''] ?? '';
+
+export const useCopilotThreadStore = create<CopilotThreadState>((set) => ({
+  homes: {},
+  setActive: (homeId, activeId) =>
+    set((state) => {
+      const current = state.homes[homeId] ?? emptyHome;
+      if (current.activeId === activeId) return state;
+      return { homes: { ...state.homes, [homeId]: { ...current, activeId } } };
+    }),
+  setDraft: (homeId, threadId, value) =>
+    set((state) => {
       const key = threadId ?? '';
-      const current = home(homeId);
-      if ((current.drafts[key] ?? '') === value) return;
+      const current = state.homes[homeId] ?? emptyHome;
+      if ((current.drafts[key] ?? '') === value) return state;
       const drafts = { ...current.drafts };
       if (value) drafts[key] = value;
       else delete drafts[key];
-      store.setState({ [homeId]: { ...current, drafts } });
-    },
-    clearDraft(homeId: string, threadId: string | null) {
+      return { homes: { ...state.homes, [homeId]: { ...current, drafts } } };
+    }),
+  clearDraft: (homeId, threadId) =>
+    set((state) => {
       const key = threadId ?? '';
-      const current = home(homeId);
-      if (!(key in current.drafts)) return;
+      const current = state.homes[homeId] ?? emptyHome;
+      if (!(key in current.drafts)) return state;
       const drafts = { ...current.drafts };
       delete drafts[key];
-      store.setState({ [homeId]: { ...current, drafts } });
-    },
-    // Move the new-chat draft to the server-assigned ID when a new conversation starts.
-    assignNewThread(homeId: string, assignedId: string) {
-      const current = home(homeId);
+      return { homes: { ...state.homes, [homeId]: { ...current, drafts } } };
+    }),
+  // Move the new-chat draft to the server-assigned ID when a new conversation starts.
+  assignNewThread: (homeId, assignedId) =>
+    set((state) => {
+      const current = state.homes[homeId] ?? emptyHome;
       const drafts = { ...current.drafts };
       if (current.activeId === null && drafts['']) {
         drafts[assignedId] = drafts[''];
         delete drafts[''];
       }
-      store.setState({ [homeId]: { activeId: assignedId, drafts } });
-    },
-    reset() {
-      store.setState({}, true);
-    },
-  };
-}
-
-export const copilotThreads = createCopilotThreadStore();
+      return { homes: { ...state.homes, [homeId]: { activeId: assignedId, drafts } } };
+    }),
+  reset: () => set({ homes: {} }),
+}));

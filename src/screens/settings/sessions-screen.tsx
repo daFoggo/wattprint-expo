@@ -20,12 +20,13 @@ import { showSnackbar } from '@/stores/snackbar-store';
 import { DevicesIcon } from '@/components/shared/icons';
 import { formatRelativeTime } from '@/features/profile/session-time';
 import { QueryState } from '@/components/states/query-state';
+import { useLocale } from '@/i18n/use-locale';
 
 import { SessionsSkeleton } from './components/sessions-skeleton';
 
 export function SessionsScreen() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const { bottom } = useSafeAreaInsets();
   const sessions = useQuery(sessionsQuery());
   const endSession = useEndSession();

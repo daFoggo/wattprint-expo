@@ -14,6 +14,7 @@ import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { conversationRows, type ConversationRow } from '@/features/copilot/chat/history';
 import type { Conversation } from '@/features/copilot/schemas';
+import { useLocale } from '@/i18n/use-locale';
 
 import { WappiSheetFrame } from './wappi-sheet';
 import { ConversationRenameRow, ConversationRowItem } from './conversation-row';
@@ -84,8 +85,8 @@ export function ConversationSheet({
   deleting,
   undo,
 }: Props) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const { height } = useWindowDimensions();
   // The sheet mounts on each open: its groups use the time it opened.
   const [now] = useState(Date.now);

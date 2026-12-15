@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { alertsKeys, watchesQuery } from '@/features/alerts/queries';
 import { isWatched } from '@/features/alerts/schemas';
@@ -8,21 +8,24 @@ import type { Home } from '@/features/household/schemas';
 import { hasWappiConsent } from '@/features/privacy/consent';
 import { consentsQuery } from '@/features/privacy/queries';
 import type { Consent } from '@/features/privacy/schemas';
-import { copilotThreads } from '@/stores/copilot-thread-store';
+import {
+  selectCopilotActiveId,
+  selectCopilotDraft,
+  useCopilotThreadStore,
+} from '@/stores/copilot-thread-store';
 
 const WATCH_TOOLS = new Set(['create_watch', 'cancel_watch']);
 
 export function useWorkspaceChat(home: Home) {
   const client = useQueryClient();
   // Shared with the hands-free screen; drafts are kept per chat (the new chat under '').
-  const id = useSyncExternalStore(copilotThreads.subscribe, () =>
-    copilotThreads.getActive(home.id),
-  );
-  const draft = useSyncExternalStore(copilotThreads.subscribe, () =>
-    copilotThreads.getDraft(home.id, id),
-  );
+  const id = useCopilotThreadStore(selectCopilotActiveId(home.id));
+  const draft = useCopilotThreadStore(selectCopilotDraft(home.id, id));
   const setDraft = useCallback(
-    (value: string) => copilotThreads.setDraft(home.id, copilotThreads.getActive(home.id), value),
+    (value: string) => {
+      const store = useCopilotThreadStore.getState();
+      store.setDraft(home.id, selectCopilotActiveId(home.id)(store), value);
+    },
     [home.id],
   );
   const adoptedRef = useRef(id);
@@ -39,7 +42,7 @@ export function useWorkspaceChat(home: Home) {
   const adopt = useCallback(
     (next: string) => {
       adoptedRef.current = next;
-      copilotThreads.assignNewThread(home.id, next);
+      useCopilotThreadStore.getState().assignNewThread(home.id, next);
     },
     [home.id],
   );

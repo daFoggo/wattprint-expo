@@ -17,6 +17,7 @@ import { planHistoryQuery } from '@/features/plan/queries';
 import { errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
 import { PlanPage } from '@/screens/plan/components/plan-page';
+import { useLocale } from '@/i18n/use-locale';
 
 import { usePlanHome } from './use-plan-home';
 
@@ -58,8 +59,8 @@ function HistorySkeleton() {
 }
 
 export function PlanHistoryScreen() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const { homeId, homeQueryResult } = usePlanHome();
   const history = useQuery({ ...planHistoryQuery(homeId), enabled: Boolean(homeId) });
   const bill = useQuery({ ...currentBillQuery(), enabled: Boolean(history.data?.length) });

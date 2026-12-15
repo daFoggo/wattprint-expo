@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { type ForecastChartData } from '@/features/billing/forecast';
 import { formatNumber, formatVnDayLabel } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 export function ForecastCumulativeContent({
   chart,
@@ -22,8 +23,8 @@ export function ForecastCumulativeContent({
   usedKwh: number;
   forecastKwh: number;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
 
   return (
     <>

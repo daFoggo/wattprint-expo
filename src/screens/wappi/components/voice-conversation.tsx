@@ -9,6 +9,7 @@ import { consentsQuery } from '@/features/privacy/queries';
 import { useOnline } from '@/hooks/use-online';
 import { VoiceMode } from '@/screens/wappi/components/voice-mode';
 import { ConsentSheet } from '@/features/privacy/components/consent-sheet';
+import { useLocale } from '@/i18n/use-locale';
 import { useVoiceSession } from '@/features/copilot/voice/use-voice-session';
 
 export function VoiceConversation({
@@ -20,8 +21,8 @@ export function VoiceConversation({
   initialId?: string;
   back: () => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const lang = i18n.resolvedLanguage === 'vi' ? 'vi' : 'en';
+  const { t } = useTranslation();
+  const lang = useLocale();
   const online = useOnline();
   const consents = useQuery(consentsQuery());
   const [showConsent, setShowConsent] = useState(false);

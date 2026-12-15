@@ -30,6 +30,7 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { cyclePrice } from '@/lib/pricing';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { WatchDetailsSheet } from '@/screens/alerts/components/watch-details-sheet';
+import { useLocale } from '@/i18n/use-locale';
 
 import { AlertsPendingBody, AlertRowSkeleton, type Tab } from './components/alerts-pending';
 import { AlertsHeader } from './components/alerts-header';
@@ -45,8 +46,8 @@ function AlertsInbox({
   initialTab: Tab;
   linkedWatch?: string;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const daily = home.detail === 'daily';
   const canWrite = home.role !== 'viewer';
   // A Wappi watch card links here with its ID: open the Watching tab on it.

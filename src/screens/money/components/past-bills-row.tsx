@@ -13,10 +13,11 @@ import { percentChange } from '@/features/billing/forecast';
 import { pastBillsQuery } from '@/features/billing/queries';
 import { formatMoneyShort, formatNumber, formatSignedPercent } from '@/lib/format';
 import { formatCycleMonth } from '@/features/billing/format';
+import { useLocale } from '@/i18n/use-locale';
 
 export function PastBillsRow({ hasHome }: { hasHome: boolean }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   // The screen's observer fetches; a row that mounts later must not ask again.
   const past = useQuery({
     ...pastBillsQuery(),

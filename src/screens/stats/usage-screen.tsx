@@ -28,6 +28,7 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber, formatSignedPercent } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
+import { useLocale } from '@/i18n/use-locale';
 
 import { UsageDayCard } from './components/usage-day-card';
 import { UsageComparisonCard } from './components/usage-comparison-card';
@@ -40,8 +41,8 @@ type UsageMode = 'day' | 'week' | 'cycle';
 const MODES: readonly UsageMode[] = ['day', 'week', 'cycle'];
 
 export function StatsUsageScreen() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
   const [mode, setMode] = useState<UsageMode>('day');

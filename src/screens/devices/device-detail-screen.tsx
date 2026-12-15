@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { SCREEN } from '@/components/layout/spacing';
+import { StaleQueryBanner } from '@/components/states/stale-query-banner';
 import { Banner } from '@/components/shared/banner';
 import { DetailScreen } from '@/components/layout/detail-screen';
 import { DeviceIcon } from '@/components/shared/device-icon';
@@ -33,6 +34,7 @@ import { formatNumber, formatVnTime } from '@/lib/format';
 import { pricePerKwh } from '@/lib/pricing';
 import { DeviceAlertOptions } from '@/screens/devices/components/device-alert-options';
 import { showSnackbar } from '@/stores/snackbar-store';
+import { useLocale } from '@/i18n/use-locale';
 
 import { DetailSkeleton, DeviceForecastSkeleton } from './components/device-detail-skeleton';
 import { DeviceDailyChart } from './components/device-daily-chart';
@@ -44,8 +46,8 @@ type DeviceDetailScreenProps = {
 
 /** The device's page on its way. A device already in the list names itself at once. */
 export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
 
   const home = useQuery(homeQuery());
   const hasId = deviceId.length > 0;
@@ -150,13 +152,12 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
       >
         {detail.isError ? <Banner tone="error">{errorMessage(detail.error, t)}</Banner> : null}
 
-        {detail.fetchStatus === 'paused' && detail.dataUpdatedAt > 0 ? (
-          <Banner tone="info">
-            {t('devices.offlineCached', {
-              time: formatVnTime(detail.dataUpdatedAt, locale),
-            })}
-          </Banner>
-        ) : null}
+        <StaleQueryBanner
+          queries={[detail]}
+          message={t('devices.offlineCached', {
+            time: formatVnTime(detail.dataUpdatedAt, locale),
+          })}
+        />
 
         <Card>
           <View className="flex-row items-center gap-4">

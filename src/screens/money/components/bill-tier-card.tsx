@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/text';
 import { TierLadder } from '@/screens/money/components/tier-ladder';
 import { remainingToNextTier } from '@/features/billing/forecast';
 import { formatCurrency, formatNumber } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 export const BillTierCard = memo(function BillTierCard({
   running,
@@ -16,8 +17,8 @@ export const BillTierCard = memo(function BillTierCard({
   running: RunningBill;
   forecastData: BillForecast | null | undefined;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const usedLabel = formatNumber(running.kwh, locale, { maximumFractionDigits: 1 });
   const remaining = remainingToNextTier(running);
   const topTier = running.tiers[running.tiers.length - 1];

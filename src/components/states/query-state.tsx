@@ -1,24 +1,47 @@
-import type { UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
 import { ErrorState } from '@/components/states/error-state';
 import { OfflineState } from '@/components/states/offline-state';
 
+export type QueryLike = {
+  isError: boolean;
+  error?: unknown;
+  fetchStatus?: 'fetching' | 'paused' | 'idle';
+  refetch?: () => unknown;
+  data?: unknown;
+  dataUpdatedAt?: number;
+};
+
+export function isQueryPending(query: QueryLike): boolean {
+  return query.data === undefined && !query.isError && query.fetchStatus !== 'paused';
+}
+
 export function QueryState({
   query,
+  queries,
+  onRetry,
   skeleton,
   className,
 }: {
-  query: Pick<UseQueryResult, 'isError' | 'error' | 'refetch' | 'fetchStatus'>;
+  query?: QueryLike;
+  queries?: readonly QueryLike[];
+  onRetry?: () => void;
   /** Shaped like the content still to come; null where that content already shows. */
   skeleton: ReactNode;
   className?: string;
 }) {
-  if (query.isError) {
-    return (
-      <ErrorState className={className} error={query.error} onRetry={() => void query.refetch()} />
-    );
+  const list = queries ?? (query ? [query] : []);
+  const failed = list.filter((item) => item.isError);
+  if (failed.length > 0) {
+    const retry =
+      onRetry ??
+      (() => {
+        for (const item of failed) void item.refetch?.();
+      });
+    return <ErrorState className={className} error={failed[0].error} onRetry={retry} />;
   }
-  if (query.fetchStatus === 'paused') return <OfflineState className={className} />;
+  if (list.some((item) => item.fetchStatus === 'paused' && item.data === undefined)) {
+    return <OfflineState className={className} />;
+  }
   return skeleton;
 }

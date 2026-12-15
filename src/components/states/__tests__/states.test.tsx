@@ -9,6 +9,8 @@ import { ErrorState } from '@/components/states/error-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { OfflineState } from '@/components/states/offline-state';
 import { PreviewState } from '@/components/states/preview-state';
+import { isQueryPending, QueryState } from '@/components/states/query-state';
+import { StaleQueryBanner } from '@/components/states/stale-query-banner';
 
 describe('Skeleton', () => {
   it('is announced as loading, with a custom label when given', async () => {
@@ -146,4 +148,62 @@ it('gives a bone the default height only when the caller sets none', async () =>
   for (const own of ['size-12', 'h-2', 'flex-1 h-10']) {
     expect((await classOf(own)).props.className).not.toContain('h-4');
   }
+});
+
+describe('QueryState and StaleQueryBanner', () => {
+  const okQuery = {
+    isError: false,
+    error: null,
+    fetchStatus: 'idle' as const,
+    refetch: jest.fn(),
+    data: { ok: true },
+    dataUpdatedAt: 1000,
+  };
+
+  it('supports multiple queries and calls combined onRetry when any errors', async () => {
+    const refetch1 = jest.fn();
+    const refetch2 = jest.fn();
+    await render(
+      <QueryState
+        queries={[
+          { isError: false, error: null, fetchStatus: 'fetching', refetch: refetch1 },
+          { isError: true, error: new Error('boom'), fetchStatus: 'idle', refetch: refetch2 },
+        ]}
+        skeleton={<Bone />}
+      />,
+    );
+    expect(screen.getByText('boom')).toBeTruthy();
+    await fireEvent.press(screen.getByText(en.errors.retry));
+    expect(refetch1).not.toHaveBeenCalled();
+    expect(refetch2).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows OfflineState when any query is paused without data', async () => {
+    await render(
+      <QueryState
+        queries={[
+          { isError: false, error: null, fetchStatus: 'fetching', refetch: jest.fn() },
+          { isError: false, error: null, fetchStatus: 'paused', refetch: jest.fn() },
+        ]}
+        skeleton={<Bone />}
+      />,
+    );
+    expect(screen.getByText(en.states.pausedTitle)).toBeTruthy();
+  });
+
+  it('detects pending state with isQueryPending', () => {
+    expect(isQueryPending({ data: undefined, isError: false, fetchStatus: 'fetching' })).toBe(true);
+    expect(isQueryPending({ data: undefined, isError: true, fetchStatus: 'idle' })).toBe(false);
+    expect(isQueryPending({ data: undefined, isError: false, fetchStatus: 'paused' })).toBe(false);
+    expect(isQueryPending({ data: 1, isError: false, fetchStatus: 'fetching' })).toBe(false);
+  });
+
+  it('renders StaleQueryBanner when paused with cached data', async () => {
+    await render(
+      <StaleQueryBanner
+        queries={[okQuery, { ...okQuery, fetchStatus: 'paused', dataUpdatedAt: 1234 }]}
+      />,
+    );
+    expect(screen.getByText(en.states.staleOffline)).toBeTruthy();
+  });
 });

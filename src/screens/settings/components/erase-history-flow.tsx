@@ -21,6 +21,7 @@ import { privacyErrorKey } from '@/features/privacy/privacy-error';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { formatVnDayLabel } from '@/lib/format';
 import { isValidCutoffDate } from '@/features/privacy/cutoff-date';
+import { useLocale } from '@/i18n/use-locale';
 
 type EraseScope = 'before' | 'all';
 
@@ -35,8 +36,8 @@ export function EraseHistoryFlow({
   showRestricted: boolean;
   online: boolean;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const client = useQueryClient();
   const eraseHistory = useEraseHistory((homeId) => {
     // Reset active queries so erased readings cannot display while the replacements load.

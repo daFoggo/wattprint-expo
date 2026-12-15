@@ -24,6 +24,7 @@ import { errorCode, errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
 import { vnMidnight } from '@/lib/time';
 import { PlanPage } from '@/screens/plan/components/plan-page';
+import { useLocale } from '@/i18n/use-locale';
 
 import { PlanBuilderFooter } from './plan-builder-footer';
 import { StandbyCutPicker } from './standby-cut-picker';
@@ -55,8 +56,8 @@ export function PlanBuilder({
   tasks: Parameters<typeof PlanPage>[0]['tasks'];
   refreshError: unknown;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const create = useCreatePlan(homeId);
   const [initial] = useState(() => preselected(add, advice, MAX_ACTIONS));
   const [picked, setPicked] = useState(initial.picked);

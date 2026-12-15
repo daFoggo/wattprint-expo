@@ -16,6 +16,7 @@ import { Text } from '@/components/ui/text';
 import type { Plan, PlanRecord } from '@/features/plan/schemas';
 import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
 import type { RunningBill } from '@/features/billing/schemas';
+import { useLocale } from '@/i18n/use-locale';
 
 export type PlanProgressMode =
   | { mode: 'active'; plan: Plan }
@@ -34,8 +35,8 @@ export function PlanProgress(
   const { today, bill, labels, standbyW, deviceDaysById } = props;
   const plan = props.mode === 'completed' ? props.record : props.plan;
   const record = props.mode === 'completed' ? props.record : undefined;
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const [view, setView] = useState<'day' | 'week' | 'actions'>('day');
   const [deviceId, setDeviceId] = useState<string>();
   const {

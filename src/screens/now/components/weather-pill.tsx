@@ -13,6 +13,7 @@ import { Text } from '@/components/ui/text';
 import { weatherMood, type WeatherMood } from '@/features/weather/mood';
 import type { Weather } from '@/features/weather/schemas';
 import { formatNumber, formatVnDayLabel } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 // One colour per sky, as on the web card: the tint fills the card, the ink draws the glyph. Literal classes for Uniwind.
 const MOODS: Record<WeatherMood, { symbol: AndroidSymbol; tint: string; ink: string }> = {
@@ -29,8 +30,8 @@ const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** A small pill with the sky and temperature, tinted by the sky; it opens the next 24 hours. */
 export function WeatherPill({ weather }: { weather: Weather }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const temp = (temperature: number) =>
     formatNumber(Math.abs(temperature) < 0.05 ? 0 : temperature, locale, {

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
 import type { Widget } from '@/features/copilot/schemas';
+import { useLocale } from '@/i18n/use-locale';
 
 import { QueryChart } from './widget-charts';
 import { CompareWidget } from './compare-widget';
@@ -25,8 +26,8 @@ export function WidgetView({
   ended?: boolean;
   daily?: boolean;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const label = t(`wappi.reply.${widget.kind}`);
   let content: ReactNode;
 

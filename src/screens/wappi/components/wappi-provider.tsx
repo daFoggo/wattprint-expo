@@ -1,6 +1,5 @@
 import { router, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Keyboard, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,10 +8,11 @@ import type { AssistantMessage, Rating } from '@/features/copilot/schemas';
 import { useChatVoice } from '@/features/copilot/voice/use-chat-voice';
 import type { Home } from '@/features/household/schemas';
 import { useOnline } from '@/hooks/use-online';
+import { useLocale } from '@/i18n/use-locale';
 import { TAB_BAR_HEIGHT, tabBarBottom } from '@/hooks/use-tab-bar-inset';
 import { useChatScroll } from '@/screens/wappi/use-chat-scroll';
 import { useWorkspaceChat } from '@/screens/wappi/use-workspace-chat';
-import { copilotThreads } from '@/stores/copilot-thread-store';
+import { useCopilotThreadStore } from '@/stores/copilot-thread-store';
 import { showSnackbar } from '@/stores/snackbar-store';
 
 import type { AnswerSheet } from './answer-card';
@@ -30,7 +30,7 @@ export { useWappiActions, useWappiState };
 
 export function WappiProvider({ home, children }: { home: Home; children: ReactNode }) {
   const focused = useIsFocused();
-  const { i18n } = useTranslation();
+  const lang = useLocale();
   const {
     id,
     draft,
@@ -51,7 +51,6 @@ export function WappiProvider({ home, children }: { home: Home; children: ReactN
   const tabBarSpace = Platform.OS === 'ios' ? 0 : tabBarBottom(bottom) + TAB_BAR_HEIGHT + 16;
   const scroll = useChatScroll(chat.messages.length, chat.isReplying, tabBarSpace);
   const online = useOnline();
-  const lang: 'en' | 'vi' = i18n.resolvedLanguage === 'vi' ? 'vi' : 'en';
 
   const showSheet = useCallback((next: WorkspaceSheet) => {
     Keyboard.dismiss();
@@ -158,7 +157,7 @@ export function WappiProvider({ home, children }: { home: Home; children: ReactN
         cur.clear();
         cur.reset();
       }
-      copilotThreads.setActive(home.id, next);
+      useCopilotThreadStore.getState().setActive(home.id, next);
       closeSheet();
     },
     [home.id, closeSheet],
@@ -173,7 +172,7 @@ export function WappiProvider({ home, children }: { home: Home; children: ReactN
         const latest = liveRef.current;
         latest.markSent(latest.chat.messages.length - (retry ? 2 : 0));
         void latest.chat.send(question, latest.lang, retry);
-        if (typed) copilotThreads.clearDraft(home.id, latest.id);
+        if (typed) useCopilotThreadStore.getState().clearDraft(home.id, latest.id);
       };
       if (cur.wappiGranted) runSend();
       else showSheet({ kind: 'consent', accept: runSend });

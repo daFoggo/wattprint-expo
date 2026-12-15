@@ -17,6 +17,7 @@ import { Text } from '@/components/ui/text';
 import { forecastVersusUsual, forecastWeekTotals } from '@/lib/device-forecast';
 import type { DeviceForecast } from '@/features/billing/schemas';
 import { formatCurrency, formatNumber, formatSignedCurrency, formatVnDayLabel } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 type DeviceForecastSheetProps = {
   device: DeviceForecast;
@@ -25,8 +26,8 @@ type DeviceForecastSheetProps = {
 };
 
 export function DeviceForecastSheet({ device, periodEnd, onClose }: DeviceForecastSheetProps) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
 
   const week = forecastWeekTotals(device.nextDays);
   const explain = device.explain;

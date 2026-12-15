@@ -11,6 +11,7 @@ import { useHomeErrorText } from '@/features/household/hooks/use-home-error';
 import { useCreateInvite } from '@/features/household/hooks/use-household-actions';
 import { formatVnDayLabel } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
+import { useLocale } from '@/i18n/use-locale';
 
 export function HomeInviteCard({
   homeName,
@@ -19,8 +20,8 @@ export function HomeInviteCard({
   homeName: string;
   onError: (message: string | null) => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const homeErrorText = useHomeErrorText();
   const [invite, setInvite] = useState<{ code: string; expiresAt: string } | null>(null);
   const createInvite = useCreateInvite();

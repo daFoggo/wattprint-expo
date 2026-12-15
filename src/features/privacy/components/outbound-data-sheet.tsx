@@ -9,6 +9,7 @@ import { groupOutbound } from '@/features/privacy/outbound';
 import type { Outbound } from '@/features/privacy/schemas';
 import { formatVnDayLabel } from '@/lib/format';
 import { outboundLabel } from '@/features/privacy/outbound-label';
+import { useLocale } from '@/i18n/use-locale';
 
 const dateOptions = { dateStyle: 'medium' } as const;
 
@@ -20,8 +21,8 @@ type OutboundDataSheetProps = {
 };
 
 export function OutboundDataSheet({ open, onClose, rows, missing }: OutboundDataSheetProps) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const label = (group: 'parties' | 'kinds', id: string) => outboundLabel(group, id, t);
   const grouped = groupOutbound(rows);
 

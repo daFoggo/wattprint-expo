@@ -6,12 +6,14 @@ import { View } from 'react-native';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { env } from '@/env';
+import { useLocale } from '@/i18n/use-locale';
 
 const LEGAL = ['terms', 'privacy'] as const;
 export function LegalFooter({ onOpenFailed }: { onOpenFailed: (failed: boolean) => void }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const locale = useLocale();
   // Same paths as the web app: Vietnamese is the landing site's default, without a prefix.
-  const landing = `${env.EXPO_PUBLIC_LANDING_URL}${i18n.language === 'vi' ? '' : `/${i18n.language}`}`;
+  const landing = `${env.EXPO_PUBLIC_LANDING_URL}${locale === 'vi' ? '' : `/${locale}`}`;
   const openLegal = (page: (typeof LEGAL)[number]) => {
     onOpenFailed(false);
     WebBrowser.openBrowserAsync(`${landing}/${page}`).catch(() => onOpenFailed(true));

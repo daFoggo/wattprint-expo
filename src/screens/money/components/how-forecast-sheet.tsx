@@ -12,6 +12,7 @@ import { Text } from '@/components/ui/text';
 import { changeSentence, forecastConfidence } from '@/features/billing/forecast';
 import type { BillForecast, RunningBill } from '@/features/billing/schemas';
 import { formatCurrency, formatNumber, formatSignedCurrency } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 type HowForecastSheetProps = {
   open: boolean;
@@ -21,8 +22,8 @@ type HowForecastSheetProps = {
 };
 
 export function HowForecastSheet({ open, onClose, bill, forecast }: HowForecastSheetProps) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const confidence = forecastConfidence(forecast);
   const why = changeSentence(forecast);
 

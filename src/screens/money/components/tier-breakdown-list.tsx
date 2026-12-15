@@ -8,14 +8,15 @@ import { InfoRow, ListGroup } from '@/components/shared/list-group';
 import { Text } from '@/components/ui/text';
 import { TIER_BG_CLASSES } from '@/features/billing/tier-colors';
 import { formatCurrency, formatNumber } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 export const TierBreakdownList = memo(function TierBreakdownList({
   running,
 }: {
   running: RunningBill;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const vnd = (amount: number) => formatCurrency(amount, locale, 'VND');
   const kwh = (value: number) => formatNumber(value, locale, { maximumFractionDigits: 1 });
   return (

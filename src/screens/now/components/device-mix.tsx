@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/text';
 import type { Device } from '@/features/devices/schemas';
 import { formatNumber } from '@/lib/format';
 import { buildDeviceMixTiles } from '@/screens/now/device-mix-data';
+import { useLocale } from '@/i18n/use-locale';
 
 // Only the largest is solid; the others are light enough for dark text in both themes.
 const TONES = [
@@ -42,8 +43,8 @@ export function DeviceMixSkeleton() {
  * library, no measuring, nothing per frame.
  */
 export function DeviceMix({ devices }: { devices: Device[] }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
 
   const { tiles, total, week } = buildDeviceMixTiles(devices);
 

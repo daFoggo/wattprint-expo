@@ -22,6 +22,7 @@ import { dailyStatsQuery } from '@/features/energy/queries';
 import { errorMessage } from '@/lib/errors';
 import { PlanPage } from '@/screens/plan/components/plan-page';
 import { PlanProgress } from '@/screens/plan/components/plan-progress';
+import { useLocale } from '@/i18n/use-locale';
 
 import { usePlanHome } from './use-plan-home';
 import { LivePlanProgress } from './components/live-plan-progress';
@@ -29,8 +30,8 @@ import { PlanProgressSkeleton } from './components/plan-progress-skeleton';
 import { SAMPLE_PLAN_TODAY, samplePlan } from './preview-data';
 
 export function CurrentPlanScreen() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const { homeId, home, homeQueryResult } = usePlanHome();
   const current = useQuery({ ...planQuery(homeId), enabled: Boolean(homeId) });
   const bill = useQuery({ ...currentBillQuery(), enabled: Boolean(current.data) });

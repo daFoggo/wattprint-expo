@@ -6,7 +6,7 @@ import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { conversationsQuery } from '@/features/copilot/queries';
 import type { AssistantMessage, Conversation } from '@/features/copilot/schemas';
 import { ConsentSheet } from '@/features/privacy/components/consent-sheet';
-import { copilotThreads } from '@/stores/copilot-thread-store';
+import { useCopilotThreadStore } from '@/stores/copilot-thread-store';
 
 import type { AnswerSheet } from './answer-card';
 import { AnswerDetails } from './answer-details';
@@ -45,7 +45,7 @@ export function WorkspaceSheets() {
         }
         // Wait for Undo, like the web; the open chat makes way for a new one at once.
         deleteLater(target.id);
-        if (target.id === id) copilotThreads.setActive(homeId, null);
+        if (target.id === id) useCopilotThreadStore.getState().setActive(homeId, null);
       },
     }),
     [editMutation, deleteLater, closeSheet, id, homeId],

@@ -16,13 +16,14 @@ import { errorMessage } from '@/lib/errors';
 import { formatVnTime } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { PastBillsView } from '@/screens/money/components/past-bills-view';
+import { useLocale } from '@/i18n/use-locale';
 
 import { PastBillsSkeleton } from './components/past-bills-skeleton';
 import { SAMPLE_PAST_BILLS } from './preview-data';
 
 export function BillsScreen() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const past = useQuery(pastBillsQuery());
   const [selectedStart, setSelectedStart] = useState<string | null>(null);
 

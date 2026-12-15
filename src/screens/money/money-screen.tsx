@@ -36,6 +36,7 @@ import {
   ForecastOverview,
   ForecastOverviewSkeleton,
 } from '@/screens/money/components/forecast-overview';
+import { useLocale } from '@/i18n/use-locale';
 
 import { PastBillsRow } from './components/past-bills-row';
 import { TierBreakdownList } from './components/tier-breakdown-list';
@@ -45,8 +46,8 @@ import { MoneyPlanRow } from './components/money-plan-row';
 import { SAMPLE_FORECAST, SAMPLE_FORECAST_VS_LAST } from './preview-data';
 
 function MoneyContent() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const tabBarInset = useTabBarInset();
   const today = useVietnamDay();
 

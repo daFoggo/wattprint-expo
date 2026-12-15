@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/text';
 import { deviceShare, isUnmatchedDevice } from '@/features/devices/device-helpers';
 import type { Device } from '@/features/devices/schemas';
 import { formatMoneyShort, formatNumber } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 /** The list on its way: icon, name and room, cost over share. */
 export function DeviceListSkeleton() {
@@ -46,8 +47,8 @@ export function DeviceList({
   rate: number | null;
   onSelect?: (device: Device) => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
 
   return (
     <ListGroup>

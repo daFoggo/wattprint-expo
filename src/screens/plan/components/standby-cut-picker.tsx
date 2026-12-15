@@ -4,6 +4,7 @@ import { SegmentedControl } from '@/components/shared/segmented-control';
 import { NumberStepper } from '@/components/shared/number-stepper';
 import { alwaysOnPresets, alwaysOnSteps, stepperToCut } from '@/features/plan/math';
 import { formatNumber } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 export function StandbyCutPicker({
   watts,
@@ -16,8 +17,8 @@ export function StandbyCutPicker({
   steps: NonNullable<ReturnType<typeof alwaysOnSteps>>;
   onChange: (value: number) => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const number = (value: number) => formatNumber(value, locale, { maximumFractionDigits: 1 });
   return (
     <>

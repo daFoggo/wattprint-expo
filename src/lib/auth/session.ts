@@ -12,7 +12,7 @@ import { removeLegacyAuthKeys } from '@/lib/auth/legacy-storage';
 import { createPushDevice, PUSH_DEVICE_TIMEOUT_MS } from '@/lib/push-device';
 import { queryClient } from '@/lib/query-client';
 import { useAuthStore } from '@/stores/auth-store';
-import { copilotThreads } from '@/stores/copilot-thread-store';
+import { useCopilotThreadStore } from '@/stores/copilot-thread-store';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
 
 const tokens = createTokenProvider({
@@ -38,7 +38,7 @@ export function clearUserScope(): void {
   tokens.clear();
   queryClient.clear();
   usePushPromptStore.getState().reset();
-  copilotThreads.reset();
+  useCopilotThreadStore.getState().reset();
   pushDevice.reset();
 }
 

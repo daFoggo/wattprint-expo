@@ -8,6 +8,7 @@ import { ListGroup } from '@/components/shared/list-group';
 import { Text } from '@/components/ui/text';
 import { type ActivityHour } from '@/features/energy/activity';
 import { formatNumber, formatVnDayLabel, vnDayKey } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 export function ActivityHourRow({
   item,
@@ -18,8 +19,8 @@ export function ActivityHourRow({
   types: ReadonlyMap<string, string>;
   today: string;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const { getMappingKey } = useMappingHelper();
   const hourLabel = (hour: number) => {
     const time = formatVnDayLabel(hour, locale, { hour: '2-digit', minute: '2-digit' });

@@ -41,6 +41,7 @@ import {
   ForecastCumulativeSkeleton,
 } from '@/screens/money/components/forecast-cumulative-card';
 import { HowForecastSheet } from '@/screens/money/components/how-forecast-sheet';
+import { useLocale } from '@/i18n/use-locale';
 
 import { ForecastPreview } from './components/forecast-preview';
 import {
@@ -66,8 +67,8 @@ function ForecastSkeleton() {
 }
 
 export function ForecastScreen() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const [howOpen, setHowOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<DeviceForecast | null>(null);
 

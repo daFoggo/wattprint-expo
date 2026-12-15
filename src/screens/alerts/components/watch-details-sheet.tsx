@@ -12,6 +12,7 @@ import { cancelError, watchReading } from '@/features/alerts/presentation';
 import type { Watch } from '@/features/alerts/schemas';
 import { formatVnDayLabel } from '@/lib/format';
 import { showSnackbar } from '@/stores/snackbar-store';
+import { useLocale } from '@/i18n/use-locale';
 
 export function WatchDetailsSheet({
   watch,
@@ -28,8 +29,8 @@ export function WatchDetailsSheet({
   access: 'manage' | 'view';
   onClose: () => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const [confirm, setConfirm] = useState(false);
   const cancel = useCancelWatch(homeId);
   const reading = watchReading(watch, locale, price);

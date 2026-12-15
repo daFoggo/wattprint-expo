@@ -13,6 +13,7 @@ import {
 import type { DeviceForecast, DeviceForecastFactor } from '@/features/devices/schemas';
 import { forecastVersusUsual, forecastWeekTotals } from '@/lib/device-forecast';
 import { formatCurrency, formatNumber, formatVnDayLabel } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 export type DeviceForecastCardProps = {
   forecast: DeviceForecast;
@@ -74,8 +75,8 @@ function factorText(
 }
 
 export function DeviceForecastCard({ forecast, periodEnd }: DeviceForecastCardProps) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const max = forecastTrackMax(forecast.nextDays);
   const week = forecastWeekTotals(forecast.nextDays);
   const explain = forecast.explain;

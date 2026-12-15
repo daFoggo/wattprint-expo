@@ -10,6 +10,7 @@ import { Bone, Skeleton } from '@/components/states/skeleton';
 import { sortDeviceForecasts } from '@/features/billing/forecast';
 import type { DeviceForecast } from '@/features/billing/schemas';
 import { formatMoneyShort, formatNumber } from '@/lib/format';
+import { useLocale } from '@/i18n/use-locale';
 
 /** The per-device forecasts on their way, under their label. */
 export function DeviceForecastsSkeleton() {
@@ -44,8 +45,8 @@ export function DeviceForecastsSection({
   devices: DeviceForecast[] | undefined;
   onSelect: (device: DeviceForecast) => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
+  const locale = useLocale();
   const sortedDevices = devices ? sortDeviceForecasts(devices) : [];
   return deviceForecasts.isPending && deviceForecasts.data === undefined ? (
     <DeviceForecastsSkeleton />
