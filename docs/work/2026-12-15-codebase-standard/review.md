@@ -28,3 +28,8 @@ và đọc code.
 
 Verdict ship; ba mục đã đóng. Mục mới (Minor): guard `<Trans>` bỏ sót vài dạng thẻ, đã sửa sau R2.
 Budget: 2/3 vòng.
+
+## Kiểm lại trên emulator sau sửa (`7297e3f`)
+
+Pass: đổi VI/EN tại chỗ, nút hộp thư, đọc chính tả và rảnh tay (mic nhả đúng), logcat không có dòng E.
+Chưa kiểm: nói thật qua mic, điện thoại thật.
