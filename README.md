@@ -71,7 +71,7 @@ src/screens/<area>/     screens, and components/ for what only that area renders
 src/screens/layout/              pieces that compose several features, shared by areas or layouts
 src/features/<name>/    one domain: api, schemas, queries, hooks, components, logic
 src/components/         layout/, charts/, shared/, states/, ui/ (vendored gluestack)
-src/lib/ hooks/ stores/ i18n/ skin/   wiring, hooks, client state, locales, style tokens
+src/lib/ hooks/ stores/ i18n/         wiring, hooks, client state, locales
 tests/guards/ tests/routes/           repo-wide checks and route tests
 plugins/ scripts/       config plugins; app identity, contrast report, brand icons
 docs/                   one doc per area (AGENTS.md has the routing table); design-system/ is the v2 mock
@@ -185,8 +185,8 @@ DateTimePicker, Skeleton, Grid, Liquid Glass, Image Viewer).
 `src/components/ui/skin/<part>.ts` (button, input, text, heading, card, badge, switch, progress, modal, actionsheet, divider,
 pressable, icon) using role tokens only (no `dark:` colour pairs; scanned by `tests/guards/design-guard.test.ts`). The
 one recorded deviation in vendored `src/components/ui/<part>/index.tsx` is importing its styles (and `buttonHitSlop`
-for 40 dp visible / 48 dp touch-target buttons) from `@/skin/<part>` instead of defining `tva` blocks inline.
-Upgrading a vendored part is a re-copy plus replacing the inline `tva` blocks with the `@/skin/<part>` import.
+for 40 dp visible / 48 dp touch-target buttons) from `@/components/ui/skin/<part>` instead of defining `tva` blocks inline.
+Upgrading a vendored part is a re-copy plus replacing the inline `tva` blocks with the `@/components/ui/skin/<part>` import.
 
 **Web packages.** `react-native-web` and `react-dom` are direct dependencies only because they are required
 peers (

@@ -17,7 +17,10 @@ import { renderWithProviders } from '@/test/render';
 
 function makeClient() {
   return new QueryClient({
-    defaultOptions: { queries: { staleTime: Infinity, retry: false, gcTime: Infinity } },
+    defaultOptions: {
+      queries: { staleTime: Infinity, retry: false, gcTime: Infinity },
+      mutations: { gcTime: Infinity },
+    },
   });
 }
 

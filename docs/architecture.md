@@ -23,7 +23,7 @@ src/
       (tabs)/                flat tab routes: index, stats, wappi, money, devices
   screens/<area>/            <name>-screen.tsx, plus the area's own hooks, pure helpers and preview data (.ts)
     components/              pieces only this area renders
-    layout/                  pieces that compose several features, shared by two or more areas or used by a layout
+  screens/layout/            pieces that compose several features, shared by two or more areas or used by a layout
   features/<name>/           one domain: api.ts, schemas.ts, queries.ts, pure logic (.ts)
     hooks/  components/      composed hooks and feature UI
   components/

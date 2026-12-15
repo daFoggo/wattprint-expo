@@ -31,3 +31,13 @@ An earlier R1 on another host reported `must=1 should=4 minor=1`; only its heade
 ## Not checked
 
 Android device: the add-watch modal (back button while saving, look next to the tab bar), inbox FlashList, Wappi streaming.
+
+## R2 (scoped, `52b12fb`): must=0 should=1 minor=1
+
+R1 findings addressed, except README still naming `@/skin` (Should). New Minor: `screens/layout/` indented wrongly in
+the `docs/architecture.md` tree. Both fixed, plus a wrong sentence on who may import `ui/skin` in `docs/components.md`.
+No R3: three doc lines, checked by grep and the docs-links test.
+
+Also fixed: Jest did not exit cleanly, a 5-minute mutation gc timer in `add-watch-screen.test.tsx`.
+
+Verify on the final tree: `pnpm format:check && pnpm check` passed, 216 suites, 1587 tests.

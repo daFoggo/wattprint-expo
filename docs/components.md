@@ -204,7 +204,7 @@ API for clean re-copies. Add new files under `src/components/ui` for vendored gl
 **Skin layer (`src/components/ui/skin/`).** Visual styling (`tva` blocks and `buttonHitSlop`) for the 13 vendored parts lives in
 `src/components/ui/skin/<part>.ts` (verified: `skin.test.ts`). Each vendored `src/components/ui/<part>/index.tsx` imports
 its styles from `@/components/ui/skin/<part>` as its single recorded deviation (see `README.md` "Decisions and recorded deviations").
-`eslint.boundaries.js` allows `src/components` to import `src/components/ui/skin`, while `src/components/ui/skin` imports nothing from app layers
+`eslint.boundaries.js` lets only the vendored parts under `src/components/ui` import `src/components/ui/skin`, and `src/components/ui/skin` imports nothing from app layers
 (verified: `tests/guards/boundaries.test.ts`). `tests/guards/design-guard.test.ts` scans `src/components/ui/skin` with no hex colours and no
 `dark:` colour pairs.
 
