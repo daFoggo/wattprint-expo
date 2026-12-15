@@ -12,10 +12,15 @@ const isShipping = (file: string) =>
   /\.tsx?$/.test(file) && !isTest(file) && !/(^|\/)__tests__\/|^test\//.test(file);
 const stem = (file: string) => path.posix.basename(file).split('.')[0];
 
-// R6: a .tsx directly in a screen area is one screen: `*-screen.tsx` with a single `XxxScreen` export.
+// R6: a .tsx directly in a screen area (other than screens/layout) is one screen: `*-screen.tsx` with a single `XxxScreen` export.
 const screenFiles = (tree: Tree) =>
   Object.keys(tree).flatMap((file) => {
-    if (!/^screens\/[^/]+\/[^/]+\.tsx$/.test(file) || isTest(file)) return [];
+    if (
+      !/^screens\/[^/]+\/[^/]+\.tsx$/.test(file) ||
+      file.startsWith('screens/layout/') ||
+      isTest(file)
+    )
+      return [];
     if (!file.endsWith('-screen.tsx'))
       return [`${file}: a screen area holds only *-screen.tsx files; move UI to components/`];
     const exported = scan(tree[file]).code.match(/^export\b.*$/gm) ?? [];

@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native';
 
 import { Banner } from '@/components/shared/banner';
 import { FormField } from '@/components/shared/form-field';
-import { SafeArea } from '@/components/shared/safe-area';
+import { SafeArea } from '@/components/layout/safe-area';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
 import { Heading } from '@/components/ui/heading';

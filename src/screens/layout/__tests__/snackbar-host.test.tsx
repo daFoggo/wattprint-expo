@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react-native';
 
 import { showSnackbar, useSnackbarStore } from '@/stores/snackbar-store';
-import { SnackbarHost } from '@/components/layout/snackbar';
+import { SnackbarHost } from '@/screens/layout/snackbar-host';
 
 const mockUseTabBarInset = jest.fn(() => 84);
 

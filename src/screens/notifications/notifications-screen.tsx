@@ -6,7 +6,7 @@ import { View } from 'react-native';
 
 import { knownNotificationRoute } from '@/lib/feature-routes';
 import { DoneAllIcon } from '@/components/shared/icons';
-import { HeaderButton } from '@/components/shared/header-button';
+import { HeaderButton } from '@/components/layout/header-button';
 import { Icon, SettingsIcon } from '@/components/ui/icon';
 import {
   useMarkAllNotificationsRead,

@@ -3,7 +3,7 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { useKeyboardVisible } from '@/hooks/use-keyboard-visible';
-import { FloatingTabBar } from '@/components/layout/floating-tab-bar';
+import { FloatingTabBar } from '@/screens/layout/floating-tab-bar';
 
 jest.mock('@/hooks/use-keyboard-visible', () => ({ useKeyboardVisible: jest.fn(() => false) }));
 

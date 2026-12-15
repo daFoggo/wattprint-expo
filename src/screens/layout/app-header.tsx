@@ -2,18 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppHeaderView } from '@/components/layout/app-header-view';
 import { Avatar } from '@/components/shared/avatar';
 import { RoundIconButton } from '@/components/shared/round-icon-button';
-import { Heading } from '@/components/ui/heading';
 import { InboxIcon, Icon } from '@/components/ui/icon';
 import { Pressable } from '@/components/ui/pressable';
-import { Text } from '@/components/ui/text';
 import { homeQuery } from '@/features/household/queries';
 import { inboxQuery } from '@/features/notifications/queries';
-import { useMyPicture } from '@/features/profile/hooks/use-my-picture';
 import { useCurrentAccount } from '@/features/profile/hooks/use-current-account';
+import { useMyPicture } from '@/features/profile/hooks/use-my-picture';
 import { initialsOf } from '@/lib/initials';
 
 export function InboxButton() {
@@ -64,25 +62,18 @@ export type AppHeaderProps = {
 };
 
 export function AppHeader({ title }: AppHeaderProps) {
-  const { top } = useSafeAreaInsets();
   const home = useQuery(homeQuery());
 
   return (
-    <View className="bg-background px-4 pb-2" style={{ paddingTop: top }}>
-      <View className="min-h-14 flex-row items-center justify-between gap-3">
-        <Text size="md" numberOfLines={1} className="text-foreground flex-1 font-semibold">
-          {home.data?.name ?? ''}
-        </Text>
-        <View className="flex-row items-center gap-2">
+    <AppHeaderView
+      homeName={home.data?.name ?? ''}
+      title={title}
+      trailing={
+        <>
           <InboxButton />
           <SettingsAvatarButton />
-        </View>
-      </View>
-      {title ? (
-        <Heading size="3xl" bold accessibilityRole="header">
-          {title}
-        </Heading>
-      ) : null}
-    </View>
+        </>
+      }
+    />
   );
 }

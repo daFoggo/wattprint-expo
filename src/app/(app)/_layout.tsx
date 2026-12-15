@@ -1,8 +1,8 @@
 import { Stack, useSegments } from 'expo-router';
 
 import { NoHomeScreen } from '@/screens/no-home/no-home-screen';
-import { HomeGate } from '@/shell/home-gate';
-import { PushNotifications } from '@/shell/push-notifications';
+import { HomeGate } from '@/screens/layout/home-gate';
+import { PushNotifications } from '@/screens/layout/push-notifications';
 
 export const unstable_settings = { anchor: '(tabs)' };
 

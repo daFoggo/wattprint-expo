@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Banner } from '@/components/shared/banner';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { HeaderButton } from '@/components/shared/header-button';
+import { HeaderButton } from '@/components/layout/header-button';
 import { EmptyState } from '@/components/states/empty-state';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Card } from '@/components/ui/card';

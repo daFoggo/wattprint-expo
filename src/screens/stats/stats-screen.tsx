@@ -25,7 +25,7 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
-import { AppHeader } from '@/shell/app-header';
+import { AppHeader } from '@/screens/layout/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { PeersIcon, RoomsIcon, StandbyIcon, UsageIcon } from '@/components/shared/icons';
 

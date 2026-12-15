@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 
-import { SnackbarHost } from '@/components/layout/snackbar';
+import { SnackbarHost } from '@/screens/layout/snackbar-host';
 
 export default function AuthLayout() {
   return (

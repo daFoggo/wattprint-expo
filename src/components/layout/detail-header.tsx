@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { HeaderButton } from '@/components/shared/header-button';
+import { HeaderButton } from '@/components/layout/header-button';
 import { Heading } from '@/components/ui/heading';
 import { ChevronLeftIcon, CloseIcon, Icon } from '@/components/ui/icon';
 

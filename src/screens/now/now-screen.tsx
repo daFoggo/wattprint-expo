@@ -29,7 +29,7 @@ import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, vnDayKey } from '@/lib/format';
 import { cyclePrice } from '@/lib/pricing';
-import { AppHeader } from '@/shell/app-header';
+import { AppHeader } from '@/screens/layout/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { ActivityList } from '@/screens/now/components/activity-list';
 import { DeviceMix, DeviceMixSkeleton } from '@/screens/now/components/device-mix';

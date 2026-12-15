@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { RefreshControl, View } from 'react-native';
 
 import { Banner } from '@/components/shared/banner';
-import { HeaderButton } from '@/components/shared/header-button';
+import { HeaderButton } from '@/components/layout/header-button';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { OfflineState } from '@/components/states/offline-state';

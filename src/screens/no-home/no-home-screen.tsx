@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { Banner } from '@/components/shared/banner';
-import { SafeArea } from '@/components/shared/safe-area';
+import { SafeArea } from '@/components/layout/safe-area';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Heading } from '@/components/ui/heading';
 import { Text } from '@/components/ui/text';

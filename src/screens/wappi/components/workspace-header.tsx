@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Banner } from '@/components/shared/banner';
-import { HeaderButton } from '@/components/shared/header-button';
+import { HeaderButton } from '@/components/layout/header-button';
 import { Heading } from '@/components/ui/heading';
 import { AddIcon, ClockIcon, Icon } from '@/components/ui/icon';
 import { VoiceIcon } from '@/features/copilot/voice/voice-icon';

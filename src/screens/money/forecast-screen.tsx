@@ -8,7 +8,7 @@ import { SCREEN } from '@/components/layout/spacing';
 import { Banner } from '@/components/shared/banner';
 import { DetailHeader } from '@/components/layout/detail-header';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { HeaderButton } from '@/components/shared/header-button';
+import { HeaderButton } from '@/components/layout/header-button';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { OfflineState } from '@/components/states/offline-state';

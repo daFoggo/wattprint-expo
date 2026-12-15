@@ -14,12 +14,12 @@ jest.mock('expo-router', () => {
   const { View } = jest.requireActual('react-native');
   return { Stack: () => <View testID="stack" />, useSegments: () => ['(app)', '(tabs)'] };
 });
-jest.mock('@/shell/push-notifications', () => ({ PushNotifications: () => null }));
+jest.mock('@/screens/layout/push-notifications', () => ({ PushNotifications: () => null }));
 jest.mock('@/screens/no-home/no-home-screen', () => {
   const { View } = jest.requireActual('react-native');
   return { NoHomeScreen: () => <View testID="no-home" /> };
 });
-jest.mock('@/components/layout/snackbar', () => {
+jest.mock('@/screens/layout/snackbar-host', () => {
   const { useEffect } = jest.requireActual('react');
   const { View } = jest.requireActual('react-native');
   return {

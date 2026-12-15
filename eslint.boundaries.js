@@ -99,11 +99,11 @@ function boundaryConfigs(features, areas = listScreenAreas()) {
     ...scope(
       files('components'),
       [
-        ...toFolders(['features', ...lower]),
+        ...toFolders(['features', ...lower, 'stores']),
         ...toFolders(['lib/auth', 'lib/http']),
         '^@/components/ui/skin(/|$)',
       ],
-      'components must not import features, shell, screens, app, lib/auth, lib/http or ui/skin',
+      'components must not import features, shell, screens, app, stores, lib/auth, lib/http or ui/skin',
       { ignores: ['src/components/ui/**'] },
     ),
     ...scope(
@@ -133,23 +133,31 @@ function boundaryConfigs(features, areas = listScreenAreas()) {
       'screens must not import app (routes render screens, not the other way round)',
       { shipping: noFeatureApi },
     ),
-    ...areas.flatMap((area) =>
-      scope(
-        files(`screens/${area}`),
-        [...toFolders(['app']), `^@/screens/(?!${area}(/|$))`, '^\\.\\./'],
-        `screens/${area} must not import app or another screen area (shared parts live in src/shell); use @/ paths, never ../`,
-        { shipping: noFeatureApi },
-      ),
+    ...scope(
+      files('screens/layout'),
+      [...toFolders(['app']), '^@/screens/(?!layout(/|$))', '^\\.\\./'],
+      'screens/layout must not import app or another screen area; use @/ paths, never ../',
+      { shipping: noFeatureApi },
     ),
+    ...areas
+      .filter((area) => area !== 'layout')
+      .flatMap((area) =>
+        scope(
+          files(`screens/${area}`),
+          [...toFolders(['app']), `^@/screens/(?!layout(/|$)|${area}(/|$))`, '^\\.\\./'],
+          `screens/${area} must not import app or another screen area (shared layout chrome lives in src/screens/layout); use @/ paths, never ../`,
+          { shipping: noFeatureApi },
+        ),
+      ),
     ...scope(
       files('app'),
       [
         '^@/features(/|$)',
         '^(\\.\\./)+(features|screens)(/|$)',
-        // Routes render a `*-screen`; anything else in an area is private to it.
-        '^@/screens/[^/]+/(?![^/]+-screen$)',
+        // Routes render a `*-screen`; layouts may also import app-wired chrome from `screens/layout`.
+        '^@/screens/(?!layout/)[^/]+/(?![^/]+-screen$)',
       ],
-      'app imports only *-screen modules from screens, and no features',
+      'app imports only *-screen modules (or screens/layout chrome), and no features',
     ),
   ];
 }

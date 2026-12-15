@@ -10,7 +10,7 @@ import { i18n } from '@/i18n';
 import { apiClient } from '@/lib/auth/session';
 import { useAuthStore } from '@/stores/auth-store';
 import { createTestQueryClient, renderWithProviders } from '@/test/render';
-import { AppHeader, InboxButton, SettingsAvatarButton } from '@/shell/app-header';
+import { AppHeader, InboxButton, SettingsAvatarButton } from '@/screens/layout/app-header';
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));

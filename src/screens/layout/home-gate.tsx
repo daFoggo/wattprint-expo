@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
-import { SnackbarHost } from '@/components/layout/snackbar';
+import { SnackbarHost } from '@/screens/layout/snackbar-host';
 import { homeQuery } from '@/features/household/queries';
 
 export type HomeGateProps = {

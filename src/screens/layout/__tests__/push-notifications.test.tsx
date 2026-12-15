@@ -18,7 +18,7 @@ import { usePreferencesStore } from '@/stores/preferences-store';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
 import { useSnackbarStore } from '@/stores/snackbar-store';
 import { createTestQueryClient, renderWithProviders } from '@/test/render';
-import { PushNotifications } from '@/shell/push-notifications';
+import { PushNotifications } from '@/screens/layout/push-notifications';
 
 jest.mock('expo-router', () => ({ router: { navigate: jest.fn() } }));
 jest.mock('@/lib/auth/session', () => ({

@@ -159,24 +159,26 @@ describe('layer rules (docs/architecture.md)', () => {
     ['R1', 'src/screens/home/home-screen.tsx', imp('@/screens/other/other-screen')],
     ['R1', 'src/screens/home/components/card.tsx', imp('../../other/use-thing')],
     ['R1', 'src/screens/home/components/card.tsx', imp('../use-thing')],
-    ['R1', 'src/shell/app-header.tsx', imp('@/screens/home/home-screen')],
-    ['R1', 'src/features/alpha/api.ts', imp('@/shell/app-header')],
-    ['R1', 'src/components/shared/card.tsx', imp('@/shell/app-header')],
+    ['R1', 'src/screens/layout/app-header.tsx', imp('@/screens/home/home-screen')],
+    ['R1', 'src/features/alpha/api.ts', imp('@/screens/layout/app-header')],
+    ['R1', 'src/components/shared/card.tsx', imp('@/screens/layout/app-header')],
     ['R2', 'src/app/(app)/home.tsx', imp('@/features/alpha/queries')],
     ['R2', 'src/app/(app)/home.tsx', imp('@/screens/home/components/card')],
     ['R3', 'src/screens/home/home-screen.tsx', imp('@/features/alpha/api')],
-    ['R3', 'src/shell/app-header.tsx', imp('@/features/alpha/api')],
+    ['R3', 'src/screens/layout/app-header.tsx', imp('@/features/alpha/api')],
     ['R4', 'src/features/alpha/queries.ts', apiClient],
     ['R4', 'src/screens/home/home-screen.tsx', apiClient],
     ['R4', 'src/lib/http.ts', apiClient],
     ['R5', 'src/components/shared/card.tsx', imp('@/lib/auth/session')],
     ['R5', 'src/components/shared/card.tsx', imp('@/lib/http')],
+    ['R5', 'src/components/layout/detail-header.tsx', imp('@/stores/snackbar-store')],
   ])('%s: %s rejects it', async (_rule, file, source) => {
     expect(await check(file, source)).toEqual(['no-restricted-imports']);
   });
 
   test.each([
-    ['src/screens/home/home-screen.tsx', imp('@/shell/app-header')],
+    ['src/screens/home/home-screen.tsx', imp('@/screens/layout/app-header')],
+    ['src/app/(app)/_layout.tsx', imp('@/screens/layout/home-gate')],
     ['src/screens/home/__tests__/home-screen.test.tsx', imp('@/features/alpha/api')],
     ['src/app/(app)/home.tsx', imp('@/screens/home/home-screen')],
     ['src/features/alpha/api.ts', apiClient],

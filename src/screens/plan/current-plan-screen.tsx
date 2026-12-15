@@ -8,7 +8,7 @@ import { QueryState } from '@/components/states/query-state';
 import { Banner } from '@/components/shared/banner';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { ListGroup, ListRow } from '@/components/shared/list-group';
-import { HeaderButton } from '@/components/shared/header-button';
+import { HeaderButton } from '@/components/layout/header-button';
 import { SheetHeader } from '@/components/shared/sheet-header';
 import { PreviewState } from '@/components/states/preview-state';
 import { BottomSheet } from '@/components/shared/bottom-sheet';
