@@ -28,16 +28,12 @@ An earlier R1 on another host reported `must=1 should=4 minor=1`; only its heade
 - `typecheck` keeps `expo customize tsconfig.json` (HYG). Why: without `expo-env.d.ts` (gitignored, absent in CI)
   `tsc --noEmit` fails. Cost if wrong: the check writes a generated file.
 
+## Device check (2026-12-16, Pixel 8a, debug build, demo home as guest)
+
+Seen working, no JS error in logcat: home, rooms stack bar, past bills, devices, alerts, account, privacy,
+notifications (guest state), Wappi consent sheet. `wattprint-dev:///add-watch` sends a viewer to the alerts page.
+
 ## Not checked
 
-Android device: the add-watch modal (back button while saving, look next to the tab bar), inbox FlashList, Wappi streaming.
-
-## R2 (scoped, `52b12fb`): must=0 should=1 minor=1
-
-R1 findings addressed, except README still naming `@/skin` (Should). New Minor: `screens/layout/` indented wrongly in
-the `docs/architecture.md` tree. Both fixed, plus a wrong sentence on who may import `ui/skin` in `docs/components.md`.
-No R3: three doc lines, checked by grep and the docs-links test.
-
-Also fixed: Jest did not exit cleanly, a 5-minute mutation gc timer in `add-watch-screen.test.tsx`.
-
-Verify on the final tree: `pnpm format:check && pnpm check` passed, 216 suites, 1587 tests.
+Needs a signed-in owner: the add-watch modal (back button while saving, look next to the tab bar), the inbox list,
+Wappi streaming.
