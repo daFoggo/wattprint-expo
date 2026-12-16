@@ -38,3 +38,16 @@ test.each([
   expect(client.getQueryData(bill)).toBeUndefined();
   client.clear();
 });
+
+test('keeps cached data when a refetch returns the same home', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+  const bill = ['billing', 'current'];
+  client.setQueryData(householdKeys.home, home);
+  client.setQueryData(bill, { kwh: 260 });
+  jest.mocked(fetchCurrentHome).mockResolvedValue({ ...home });
+
+  await client.query({ ...homeQuery(), staleTime: 0 });
+
+  expect(client.getQueryData(bill)).toEqual({ kwh: 260 });
+  client.clear();
+});

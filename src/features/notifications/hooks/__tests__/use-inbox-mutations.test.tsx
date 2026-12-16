@@ -100,3 +100,29 @@ it('optimistically marks all notifications read', async () => {
   });
   expect(markInboxRead).toHaveBeenCalledWith();
 });
+
+it('undoes only the failed row and waits for the last mark before refetching', async () => {
+  const calls: { resolve: () => void; reject: (error: Error) => void }[] = [];
+  jest.mocked(markInboxRead).mockImplementation(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        calls.push({ resolve, reject });
+      }),
+  );
+  const { client, wrapper } = setup();
+  const invalidate = jest.spyOn(client, 'invalidateQueries');
+  const { result } = await renderHook(() => useMarkNotificationRead(), { wrapper });
+  const readAt = () =>
+    client.getQueryData<InboxNotification[]>(notificationKeys.inbox())?.map((row) => row.readAt);
+
+  result.current.mutate(rows[0].id);
+  result.current.mutate(rows[1].id);
+  await waitFor(() => expect(calls).toHaveLength(2));
+  calls[0].reject(new Error('offline'));
+
+  await waitFor(() => expect(readAt()?.[0]).toBeNull());
+  expect(readAt()?.[1]).not.toBeNull();
+  expect(invalidate).not.toHaveBeenCalled();
+  calls[1].resolve();
+  await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(1));
+});
