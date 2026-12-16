@@ -14,7 +14,7 @@ import {
   unlinkGoogle,
   verifyStepUp,
 } from '@/features/profile/api';
-import { profileKeys } from '@/lib/domain/profile-keys';
+import { profileKeys } from '@/features/profile/queries';
 import {
   useChangePassword,
   useConfirmEmailChange,

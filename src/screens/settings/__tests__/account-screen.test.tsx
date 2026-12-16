@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 
-import { useAccountAction } from '@/features/auth/hooks/use-account-action';
+import { useAccountAction } from '@/features/profile/hooks/use-account-action';
 import { useReauthenticate } from '@/features/auth/hooks/use-reauthenticate';
 import {
   changePassword,
@@ -18,7 +18,7 @@ import {
   unlinkGoogle,
   verifyStepUp,
 } from '@/features/profile/api';
-import { profileKeys } from '@/lib/domain/profile-keys';
+import { profileKeys } from '@/features/profile/queries';
 import type { Account, Me } from '@/features/profile/schemas';
 import { i18n } from '@/i18n';
 import { ApiError, NetworkError } from '@/lib/errors';
@@ -57,7 +57,7 @@ jest.mock('@/lib/auth/session', () => ({
   apiClient: { request: jest.fn() },
 }));
 
-jest.mock('@/features/auth/hooks/use-account-action', () => ({
+jest.mock('@/features/profile/hooks/use-account-action', () => ({
   useAccountAction: jest.fn(),
 }));
 

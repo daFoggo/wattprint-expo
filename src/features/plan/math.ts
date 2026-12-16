@@ -74,12 +74,6 @@ export function detectable(daily: number, s: number | null, days: number) {
   return daily / ((2 * s) / Math.sqrt(days));
 }
 
-/** Whether a daily saving shows above the noise over `days` (`detectable` ≥ 1); null when it cannot be judged. */
-export function measurable(daily: number, s: number | null, days: number) {
-  const ratio = detectable(daily, s, days);
-  return ratio === null ? null : ratio >= 1;
-}
-
 /** The plan's result so far: a cumulative saving inside ±2σ√n is still noise. */
 export function verdict(cumulative: number, s: number | null, n: number) {
   if (s === null || n <= 0) return 'early' as const;
@@ -121,50 +115,6 @@ export function outcomeOf(p: {
     whole: stoppedOn === null || stoppedOn > p.endOn,
     ranDays: stoppedOn ? Math.round((Date.parse(stoppedOn) - Date.parse(p.startOn)) / DAY_MS) : 0,
   };
-}
-
-/**
- * What the page measures against: the live basis and forecast when there are, else the running plan's own record
- * (a tariff or forecast gone mid-cycle must not hide a plan already running). Null with neither.
- */
-export function measuredBy(
-  plan: {
-    endOn: string;
-    forecastKwh: number;
-    modelVersion: string;
-    sigma: number | null;
-  } | null,
-  basis: {
-    periodEnd: string;
-    modelVersion: string;
-    sigma: number | null;
-    earliestStart: string;
-  } | null,
-  forecast: { kwh: number } | null,
-) {
-  if (basis && forecast)
-    return {
-      periodEnd: basis.periodEnd,
-      forecastKwh: forecast.kwh,
-      model: basis.modelVersion,
-      sigma: basis.sigma,
-      earliestStart: basis.earliestStart as string | null,
-    };
-  if (!plan) return null;
-  return {
-    periodEnd: plan.endOn,
-    forecastKwh: plan.forecastKwh,
-    model: plan.modelVersion,
-    sigma: plan.sigma,
-    earliestStart: null,
-  };
-}
-
-/** The planned devices, once each (two actions on one heater are one device), in plan order. */
-export function plannedDevices<A extends { deviceId: string | null }>(actions: A[]) {
-  return [
-    ...new Map(actions.flatMap((a) => (a.deviceId ? [[a.deviceId, a] as const] : []))).values(),
-  ];
 }
 
 /** The `?add=` ids still advised (in order, once, at most `max`), and how many are no longer advised. */

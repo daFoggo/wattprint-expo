@@ -107,7 +107,7 @@ beforeEach(async () => {
   });
   fetchAiHomeMock.mockResolvedValue({ aiDetailEffective: 'daily' });
   putConsentMock.mockResolvedValue({ purpose: 'wappi', granted: false });
-  patchAiDetailMock.mockResolvedValue(undefined);
+  patchAiDetailMock.mockImplementation(async (level) => ({ aiDetailEffective: level }));
   deleteHistoryMock.mockResolvedValue(undefined);
   exportMyDataMock.mockResolvedValue(undefined);
 });

@@ -91,7 +91,7 @@ it('returns every matching device anomaly on the first inbox page, including cle
     { status: 'acknowledged' },
     { status: 'resolved' },
   ]);
-  expect(request.mock.calls.map(([path]) => path)).toEqual(['/insights/alerts?limit=5&offset=0']);
+  expect(request.mock.calls.map(([path]) => path)).toEqual(['/insights/alerts?limit=20&offset=0']);
 });
 
 it('uses the write methods and accepts the documented empty responses', async () => {

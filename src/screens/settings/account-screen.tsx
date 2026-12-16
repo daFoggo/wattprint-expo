@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { accountActionStatus } from '@/features/auth/account-action-status';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { DetailScreen } from '@/components/layout/detail-screen';
-import { useAccountAction } from '@/features/auth/hooks/use-account-action';
+import { useAccountAction } from '@/features/profile/hooks/use-account-action';
 import { accountQuery } from '@/features/profile/queries';
 import {
   useDeleteAccount,

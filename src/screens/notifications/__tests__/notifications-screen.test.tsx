@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 import { fetchInbox, markInboxRead } from '@/features/notifications/api';
 import { notificationKeys } from '@/features/notifications/queries';
 import type { InboxNotification } from '@/features/notifications/schemas';
-import { profileKeys } from '@/lib/domain/profile-keys';
+import { profileKeys } from '@/features/profile/queries';
 import { i18n } from '@/i18n';
 import { formatVnDayLabel } from '@/lib/format';
 import { useAuthStore } from '@/stores/auth-store';

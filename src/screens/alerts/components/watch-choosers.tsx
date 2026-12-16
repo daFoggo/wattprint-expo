@@ -5,12 +5,12 @@ import { RadioRow } from '@/components/shared/radio-row';
 import { formatFigure } from '@/features/alerts/presentation';
 import { RUN_MINUTES } from '@/features/alerts/templates';
 
-import { useAddWatch } from './add-watch-provider';
+import { useAddWatchFlow } from './add-watch-provider';
 
 const endChoices = ['default', 'cycle', 'week', 'month'] as const;
 
 export function DeviceChooser() {
-  const { state, actions } = useAddWatch();
+  const { state, actions } = useAddWatchFlow();
   return (
     <ListGroup>
       {state.choices.map((item) => (
@@ -29,7 +29,7 @@ export function DeviceChooser() {
 }
 
 export function MinutesChooser() {
-  const { state, actions, meta } = useAddWatch();
+  const { state, actions, meta } = useAddWatchFlow();
   return (
     <ListGroup>
       {RUN_MINUTES.map((minutes) => (
@@ -49,7 +49,7 @@ export function MinutesChooser() {
 
 export function EndsChooser() {
   const { t } = useTranslation();
-  const { state, actions } = useAddWatch();
+  const { state, actions } = useAddWatchFlow();
   return (
     <ListGroup>
       {endChoices.map((item) => (

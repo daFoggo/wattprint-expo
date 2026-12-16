@@ -9,11 +9,8 @@ import {
   detectable,
   deviceVs,
   meanKwh,
-  measuredBy,
-  measurable,
   saving,
   outcomeOf,
-  plannedDevices,
   preselected,
   tierOf,
   verdict,
@@ -81,18 +78,6 @@ describe('alwaysOnSteps', () => {
 describe('alwaysOnKwh', () => {
   it('is the cut running all day for the days left', () => {
     expect(alwaysOnKwh(25, 10)).toBe(6);
-  });
-});
-
-describe('measurable', () => {
-  it('needs a daily saving of at least 2σ/√days', () => {
-    // 2 × 2 / √16 = 1 kWh a day.
-    expect(measurable(1, 2, 16)).toBe(true);
-    expect(measurable(0.9, 2, 16)).toBe(false);
-  });
-  it('cannot be judged without σ or days', () => {
-    expect(measurable(5, null, 16)).toBeNull();
-    expect(measurable(5, 2, 0)).toBeNull();
   });
 });
 
@@ -177,47 +162,6 @@ describe('outcomeOf', () => {
       whole: true,
       ranDays: 0,
     });
-  });
-});
-
-describe('measuredBy', () => {
-  const plan = {
-    endOn: '2026-12-14',
-    forecastKwh: 480,
-    modelVersion: 'ctx-v2-a',
-    sigma: 3.4,
-  };
-  it('takes the live basis and forecast when there are', () => {
-    expect(
-      measuredBy(
-        plan,
-        {
-          periodEnd: '2026-12-14',
-          modelVersion: 'ctx-v2-b',
-          sigma: 3.1,
-          earliestStart: '2026-11-20',
-        },
-        { kwh: 500 },
-      ),
-    ).toEqual({
-      periodEnd: '2026-12-14',
-      forecastKwh: 500,
-      model: 'ctx-v2-b',
-      sigma: 3.1,
-      earliestStart: '2026-11-20',
-    });
-  });
-  it('keeps a running plan readable from its own record when the basis is gone', () => {
-    expect(measuredBy(plan, null, null)).toEqual({
-      periodEnd: '2026-12-14',
-      forecastKwh: 480,
-      model: 'ctx-v2-a',
-      sigma: 3.4,
-      earliestStart: null,
-    });
-  });
-  it('has nothing without a plan or a basis', () => {
-    expect(measuredBy(null, null, { kwh: 500 })).toBeNull();
   });
 });
 
@@ -311,18 +255,6 @@ describe('deviceVs', () => {
   it('is null with nothing to compare', () => {
     expect(deviceVs(days, 'w', [], 1.5, '2026-11-20', '2026-11-23')).toBeNull();
     expect(deviceVs(days, 'w', usual, null, '2026-11-20', '2026-11-23')).toBeNull();
-  });
-});
-
-describe('plannedDevices', () => {
-  it('keeps each device once, in plan order, and leaves out the always-on cut', () => {
-    const acts = [
-      { deviceId: 'h', key: 'heater_setpoint' },
-      { deviceId: null, key: 'always_on' },
-      { deviceId: 'k', key: 'kettle_fill' },
-      { deviceId: 'h', key: 'heater_earlier_off' },
-    ];
-    expect(plannedDevices(acts).map((a) => a.key)).toEqual(['heater_earlier_off', 'kettle_fill']);
   });
 });
 

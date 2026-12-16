@@ -91,7 +91,6 @@ export const demoHomeOptionSchema = z.object({
   name: z.string(),
   devices: z.array(demoDeviceSchema),
 });
-export type DemoHomeOption = z.infer<typeof demoHomeOptionSchema>;
 
 export const memberReadSchema = z.object({
   user_id: z.string(),

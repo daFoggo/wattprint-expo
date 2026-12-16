@@ -44,11 +44,10 @@ Rules from the official FlashList performance page (verified: <https://shopify.g
 - Provide `getItemType` when row types differ a lot, so each type gets its own recycling pool.
 - Keep per-row work cheap; memoize or remove heavy calculations in the row render path.
 
-The example feature that held the only list screens was removed 2026-10-26, so no list in the repo is checked against these
-rules now. The React Compiler is configured (section 6) and may memoize row components; that was **not** checked on compiled
-output. Whether a refetch that returns identical data re-renders rows was not re-measured; structural sharing should keep
-`data` stable (inferred). Until a measurement shows row re-renders, do not add manual memoization; for a new long list, hoist
-`keyExtractor`, pass a stable `renderItem` and re-measure (opinion).
+The inbox, Wappi thread and picker lists use FlashList, and a few row and card components are wrapped in `memo`.
+**Not measured:** whether those wrappers or the React Compiler (section 6) avoid row re-renders; compiled output was not
+checked either. Do not add more manual memoization without a measurement; for a new long list, hoist `keyExtractor`,
+pass a stable `renderItem` and measure (opinion).
 
 Other list rules (project): `keyboardShouldPersistTaps="handled"` on lists with inputs; pull to refresh through
 `refreshing`/`onRefresh` (project rule); use the state components for loading, empty, error and paused.
@@ -140,7 +139,7 @@ search with a small debounce hook plus `keepPreviousData`, no mirrored query dat
 - [ ] `staleTime` set per query; `placeholderData` from list rows where a detail exists.
 - [ ] New dependency: checked its size with Expo Atlas (relative) and justified it.
 - [ ] Any "faster" claim has a release-build measurement with n, median, range and caveats, or is labelled opinion.
-- [ ] Manual `memo`/`useCallback` only where a measurement showed row re-renders (the compiler is on).
+- [ ] New manual `memo`/`useCallback` only where a measurement showed row re-renders (the compiler is on).
 
 ## Anti-patterns
 

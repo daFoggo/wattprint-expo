@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import { authService } from '@/lib/auth/client';
 import { primeAccessToken } from '@/lib/auth/session';
-import { useAccountAction } from '@/features/auth/hooks/use-account-action';
+import { useAccountAction } from '@/features/profile/hooks/use-account-action';
 
 jest.mock('@/lib/auth/client', () => ({ authService: { runAction: jest.fn() } }));
 jest.mock('@/lib/auth/session', () => ({ primeAccessToken: jest.fn() }));

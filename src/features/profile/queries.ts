@@ -2,9 +2,15 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getAccessToken } from '@/lib/auth/session';
 import { fetchAccount, fetchMe, fetchSessions } from '@/features/profile/api';
-import { profileKeys } from '@/lib/domain/profile-keys';
 
 import { pictureFrom } from './token-picture';
+
+export const profileKeys = {
+  me: ['profile', 'me'] as const,
+  account: ['profile', 'account'] as const,
+  sessions: ['profile', 'sessions'] as const,
+  picture: ['profile', 'picture'] as const,
+};
 
 export const meQuery = () =>
   queryOptions({

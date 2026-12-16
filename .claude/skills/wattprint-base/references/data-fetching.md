@@ -12,7 +12,7 @@ Use for any request to the FastAPI backend, query keys, cache timing, or a data 
 | Retrying              | Only `isRetryable` (network, 5xx), fewer than 2 times; mutations never retry; `ContractError` never                                                                               |
 | Query key             | Factory in `<feature>/queries.ts`; the key holds every variable `queryFn` uses                                                                                                    |
 | Freshness             | Defaults in `src/lib/query-client.ts` (`staleTime` 30 s); tune per query, never default to 0                                                                                      |
-| Detail screen         | Cached list row as `placeholderData`                                                                                                                                              |
+| Detail screen         | Show the cached list row at once (`placeholderData` or in the skeleton)                                                                                                           |
 | Search box            | Debounce 300 ms with a small in-repo hook plus `keepPreviousData`                                                                                                                 |
 | Screen states         | `src/components/states`: loading, empty, error and offline (`QueryState` for one query). Use `PreviewState` for labeled samples when a successful response has insufficient data. |
 | Long lists            | FlashList v2 from a few hundred rows; row images use `expo-image` with `recyclingKey`                                                                                             |

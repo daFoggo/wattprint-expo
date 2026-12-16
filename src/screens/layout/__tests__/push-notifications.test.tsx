@@ -9,7 +9,7 @@ import {
 } from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { profileKeys } from '@/lib/domain/profile-keys';
+import { profileKeys } from '@/features/profile/queries';
 import { i18n } from '@/i18n';
 import { pushDevice } from '@/lib/auth/session';
 import { storage } from '@/lib/storage';

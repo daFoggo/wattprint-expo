@@ -11,12 +11,12 @@ import { Text } from '@/components/ui/text';
 import { formatFigure, saveError } from '@/features/alerts/presentation';
 import { activeDeviceDays, previewCount } from '@/features/alerts/templates';
 
-import { useAddWatch } from './add-watch-provider';
+import { useAddWatchFlow } from './add-watch-provider';
 import { DevicePreviewSkeleton } from './watch-sheet-skeletons';
 
 function WatchSaveError() {
   const { t } = useTranslation();
-  const { state, meta } = useAddWatch();
+  const { state, meta } = useAddWatchFlow();
   if (state.saveError == null || !state.template) return null;
   return (
     <Banner tone="error">
@@ -27,7 +27,7 @@ function WatchSaveError() {
 
 function WatchSettingsGroup({ showEnds }: { showEnds: boolean }) {
   const { t } = useTranslation();
-  const { state, actions } = useAddWatch();
+  const { state, actions } = useAddWatchFlow();
   if (!state.template) return null;
   return (
     <ListGroup>
@@ -64,7 +64,7 @@ function ThresholdPreviewChart({
   needsDevicePreview: boolean;
 }) {
   const { t } = useTranslation();
-  const { state, meta } = useAddWatch();
+  const { state, meta } = useAddWatchFlow();
   if (!state.template) return null;
   const { devicePreview } = state;
   if (needsDevicePreview && devicePreview.isError) {
@@ -103,7 +103,7 @@ function ThresholdPreviewChart({
 
 export function EventWatchConfig() {
   const { t } = useTranslation();
-  const { state, meta } = useAddWatch();
+  const { state, meta } = useAddWatchFlow();
   return (
     <>
       <WatchSaveError />
@@ -125,7 +125,7 @@ export function EventWatchConfig() {
 
 export function RunMinutesWatchConfig() {
   const { t } = useTranslation();
-  const { state, actions, meta } = useAddWatch();
+  const { state, actions, meta } = useAddWatchFlow();
   if (!state.template) return null;
   const figure = formatFigure(state.value, state.template.unit ?? '', meta.locale);
   const history = state.devicePreview.days?.map((day) => day.longestMin) ?? [];
@@ -147,7 +147,7 @@ export function RunMinutesWatchConfig() {
 
 export function ThresholdWatchConfig() {
   const { t } = useTranslation();
-  const { state, actions, meta } = useAddWatch();
+  const { state, actions, meta } = useAddWatchFlow();
   if (!state.template) return null;
   const figure = formatFigure(state.value, state.template.unit ?? '', meta.locale);
   return (

@@ -3,10 +3,7 @@ import { router } from 'expo-router';
 import { createContext, use, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-  useAddWatch as useAddWatchMutation,
-  useSetDeviceEvent,
-} from '@/features/alerts/hooks/use-alert-mutations';
+import { useAddWatch, useSetDeviceEvent } from '@/features/alerts/hooks/use-alert-mutations';
 import { watchEndDate, type WatchEnd } from '@/features/alerts/presentation';
 import { alertSources, billHistory } from '@/features/alerts/sources';
 import {
@@ -80,9 +77,9 @@ export type AddWatchContextValue = {
 
 const AddWatchContext = createContext<AddWatchContextValue | null>(null);
 
-export function useAddWatch(): AddWatchContextValue {
+export function useAddWatchFlow(): AddWatchContextValue {
   const ctx = use(AddWatchContext);
-  if (!ctx) throw new Error('useAddWatch must be used inside <AddWatchProvider>');
+  if (!ctx) throw new Error('useAddWatchFlow must be used inside <AddWatchProvider>');
   return ctx;
 }
 
@@ -118,7 +115,7 @@ export function AddWatchProvider({
   const [ends, setEnds] = useState<WatchEnd>('default');
   const [openedAt] = useState(() => Date.now());
 
-  const addWatch = useAddWatchMutation(homeId);
+  const addWatch = useAddWatch(homeId);
   const setDeviceEvent = useSetDeviceEvent(homeId);
   const event = choice?.key === 'device_on' || choice?.key === 'device_off' ? choice.key : null;
   const save = event ? setDeviceEvent : addWatch;

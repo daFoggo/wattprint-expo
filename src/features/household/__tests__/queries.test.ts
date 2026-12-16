@@ -22,3 +22,19 @@ test('drops cached detailed data once the server confirms reduced access for the
   expect(client.getQueryData(oldSeries)).toBeUndefined();
   client.clear();
 });
+
+test.each([
+  ['another home', { ...home, id: 'other-home' }],
+  ['no home', null],
+])('drops cached data when the current home becomes %s', async (_case, next) => {
+  const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+  const bill = ['billing', 'current'];
+  client.setQueryData(householdKeys.home, home);
+  client.setQueryData(bill, { kwh: 260 });
+  jest.mocked(fetchCurrentHome).mockResolvedValue(next);
+
+  await client.query({ ...homeQuery(), staleTime: 0 });
+
+  expect(client.getQueryData(bill)).toBeUndefined();
+  client.clear();
+});

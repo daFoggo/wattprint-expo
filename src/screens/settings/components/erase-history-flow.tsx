@@ -1,7 +1,6 @@
 import { onlineManager, matchQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 
 import { alertsKeys } from '@/features/alerts/queries';
 import { billingKeys } from '@/features/billing/queries';
@@ -12,7 +11,7 @@ import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { FormField } from '@/components/shared/form-field';
 import { ActionRow, InfoRow, ListGroup } from '@/components/shared/list-group';
 import { SegmentedControl } from '@/components/shared/segmented-control';
-import { BottomSheet, BottomSheetHeader } from '@/components/shared/bottom-sheet';
+import { BottomSheet, BottomSheetBody, BottomSheetHeader } from '@/components/shared/bottom-sheet';
 import { Button, ButtonText } from '@/components/ui/button';
 import { ClockIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
@@ -121,7 +120,7 @@ export function EraseHistoryFlow({
           onClose={() => setEraseSheetOpen(false)}
           closeLabel={t('privacy.close')}
         />
-        <View className="w-full gap-4 px-4 pb-6">
+        <BottomSheetBody>
           <SegmentedControl
             value={eraseScope}
             options={[
@@ -152,7 +151,7 @@ export function EraseHistoryFlow({
           <Button variant="destructive" onPress={handleContinueEraseHistory}>
             <ButtonText>{t('privacy.eraseHistory.continue')}</ButtonText>
           </Button>
-        </View>
+        </BottomSheetBody>
       </BottomSheet>
 
       <ConfirmDialog

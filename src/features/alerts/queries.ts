@@ -30,7 +30,7 @@ export const deviceAlertsQuery = (homeId: string, deviceId: string) =>
   queryOptions({
     queryKey: alertsKeys.device(homeId, deviceId),
     queryFn: async ({ signal }) => {
-      const page = await fetchAlerts(0, signal, undefined, 5);
+      const page = await fetchAlerts(0, signal);
       return page.alerts.filter(
         (row) => row.device?.id === deviceId && row.kind === 'device_anomaly',
       );

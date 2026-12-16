@@ -56,7 +56,6 @@ const watchMetricSchema = z.enum([
 export type WatchMetric = z.infer<typeof watchMetricSchema>;
 
 const watchOpSchema = z.enum(['gt', 'lt']);
-export type WatchOp = z.infer<typeof watchOpSchema>;
 const decimal = z
   .string()
   .regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i)

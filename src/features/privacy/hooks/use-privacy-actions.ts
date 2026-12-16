@@ -23,8 +23,8 @@ export function useSetAiDetail() {
   return useMutation({
     scope: { id: 'privacy-choices' },
     mutationFn: (ai_detail: AiDetail) => patchAiDetail(ai_detail),
-    onSuccess: (_data, ai_detail: AiDetail) =>
-      client.setQueryData(privacyKeys.aiHome(), { aiDetailEffective: ai_detail }),
+    // The server's answer, not the request: it may cap the level.
+    onSuccess: (saved) => client.setQueryData(privacyKeys.aiHome(), saved),
   });
 }
 

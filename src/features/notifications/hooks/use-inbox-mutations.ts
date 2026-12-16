@@ -4,58 +4,52 @@ import { markInboxRead } from '@/features/notifications/api';
 import { notificationKeys } from '@/features/notifications/queries';
 import type { InboxNotification } from '@/features/notifications/schemas';
 
-export function useMarkNotificationRead() {
+const readKey = ['notifications', 'mark-read'];
+
+/** Quick taps overlap, so each mark undoes only its own rows. */
+function useMarkRead<V>(
+  send: (vars: V) => Promise<unknown>,
+  matches: (row: InboxNotification, vars: V) => boolean,
+) {
   const client = useQueryClient();
   const key = notificationKeys.inbox();
+  const setReadAt = (ids: Set<string>, readAt: string | null) =>
+    client.setQueryData<InboxNotification[]>(key, (rows) =>
+      rows?.map((row) => (ids.has(row.id) ? { ...row, readAt } : row)),
+    );
 
   return useMutation({
-    mutationFn: (id: string) => markInboxRead(id),
-    onMutate: async (id) => {
+    mutationKey: readKey,
+    mutationFn: send,
+    onMutate: async (vars: V) => {
       await client.cancelQueries({ queryKey: key });
-      const previous = client.getQueryData<InboxNotification[]>(key);
-      if (previous) {
-        const now = new Date().toISOString();
-        client.setQueryData<InboxNotification[]>(
-          key,
-          previous.map((item) =>
-            item.id === id && item.readAt === null ? { ...item, readAt: now } : item,
-          ),
-        );
-      }
-      return { previous };
-    },
-    onError: (_error, _id, context) => {
-      if (context?.previous) client.setQueryData<InboxNotification[]>(key, context.previous);
-    },
-    onSettled: () => {
-      void client.invalidateQueries({ queryKey: key });
-    },
-  });
-}
-
-export function useMarkAllNotificationsRead() {
-  const client = useQueryClient();
-  const key = notificationKeys.inbox();
-
-  return useMutation({
-    mutationFn: () => markInboxRead(),
-    onMutate: async () => {
-      await client.cancelQueries({ queryKey: key });
-      const previous = client.getQueryData<InboxNotification[]>(key);
-      if (previous) {
-        const now = new Date().toISOString();
-        client.setQueryData<InboxNotification[]>(
-          key,
-          previous.map((item) => (item.readAt === null ? { ...item, readAt: now } : item)),
-        );
-      }
-      return { previous };
+      const rows = client.getQueryData<InboxNotification[]>(key) ?? [];
+      const marked = new Set(
+        rows.filter((row) => row.readAt === null && matches(row, vars)).map((row) => row.id),
+      );
+      setReadAt(marked, new Date().toISOString());
+      return { marked };
     },
     onError: (_error, _vars, context) => {
-      if (context?.previous) client.setQueryData<InboxNotification[]>(key, context.previous);
+      if (context) setReadAt(context.marked, null);
     },
+    // A refetch while another mark is in flight would show that row unread again.
     onSettled: () => {
-      void client.invalidateQueries({ queryKey: key });
+      if (client.isMutating({ mutationKey: readKey }) === 1) {
+        void client.invalidateQueries({ queryKey: key });
+      }
     },
   });
 }
+
+export const useMarkNotificationRead = () =>
+  useMarkRead(
+    (id: string) => markInboxRead(id),
+    (row, id) => row.id === id,
+  );
+
+export const useMarkAllNotificationsRead = () =>
+  useMarkRead<void>(
+    () => markInboxRead(),
+    () => true,
+  );

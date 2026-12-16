@@ -8,7 +8,9 @@ import { Text } from '@/components/ui/text';
 import { NotificationRow } from '@/features/notifications/components/notification-row';
 import { formatNotificationTime, notificationGroups } from '@/features/notifications/inbox';
 import type { InboxNotification } from '@/features/notifications/schemas';
+import { useVietnamDay } from '@/hooks/use-vietnam-day';
 import { useLocale } from '@/i18n/use-locale';
+import { vnMidnight } from '@/lib/time';
 
 const groupOrder = ['today', 'yesterday', 'older'] as const;
 type GroupKey = (typeof groupOrder)[number];
@@ -44,9 +46,10 @@ export function InboxGroups({
 }) {
   const { t } = useTranslation();
   const locale = useLocale();
+  const today = useVietnamDay();
 
   const items = useMemo<InboxListItem[]>(() => {
-    const grouped = notificationGroups(rows);
+    const grouped = notificationGroups(rows, vnMidnight(today));
     const flat: InboxListItem[] = [];
     for (const group of groupOrder) {
       const groupItems = grouped[group];
@@ -57,7 +60,7 @@ export function InboxGroups({
       }
     }
     return flat;
-  }, [rows]);
+  }, [rows, today]);
 
   const contentContainerStyle = useMemo(
     () => ({ paddingHorizontal: 16, paddingTop: 8, paddingBottom }),

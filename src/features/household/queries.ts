@@ -24,14 +24,12 @@ export const homeQuery = () =>
     queryFn: async ({ client, signal }) => {
       const current = await fetchCurrentHome(signal);
       const previous = client.getQueryData<Home | null>(householdKeys.home);
-      if (
-        !signal.aborted &&
-        previous?.detail === 'hourly' &&
-        current?.id === previous.id &&
-        current.detail === 'daily'
-      ) {
-        resetHomeQueries(client);
-      }
+      // Home-derived keys carry no home ID: another home (left, joined, switched) must not reuse them.
+      const stale =
+        previous !== undefined &&
+        (current?.id !== previous?.id ||
+          (previous?.detail === 'hourly' && current?.detail === 'daily'));
+      if (stale && !signal.aborted) resetHomeQueries(client);
       return current;
     },
   });

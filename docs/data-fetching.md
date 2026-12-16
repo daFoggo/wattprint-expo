@@ -32,7 +32,7 @@ Backend: external FastAPI (no Expo `+api` routes). Every feature calls it throug
   `export.ts` only assembles. `src/lib/auth/session.ts` is the one caller of `apiClient` outside `features/*/api.ts`
   (checks: [architecture.md](architecture.md#rules)).
 - Query defaults (`src/lib/query-client.ts`): `staleTime 30_000`, `retry` only if retryable and < 2, mutations never retry. Tune `staleTime` per query; do not default it to 0 (the profile query used to, while it only served a check screen; now every tab header reads it, so it uses the default).
-- Detail screens use the cached list row as `placeholderData` (opinion: first content shows at once while the real request runs; an earlier emulator measurement was removed and not repeated).
+- A detail screen shows its cached list row at once while the real request runs: as `placeholderData` (plan detail) or passed into the skeleton (device detail) (opinion: an earlier emulator measurement was removed and not repeated).
 - Search inputs: debounce 300 ms with a small in-repo hook (no Pacer; none is needed yet) plus `keepPreviousData`.
 - Connectivity: `initOnlineManager` (expo-network); focus: `useAppStateFocus`; gate screen polling with `subscribed: useIsFocused()` when needed.
 - Loading is a skeleton per section (`src/components/states/skeleton.tsx`, `.claude/rules/ui.md`): each section waits for its own `useQuery`. Not `useSuspenseQuery`: queries in one component then run in serial, and `enabled` and `placeholderData` do not exist there (verified: <https://tanstack.com/query/latest/docs/framework/react/guides/suspense>). Use the shared empty, error and offline states in `src/components/states`; `QueryState` picks error, offline or skeleton for one query. A failed refresh keeps cached data visible

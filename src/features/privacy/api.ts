@@ -51,7 +51,7 @@ export const patchAiDetail = (ai_detail: AiDetail) =>
   apiClient.request('/homes/current', {
     method: 'PATCH',
     body: { ai_detail },
-    schema: z.unknown(),
+    schema: aiHomeSchema,
   });
 
 // All of it without `before` (YYYY-MM-DD).

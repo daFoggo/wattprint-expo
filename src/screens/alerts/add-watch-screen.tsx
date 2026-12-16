@@ -2,18 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import { Redirect } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BackHandler, ScrollView, View } from 'react-native';
+import { BackHandler, ScrollView } from 'react-native';
 
+import { BottomSheetConfirmAction } from '@/components/shared/bottom-sheet';
 import { DetailScreen } from '@/components/layout/detail-screen';
-import { RoundIconButton } from '@/components/shared/round-icon-button';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { OfflineState } from '@/components/states/offline-state';
-import { Button, ButtonSpinner } from '@/components/ui/button';
-import { CheckIcon, Icon } from '@/components/ui/icon';
 import { homeQuery } from '@/features/household/queries';
 
-import { AddWatchProvider, useAddWatch } from './components/add-watch-provider';
+import { AddWatchProvider, useAddWatchFlow } from './components/add-watch-provider';
 import { DeviceChooser, EndsChooser, MinutesChooser } from './components/watch-choosers';
 import {
   EventWatchConfig,
@@ -25,7 +23,7 @@ import { WatchTemplateList } from './components/watch-template-list';
 
 function AddWatchBody() {
   const { t } = useTranslation();
-  const { state, actions } = useAddWatch();
+  const { state, actions } = useAddWatchFlow();
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -45,22 +43,14 @@ function AddWatchBody() {
       ? t(`alerts.add.templates.${state.template.key}.title`)
       : t('alerts.add.title');
 
-  const trailing = state.saving ? (
-    <Button
-      className="h-10 w-10 rounded-full px-0"
-      isDisabled
-      accessibilityLabel={t('alerts.add.save')}
-      accessibilityState={{ busy: true, disabled: true }}
-    >
-      <ButtonSpinner />
-    </Button>
-  ) : state.canSave ? (
-    <RoundIconButton accessibilityLabel={t('alerts.add.save')} onPress={actions.persist}>
-      <View className="bg-primary-strong h-10 w-10 items-center justify-center rounded-full">
-        <Icon as={CheckIcon} size="lg" className="text-primary-foreground" />
-      </View>
-    </RoundIconButton>
-  ) : undefined;
+  const trailing =
+    state.saving || state.canSave ? (
+      <BottomSheetConfirmAction
+        busy={state.saving}
+        label={t('alerts.add.save')}
+        onPress={actions.persist}
+      />
+    ) : undefined;
 
   return (
     <DetailScreen

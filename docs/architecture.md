@@ -33,6 +33,7 @@ src/
     states/                  skeleton, empty, error, offline, query and preview states
     ui/                      vendored gluestack; ui/skin/ holds its style tokens
   lib/                       app wiring and pure functions that two or more domains use
+    domain/                  pricing and forecast rules used by several domains
     auth/                    Keycloak client, service, token, redirect, PKCE, session
   hooks/  stores/  i18n/     app-wide hooks, Zustand stores, i18next and locales
   env.ts  global.css         validated env, theme
