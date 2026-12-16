@@ -105,8 +105,8 @@ it('undoes only the failed row and waits for the last mark before refetching', a
   const calls: { resolve: () => void; reject: (error: Error) => void }[] = [];
   jest.mocked(markInboxRead).mockImplementation(
     () =>
-      new Promise<void>((resolve, reject) => {
-        calls.push({ resolve, reject });
+      new Promise<undefined>((resolve, reject) => {
+        calls.push({ resolve: () => resolve(undefined), reject });
       }),
   );
   const { client, wrapper } = setup();
