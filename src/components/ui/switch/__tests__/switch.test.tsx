@@ -1,12 +1,15 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Switch } from '@/components/ui/switch';
 
-// Uniwind does not resolve classNames to props under Jest, so assert the bindings reach the host.
-test('Switch binds track and thumb colours to tokens', async () => {
-  await render(<Switch testID="switch" />);
-  const props = screen.getByTestId('switch').props;
-  expect(props.trackColorOnClassName).toBe('accent-primary-strong');
-  expect(props.trackColorOffClassName).toBe('accent-input');
-  expect(props.thumbColorClassName).toBe('accent-switch-thumb');
+test('Switch draws the design track and thumb, and reports the flipped value', async () => {
+  const onValueChange = jest.fn();
+  await render(<Switch testID="switch" value={false} onValueChange={onValueChange} />);
+  const control = screen.getByTestId('switch');
+  expect(control.props.className).toContain('bg-input');
+  expect(control.props.className).toContain('w-[52px]');
+  expect(control.props.accessibilityState.checked).toBe(false);
+  expect(screen.getByTestId('switch-thumb').props.className).toContain('size-6');
+  await fireEvent.press(control);
+  expect(onValueChange).toHaveBeenCalledWith(true);
 });

@@ -11,8 +11,12 @@ export function useUpdateNotificationPreference() {
   const client = useQueryClient();
   const key = notificationKeys.preferences();
 
+  // Every row stays live while one saves, so an earlier answer must not undo a later tap.
+  const isLast = () => client.isMutating({ mutationKey: key, exact: true }) === 1;
+
   return useMutation({
     mutationKey: key,
+    scope: { id: 'notification-preferences' },
     mutationFn: (patch: NotificationPreferencesPatch) => patchNotificationPreferences(patch),
     onMutate: async (patch) => {
       await client.cancelQueries({ queryKey: key });
@@ -22,16 +26,19 @@ export function useUpdateNotificationPreference() {
       }
       return { previous };
     },
-    onError: (_error, _patch, context) => {
-      if (context?.previous) {
-        client.setQueryData<NotificationPreferences>(key, context.previous);
-      }
+    onError: (_error, patch, context) => {
+      const previous = context?.previous;
+      if (!previous) return;
+      const undo = Object.fromEntries(
+        Object.keys(patch).map((k) => [k, previous[k as keyof NotificationPreferences]]),
+      );
+      client.setQueryData<NotificationPreferences>(key, (now) => now && { ...now, ...undo });
     },
     onSuccess: (saved) => {
-      client.setQueryData<NotificationPreferences>(key, saved);
+      if (isLast()) client.setQueryData<NotificationPreferences>(key, saved);
     },
     onSettled: () => {
-      void client.invalidateQueries({ queryKey: key });
+      if (isLast()) void client.invalidateQueries({ queryKey: key });
     },
   });
 }

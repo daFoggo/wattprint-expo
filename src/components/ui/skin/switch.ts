@@ -1,16 +1,11 @@
 import { tva } from '@gluestack-ui/utils/nativewind-utils';
 
-export const switchTrackOnClassName = 'accent-primary-strong';
-export const switchTrackOffClassName = 'accent-input';
-export const switchThumbClassName = 'accent-switch-thumb';
-
 export const switchStyle = tva({
-  base: 'w-[52px] h-8 rounded-full data-[focus=true]:outline-2 data-[focus=true]:outline-offset-2 data-[focus=true]:outline-ring data-[invalid=true]:border-destructive data-[invalid=true]:rounded-full data-[invalid=true]:border-2',
+  base: 'w-[52px] h-8 rounded-full p-1',
   variants: {
-    size: {
-      sm: 'scale-[0.75]',
-      md: '',
-      lg: 'scale-[1.25]',
-    },
+    on: { true: 'bg-primary', false: 'bg-input' },
+    disabled: { true: 'opacity-40', false: '' },
   },
 });
+
+export const switchThumbStyle = 'size-6 rounded-full bg-switch-thumb';

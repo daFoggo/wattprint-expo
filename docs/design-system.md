@@ -29,7 +29,7 @@ and `bg-overlay/50` all exist (verified: `src/global.css`). `Uniwind.setTheme` s
 | `card-foreground`        | 14 32 25        | 242 245 243     | Text on `card` (defined; no class uses it yet, `text-foreground` is equal)     |
 | `popover`                | 255 255 255     | 24 31 28        | Menus and popovers (defined; unused)                                           |
 | `popover-foreground`     | 14 32 25        | 242 245 243     | Text on `popover` (defined; unused)                                            |
-| `primary`                | 10 155 84       | 22 160 90       | Bright green for shapes only: Switch track, Progress track tint, chart bars, cursor and spinner (`accent-primary`). Not for small text |
+| `primary`                | 10 155 84       | 22 160 90       | Bright green for shapes only: Progress track tint, chart bars, cursor and spinner (`accent-primary`). Not for small text |
 | `primary-strong`         | 6 122 70        | 43 212 125      | Default Button and Badge fill, Progress fill, link text; the only green for small text |
 | `grid`                   | 101 142 208     | 139 170 224     | Blue chart segment and medium-power device icon |
 | `neutral`                | 134 141 137     | 110 117 113     | Grey chart segment |
@@ -44,10 +44,10 @@ and `bg-overlay/50` all exist (verified: `src/global.css`). `Uniwind.setTheme` s
 | `destructive`            | 200 40 30       | 255 122 112     | Destructive Button fill, error text (`text-destructive`), invalid input border |
 | `destructive-foreground` | 255 255 255     | 250 250 250     | Text on a destructive Button                                                   |
 | `border`                 | 224 227 225     | 44 54 49        | Dividers and outline Button border (`border-border`); decorative, not 3:1      |
-| `input`                  | 133 141 137     | 100 110 105     | Switch off track (`accent-input`), outline Button dark fill tint (`dark:bg-input/[0.045]`) |
+| `input`                  | 133 141 137     | 100 110 105     | Switch off track (`bg-input`), outline Button dark fill tint (`dark:bg-input/[0.045]`) |
 | `ring`                   | 6 122 70        | 43 212 125      | Focused Input border (`data-[focus=true]:border-ring`)                         |
 | `overlay`                | 0 0 0           | 0 0 0           | Modal backdrop (`bg-overlay/50`)                                               |
-| `switch-thumb`           | 255 255 255     | 255 255 255     | Switch thumb (`accent-switch-thumb`)                                           |
+| `switch-thumb`           | 255 255 255     | 255 255 255     | Switch thumb (`bg-switch-thumb`)                                           |
 
 Surface rule (opinion, from the Sense app measured on 2026-10-24): depth comes from the step from `background` to `card`,
 never from a border or shadow. Non-colour radius tokens (`--radius-s: 8px`, `--radius-m: 12px`, `--radius-l: 16px`,
@@ -332,9 +332,13 @@ and no screen uses it yet (verified: grep of `src` outside `components/ui`).
 
 The whole row is the control: a `Pressable` with `accessibilityRole="switch"`, `accessibilityState={{ checked, disabled }}`,
 `accessibilityLabel` and `min-h-12`, containing a `Switch` wrapped in a `View` with `pointerEvents="none"` and
-`importantForAccessibility="no-hide-descendants"`, so TalkBack sees one node and the small native Switch is only an indicator
-(opinion). Skin (`src/components/ui/skin/switch.ts`) defines 52 x 32 dp pill sizing and `accent-primary-strong` / `accent-input` /
-`accent-switch-thumb` track and thumb bindings.
+`importantForAccessibility="no-hide-descendants"`, so TalkBack sees one node and the `Switch` is only an indicator
+(opinion). `Switch` is drawn by us (`src/components/ui/switch/index.tsx`), not the native control, because Android
+cannot take the gallery shape: a 52 x 32 track (`bg-primary` on, `bg-input` off) with a 24 dp `bg-switch-thumb`
+thumb that slides 20 dp. Classes are in `src/components/ui/skin/switch.ts`.
+
+A row is disabled only when it cannot be used (guest, offline, missing data), never because a save is in flight:
+dimming for a save made every row flash. Ignore or queue the extra tap in the handler instead.
 
 ### Badge
 

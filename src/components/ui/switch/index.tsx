@@ -1,36 +1,37 @@
-'use client';
-import React from 'react';
-import { Switch as RNSwitch } from 'react-native';
-import { createSwitch } from '@gluestack-ui/core/switch/creator';
-import { withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
-import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
-import {
-  switchStyle,
-  switchThumbClassName,
-  switchTrackOffClassName,
-  switchTrackOnClassName,
-} from '@/components/ui/skin/switch';
+import type { PressableProps } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
+import { View } from 'react-native';
 
-const UISwitch = createSwitch({
-  Root: withStyleContext(RNSwitch),
-});
+import { Pressable } from '@/components/ui/pressable';
+import { switchStyle, switchThumbStyle } from '@/components/ui/skin/switch';
 
-type ISwitchProps = React.ComponentProps<typeof UISwitch> & VariantProps<typeof switchStyle>;
-const Switch = React.forwardRef<React.ComponentRef<typeof UISwitch>, ISwitchProps>(function Switch(
-  { className, size = 'md', ...props },
-  ref,
-) {
+type SwitchProps = Omit<PressableProps, 'children' | 'onPress'> & {
+  value: boolean;
+  onValueChange?: (value: boolean) => void;
+};
+
+/** Drawn from the design gallery (52x32 track, 24 thumb); the native control cannot take that shape. */
+export function Switch({ value, onValueChange, disabled, ...props }: SwitchProps) {
+  const reduceMotion = useReducedMotion();
   return (
-    <UISwitch
-      ref={ref}
-      trackColorOnClassName={switchTrackOnClassName}
-      trackColorOffClassName={switchTrackOffClassName}
-      thumbColorClassName={switchThumbClassName}
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value, disabled: Boolean(disabled) }}
+      hitSlop={8}
       {...props}
-      className={switchStyle({ size, class: className })}
-    />
+      disabled={disabled}
+      onPress={() => onValueChange?.(!value)}
+      className={switchStyle({ on: value, disabled: Boolean(disabled) })}
+    >
+      <Animated.View
+        style={{
+          transform: [{ translateX: value ? 20 : 0 }],
+          transitionProperty: 'transform',
+          transitionDuration: reduceMotion ? 0 : 150,
+        }}
+      >
+        <View testID="switch-thumb" className={switchThumbStyle} />
+      </Animated.View>
+    </Pressable>
   );
-});
-
-Switch.displayName = 'Switch';
-export { Switch };
+}

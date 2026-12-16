@@ -1,5 +1,5 @@
 import { onlineManager } from '@tanstack/react-query';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { energyKeys } from '@/features/energy/queries';
 import { deleteConversations } from '@/features/copilot/api';
@@ -234,6 +234,23 @@ test('changing detail while off never grants consent, including on save failure'
   expect(screen.getByRole('switch', { name: 'Wappi' }).props.accessibilityState.checked).toBe(
     false,
   );
+});
+
+test('revoking Wappi while a detail save is pending is queued, not dropped', async () => {
+  fetchConsentsMock.mockResolvedValue([{ purpose: 'wappi', granted: true }]);
+  let finish!: () => void;
+  patchAiDetailMock.mockImplementationOnce(
+    () => new Promise<void>((resolve) => (finish = resolve)),
+  );
+  await renderScreen();
+
+  await fireEvent.press(await screen.findByRole('radio', { name: /Chi tiết/i }));
+  const wappi = () => screen.getByRole('switch', { name: 'Wappi' });
+  expect(wappi().props.accessibilityState.disabled).toBe(false);
+  await fireEvent.press(wappi());
+  await waitFor(() => expect(wappi().props.accessibilityState.checked).toBe(false));
+  await act(async () => finish());
+  await waitFor(() => expect(putConsentMock).toHaveBeenCalledWith('wappi', false));
 });
 
 test('uses the Wappi invitation and only grants consent on acceptance', async () => {

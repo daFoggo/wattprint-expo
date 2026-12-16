@@ -31,7 +31,7 @@ export function WatchList({
   const { t } = useTranslation();
   const locale = useLocale();
   return (
-    <ScrollView contentContainerClassName="gap-3 px-4 pb-8" refreshControl={refreshControl}>
+    <ScrollView contentContainerClassName="grow gap-3 px-4 pb-8" refreshControl={refreshControl}>
       {cachedBanner}
       {visibleWatches.length ? (
         <ListGroup>

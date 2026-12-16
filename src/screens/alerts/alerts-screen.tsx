@@ -90,6 +90,10 @@ function AlertsInbox({
       <ButtonText>{t('alerts.setAlert')}</ButtonText>
     </Button>
   ) : null;
+  // An empty tab already offers "set an alert" in its body; one way in is enough.
+  const emptyTab =
+    query.data !== undefined &&
+    (tab === 'inbox' ? !alerts.length && !inbox.hasNextPage : !visibleWatches.length);
   const cachedBanner = query.isRefetchError ? (
     <Banner tone="error">{t('alerts.loadFailed')}</Banner>
   ) : query.fetchStatus === 'paused' ? (
@@ -104,7 +108,7 @@ function AlertsInbox({
         tab={tab}
         onTabChange={setTab}
         trailing={
-          canWrite ? (
+          canWrite && !emptyTab ? (
             <HeaderButton
               accessibilityLabel={t('alerts.add.title')}
               onPress={() => router.push('/add-watch')}

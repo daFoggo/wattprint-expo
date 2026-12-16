@@ -70,13 +70,13 @@ const PAIRS = [
   ['foreground', 'input/4.5@background', 'text', 'dark'],
   ['foreground', 'input/7.5@background', 'text', 'dark'],
   ['primary', 'background', 'ui'],
-  // Switch track, Progress fill and chart bars on a Card.
+  // Progress fill and chart bars on a Card.
   ['primary', 'card', 'ui'],
   // Progress fill (`bg-primary-strong`) on its track (`bg-primary/20`) on a Card.
   ['primary-strong', 'primary/20@card', 'ui'],
-  // Switch thumb (`accent-switch-thumb`) on the on track (`accent-primary`), and next to the card around it.
+  // Switch thumb (`bg-switch-thumb`) on the on track (`bg-primary`), and next to the card around it.
   // Thumb vs card is dark only (light is white on white; the track carries it there). Thumb vs off track
-  // (`accent-input`) is checked in both themes.
+  // (`bg-input`) is checked in both themes.
   ['switch-thumb', 'primary', 'ui'],
   ['switch-thumb', 'card', 'ui', 'dark'],
   ['switch-thumb', 'input', 'ui'],

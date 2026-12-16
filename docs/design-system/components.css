@@ -34,7 +34,7 @@
 
 .switch { width: 52px; height: 32px; border-radius: 999px; background: rgb(var(--input)); position: relative; display: inline-block; }
 .switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: rgb(var(--switch-thumb)); transition: transform var(--motion-state-change); }
-.switch.on { background: rgb(var(--primary-strong)); }
+.switch.on { background: rgb(var(--primary)); }
 .switch.on::after { transform: translateX(20px); }
 .seg { display: flex; background: rgb(var(--muted)); border-radius: 999px; padding: 4px; width: 340px; max-width: 100%; }
 .seg span { flex: 1; min-height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 999px; font: var(--body-2-strong); color: rgb(var(--muted-foreground)); }

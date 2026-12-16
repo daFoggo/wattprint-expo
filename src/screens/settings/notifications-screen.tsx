@@ -1,4 +1,4 @@
-import { useIsMutating, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +14,7 @@ import { InboxIcon, MailIcon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { usePushPermission } from '@/features/notifications/hooks/use-push-permission';
 import { useUpdateNotificationPreference } from '@/features/notifications/hooks/use-update-notification-preference';
-import { notificationKeys, notificationQuery } from '@/features/notifications/queries';
+import { notificationQuery } from '@/features/notifications/queries';
 import type { NotificationPreferencesPatch } from '@/features/notifications/schemas';
 import { useSetConsent } from '@/features/privacy/hooks/use-privacy-actions';
 import { privacyErrorKey } from '@/features/privacy/privacy-error';
@@ -24,8 +24,6 @@ import { showSnackbar } from '@/stores/snackbar-store';
 import { isQueryPending, QueryState } from '@/components/states/query-state';
 import { DetailScreen } from '@/components/layout/detail-screen';
 import { EmailConsentSheet } from '@/features/privacy/components/email-consent-sheet';
-
-const preferenceMutation = { mutationKey: notificationKeys.preferences(), exact: true };
 
 function EmailRowSkeleton() {
   const { t } = useTranslation();
@@ -78,10 +76,6 @@ export function NotificationsSettingsScreen() {
   const prefs = useQuery(notificationQuery());
   const consents = useQuery(consentsQuery());
   const updatePref = useUpdateNotificationPreference();
-  const client = useQueryClient();
-  const mutatingPrefs = useIsMutating(preferenceMutation) > 0;
-  const savingPrefs = updatePref.isPending || mutatingPrefs;
-  const prefsDisabled = isGuest || savingPrefs;
   const setConsent = useSetConsent();
 
   const [emailSheetOpen, setEmailSheetOpen] = useState(false);
@@ -110,11 +104,10 @@ export function NotificationsSettingsScreen() {
   const consentsPending = isQueryPending(consents);
 
   const handleToggle = (patch: NotificationPreferencesPatch) => {
-    if (isGuest || client.isMutating(preferenceMutation)) return;
+    if (isGuest) return;
     if (Object.values(patch).some(Boolean)) requestOnToggle();
-    updatePref.mutate(patch, {
-      onError: () => showSnackbar(t('notifications.saveFailed')),
-    });
+    // Not `mutate(patch, { onError })`: that reports only the latest of queued saves.
+    updatePref.mutateAsync(patch).catch(() => showSnackbar(t('notifications.saveFailed')));
   };
 
   const handleToggleEmail = (granted: boolean) => {
@@ -200,7 +193,7 @@ export function NotificationsSettingsScreen() {
                 title={t('notifications.anomaly.title')}
                 subtitle={t('notifications.anomaly.subtitle')}
                 value={prefs.data.notifyAnomaly}
-                disabled={prefsDisabled}
+                disabled={isGuest}
                 onValueChange={(value) => handleToggle({ notifyAnomaly: value })}
               />
             </ListGroup>
@@ -219,14 +212,14 @@ export function NotificationsSettingsScreen() {
                 title={t('notifications.weekly.title')}
                 subtitle={t('notifications.weekly.subtitle')}
                 value={prefs.data.weeklySummary}
-                disabled={prefsDisabled}
+                disabled={isGuest}
                 onValueChange={(value) => handleToggle({ weeklySummary: value })}
               />
               <SwitchRow
                 title={t('notifications.tier.title')}
                 subtitle={t('notifications.tier.subtitle')}
                 value={prefs.data.notifyTier}
-                disabled={prefsDisabled}
+                disabled={isGuest}
                 onValueChange={(value) => handleToggle({ notifyTier: value })}
               />
             </ListGroup>

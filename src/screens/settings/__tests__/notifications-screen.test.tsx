@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { getPermissionsAsync, requestPermissionsAsync } from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
 
@@ -279,19 +279,31 @@ test('does not show Email Off while consent is loading or after it fails', async
   expect(screen.queryByRole('button', { name: /^Email/ })).toBeNull();
 });
 
-test('disables the other preference switches while a save is pending', async () => {
+test('a pending save neither dims the other switches nor drops their taps', async () => {
   fetchPrefsMock.mockResolvedValue({
     notifyAnomaly: true,
     notifyTier: false,
     weeklySummary: false,
   });
+  let finish!: () => void;
+  patchPrefsMock.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = () => resolve({ notifyAnomaly: true, notifyTier: false, weeklySummary: true });
+      }),
+  );
   patchPrefsMock.mockImplementation(() => new Promise(() => {}));
   await renderScreen();
   await fireEvent.press(await screen.findByRole('switch', { name: /Hằng tuần/i }));
   const tier = () => screen.getByRole('switch', { name: /Sắp lên bậc/i });
-  await waitFor(() => expect(tier().props.accessibilityState.disabled).toBe(true));
+  expect(tier().props.accessibilityState.disabled).toBe(false);
   await fireEvent.press(tier());
+  await waitFor(() => expect(tier().props.accessibilityState.checked).toBe(true));
+  // Saves go one at a time, and the first answer must not undo the second tap.
   expect(patchPrefsMock).toHaveBeenCalledTimes(1);
+  await act(async () => finish());
+  await waitFor(() => expect(patchPrefsMock).toHaveBeenCalledTimes(2));
+  expect(tier().props.accessibilityState.checked).toBe(true);
 });
 
 test('explains email is off without hiding push preference choices', async () => {

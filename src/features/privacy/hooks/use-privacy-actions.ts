@@ -8,6 +8,7 @@ import type { AiDetail, Consent } from '@/features/privacy/schemas';
 export function useSetConsent() {
   const client = useQueryClient();
   return useMutation({
+    scope: { id: 'privacy-choices' },
     mutationFn: (vars: { purpose: Consent['purpose']; granted: boolean }) =>
       putConsent(vars.purpose, vars.granted),
     onSuccess: (saved) =>
@@ -20,6 +21,7 @@ export function useSetConsent() {
 export function useSetAiDetail() {
   const client = useQueryClient();
   return useMutation({
+    scope: { id: 'privacy-choices' },
     mutationFn: (ai_detail: AiDetail) => patchAiDetail(ai_detail),
     onSuccess: (_data, ai_detail: AiDetail) =>
       client.setQueryData(privacyKeys.aiHome(), { aiDetailEffective: ai_detail }),

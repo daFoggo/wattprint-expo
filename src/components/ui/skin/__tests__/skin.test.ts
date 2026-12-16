@@ -28,12 +28,7 @@ import {
 } from '@/components/ui/skin/modal';
 import { pressableStyle } from '@/components/ui/skin/pressable';
 import { progressFilledTrackStyle, progressStyle } from '@/components/ui/skin/progress';
-import {
-  switchStyle,
-  switchThumbClassName,
-  switchTrackOffClassName,
-  switchTrackOnClassName,
-} from '@/components/ui/skin/switch';
+import { switchStyle, switchThumbStyle } from '@/components/ui/skin/switch';
 import { textStyle } from '@/components/ui/skin/text';
 
 const tokens = (cls: string) => cls.split(/\s+/).filter(Boolean);
@@ -110,15 +105,12 @@ describe('skin layer', () => {
     expect(tokens(cardStyle({ size: 'sm' }))).toContain('p-3');
   });
 
-  test('switch is 52x32 pill with primary-strong on track', () => {
-    const sw = tokens(switchStyle({ size: 'md' }));
-    expect(sw).toContain('w-[52px]');
-    expect(sw).toContain('h-8');
-    expect(sw).toContain('rounded-full');
-    expect(sw).not.toContain('data-[disabled=true]:opacity-40');
-    expect(switchTrackOnClassName).toBe('accent-primary-strong');
-    expect(switchTrackOffClassName).toBe('accent-input');
-    expect(switchThumbClassName).toBe('accent-switch-thumb');
+  test('switch is a 52x32 pill with a 24 thumb on the design tokens', () => {
+    const on = tokens(switchStyle({ on: true }));
+    expect(on).toEqual(expect.arrayContaining(['w-[52px]', 'h-8', 'rounded-full']));
+    expect(on).toContain('bg-primary');
+    expect(tokens(switchStyle({ on: false }))).toContain('bg-input');
+    expect(tokens(switchThumbStyle)).toEqual(['size-6', 'rounded-full', 'bg-switch-thumb']);
   });
 
   test('badge uses pill shape and role tokens without dark: overrides', () => {

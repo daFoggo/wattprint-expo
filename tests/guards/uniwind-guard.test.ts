@@ -66,11 +66,10 @@ const REQUIRED_BINDINGS: { tag: string; binding: string }[] = [
   { tag: 'UIButton.Spinner', binding: 'colorClassName' },
   { tag: 'TextInput', binding: 'placeholderTextColorClassName' },
   { tag: 'UIInput.Input', binding: 'placeholderTextColorClassName' },
-  { tag: 'UISwitch', binding: 'trackColorOnClassName' },
 ];
 
 // `import { Switch } from 'react-native'` (also `Switch as X`, among other names). The vendored
-// `src/components/ui/switch` wraps it with the track and thumb bindings; use that one instead.
+// `src/components/ui/switch` draws the design-system switch; use that one instead.
 const importsRNSwitch = (code: string): boolean =>
   /import\s*(?:[\w$]+\s*,\s*)?\{[^}]*\bSwitch\b[^}]*\}\s*from\s*['"]react-native['"]/.test(code);
 
@@ -147,13 +146,6 @@ describe('findViolations (self-test)', () => {
     expect(
       findViolations('x.tsx', '<UIInput.Input placeholderTextColorClassName="accent-muted" />'),
     ).toEqual([]);
-  });
-
-  test('requires the track colour binding on UISwitch', () => {
-    expect(findViolations('x.tsx', '<UISwitch value />')).not.toEqual([]);
-    expect(findViolations('x.tsx', '<UISwitch trackColorOnClassName="accent-primary" />')).toEqual(
-      [],
-    );
   });
 
   test("flags Switch imported from 'react-native' outside src/components/ui", () => {

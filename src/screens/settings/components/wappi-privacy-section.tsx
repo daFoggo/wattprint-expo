@@ -78,9 +78,13 @@ export function WappiPrivacySection({
   const setConsent = useSetConsent();
   const setAiDetail = useSetAiDetail();
   const [consentOpen, setConsentOpen] = useState(false);
-  const wappiGranted = consents.data?.some((c) => c.purpose === 'wappi' && c.granted) ?? false;
-  const aiDetail = aiHome.data?.aiDetailEffective;
-  const wappiBusy = !online || consentOpen || setConsent.isPending || setAiDetail.isPending;
+  // A tap shows at once and its save queues behind earlier ones, so no row has to wait.
+  const wappiGranted =
+    setConsent.isPending && setConsent.variables.purpose === 'wappi'
+      ? setConsent.variables.granted
+      : (consents.data?.some((c) => c.purpose === 'wappi' && c.granted) ?? false);
+  const aiDetail = setAiDetail.isPending ? setAiDetail.variables : aiHome.data?.aiDetailEffective;
+  const wappiBusy = !online || consentOpen;
 
   const handleSelectWappi = async (next: AiDetail) => {
     if (!isOwner || wappiBusy || next === aiDetail) return;
@@ -97,13 +101,9 @@ export function WappiPrivacySection({
     if (granted) {
       setConsentOpen(true);
     } else {
-      setConsent.mutate(
-        { purpose: 'wappi', granted: false },
-        {
-          onSuccess: () => showSnackbar(t('privacy.wappi.saved')),
-          onError,
-        },
-      );
+      setConsent
+        .mutateAsync({ purpose: 'wappi', granted: false })
+        .then(() => showSnackbar(t('privacy.wappi.saved')), onError);
     }
   };
   return (
@@ -117,7 +117,7 @@ export function WappiPrivacySection({
             <SwitchRow
               title={t('privacy.wappi.permission')}
               value={wappiGranted}
-              disabled={wappiBusy || (!wappiGranted && aiHome.data === undefined)}
+              disabled={!online || (!wappiGranted && aiHome.data === undefined)}
               onValueChange={handleToggleWappi}
             />
           </ListGroup>
@@ -136,7 +136,7 @@ export function WappiPrivacySection({
                   title={t(`privacy.wappi.${level}.title`)}
                   subtitle={t(`privacy.wappi.${level}.subtitle`)}
                   selected={aiDetail === level}
-                  disabled={!isOwner || wappiBusy}
+                  disabled={!isOwner || !online}
                   onPress={() => void handleSelectWappi(level)}
                 />
               ))}
