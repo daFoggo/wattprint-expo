@@ -74,6 +74,7 @@ module.exports = defineConfig([
       'android/*',
       'ios/*',
       '.expo/*',
+      '.github/modernize/**', // written by an IDE extension, git-ignored
       '.claude/worktrees/**',
       'expo-env.d.ts',
       'src/uniwind-types.d.ts',
