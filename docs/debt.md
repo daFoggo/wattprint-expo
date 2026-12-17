@@ -12,14 +12,13 @@ Moving device alert setup into `DeviceAlertOptions` left `deviceId` unused in `s
 remaining caller is `alerts-screen.tsx` with no params). Remove the dead `deviceId` path when `/add-watch` is next
 touched.
 
-## 2026-12-17 `VoiceStageField` per-frame `SkPicture` cost unmeasured on Pixel 8a
+## 2026-12-17 Wappi voice: call and other-app audio focus not run on the device
 
-`src/screens/wappi/components/voice-stage-field.tsx` rebuilds the Bayer-dither `SkPicture` on the UI thread each frame
-while the clock runs. Measure frame times on Pixel 8a (`3C081JEKB17021`) in a release build and switch to a Skia
-`RuntimeEffect` shader if per-frame `PictureRecorder` allocations drop frames (see `docs/work/2026-12-17-wappi-voice-handsfree/review.md`).
+`adb` cannot inject a phone call or a second app's audio on the Pixel 8a, so focus loss while the voice screen is in the
+foreground (`interruptionMode: 'doNotMix'` in `src/features/copilot/voice/audio.ts`) is only covered by unit tests.
+Check by hand: start a voice turn, play audio in another app or ring the phone, confirm the loop pauses and "Nói tiếp" resumes.
 
-## 2026-12-17 Wappi voice noise floor and device checks not verified
+## 2026-12-17 `VoiceStageField` frame cost measured on a dev build only
 
-The minimum-sample VAD floor may collapse to the -42 dB clamp in a noisy room (one low `maxAmplitude` window decides it).
-Mic, audio focus, call interruption and light/dark en/vi screenshots of the voice screen were not run (no device).
-Check on the Pixel 8a (see `docs/work/2026-12-17-wappi-voice-handsfree/review.md`).
+Jank was 3.71% (p99 20 ms) in a dev build on the Pixel 8a. Repeat in a release build; if it is worse there, move the
+per-frame `SkPicture` rebuild in `src/screens/wappi/components/voice-stage-field.tsx` to a Skia `RuntimeEffect`.

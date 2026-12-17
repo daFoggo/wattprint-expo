@@ -91,12 +91,14 @@ export function createSpeechQueue<Audio>(
   };
 }
 
-const CALIBRATION_MS = 200;
+// The mic ramps up for ~250 ms after start (first valid samples read 6-10 dB low), so the floor is read after it.
+const CALIBRATION_START_MS = 250;
+const CALIBRATION_MS = 600;
 const DEFAULT_FLOOR_DBFS = -52;
 const FLOOR_MIN_DBFS = -65;
 const FLOOR_MAX_DBFS = -26;
 const AMBIENT_CAP_DBFS = -24;
-// shortcut: dBFS noise-floor margin (+10 dB, [-42..-18]) needs real-mic calibration on Android, tune after Pixel 8a room tests
+// shortcut: +10 dB margin on the floor, clamped to [-42..-18]; checked in a quiet room and a -45 dBFS steady room on the Pixel 8a, retune if a louder room misfires
 const SPEECH_MIN_DBFS = -42;
 const SPEECH_MAX_DBFS = -18;
 const SPEECH_MARGIN_DB = 10;
@@ -124,7 +126,12 @@ export function createSpeechDetector() {
     sample(metering: number | undefined, elapsed: number): SpeechSample {
       const db = metering ?? -Infinity;
       const validDb = Number.isFinite(db) && db > -159;
-      if (elapsed <= CALIBRATION_MS && validDb && db <= AMBIENT_CAP_DBFS) {
+      if (
+        elapsed >= CALIBRATION_START_MS &&
+        elapsed <= CALIBRATION_MS &&
+        validDb &&
+        db <= AMBIENT_CAP_DBFS
+      ) {
         floorMin = Math.min(floorMin, db);
       }
       const floor = clamp(

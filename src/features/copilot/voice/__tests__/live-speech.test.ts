@@ -87,32 +87,29 @@ test('a cancelled turn never plays a late response', async () => {
 
 test('calibrates ambient noise, requires 3 consecutive ticks, and submits after 700 ms quiet', () => {
   const detector = createSpeechDetector();
-  // Ambient noise around -38 dBFS during the first 200 ms raises threshold to -28 dBFS.
+  // Ambient noise around -38 dBFS after the mic warm-up raises threshold to -28 dBFS.
   expect(detector.sample(-160, 0).decision).toBeUndefined();
-  expect(detector.sample(-38, 50).decision).toBeUndefined();
-  expect(detector.sample(-38, 100).decision).toBeUndefined();
-  expect(detector.sample(-38, 150).decision).toBeUndefined();
-  expect(detector.sample(-38, 200).decision).toBeUndefined();
+  for (let t = 250; t <= 600; t += 50) expect(detector.sample(-38, t).decision).toBeUndefined();
   // Single cough/click spike (< 3 consecutive ticks) never locks in speech.
-  expect(detector.sample(-15, 250).decision).toBeUndefined();
-  expect(detector.sample(-38, 300).decision).toBeUndefined();
+  expect(detector.sample(-15, 650).decision).toBeUndefined();
+  expect(detector.sample(-38, 700).decision).toBeUndefined();
   // Steady speech for 3 consecutive ticks engages; hysteresis (-33 dBFS) keeps it open until quiet.
-  expect(detector.sample(-20, 400).decision).toBeUndefined();
-  expect(detector.sample(-20, 450).decision).toBeUndefined();
-  const onset = detector.sample(-20, 500);
+  expect(detector.sample(-20, 800).decision).toBeUndefined();
+  expect(detector.sample(-20, 850).decision).toBeUndefined();
+  const onset = detector.sample(-20, 900);
   expect(onset.decision).toBeUndefined();
   expect(onset.level).toBeGreaterThan(0);
-  expect(detector.sample(-31, 600).decision).toBeUndefined();
-  expect(detector.sample(-38, 1_299).decision).toBeUndefined();
-  expect(detector.sample(-38, 1_300).decision).toBe('submit');
+  expect(detector.sample(-31, 1_000).decision).toBeUndefined();
+  expect(detector.sample(-38, 1_699).decision).toBeUndefined();
+  expect(detector.sample(-38, 1_700).decision).toBe('submit');
 });
 
 test('waits up to 15 seconds for real speech even with ambient noise or transient spikes', () => {
   const detector = createSpeechDetector();
-  for (let t = 50; t <= 200; t += 50) detector.sample(-40, t);
+  for (let t = 250; t <= 600; t += 50) detector.sample(-40, t);
   // Two-tick burst is ignored and must not defeat the 15 s discard timeout.
-  detector.sample(-18, 500);
-  detector.sample(-18, 550);
+  detector.sample(-18, 900);
+  detector.sample(-18, 950);
   expect(detector.sample(-40, 14_999).decision).toBeUndefined();
   expect(detector.sample(-40, 15_000).decision).toBe('discard');
 });
@@ -128,34 +125,50 @@ test('submits automatically at the 30 second turn cap even if speech continues',
 
 test('single loud tick after a brief pause refreshes speech once onset occurred', () => {
   const detector = createSpeechDetector();
-  for (let t = 50; t <= 200; t += 50) detector.sample(-55, t);
+  for (let t = 250; t <= 600; t += 50) detector.sample(-55, t);
   // Engage speech (floor -55 -> speechThreshold -42, quietThreshold -47).
-  expect(detector.sample(-25, 250).decision).toBeUndefined();
-  expect(detector.sample(-25, 300).decision).toBeUndefined();
-  expect(detector.sample(-25, 350).decision).toBeUndefined();
-  // Brief dip below quietThreshold (-60), then a single word tick at 800 ms.
-  expect(detector.sample(-60, 750).decision).toBeUndefined();
-  expect(detector.sample(-25, 800).decision).toBeUndefined();
-  // Would have submitted at 1050 ms (350 + 700) without the single-tick refresh at 800 ms.
-  expect(detector.sample(-60, 1_050).decision).toBeUndefined();
-  expect(detector.sample(-60, 1_499).decision).toBeUndefined();
-  expect(detector.sample(-60, 1_500).decision).toBe('submit');
+  expect(detector.sample(-25, 650).decision).toBeUndefined();
+  expect(detector.sample(-25, 700).decision).toBeUndefined();
+  expect(detector.sample(-25, 750).decision).toBeUndefined();
+  // Brief dip below quietThreshold (-60), then a single word tick at 1200 ms.
+  expect(detector.sample(-60, 1_150).decision).toBeUndefined();
+  expect(detector.sample(-25, 1_200).decision).toBeUndefined();
+  // Would have submitted at 1450 ms (750 + 700) without the single-tick refresh at 1200 ms.
+  expect(detector.sample(-60, 1_450).decision).toBeUndefined();
+  expect(detector.sample(-60, 1_899).decision).toBeUndefined();
+  expect(detector.sample(-60, 1_900).decision).toBe('submit');
 });
 
 test('uses the minimum calibration sample so an early soft syllable does not skew the floor', () => {
   const detector = createSpeechDetector();
-  expect(detector.sample(-50, 50).decision).toBeUndefined();
-  expect(detector.sample(-50, 100).decision).toBeUndefined();
+  expect(detector.sample(-50, 250).decision).toBeUndefined();
+  expect(detector.sample(-50, 300).decision).toBeUndefined();
   // One early soft syllable (-28 dBFS) during calibration must not lift the floor above -50.
-  expect(detector.sample(-28, 150).decision).toBeUndefined();
-  expect(detector.sample(-50, 200).decision).toBeUndefined();
+  expect(detector.sample(-28, 350).decision).toBeUndefined();
+  expect(detector.sample(-50, 400).decision).toBeUndefined();
 
   // Floor -50 -> speechThreshold -42: later -36 dBFS speech triggers onset and submits after 700 ms quiet.
-  expect(detector.sample(-36, 300).decision).toBeUndefined();
-  expect(detector.sample(-36, 350).decision).toBeUndefined();
-  expect(detector.sample(-36, 400).decision).toBeUndefined();
-  expect(detector.sample(-50, 1_099).decision).toBeUndefined();
-  expect(detector.sample(-50, 1_100).decision).toBe('submit');
+  expect(detector.sample(-36, 700).decision).toBeUndefined();
+  expect(detector.sample(-36, 750).decision).toBeUndefined();
+  expect(detector.sample(-36, 800).decision).toBeUndefined();
+  expect(detector.sample(-50, 1_499).decision).toBeUndefined();
+  expect(detector.sample(-50, 1_500).decision).toBe('submit');
+});
+
+test('ignores the mic warm-up ramp so a steady noisy room is not heard as speech (Pixel 8a trace)', () => {
+  const detector = createSpeechDetector();
+  // Measured on the Pixel 8a with a steady -45 dBFS room: invalid, then a -58 ramp sample, then -45.
+  for (const [db, t] of [
+    [-160, 112],
+    [-58, 155],
+    [-51, 226],
+    [-46, 276],
+  ] as const)
+    detector.sample(db, t);
+  for (let t = 300; t <= 600; t += 50) detector.sample(-45, t);
+  // Floor -46 -> speechThreshold -36; ambient bursts at -39 are not speech and the turn is discarded.
+  for (const t of [700, 750, 800, 850]) expect(detector.sample(-39, t).decision).toBeUndefined();
+  expect(detector.sample(-45, 15_000).decision).toBe('discard');
 });
 
 test('asks once more for a part that failed, so the rest of the answer is not silent', async () => {
