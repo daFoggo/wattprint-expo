@@ -229,8 +229,8 @@
     "fridge_check": "Check the door seal and the setting: it is cycling more than usual"
   },
   "voice": {
-    "title": "Hands-free",
-    "back": "Back to Wappi",
+    "title": "Talk to Wappi",
+    "back": "Back to the chat",
     "record": "Record a question",
     "recording": "Recording a question",
     "starting": "Opening the microphone…",
@@ -238,14 +238,19 @@
     "stopRecording": "Finish recording",
     "read": "Read answer",
     "stopReading": "Stop reading",
-    "talk": "Tap to talk",
-    "resume": "Tap to talk again",
-    "sendTurn": "Send",
-    "interrupt": "Interrupt",
-    "listening": "Listening",
-    "thinking": "Thinking",
-    "speaking": "Speaking",
-    "end": "End",
+    "labels": {
+      "idle": "Talk",
+      "resume": "Talk again",
+      "starting": "Starting",
+      "listening": "Send",
+      "thinking": "Thinking",
+      "speaking": "Interrupt",
+      "live": "Listening",
+      "end": "End",
+      "retry": "Try again",
+      "permission": "Allow the microphone",
+      "noSpeech": "Didn’t hear you"
+    },
     "errors": {
       "permission": "Microphone access is off. Allow it in your device settings.",
       "tooLarge": "That recording is too large. Try a shorter question.",

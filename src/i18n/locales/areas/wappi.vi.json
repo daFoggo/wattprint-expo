@@ -229,8 +229,8 @@
     "fridge_check": "Kiểm tra gioăng cửa và nhiệt độ đặt: tủ đang chạy dày hơn thường lệ"
   },
   "voice": {
-    "title": "Rảnh tay",
-    "back": "Về Wappi",
+    "title": "Nói chuyện với Wappi",
+    "back": "Quay lại khung chat",
     "record": "Ghi âm câu hỏi",
     "recording": "Đang ghi âm câu hỏi",
     "starting": "Đang mở micro…",
@@ -238,14 +238,19 @@
     "stopRecording": "Dừng ghi âm",
     "read": "Đọc câu trả lời",
     "stopReading": "Dừng đọc",
-    "talk": "Chạm để nói",
-    "resume": "Chạm để nói tiếp",
-    "sendTurn": "Gửi",
-    "interrupt": "Ngắt lời",
-    "listening": "Đang nghe",
-    "thinking": "Đang nghĩ",
-    "speaking": "Đang nói",
-    "end": "Kết thúc",
+    "labels": {
+      "idle": "Nói",
+      "resume": "Nói tiếp",
+      "starting": "Đang mở",
+      "listening": "Gửi",
+      "thinking": "Đang nghĩ",
+      "speaking": "Ngắt lời",
+      "live": "Đang nghe",
+      "end": "Kết thúc",
+      "retry": "Thử lại",
+      "permission": "Cho phép micro",
+      "noSpeech": "Chưa nghe thấy"
+    },
     "errors": {
       "permission": "Micro đang tắt. Hãy cho phép truy cập trong cài đặt thiết bị.",
       "tooLarge": "Bản ghi quá lớn. Hãy thử nói câu ngắn hơn.",

@@ -111,3 +111,46 @@ test.each([true, false])(
     }
   },
 );
+
+test('notifies onBackground only when an active voice task is aborted by backgrounding', async () => {
+  mockFocused = true;
+  const handlers = new Set<(state: AppStateStatus) => void>();
+  const subscription = jest.spyOn(AppState, 'addEventListener').mockImplementation((_, handler) => {
+    handlers.add(handler);
+    return {
+      remove: () => {
+        handlers.delete(handler);
+      },
+    };
+  });
+  const originalState = AppState.currentState;
+  const appState = async (state: AppStateStatus) =>
+    act(async () => {
+      AppState.currentState = state;
+      for (const handler of handlers) handler(state);
+    });
+  try {
+    const { result } = await renderHook(useVoiceTask);
+    await appState('active');
+    const onBackground = jest.fn();
+    let pending!: Promise<void>;
+    await act(async () => {
+      pending = result.current.run(
+        async (signal) =>
+          new Promise<void>((resolve) => {
+            signal.addEventListener('abort', () => resolve(), { once: true });
+          }),
+        jest.fn(),
+        jest.fn(),
+        onBackground,
+      );
+    });
+    await appState('background');
+    await pending;
+    expect(onBackground).toHaveBeenCalledTimes(1);
+  } finally {
+    mockFocused = false;
+    AppState.currentState = originalState;
+    subscription.mockRestore();
+  }
+});

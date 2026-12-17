@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DetailHeader } from '@/components/layout/detail-header';
@@ -27,6 +28,7 @@ export function VoiceScreen({
   const home = useQuery(homeQuery());
   const user = useAuthStore((state) => state.user?.id);
   const { bottom } = useSafeAreaInsets();
+  const idleLevel = useSharedValue(0);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/wappi'));
 
   return (
@@ -41,7 +43,6 @@ export function VoiceScreen({
           key={`${user ?? ''}:${home.data.id}:${home.data.detail}`}
           homeId={home.data.id}
           initialId={home.data.id === linkedHome ? linkedConversation : undefined}
-          back={back}
         />
       ) : home.data === null ? (
         <EmptyState title={t('wappi.noHome')} />
@@ -55,10 +56,9 @@ export function VoiceScreen({
           line=""
           waiting={false}
           ready={false}
-          start={noop}
-          submit={noop}
-          interrupt={noop}
-          end={back}
+          level={idleLevel}
+          toggle={noop}
+          endSession={noop}
         />
       )}
     </View>

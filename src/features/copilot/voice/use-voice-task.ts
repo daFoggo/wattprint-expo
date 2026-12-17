@@ -8,6 +8,7 @@ import { voiceIssue } from '@/features/copilot/voice/voice-errors';
 export function useVoiceTask() {
   const focused = useRef(false);
   const active = useRef<AbortController | null>(null);
+  const onBg = useRef<(() => void) | undefined>(undefined);
   const stop = useCallback(() => active.current?.abort(), []);
 
   useLayoutEffect(
@@ -23,6 +24,7 @@ export function useVoiceTask() {
       const subscription = AppState.addEventListener('change', (state) => {
         const task = active.current;
         if (state === 'background' && task && !isRequestingRecordingPermission(task.signal)) {
+          onBg.current?.();
           stop();
         }
       });
@@ -39,6 +41,7 @@ export function useVoiceTask() {
       action: (signal: AbortSignal) => Promise<void>,
       onError: (issue: ReturnType<typeof voiceIssue>) => void,
       onFinish: () => void,
+      onBackground?: () => void,
     ) => {
       if (!focused.current) {
         onFinish();
@@ -47,6 +50,7 @@ export function useVoiceTask() {
       stop();
       const task = new AbortController();
       active.current = task;
+      onBg.current = onBackground;
       try {
         await action(task.signal);
       } catch (error) {
@@ -54,6 +58,7 @@ export function useVoiceTask() {
       } finally {
         if (active.current === task) {
           active.current = null;
+          onBg.current = undefined;
           onFinish();
         }
       }

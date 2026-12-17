@@ -6,6 +6,7 @@ import {
   setAudioModeAsync,
   type AudioSource,
   type RecorderState,
+  type RecordingOptions,
 } from 'expo-audio';
 import { randomUUID } from 'expo-crypto';
 import { File, Paths } from 'expo-file-system';
@@ -13,11 +14,15 @@ import { AppState } from 'react-native';
 
 import { maxAudio, VoiceError } from './voice-errors';
 
-const recordingOptions = {
+const recordingOptions: RecordingOptions = {
   ...RecordingPresets.HIGH_QUALITY,
   numberOfChannels: 1,
   bitRate: 64_000,
   isMeteringEnabled: true,
+  android: {
+    ...RecordingPresets.HIGH_QUALITY.android,
+    audioSource: 'voice_recognition',
+  },
 };
 
 const foregroundAudio = {
@@ -35,11 +40,7 @@ export function isRequestingRecordingPermission(signal: AbortSignal) {
   return permissionRequests.has(signal);
 }
 
-export async function recordAudio(
-  signal: AbortSignal,
-  sample: (status: RecorderState, elapsed: number) => Decision,
-  onStart?: () => void,
-) {
+export async function ensureRecordingPermission(signal: AbortSignal) {
   permissionRequests.add(signal);
   try {
     const permission = await requestRecordingPermissionsAsync();
@@ -63,6 +64,15 @@ export async function recordAudio(
       signal.addEventListener('abort', resume, { once: true });
     });
   }
+}
+
+export async function recordAudio(
+  signal: AbortSignal,
+  sample: (status: RecorderState, elapsed: number) => Decision,
+  onStart?: () => void,
+  options?: { permissionChecked?: boolean },
+) {
+  if (!options?.permissionChecked) await ensureRecordingPermission(signal);
   if (signal.aborted) return;
 
   await setAudioModeAsync({ ...foregroundAudio, allowsRecording: true });
@@ -96,7 +106,7 @@ export async function recordAudio(
         } catch (error) {
           finish(undefined, error);
         }
-      }, 100);
+      }, 50);
       signal.addEventListener('abort', abort, { once: true });
       if (signal.aborted) abort();
     });
@@ -113,6 +123,7 @@ export async function recordAudio(
 }
 
 let stopPlayer: (() => void) | undefined;
+const PAUSE_GRACE_MS = 2_500;
 
 export async function playSource(source: AudioSource, signal: AbortSignal, onPlaying?: () => void) {
   await setAudioModeAsync({ ...foregroundAudio, allowsRecording: false });
@@ -122,11 +133,19 @@ export async function playSource(source: AudioSource, signal: AbortSignal, onPla
   const player = createAudioPlayer(source);
   try {
     await new Promise<void>((resolve, reject) => {
+      let startedPlaying = false;
+      let pauseTimer: ReturnType<typeof setTimeout> | undefined;
+      const clearPause = () => {
+        if (!pauseTimer) return;
+        clearTimeout(pauseTimer);
+        pauseTimer = undefined;
+      };
       const stop = () => {
         player.pause();
         finish();
       };
       const finish = (error?: unknown) => {
+        clearPause();
         subscription.remove();
         signal.removeEventListener('abort', stop);
         if (stopPlayer === stop) stopPlayer = undefined;
@@ -136,7 +155,13 @@ export async function playSource(source: AudioSource, signal: AbortSignal, onPla
       const subscription = player.addListener('playbackStatusUpdate', (status) => {
         if (status.error) finish(new VoiceError('failed'));
         else if (status.didJustFinish) finish();
-        else if (status.playing) onPlaying?.();
+        else if (status.playing) {
+          clearPause();
+          startedPlaying = true;
+          onPlaying?.();
+        } else if (startedPlaying && !status.isBuffering && !pauseTimer) {
+          pauseTimer = setTimeout(() => finish(new VoiceError('failed')), PAUSE_GRACE_MS);
+        }
       });
       signal.addEventListener('abort', stop, { once: true });
       stopPlayer = stop;

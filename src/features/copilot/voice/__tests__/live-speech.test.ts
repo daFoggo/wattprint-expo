@@ -1,4 +1,8 @@
-import { createSpeechQueue, cutSpeech, speechEnd } from '@/features/copilot/voice/live-speech';
+import {
+  createSpeechDetector,
+  createSpeechQueue,
+  cutSpeech,
+} from '@/features/copilot/voice/live-speech';
 
 const first = 'Today you used 1.250.000 Wh.';
 const second = 'The living room air conditioner used the most electricity during this period.';
@@ -24,13 +28,15 @@ test('requests sentences in parallel and plays them in text order', async () => 
   });
   const requested: string[] = [];
   const played: string[] = [];
+  const playedChunks: string[] = [];
   const queue = createSpeechQueue(
     (text) => {
       requested.push(text);
       return text === first ? firstAudio : Promise.resolve(text);
     },
-    async (audio) => {
+    async (audio, _signal, chunk) => {
       played.push(audio);
+      if (chunk) playedChunks.push(chunk);
     },
     new AbortController(),
   );
@@ -41,6 +47,7 @@ test('requests sentences in parallel and plays them in text order', async () => 
   deliverFirst(first);
   await queue.end();
   expect(played).toEqual([first, second]);
+  expect(playedChunks).toEqual([first, second]);
 });
 
 test('cancels remaining requests if the first chunk fails', async () => {
@@ -78,19 +85,77 @@ test('a cancelled turn never plays a late response', async () => {
   expect(played).toEqual([]);
 });
 
-test('ends a spoken turn after 700 ms of quiet', () => {
-  expect(speechEnd(2_000, 1_301)).toBeUndefined();
-  expect(speechEnd(2_000, 1_300)).toBe('submit');
+test('calibrates ambient noise, requires 3 consecutive ticks, and submits after 700 ms quiet', () => {
+  const detector = createSpeechDetector();
+  // Ambient noise around -38 dBFS during the first 200 ms raises threshold to -28 dBFS.
+  expect(detector.sample(-160, 0).decision).toBeUndefined();
+  expect(detector.sample(-38, 50).decision).toBeUndefined();
+  expect(detector.sample(-38, 100).decision).toBeUndefined();
+  expect(detector.sample(-38, 150).decision).toBeUndefined();
+  expect(detector.sample(-38, 200).decision).toBeUndefined();
+  // Single cough/click spike (< 3 consecutive ticks) never locks in speech.
+  expect(detector.sample(-15, 250).decision).toBeUndefined();
+  expect(detector.sample(-38, 300).decision).toBeUndefined();
+  // Steady speech for 3 consecutive ticks engages; hysteresis (-33 dBFS) keeps it open until quiet.
+  expect(detector.sample(-20, 400).decision).toBeUndefined();
+  expect(detector.sample(-20, 450).decision).toBeUndefined();
+  const onset = detector.sample(-20, 500);
+  expect(onset.decision).toBeUndefined();
+  expect(onset.level).toBeGreaterThan(0);
+  expect(detector.sample(-31, 600).decision).toBeUndefined();
+  expect(detector.sample(-38, 1_299).decision).toBeUndefined();
+  expect(detector.sample(-38, 1_300).decision).toBe('submit');
 });
 
-test('waits up to 15 seconds for speech', () => {
-  expect(speechEnd(14_999)).toBeUndefined();
-  expect(speechEnd(15_000)).toBe('discard');
+test('waits up to 15 seconds for real speech even with ambient noise or transient spikes', () => {
+  const detector = createSpeechDetector();
+  for (let t = 50; t <= 200; t += 50) detector.sample(-40, t);
+  // Two-tick burst is ignored and must not defeat the 15 s discard timeout.
+  detector.sample(-18, 500);
+  detector.sample(-18, 550);
+  expect(detector.sample(-40, 14_999).decision).toBeUndefined();
+  expect(detector.sample(-40, 15_000).decision).toBe('discard');
 });
 
 test('submits automatically at the 30 second turn cap even if speech continues', () => {
-  expect(speechEnd(29_999, 29_800)).toBeUndefined();
-  expect(speechEnd(30_000, 29_800)).toBe('submit');
+  const detector = createSpeechDetector();
+  expect(detector.sample(-20, 50).decision).toBeUndefined();
+  expect(detector.sample(-20, 100).decision).toBeUndefined();
+  expect(detector.sample(-20, 150).decision).toBeUndefined();
+  expect(detector.sample(-20, 29_999).decision).toBeUndefined();
+  expect(detector.sample(-20, 30_000).decision).toBe('submit');
+});
+
+test('single loud tick after a brief pause refreshes speech once onset occurred', () => {
+  const detector = createSpeechDetector();
+  for (let t = 50; t <= 200; t += 50) detector.sample(-55, t);
+  // Engage speech (floor -55 -> speechThreshold -42, quietThreshold -47).
+  expect(detector.sample(-25, 250).decision).toBeUndefined();
+  expect(detector.sample(-25, 300).decision).toBeUndefined();
+  expect(detector.sample(-25, 350).decision).toBeUndefined();
+  // Brief dip below quietThreshold (-60), then a single word tick at 800 ms.
+  expect(detector.sample(-60, 750).decision).toBeUndefined();
+  expect(detector.sample(-25, 800).decision).toBeUndefined();
+  // Would have submitted at 1050 ms (350 + 700) without the single-tick refresh at 800 ms.
+  expect(detector.sample(-60, 1_050).decision).toBeUndefined();
+  expect(detector.sample(-60, 1_499).decision).toBeUndefined();
+  expect(detector.sample(-60, 1_500).decision).toBe('submit');
+});
+
+test('uses the minimum calibration sample so an early soft syllable does not skew the floor', () => {
+  const detector = createSpeechDetector();
+  expect(detector.sample(-50, 50).decision).toBeUndefined();
+  expect(detector.sample(-50, 100).decision).toBeUndefined();
+  // One early soft syllable (-28 dBFS) during calibration must not lift the floor above -50.
+  expect(detector.sample(-28, 150).decision).toBeUndefined();
+  expect(detector.sample(-50, 200).decision).toBeUndefined();
+
+  // Floor -50 -> speechThreshold -42: later -36 dBFS speech triggers onset and submits after 700 ms quiet.
+  expect(detector.sample(-36, 300).decision).toBeUndefined();
+  expect(detector.sample(-36, 350).decision).toBeUndefined();
+  expect(detector.sample(-36, 400).decision).toBeUndefined();
+  expect(detector.sample(-50, 1_099).decision).toBeUndefined();
+  expect(detector.sample(-50, 1_100).decision).toBe('submit');
 });
 
 test('asks once more for a part that failed, so the rest of the answer is not silent', async () => {

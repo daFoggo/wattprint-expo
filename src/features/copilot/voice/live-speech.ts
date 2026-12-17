@@ -34,7 +34,7 @@ export function cutSpeech(text: string, from: number, already: number, final = f
 
 export function createSpeechQueue<Audio>(
   speak: (text: string, signal: AbortSignal) => Promise<Audio>,
-  play: (audio: Audio, signal: AbortSignal) => Promise<void>,
+  play: (audio: Audio, signal: AbortSignal, chunk?: string) => Promise<void>,
   control: AbortController,
 ) {
   const { signal } = control;
@@ -67,7 +67,7 @@ export function createSpeechQueue<Audio>(
             control.abort();
             return;
           }
-          await play(result.audio, signal);
+          await play(result.audio, signal, chunk);
         } catch {
           control.abort();
         }
@@ -91,8 +91,75 @@ export function createSpeechQueue<Audio>(
   };
 }
 
-export function speechEnd(elapsed: number, lastSpeechAt?: number) {
-  if (lastSpeechAt === undefined) return elapsed >= 15_000 ? 'discard' : undefined;
-  if (elapsed >= 30_000) return 'submit';
-  return elapsed - lastSpeechAt >= 700 ? 'submit' : undefined;
+const CALIBRATION_MS = 200;
+const DEFAULT_FLOOR_DBFS = -52;
+const FLOOR_MIN_DBFS = -65;
+const FLOOR_MAX_DBFS = -26;
+const AMBIENT_CAP_DBFS = -24;
+// shortcut: dBFS noise-floor margin (+10 dB, [-42..-18]) needs real-mic calibration on Android, tune after Pixel 8a room tests
+const SPEECH_MIN_DBFS = -42;
+const SPEECH_MAX_DBFS = -18;
+const SPEECH_MARGIN_DB = 10;
+const HYSTERESIS_DB = 5;
+const MIN_ONSET_TICKS = 3;
+const SILENCE_SUBMIT_MS = 700;
+const WAIT_FOR_SPEECH_MS = 15_000;
+const MAX_TURN_MS = 30_000;
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+export type SpeechSample = {
+  decision?: 'submit' | 'discard';
+  level: number;
+};
+
+export function createSpeechDetector() {
+  let floorMin = Infinity;
+  let consecutiveSpeech = 0;
+  let heardSpeech = false;
+  let lastSpeechAt: number | undefined;
+  let level = 0;
+
+  return {
+    sample(metering: number | undefined, elapsed: number): SpeechSample {
+      const db = metering ?? -Infinity;
+      const validDb = Number.isFinite(db) && db > -159;
+      if (elapsed <= CALIBRATION_MS && validDb && db <= AMBIENT_CAP_DBFS) {
+        floorMin = Math.min(floorMin, db);
+      }
+      const floor = clamp(
+        Number.isFinite(floorMin) ? floorMin : DEFAULT_FLOOR_DBFS,
+        FLOOR_MIN_DBFS,
+        FLOOR_MAX_DBFS,
+      );
+      const speechThreshold = clamp(floor + SPEECH_MARGIN_DB, SPEECH_MIN_DBFS, SPEECH_MAX_DBFS);
+      const quietThreshold = speechThreshold - HYSTERESIS_DB;
+
+      const raw = validDb ? clamp((db - quietThreshold) / (-10 - quietThreshold), 0, 1) : 0;
+      level = raw > level ? level + (raw - level) * 0.55 : level * 0.72;
+      if (level < 0.01) level = 0;
+
+      if (validDb && db >= speechThreshold) {
+        consecutiveSpeech += 1;
+        if (heardSpeech || consecutiveSpeech >= MIN_ONSET_TICKS) {
+          heardSpeech = true;
+          lastSpeechAt = elapsed;
+        }
+      } else {
+        consecutiveSpeech = 0;
+        if (heardSpeech && validDb && db >= quietThreshold) {
+          lastSpeechAt = elapsed;
+        }
+      }
+
+      let decision: 'submit' | 'discard' | undefined;
+      if (lastSpeechAt === undefined) {
+        if (elapsed >= WAIT_FOR_SPEECH_MS) decision = 'discard';
+      } else if (elapsed >= MAX_TURN_MS || elapsed - lastSpeechAt >= SILENCE_SUBMIT_MS) {
+        decision = 'submit';
+      }
+
+      return { decision, level };
+    },
+  };
 }

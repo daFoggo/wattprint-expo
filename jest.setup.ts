@@ -31,6 +31,7 @@ jest.mock('react-native-reanimated', () => {
       return held.current;
     },
     useReducedMotion: () => false,
+    cancelAnimation: jest.fn(),
     useAnimatedStyle: (factory: () => object) => factory(),
     withTiming: <T>(value: T) => value,
     withRepeat: <T>(value: T) => value,

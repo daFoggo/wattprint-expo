@@ -6,23 +6,23 @@ import { createSpeechQueue } from './live-speech';
 export function createAnswerPlayback(
   lang: 'en' | 'vi',
   speech: AbortController,
-  onPlaying?: () => void,
+  onPlaying?: (chunk?: string) => void,
 ) {
   let played = false;
-  const started = () => {
+  const started = (chunk?: string) => {
     played = true;
-    onPlaying?.();
+    onPlaying?.(chunk);
   };
   const queue = createSpeechQueue(
     (text, signal) => speakPart(text, lang, signal),
-    (bytes, signal) => playMp3(bytes, signal, started),
+    (bytes, signal, chunk) => playMp3(bytes, signal, () => started(chunk)),
     speech,
   );
   return {
     ...queue,
     hasPlayed: () => played,
     async playFull(messageId: string, signal: AbortSignal) {
-      await playMp3(await readAnswer(messageId, lang, signal), signal, started);
+      await playMp3(await readAnswer(messageId, lang, signal), signal, () => started(undefined));
     },
   };
 }
