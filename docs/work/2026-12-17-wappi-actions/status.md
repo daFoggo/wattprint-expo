@@ -32,3 +32,8 @@ Lane M, tests first. `pnpm format:check && pnpm check` green (234 suites, 1758 t
 - **Strings:** vi and en, same keys (`wappi.action.hold`, `wappi.widget.planProgress`, `wappi.reply.plan_progress`, `alerts.watch.settling`, `plan.settled`).
 - **Voice:** the voice runner finds the card in the thread cache and writes the settled store like a tap (confirm, cancel, undo).
 - **Not done:** Sdlc R1 review and the verifier were not run. Device check NOT RUN (no write account, same blocker as T6). The hold gesture and the new rows were only exercised in jest.
+
+## Phase 3 and Opus R1 fixes (2026-12-18)
+
+- **Phase 3 (`96d06d5`):** `ActionSchema` parses `provenance` (`source: 'system'` shows the "Suggested by Wappi" label and hours-left countdown for 24 h expiry). `runWithWait` opens `GET /copilot/actions/{id}/events` (`action_result` SSE) when a concurrent confirm returns 409 `action_running`, falling back to a thread refetch if the stream drops. Notification inbox and push routing handle `wappi` (with `conversation_id` opening `/wappi?conversationId=...`) and `plan_checkin` kinds.
+- **Opus R1 fix pass (`1c14e9c`, `fe8596f`, `dbd4493`):** voice applies device-only `ui_commands` (`set_theme`, `set_language`) on `done` (or when interrupt cuts the answer before `done`) while skipping `navigate`; voice and chat cards gate Confirm and Cancel until `done`; Interrupt cancels only while Wappi is listening for the reply; language undo restores `undefined` ("follow device") via `setState`; mutation errors map `errorCode(error)` to translated `wappi.action.errors.*` reasons; settled watch entries dismiss once the server list updates.
