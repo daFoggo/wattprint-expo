@@ -14,6 +14,7 @@ test.each([
   ['bill', '/money'],
   ['plan', '/plan'],
   ['stats', '/stats'],
+  ['wappi', '/wappi'],
 ])('routes the backend target %s', (target, path) => {
   expect(knownNotificationRoute(target)).toBe(path);
   expect(notificationRoute(target)).toBe(path);
@@ -30,6 +31,59 @@ it('rejects unknown destinations and untrusted identifiers', () => {
     id,
     path: '/notifications',
   });
+  const conversationId = '4f26266c-4602-4e88-a401-0dc087802565';
+  expect(
+    parsePushTap({ notification_id: id, target: 'wappi', conversation_id: conversationId }),
+  ).toEqual({
+    id,
+    path: '/wappi',
+    conversationId,
+  });
+  expect(
+    parsePushTap({ notification_id: id, target: 'wappi', conversation_id: 'not-a-uuid' }),
+  ).toEqual({
+    id,
+    path: '/wappi',
+  });
+  expect(
+    parsePushTap({ notification_id: id, target: 'plan', conversation_id: conversationId }),
+  ).toEqual({
+    id,
+    path: '/plan',
+  });
+});
+
+it('reads conversation_id on inbox rows and defaults absent values to null', () => {
+  const conversationId = '4f26266c-4602-4e88-a401-0dc087802565';
+  const rows = inboxSchema.parse([
+    {
+      id,
+      kind: 'wappi',
+      channel: 'push',
+      status: 'SENT',
+      title: 'Wappi',
+      body: 'Prepared a plan',
+      target: 'wappi',
+      conversation_id: conversationId,
+      created_at: '2026-12-18T08:00:00Z',
+      sent_at: '2026-12-18T08:00:00Z',
+      read_at: null,
+    },
+    {
+      id,
+      kind: 'plan_checkin',
+      channel: 'push',
+      status: 'SENT',
+      title: 'Check-in',
+      body: 'Halfway through',
+      target: 'plan',
+      created_at: '2026-12-18T08:00:00Z',
+      sent_at: '2026-12-18T08:00:00Z',
+      read_at: null,
+    },
+  ]);
+  expect(rows[0].conversationId).toBe(conversationId);
+  expect(rows[1].conversationId).toBeNull();
 });
 
 it('identifies tier-near notifications whether signalled by kind or bill target', () => {

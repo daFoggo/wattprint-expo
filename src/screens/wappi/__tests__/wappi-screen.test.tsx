@@ -184,3 +184,9 @@ test('the send button shows only once there is something to send', async () => {
   await fireEvent.changeText(composer, 'Hello');
   expect(screen.getByRole('button', { name: labels.send })).toBeTruthy();
 });
+
+test('opens the conversation named by a notification deep link', async () => {
+  useServerThread();
+  await openWappi({ granted: true, linkedConversation: 'thread' });
+  expect(await screen.findByText('The bill is higher this cycle.')).toBeTruthy();
+});

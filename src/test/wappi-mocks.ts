@@ -2,7 +2,7 @@
 // import is the one kind lint's import ordering never moves.
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn(), stream: jest.fn() } }));
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn() },
+  router: { push: jest.fn(), setParams: jest.fn() },
   useFocusEffect: jest.requireActual('react').useEffect,
   useIsFocused: () => true,
 }));

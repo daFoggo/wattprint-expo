@@ -3,8 +3,13 @@ import { z } from 'zod';
 import { apiClient } from '@/lib/auth/session';
 import { ContractError } from '@/lib/errors';
 import { readChatEvents } from '@/features/copilot/chat/stream';
+import { readActionResult } from '@/features/copilot/actions/events';
 import { maxAudio, VoiceError } from '@/features/copilot/voice/voice-errors';
-import { ActionResultSchema, type ActionOp } from '@/features/copilot/actions/schemas';
+import {
+  ActionResultSchema,
+  type ActionOp,
+  type ActionResult,
+} from '@/features/copilot/actions/schemas';
 
 import {
   conversationReadSchema,
@@ -137,6 +142,19 @@ export const postAction = (id: string, op: ActionOp, signal?: AbortSignal) =>
     schema: ActionResultSchema,
     signal,
   });
+
+/** Waits on SSE for an in-flight action to finish and emit `action_result`. */
+export async function streamActionResult(id: string, signal?: AbortSignal): Promise<ActionResult> {
+  const response = await apiClient.stream(`/copilot/actions/${encodeURIComponent(id)}/events`, {
+    headers: { Accept: 'text/event-stream' },
+    signal,
+  });
+  if (!response.body || !response.headers.get('Content-Type')?.startsWith('text/event-stream')) {
+    await response.body?.cancel().catch(() => undefined);
+    throw new ContractError('Expected an action event stream', []);
+  }
+  return readActionResult(response.body);
+}
 
 export const verdictSchema = z
   .object({

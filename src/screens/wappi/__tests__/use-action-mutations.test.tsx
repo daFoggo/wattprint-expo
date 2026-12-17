@@ -2,17 +2,22 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import { postAction } from '@/features/copilot/api';
+import { fetchMessages, postAction, streamActionResult } from '@/features/copilot/api';
 import { useActionMutations, useActionRunner } from '@/screens/wappi/use-action-mutations';
 import { alertsKeys } from '@/features/alerts/queries';
 import { copilotKeys } from '@/features/copilot/queries';
 import type { Message } from '@/features/copilot/schemas';
 import { id, rawAction } from '@/test/action-fixtures';
 import { ActionResultSchema, ActionSchema } from '@/features/copilot/actions/schemas';
+import { ApiError, NetworkError } from '@/lib/errors';
 import { useSettledStore } from '@/stores/settled-actions-store';
 import { createTestQueryClient } from '@/test/render';
 
-jest.mock('@/features/copilot/api', () => ({ postAction: jest.fn() }));
+jest.mock('@/features/copilot/api', () => ({
+  fetchMessages: jest.fn(),
+  postAction: jest.fn(),
+  streamActionResult: jest.fn(),
+}));
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 
 const done = (status: string, extra = {}) =>
@@ -163,4 +168,82 @@ test('a voice run for a card the thread does not hold settles nothing', async ()
   const { result } = await renderHook(() => useActionRunner('h'), { wrapper });
   await act(async () => void (await result.current.run(id, 'other-thread', 'confirm')));
   expect(useSettledStore.getState().items).toEqual([]);
+});
+
+test('on 409 action_running waits on action_result stream and applies the final state', async () => {
+  const { client, invalidate, wrapper } = setup();
+  jest
+    .mocked(postAction)
+    .mockRejectedValueOnce(
+      new ApiError(409, 'Action is already running', { code: 'action_running' }),
+    );
+  jest.mocked(streamActionResult).mockResolvedValueOnce(
+    done('succeeded', {
+      result: { watch_id: 'w1' },
+      undo: { until: '2026-12-19T10:00:00+07:00' },
+    }),
+  );
+  const { result } = await renderHook(() => useActionMutations('h', 't', id), { wrapper });
+  await act(async () => result.current.confirm());
+  await waitFor(() => expect(result.current.pending).toBeUndefined());
+  expect(streamActionResult).toHaveBeenCalledWith(id, expect.any(AbortSignal));
+  expect(result.current.error).toBeNull();
+  const [row] = client.getQueryData<Message[]>(copilotKeys.thread('h', 't'))!;
+  expect(row.role === 'assistant' && row.actions?.[0].status).toBe('succeeded');
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: alertsKeys.watches('h') });
+});
+
+test('when action_result stream fails after 409 action_running, falls back to refetching the thread', async () => {
+  const { client, wrapper } = setup();
+  jest
+    .mocked(postAction)
+    .mockRejectedValueOnce(
+      new ApiError(409, 'Action is already running', { code: 'action_running' }),
+    );
+  jest.mocked(streamActionResult).mockRejectedValueOnce(new NetworkError('stream dropped'));
+  jest.mocked(fetchMessages).mockResolvedValueOnce([
+    {
+      id: 'a',
+      role: 'assistant',
+      phase: 'done',
+      text: '',
+      steps: [],
+      feedback: null,
+      actions: [ActionSchema.parse({ ...rawAction, status: 'succeeded' })],
+    },
+  ]);
+  const { result } = await renderHook(() => useActionMutations('h', 't', id), { wrapper });
+  await act(async () => result.current.confirm());
+  await waitFor(() => expect(result.current.pending).toBeUndefined());
+  expect(fetchMessages).toHaveBeenCalledWith('t', expect.any(AbortSignal));
+  expect(result.current.error).toBeNull();
+  const [row] = client.getQueryData<Message[]>(copilotKeys.thread('h', 't'))!;
+  expect(row.role === 'assistant' && row.actions?.[0].status).toBe('succeeded');
+});
+
+test('when both action_result stream and refetch fail, clears pending and surfaces the error', async () => {
+  const { wrapper } = setup();
+  jest
+    .mocked(postAction)
+    .mockRejectedValueOnce(
+      new ApiError(409, 'Action is already running', { code: 'action_running' }),
+    );
+  jest.mocked(streamActionResult).mockRejectedValueOnce(new NetworkError('stream dropped'));
+  jest.mocked(fetchMessages).mockRejectedValueOnce(new NetworkError('still offline'));
+  const { result } = await renderHook(() => useActionMutations('h', 't', id), { wrapper });
+  await act(async () => result.current.confirm());
+  await waitFor(() => expect(result.current.pending).toBeUndefined());
+  expect(result.current.error).toBeInstanceOf(NetworkError);
+});
+
+test('a non-running 409 error does not open the action_result stream', async () => {
+  const { wrapper } = setup();
+  jest.mocked(streamActionResult).mockClear();
+  jest
+    .mocked(postAction)
+    .mockRejectedValueOnce(new ApiError(409, 'Conflict', { code: 'action_conflict' }));
+  const { result } = await renderHook(() => useActionMutations('h', 't', id), { wrapper });
+  await act(async () => result.current.confirm());
+  await waitFor(() => expect(result.current.error).toBeInstanceOf(ApiError));
+  expect(streamActionResult).not.toHaveBeenCalled();
 });

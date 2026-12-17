@@ -35,12 +35,14 @@ export const inboxSchema = z.array(
       title: z.string(),
       body: z.string(),
       target: z.string().nullable(),
+      conversation_id: z.uuid().nullish().default(null),
       created_at: dateTime,
       sent_at: dateTime.nullable(),
       read_at: dateTime.nullable(),
     })
-    .transform(({ created_at, sent_at, read_at, ...rest }) => ({
+    .transform(({ conversation_id, created_at, sent_at, read_at, ...rest }) => ({
       ...rest,
+      conversationId: conversation_id ?? null,
       createdAt: created_at,
       sentAt: sent_at,
       readAt: read_at,

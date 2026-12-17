@@ -1,4 +1,4 @@
-export type KnownNotificationRoute = '/alerts' | '/money' | '/plan' | '/stats';
+export type KnownNotificationRoute = '/alerts' | '/money' | '/plan' | '/stats' | '/wappi';
 export type NotificationRoute = KnownNotificationRoute | '/notifications';
 
 export function knownNotificationRoute(target: unknown): KnownNotificationRoute | null {
@@ -11,6 +11,8 @@ export function knownNotificationRoute(target: unknown): KnownNotificationRoute 
       return '/plan';
     case 'stats':
       return '/stats';
+    case 'wappi':
+      return '/wappi';
     default:
       return null;
   }

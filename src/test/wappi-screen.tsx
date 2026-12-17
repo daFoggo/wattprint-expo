@@ -30,7 +30,17 @@ afterEach(() => {
   useCopilotThreadStore.getState().reset();
 });
 
-export async function openWappi({ viewer = false, granted = false, hasHistory = false } = {}) {
+export async function openWappi({
+  viewer = false,
+  granted = false,
+  hasHistory = false,
+  linkedConversation,
+}: {
+  viewer?: boolean;
+  granted?: boolean;
+  hasHistory?: boolean;
+  linkedConversation?: string;
+} = {}) {
   const selectedHome = viewer ? viewerHome : home;
   const client = new QueryClient({
     defaultOptions: {
@@ -47,7 +57,7 @@ export async function openWappi({ viewer = false, granted = false, hasHistory = 
   await render(
     <QueryClientProvider client={client}>
       <GluestackUIProvider>
-        <Wappi />
+        <Wappi linkedConversation={linkedConversation} />
       </GluestackUIProvider>
     </QueryClientProvider>,
   );

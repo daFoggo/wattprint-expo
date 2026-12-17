@@ -52,9 +52,11 @@ export function PushNotifications() {
     const stop = watchPushInbox({
       active,
       refresh: () => void client.invalidateQueries({ queryKey: notificationKeys.inbox() }),
-      open: (path, notificationId) => {
+      open: (path, notificationId, conversationId) => {
         if (path === '/notifications') {
           router.navigate({ pathname: path, params: { notificationId } });
+        } else if (path === '/wappi' && conversationId) {
+          router.navigate({ pathname: path, params: { conversationId } });
         } else {
           router.navigate(path);
         }

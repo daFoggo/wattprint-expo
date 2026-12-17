@@ -46,6 +46,7 @@ const sampleRows: InboxNotification[] = [
     title: 'Kỳ này sắp sang bậc 5',
     body: 'Từ 300 kWh mỗi kWh giá 3.050 đ.',
     target: 'bill',
+    conversationId: null,
     createdAt: new Date().toISOString(),
     sentAt: new Date().toISOString(),
     readAt: null,
@@ -58,6 +59,7 @@ const sampleRows: InboxNotification[] = [
     title: 'Thông báo chung',
     body: 'Dòng một\nDòng hai chi tiết.',
     target: null,
+    conversationId: null,
     createdAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
     sentAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
     readAt: new Date().toISOString(),
@@ -257,4 +259,52 @@ it('expands the new item when initialExpandedId changes on an already-open list'
 
   await view.rerender(<NotificationsScreen initialExpandedId={rows[1].id} />);
   expect(screen.getByText('Chi tiết hai Dòng hai.').props.numberOfLines).toBe(1);
+});
+
+it('renders wappi and plan_checkin notifications and opens their deep links', async () => {
+  const conversationId = '4f26266c-4602-4e88-a401-0dc087802565';
+  const rows: InboxNotification[] = [
+    {
+      id: '11111111-1111-4111-8111-111111111111',
+      kind: 'wappi',
+      channel: 'push',
+      status: 'SENT',
+      title: 'Wappi đã chuẩn bị kế hoạch',
+      body: 'Hoá đơn dự kiến vượt mức, chạm để xem đề xuất.',
+      target: 'wappi',
+      conversationId,
+      createdAt: new Date().toISOString(),
+      sentAt: new Date().toISOString(),
+      readAt: null,
+    },
+    {
+      id: '22222222-2222-4222-8222-222222222222',
+      kind: 'plan_checkin',
+      channel: 'push',
+      status: 'SENT',
+      title: 'Kiểm tra giữa kỳ kế hoạch',
+      body: 'Bạn đang tiết kiệm đúng tiến độ.',
+      target: 'plan',
+      conversationId: null,
+      createdAt: new Date().toISOString(),
+      sentAt: new Date().toISOString(),
+      readAt: null,
+    },
+  ];
+  jest.mocked(fetchInbox).mockResolvedValue(rows);
+  await renderScreen({ rows });
+
+  expect(screen.getByTestId('notification-icon-wappi')).toBeOnTheScreen();
+  expect(screen.getByTestId('notification-icon-plan_checkin')).toBeOnTheScreen();
+  expect(screen.getByText('Đề xuất từ Wappi')).toBeOnTheScreen();
+  expect(screen.getByText('Kiểm tra kế hoạch')).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByRole('button', { name: /Wappi đã chuẩn bị kế hoạch/ }));
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: '/wappi',
+    params: { conversationId },
+  });
+
+  await fireEvent.press(screen.getByRole('button', { name: /Kiểm tra giữa kỳ kế hoạch/ }));
+  expect(router.push).toHaveBeenCalledWith('/plan');
 });

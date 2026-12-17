@@ -33,6 +33,10 @@
       "today": "Hôm nay",
       "yesterday": "Hôm qua",
       "older": "Trước đó"
+    },
+    "kinds": {
+      "wappi": "Đề xuất từ Wappi",
+      "plan_checkin": "Kiểm tra kế hoạch"
     }
   },
   "email": {

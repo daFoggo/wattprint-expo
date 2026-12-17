@@ -19,7 +19,7 @@ type InboxEvents = {
   active: () => boolean;
   refresh: () => void;
   markRead?: (id: string) => Promise<unknown>;
-  open: (path: NotificationRoute, id: string) => void;
+  open: (path: NotificationRoute, id: string, conversationId?: string) => void;
   readTimeoutMs?: number;
 };
 
@@ -63,7 +63,7 @@ export function watchPushInbox({
     const openOnce = () => {
       if (opened || !watching || !active() || seq !== tapSeq) return;
       opened = true;
-      open(tap.path, tap.id);
+      open(tap.path, tap.id, tap.conversationId);
     };
     const clearTimer = () => {
       clearTimeout(timer);

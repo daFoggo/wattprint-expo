@@ -33,6 +33,10 @@
       "today": "Today",
       "yesterday": "Yesterday",
       "older": "Earlier"
+    },
+    "kinds": {
+      "wappi": "Suggested by Wappi",
+      "plan_checkin": "Plan check-in"
     }
   },
   "email": {

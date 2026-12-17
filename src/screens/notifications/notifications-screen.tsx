@@ -65,7 +65,11 @@ export function NotificationsScreen({ initialExpandedId }: NotificationsScreenPr
     }
     const route = knownNotificationRoute(item.target);
     if (route) {
-      router.push(route);
+      if (route === '/wappi' && item.conversationId) {
+        router.push({ pathname: route, params: { conversationId: item.conversationId } });
+      } else {
+        router.push(route);
+      }
       return;
     }
     setExpandedId((current) => (current === item.id ? null : item.id));

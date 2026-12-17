@@ -1,17 +1,21 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import {
+  DEFAULT_ACTION_IDENTIFIER,
+  addNotificationResponseReceivedListener,
   addPushTokenListener,
   getDevicePushTokenAsync,
   getPermissionsAsync,
   requestPermissionsAsync,
   setNotificationHandler,
   type DevicePushToken,
+  type NotificationResponse,
 } from 'expo-notifications';
+import { router } from 'expo-router';
 import { Platform } from 'react-native';
 
 import { profileKeys } from '@/features/profile/queries';
 import { i18n } from '@/i18n';
-import { pushDevice } from '@/lib/auth/session';
+import { apiClient, pushDevice } from '@/lib/auth/session';
 import { storage } from '@/lib/storage';
 import { useAuthStore } from '@/stores/auth-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
@@ -158,4 +162,52 @@ it('calls Android permission dialog only after pressing "Bật thông báo" in t
   await waitFor(() => expect(requestPermissionsAsync).toHaveBeenCalledTimes(1));
   expect(usePreferencesStore.getState().watchPushPrompt).toBe('answered');
   expect(usePushPromptStore.getState().pending).toBe(false);
+});
+
+it('opens the wappi conversation when a wappi push notification is tapped', async () => {
+  jest.mocked(apiClient.request).mockResolvedValueOnce(undefined);
+  jest.mocked(getPermissionsAsync).mockResolvedValue({
+    status: 'granted',
+    granted: true,
+    canAskAgain: true,
+    expires: 'never',
+  } as Awaited<ReturnType<typeof getPermissionsAsync>>);
+  const client = makeClient({ id: 'u1', email: 'owner@example.com', fullName: 'Owner' });
+
+  await renderWithProviders(<PushNotifications />, client);
+
+  const onTap = jest.mocked(addNotificationResponseReceivedListener).mock.calls[0]?.[0];
+  const notificationId = '2d04044a-24e0-4c66-a2ef-8ba865680343';
+  const conversationId = '4f26266c-4602-4e88-a401-0dc087802565';
+  const response: NotificationResponse = {
+    actionIdentifier: DEFAULT_ACTION_IDENTIFIER,
+    notification: {
+      date: Date.now(),
+      request: {
+        identifier: 'fcm-wappi-tap',
+        content: {
+          title: 'Wappi',
+          subtitle: null,
+          body: 'Prepared a plan',
+          data: {
+            notification_id: notificationId,
+            target: 'wappi',
+            conversation_id: conversationId,
+          },
+          categoryIdentifier: null,
+          sound: null,
+          threadIdentifier: null,
+        },
+        trigger: { type: 'push' },
+      },
+    },
+  };
+  onTap?.(response);
+
+  await waitFor(() =>
+    expect(router.navigate).toHaveBeenCalledWith({
+      pathname: '/wappi',
+      params: { conversationId },
+    }),
+  );
 });

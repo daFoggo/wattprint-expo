@@ -6,12 +6,26 @@ import { DAY_MS } from '@/lib/time';
 
 import type { InboxNotification } from './schemas';
 
-const pushTap = z.object({ notification_id: z.uuid(), target: z.unknown() });
+const pushTap = z.object({
+  notification_id: z.uuid(),
+  target: z.unknown(),
+  conversation_id: z.uuid().nullish().catch(undefined),
+});
 
-export function parsePushTap(data: unknown): { id: string; path: NotificationRoute } | null {
+export type PushTap = {
+  id: string;
+  path: NotificationRoute;
+  conversationId?: string;
+};
+
+export function parsePushTap(data: unknown): PushTap | null {
   const parsed = pushTap.safeParse(data);
   if (!parsed.success) return null;
-  return { id: parsed.data.notification_id, path: notificationRoute(parsed.data.target) };
+  const path = notificationRoute(parsed.data.target);
+  const conversationId = path === '/wappi' ? (parsed.data.conversation_id ?? undefined) : undefined;
+  return conversationId
+    ? { id: parsed.data.notification_id, path, conversationId }
+    : { id: parsed.data.notification_id, path };
 }
 
 export function isTierWarningNotification(item: Pick<InboxNotification, 'kind' | 'target'>) {

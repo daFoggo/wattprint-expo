@@ -45,6 +45,10 @@ const PreviewSchema = z.object({
 
 const UndoSchema = z.object({ until: timestamp });
 
+const ProvenanceSchema = z.object({
+  source: z.string(),
+});
+
 export const ActionSchema = z
   .object({
     id: z.string(),
@@ -52,6 +56,7 @@ export const ActionSchema = z
     status: ActionStatusSchema,
     preview: PreviewSchema,
     expires_at: timestamp,
+    provenance: ProvenanceSchema.nullish().catch(null),
     result: z.record(z.string(), z.unknown()).nullish(),
     target: TargetSchema.nullish(),
     undo: UndoSchema.nullish().catch(null),

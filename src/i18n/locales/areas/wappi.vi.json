@@ -290,6 +290,8 @@
   },
   "action": {
     "proposal": "Đề xuất thay đổi",
+    "suggestedByWappi": "Wappi đề xuất",
+    "expiredNote": "Đề xuất này đã hết hạn và không thể xác nhận nữa.",
     "confirm": "Xác nhận",
     "cancel": "Hủy",
     "retry": "Thử lại",
@@ -298,6 +300,8 @@
     "adjust": "Mở trang để chỉnh",
     "timeLeft_one": "Còn {{count}} phút",
     "timeLeft_other": "Còn {{count}} phút",
+    "hoursLeft_one": "Còn {{count}} giờ",
+    "hoursLeft_other": "Còn {{count}} giờ",
     "repeat": "Báo lại mỗi lần xảy ra",
     "once": "Chỉ báo một lần",
     "now": "Hiện tại: {{value}}",

@@ -27,6 +27,7 @@ export type ActionCardProps = {
 };
 
 const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 const ended = new Set(['cancelled', 'expired', 'undone']);
 
 export function ActionCard({
@@ -61,12 +62,19 @@ export function ActionCard({
             : 'wappi.action.errors.other',
         )
       : undefined;
+  const fromSystem = action.provenance?.source === 'system';
+  const remainingMs = action.expiresAt - now;
   const page = action.target
     ? t(`wappi.action.pages.${targetPage(action.target)}`, { defaultValue: '' })
     : '';
 
   return (
     <View className="bg-muted gap-2 rounded-2xl p-3" testID="action-card">
+      {fromSystem ? (
+        <Text size="xs" bold className="text-primary-strong">
+          {t('wappi.action.suggestedByWappi')}
+        </Text>
+      ) : null}
       <View className="flex-row flex-wrap items-center gap-2">
         <Text bold className="shrink">
           {preview.title}
@@ -126,9 +134,13 @@ export function ActionCard({
         <>
           {status === 'proposed' ? (
             <Text size="xs" className="text-muted-foreground">
-              {t('wappi.action.timeLeft', {
-                count: Math.max(1, Math.ceil((action.expiresAt - now) / MINUTE)),
-              })}
+              {remainingMs >= HOUR
+                ? t('wappi.action.hoursLeft', {
+                    count: Math.max(1, Math.ceil(remainingMs / HOUR)),
+                  })
+                : t('wappi.action.timeLeft', {
+                    count: Math.max(1, Math.ceil(remainingMs / MINUTE)),
+                  })}
             </Text>
           ) : null}
           <View className="flex-row gap-2">
@@ -208,6 +220,11 @@ export function ActionCard({
             <ButtonText>{t('wappi.action.adjust')}</ButtonText>
           </Button>
         </View>
+      ) : null}
+      {status === 'expired' ? (
+        <Text size="xs" className="text-muted-foreground">
+          {t('wappi.action.expiredNote')}
+        </Text>
       ) : null}
       {status === 'expired' && onAskAgain ? (
         <View className="flex-row">

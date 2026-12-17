@@ -152,6 +152,33 @@ it('caps waiting on POST /read with a short timeout and still refreshes without 
   }
 });
 
+it('passes conversationId through when a wappi push is tapped', async () => {
+  const conversationId = '4f26266c-4602-4e88-a401-0dc087802565';
+  const opened: { path: string; id: string; conversationId?: string }[] = [];
+  jest.mocked(getLastNotificationResponse).mockReturnValue(null);
+
+  const stop = watchPushInbox({
+    active: () => true,
+    refresh: jest.fn(),
+    markRead: async () => undefined,
+    open: (path, notificationId, convId) =>
+      opened.push({ path, id: notificationId, conversationId: convId }),
+  });
+  const live = jest.mocked(addNotificationResponseReceivedListener).mock.calls[0][0];
+
+  live(
+    makeResponse('fcm-wappi', {
+      notification_id: id,
+      target: 'wappi',
+      conversation_id: conversationId,
+    }),
+  );
+  await Promise.resolve();
+  stop();
+
+  expect(opened).toEqual([{ path: '/wappi', id, conversationId }]);
+});
+
 it('cancels the read timeout when stopped before it fires', async () => {
   jest.useFakeTimers();
   try {

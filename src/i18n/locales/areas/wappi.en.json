@@ -290,6 +290,8 @@
   },
   "action": {
     "proposal": "Proposed change",
+    "suggestedByWappi": "Suggested by Wappi",
+    "expiredNote": "This suggestion has expired and can no longer be confirmed.",
     "confirm": "Confirm",
     "cancel": "Cancel",
     "retry": "Try again",
@@ -298,6 +300,8 @@
     "adjust": "Open page to adjust",
     "timeLeft_one": "{{count}} min left",
     "timeLeft_other": "{{count}} min left",
+    "hoursLeft_one": "{{count}} hr left",
+    "hoursLeft_other": "{{count}} hrs left",
     "repeat": "Repeats every time",
     "once": "Fires once",
     "now": "Now: {{value}}",

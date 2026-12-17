@@ -213,3 +213,38 @@ describe('plan and alert-feedback cards', () => {
     expect(Object.keys(vi.action.hold)).toEqual(Object.keys(labels.action.hold));
   });
 });
+
+describe('system proposals', () => {
+  test('shows the Suggested by Wappi provenance label and hours left for a 24 h system card', async () => {
+    await show(
+      make({
+        kind: 'start_plan',
+        provenance: { source: 'system', alert: id },
+        expires_at: '2026-12-19T10:00:00+07:00',
+      }),
+    );
+    expect(screen.getByText(labels.action.suggestedByWappi)).toBeTruthy();
+    expect(screen.getByText('24 hrs left')).toBeTruthy();
+  });
+
+  test('does not show the system provenance label on a chat proposal', async () => {
+    await show(make({ provenance: { source: 'chat' } }));
+    expect(screen.queryByText(labels.action.suggestedByWappi)).toBeNull();
+  });
+
+  test('an expired system proposal disables actions and shows clear expired text', async () => {
+    await show(
+      make({
+        kind: 'start_plan',
+        provenance: { source: 'system', alert: id },
+        expires_at: '2026-12-18T09:59:00+07:00',
+      }),
+      { onAskAgain: undefined },
+    );
+    expect(screen.getByText(labels.action.suggestedByWappi)).toBeTruthy();
+    expect(screen.getByText(labels.action.status.expired)).toBeTruthy();
+    expect(screen.getByText(labels.action.expiredNote)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: labels.action.confirm })).toBeNull();
+    expect(screen.queryByRole('button', { name: labels.action.cancel })).toBeNull();
+  });
+});

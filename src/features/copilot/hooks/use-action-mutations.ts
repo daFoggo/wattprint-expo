@@ -1,9 +1,55 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 
 import type { Action, ActionOp, ActionResult } from '@/features/copilot/actions/schemas';
-import { postAction } from '@/features/copilot/api';
-import { copilotKeys } from '@/features/copilot/queries';
+import { postAction, streamActionResult } from '@/features/copilot/api';
+import { copilotKeys, messagesQuery } from '@/features/copilot/queries';
 import type { Message } from '@/features/copilot/schemas';
+import { ApiError, errorCode } from '@/lib/errors';
+
+function isActionRunning(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 409 && errorCode(error) === 'action_running';
+}
+
+async function runWithWait(
+  client: QueryClient,
+  homeId: string,
+  threadId: string | null,
+  actionId: string,
+  op: ActionOp,
+  signal: AbortSignal,
+): Promise<ActionResult> {
+  try {
+    return await postAction(actionId, op);
+  } catch (error) {
+    if (!isActionRunning(error)) throw error;
+    try {
+      return await streamActionResult(actionId, signal);
+    } catch (streamError) {
+      if (threadId !== null) {
+        try {
+          await client.query({ ...messagesQuery(homeId, threadId), staleTime: 0 });
+        } catch {
+          // Refetch also failed; fall through to surface the error without hanging.
+        }
+        const latest = findAction(client, homeId, threadId, actionId);
+        if (latest && latest.status !== 'executing' && latest.status !== 'proposed') {
+          return {
+            id: latest.id,
+            status: latest.status,
+            result: latest.result ?? null,
+            undo: latest.undo ?? null,
+            target: latest.target ?? null,
+            resources: [],
+            error: latest.error ?? null,
+          };
+        }
+      }
+      void client.invalidateQueries({ queryKey: copilotKeys.thread(homeId, threadId) });
+      throw streamError;
+    }
+  }
+}
 
 /**
  * Confirm, cancel and undo of one proposal, for the chat card and the voice screen. All three share
@@ -21,9 +67,16 @@ export function useActionMutations(
   onResult?: (result: ActionResult) => void,
 ) {
   const client = useQueryClient();
+  const controllerRef = useRef<AbortController | null>(null);
+  useEffect(() => () => controllerRef.current?.abort(), []);
   const mutation = useMutation({
     scope: { id: `wappi-action-${actionId}` },
-    mutationFn: (op: ActionOp) => postAction(actionId, op),
+    mutationFn: (op: ActionOp) => {
+      controllerRef.current?.abort();
+      const controller = new AbortController();
+      controllerRef.current = controller;
+      return runWithWait(client, homeId, threadId, actionId, op, controller.signal);
+    },
     onSuccess: (result) => {
       onResult?.(result);
       return storeResult(client, homeId, threadId, result, refresh);
@@ -68,10 +121,16 @@ export function useActionRunner(
   onResult?: (result: ActionResult, action: Action | undefined) => void,
 ) {
   const client = useQueryClient();
+  const controllerRef = useRef<AbortController | null>(null);
+  useEffect(() => () => controllerRef.current?.abort(), []);
   const { mutateAsync } = useMutation({
     scope: { id: 'wappi-action-voice' },
-    mutationFn: ({ id, op }: { id: string; threadId: string | null; op: ActionOp }) =>
-      postAction(id, op),
+    mutationFn: ({ id, threadId, op }: { id: string; threadId: string | null; op: ActionOp }) => {
+      controllerRef.current?.abort();
+      const controller = new AbortController();
+      controllerRef.current = controller;
+      return runWithWait(client, homeId, threadId, id, op, controller.signal);
+    },
     onSuccess: (result, { threadId }) => {
       onResult?.(result, findAction(client, homeId, threadId, result.id));
       return storeResult(client, homeId, threadId, result, refresh);

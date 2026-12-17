@@ -119,3 +119,13 @@ test('a result carries a follow-up proposal; one that cannot be read is dropped,
   expect(bad.status).toBe('succeeded');
   expect(bad.follow_up).toBeUndefined();
 });
+
+test('reads provenance source on a system proposal and ignores unknown fields', () => {
+  const action = ActionSchema.parse({
+    ...rawAction,
+    provenance: { source: 'system', alert: id, extra: true },
+  });
+  expect(action.provenance).toEqual({ source: 'system' });
+  expect(ActionSchema.parse({ ...rawAction, provenance: { bad: 1 } }).provenance).toBeNull();
+  expect(ActionSchema.parse(rawAction).provenance).toBeNull();
+});
