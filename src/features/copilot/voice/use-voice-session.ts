@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSharedValue } from 'react-native-reanimated';
 
-import type { Action, ActionOp, ActionResult } from '@/features/copilot/actions/schemas';
+import type { Action, ActionOp, ActionResult, UiCommand } from '@/features/copilot/actions/schemas';
 import { classifyReply, speakPart, streamChat, transcribe } from '@/features/copilot/api';
 import { applyUiCommand } from '@/features/copilot/actions/ui-command';
 import { answerState } from '@/features/copilot/chat/moods';
@@ -167,6 +167,12 @@ export function useVoiceSession(
         }
         conversation.current = conversationId;
       };
+      // Device-only changes apply once the answer is complete. Voice never changes page (D11).
+      const applyDeviceCommands = (commands: readonly UiCommand[] = []) => {
+        for (const command of commands)
+          if (command.kind === 'set_theme' || command.kind === 'set_language')
+            applyUiCommand(command, t);
+      };
       const invalidateDone = () => {
         if (!conversation.current) return;
         void client.invalidateQueries({ queryKey: copilotKeys.conversations(homeId) });
@@ -184,7 +190,10 @@ export function useVoiceSession(
             while (!step.done) {
               if (signal.aborted) return;
               if (step.value.event === 'meta') recordMeta(step.value.data.conversationId);
-              else if (step.value.event === 'done') invalidateDone();
+              else if (step.value.event === 'done') {
+                invalidateDone();
+                applyDeviceCommands(step.value.data.reply.ui_commands);
+              }
               step = await rest.next();
             }
           } catch {
@@ -205,10 +214,7 @@ export function useVoiceSession(
             return undefined;
           }
           if (result.done) {
-            // Device-only changes apply once the answer is complete. Voice never changes page (D11).
-            for (const command of answer.uiCommands ?? [])
-              if (command.kind === 'set_theme' || command.kind === 'set_language')
-                applyUiCommand(command, t);
+            applyDeviceCommands(answer.uiCommands);
             break;
           }
           const event = result.value;
@@ -430,7 +436,8 @@ export function useVoiceSession(
 
   const interrupt = useCallback(() => {
     interrupted.current = true;
-    // While a card is being confirmed, Interrupt is Cancel (the flow runs the cancel).
+    // Interrupt is Cancel only while Wappi listens for the reply (the flow runs the cancel); while she
+    // reads the card it only stops the speech.
     confirmCtl.current?.interrupt.abort();
     turnInterruptRef.current?.abort();
     speaking.current?.abort();

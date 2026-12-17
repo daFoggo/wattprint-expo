@@ -243,3 +243,27 @@ test('the card can be confirmed only after done: the server stores the proposal 
   await waitFor(() => expect(result.current.cardReady).toBe(true));
   await waitFor(() => expect(result.current.waiting).toBe(true), { timeout: 4000 });
 });
+
+test('a theme command still applies when Interrupt cuts the answer before done', async () => {
+  uiCommands = [{ id: 'u1', kind: 'set_theme', value: 'dark', auto: false }];
+  usePreferencesStore.setState({ theme: 'light' });
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  record();
+  const { result } = await start('create_watch');
+  jest.mocked(streamChat).mockImplementation(
+    async () =>
+      (async function* () {
+        for await (const event of events('create_watch')) {
+          if (event.event === 'done') await gate;
+          yield event;
+        }
+      })() as never,
+  );
+  await act(async () => result.current.listen());
+  await waitFor(() => expect(result.current.proposal).toBeTruthy());
+  await act(async () => result.current.interrupt());
+  await act(async () => release());
+  await waitFor(() => expect(usePreferencesStore.getState().theme).toBe('dark'));
+  usePreferencesStore.setState({ theme: 'system' });
+});
