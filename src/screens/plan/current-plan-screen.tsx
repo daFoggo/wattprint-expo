@@ -22,6 +22,7 @@ import { dailyStatsQuery } from '@/features/energy/queries';
 import { errorMessage } from '@/lib/errors';
 import { PlanPage } from '@/screens/plan/components/plan-page';
 import { PlanProgress } from '@/screens/plan/components/plan-progress';
+import { PlanSettled } from '@/screens/plan/components/plan-settled';
 import { useLocale } from '@/i18n/use-locale';
 
 import { usePlanHome } from './use-plan-home';
@@ -92,6 +93,9 @@ export function CurrentPlanScreen() {
         ) : undefined
       }
     >
+      {homeId && current.data !== undefined ? (
+        <PlanSettled planId={current.data?.id ?? null} />
+      ) : null}
       {!homeId ? (
         <QueryState query={homeQueryResult} skeleton={<PlanProgressSkeleton />} />
       ) : current.data === undefined ? (

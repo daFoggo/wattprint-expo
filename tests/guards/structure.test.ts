@@ -130,6 +130,7 @@ const STORES: Record<string, 'session' | 'device' | 'transient' | { reset: strin
   'copilot-thread-store': { reset: 'useCopilotThreadStore.getState().reset()' },
   'preferences-store': 'device',
   'push-prompt-store': { reset: 'usePushPromptStore.getState().reset()' },
+  'settled-actions-store': { reset: 'useSettledStore.getState().clear()' },
   'snackbar-store': 'transient',
 };
 const storeScopes = (tree: Tree) => {

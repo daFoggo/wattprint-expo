@@ -2,6 +2,7 @@ import type { Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { HoldButton } from '@/components/shared/hold-button';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -49,6 +50,8 @@ export function ActionCard({
   const busy = pending === 'confirm' || pending === 'cancel' || status === 'executing';
   const open = targetHref(action.target);
   const adjust = adjustHref(action.kind, action.target);
+  // Stopping a plan ends its measuring for good: a hold, never a tap.
+  const hold = action.kind === 'stop_plan';
   const undoable = status === 'succeeded' && action.undo != null && action.undo.until > now;
   const reason =
     action.error && status !== 'expired'
@@ -104,6 +107,11 @@ export function ActionCard({
           </Text>
         ) : null}
       </View>
+      {preview.note ? (
+        <Text size="sm" bold className="text-muted-foreground">
+          {preview.note}
+        </Text>
+      ) : null}
       {reason ? (
         <Text accessibilityLiveRegion="polite" className="text-warning-strong">
           {reason}
@@ -134,22 +142,32 @@ export function ActionCard({
             >
               <ButtonText>{t('wappi.action.cancel')}</ButtonText>
             </Button>
-            <Button
-              size="lg"
-              className="flex-1"
-              isDisabled={busy || streaming}
-              accessibilityLabel={t(
-                retry || failed ? 'wappi.action.retry' : 'wappi.action.confirm',
-              )}
-              accessibilityHint={streaming ? t('wappi.action.waitDone') : undefined}
-              accessibilityState={{ busy: busy || undefined }}
-              onPress={onConfirm}
-            >
-              {busy ? <ButtonSpinner /> : null}
-              <ButtonText>
-                {t(retry || failed ? 'wappi.action.retry' : 'wappi.action.confirm')}
-              </ButtonText>
-            </Button>
+            {hold ? (
+              <HoldButton
+                label={t('wappi.action.hold.idle')}
+                holdingLabel={t('wappi.action.hold.holding')}
+                isDisabled={streaming}
+                busy={busy}
+                onConfirm={onConfirm}
+              />
+            ) : (
+              <Button
+                size="lg"
+                className="flex-1"
+                isDisabled={busy || streaming}
+                accessibilityLabel={t(
+                  retry || failed ? 'wappi.action.retry' : 'wappi.action.confirm',
+                )}
+                accessibilityHint={streaming ? t('wappi.action.waitDone') : undefined}
+                accessibilityState={{ busy: busy || undefined }}
+                onPress={onConfirm}
+              >
+                {busy ? <ButtonSpinner /> : null}
+                <ButtonText>
+                  {t(retry || failed ? 'wappi.action.retry' : 'wappi.action.confirm')}
+                </ButtonText>
+              </Button>
+            )}
           </View>
         </>
       ) : null}

@@ -235,3 +235,50 @@ test('shows a previously created watch as ended', async () => {
   );
   expect(screen.getByText(labels.widget.ended)).toBeTruthy();
 });
+
+describe('plan_progress', () => {
+  const base = {
+    kind: 'plan_progress' as const,
+    id: '0198a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b',
+    end_on: '2026-12-31',
+    days_measured: 3,
+    days_left: 13,
+    saved_kwh: 1.2,
+    saved_vnd: 4200,
+    band_kwh: 0.4,
+    verdict: 'saving',
+    target_kwh: 5.6,
+    target_vnd: 20975,
+  };
+  const show = (patch: Partial<typeof base> | Record<string, unknown> = {}) =>
+    render(
+      <GluestackUIProvider>
+        <WidgetView widget={{ ...base, ...patch } as never} />
+      </GluestackUIProvider>,
+    );
+
+  test('shows the verdict badge, the figures and a link to the plan record', async () => {
+    await show();
+    expect(screen.getByText(labels.widget.planProgress.verdict.saving)).toBeTruthy();
+    expect(screen.getByText('3 days measured, 13 left')).toBeTruthy();
+    expect(screen.getByText('1.2 kWh')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: labels.widget.planProgress.open }));
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/plan/[id]',
+      params: { id: base.id },
+    });
+  });
+
+  test('a verdict word this client lacks shows no badge, and null money is left out', async () => {
+    await show({ verdict: 'from-the-future', saved_vnd: null, band_kwh: null });
+    expect(screen.queryByText(labels.widget.planProgress.verdict.saving)).toBeNull();
+    expect(screen.queryByText(labels.widget.planProgress.verdict.more)).toBeNull();
+    expect(screen.queryByText(labels.widget.planProgress.money)).toBeNull();
+    expect(screen.getByText(labels.widget.planProgress.saved)).toBeTruthy();
+  });
+
+  test('without a readable plan id there is no link', async () => {
+    await show({ id: 'not-an-id' });
+    expect(screen.queryByRole('button', { name: labels.widget.planProgress.open })).toBeNull();
+  });
+});

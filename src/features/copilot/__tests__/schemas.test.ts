@@ -22,3 +22,27 @@ test('keeps a links widget with the alerts key', () => {
   });
   expect(widget).toEqual({ kind: 'links', links: [{ key: 'alerts', href: '/dashboard/alerts' }] });
 });
+
+const progress = {
+  kind: 'plan_progress',
+  id: 'p1',
+  end_on: '2026-12-31',
+  days_measured: 3,
+  days_left: 13,
+  saved_kwh: 1.2,
+  saved_vnd: null,
+  band_kwh: null,
+  verdict: 'a-word-from-the-future',
+  target_kwh: 5.6,
+  target_vnd: 20975,
+  added_later: true,
+};
+
+test('reads a plan_progress widget with null money and band, and keeps an unknown verdict word', () => {
+  expect(WidgetSchema.parse(progress)).toMatchObject({
+    kind: 'plan_progress',
+    saved_vnd: null,
+    band_kwh: null,
+    verdict: 'a-word-from-the-future',
+  });
+});

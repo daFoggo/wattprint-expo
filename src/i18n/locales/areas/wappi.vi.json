@@ -102,7 +102,8 @@
     "watch": "Theo dõi",
     "weather": "Thời tiết ở nhà",
     "links": "Xem thêm về nhà mình",
-    "chart": "Kết quả truy vấn"
+    "chart": "Kết quả truy vấn",
+    "plan_progress": "Tiến độ kế hoạch"
   },
   "widget": {
     "otherDevices_one": "{{count}} thiết bị khác",
@@ -130,7 +131,20 @@
     "gt": "Báo khi trên {{value}}",
     "lt": "Báo khi dưới {{value}}",
     "watchValue": "Hiện tại {{value}}",
-    "until": "Theo dõi đến {{date}}"
+    "until": "Theo dõi đến {{date}}",
+    "planProgress": {
+      "title": "Kế hoạch tiết kiệm",
+      "days": "Đã đo {{measured}} ngày, còn {{left}} ngày",
+      "open": "Mở kế hoạch",
+      "saved": "Đã tiết kiệm",
+      "money": "Tiền tiết kiệm",
+      "goal": "Mục tiêu",
+      "verdict": {
+        "saving": "Đúng hướng",
+        "more": "Cần tiết kiệm thêm",
+        "early": "Còn quá sớm để kết luận"
+      }
+    }
   },
   "links": {
     "bill": "Hoá đơn",
@@ -321,6 +335,10 @@
       "plan_exists": "Đã có một kế hoạch đang chạy.",
       "other": "Chưa làm được việc này.",
       "request": "Chưa gửi được. Kiểm tra kết nối rồi thử lại."
+    },
+    "hold": {
+      "idle": "Giữ để dừng kế hoạch",
+      "holding": "Tiếp tục giữ"
     }
   }
 }

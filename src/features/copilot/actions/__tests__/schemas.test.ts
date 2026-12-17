@@ -102,3 +102,20 @@ test('reply keeps readable actions and drops unreadable ones; old replies get no
   expect(read.messages[0].reply?.actions).toHaveLength(1);
   expect(read.messages[1].reply?.actions).toEqual([]);
 });
+
+test('keeps the server note on a preview and ignores fields it does not know', () => {
+  const action = ActionSchema.parse({
+    ...rawAction,
+    preview: { ...rawAction.preview, note: 'This cannot be undone.', future: 1 },
+  });
+  expect(action.preview.note).toBe('This cannot be undone.');
+  expect(action.preview).not.toHaveProperty('future');
+});
+
+test('a result carries a follow-up proposal; one that cannot be read is dropped, not the result', () => {
+  const base = { id, status: 'succeeded', resources: ['plan'] };
+  expect(ActionResultSchema.parse({ ...base, follow_up: rawAction }).follow_up?.id).toBe(id);
+  const bad = ActionResultSchema.parse({ ...base, follow_up: { id: 1 } });
+  expect(bad.status).toBe('succeeded');
+  expect(bad.follow_up).toBeUndefined();
+});

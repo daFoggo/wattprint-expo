@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 import type { ReactElement, ReactNode } from 'react';
@@ -11,10 +12,12 @@ import { WappiAvatar } from '@/components/shared/wappi-avatar/wappi-avatar';
 import { type Watch } from '@/features/alerts/schemas';
 import { watchSubtitle } from '@/features/alerts/presentation';
 import { useLocale } from '@/i18n/use-locale';
+import { useSettledStore } from '@/stores/settled-actions-store';
 export function WatchList({
   refreshControl,
   cachedBanner,
   visibleWatches,
+  listedIds,
   setWatchId,
   addButton,
   canWrite,
@@ -23,6 +26,8 @@ export function WatchList({
   refreshControl: ReactElement;
   cachedBanner: ReactNode;
   visibleWatches: Watch[];
+  /** Every watch the server lists, ended ones too: what an entry of Wappi's waits for. */
+  listedIds: readonly string[];
   setWatchId: (id: string) => void;
   addButton: ReactNode;
   canWrite: boolean;
@@ -30,12 +35,55 @@ export function WatchList({
 }) {
   const { t } = useTranslation();
   const locale = useLocale();
+  // What Wappi just did shows before the list is re-read: its new alert, and not the one it removed.
+  const settled = useSettledStore((state) => state.items);
+  const dismiss = useSettledStore((state) => state.dismiss);
+  const gone = new Set(
+    settled.flatMap((entry) =>
+      entry.ref &&
+      (entry.kind === 'cancel_watch' || (entry.kind === 'create_watch' && entry.undone))
+        ? [entry.ref]
+        : [],
+    ),
+  );
+  const rows = visibleWatches.filter((item) => !gone.has(item.id));
+  const saving = settled.filter(
+    (entry) =>
+      entry.kind === 'create_watch' &&
+      !entry.undone &&
+      entry.ref &&
+      !listedIds.includes(entry.ref) &&
+      !rows.some((item) => item.id === entry.ref),
+  );
+  // Once the list shows an alert Wappi saved, the entry has done its work and must not return.
+  useEffect(() => {
+    for (const entry of settled)
+      if (
+        entry.kind === 'create_watch' &&
+        !entry.undone &&
+        entry.ref &&
+        listedIds.includes(entry.ref)
+      )
+        dismiss(entry.id);
+  }, [settled, listedIds, dismiss]);
   return (
     <ScrollView contentContainerClassName="grow gap-3 px-4 pb-8" refreshControl={refreshControl}>
       {cachedBanner}
-      {visibleWatches.length ? (
+      {rows.length || saving.length ? (
         <ListGroup>
-          {visibleWatches.map((item) => (
+          {saving.map((entry) => (
+            <ActionRow
+              key={entry.id}
+              title={entry.title}
+              subtitle={entry.detail ?? undefined}
+              value={
+                <Badge variant="outline">
+                  <BadgeText>{t('alerts.watch.settling')}</BadgeText>
+                </Badge>
+              }
+            />
+          ))}
+          {rows.map((item) => (
             <ActionRow
               key={item.id}
               title={item.label}

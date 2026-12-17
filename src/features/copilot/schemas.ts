@@ -114,6 +114,20 @@ export const WidgetSchema = z.discriminatedUnion('kind', [
     columns: z.array(z.string()),
     rows: z.array(z.array(z.union([z.string(), z.number(), z.null()]))),
   }),
+  /** The plan running now; `id` opens its record. `verdict` stays a string: a word this client lacks only loses its badge. */
+  z.object({
+    kind: z.literal('plan_progress'),
+    id: z.string(),
+    end_on: z.string(),
+    days_measured: z.number(),
+    days_left: z.number(),
+    saved_kwh: z.number(),
+    saved_vnd: z.number().nullable(),
+    band_kwh: z.number().nullable(),
+    verdict: z.string(),
+    target_kwh: z.number(),
+    target_vnd: z.number(),
+  }),
   /** An alert Wappi just saved; its card links to the row on the alerts page. `endsAt` stays ISO. */
   z
     .object({

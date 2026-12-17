@@ -9,6 +9,7 @@ import { copilotKeys } from '@/features/copilot/queries';
 import type { Message } from '@/features/copilot/schemas';
 import { id, rawAction } from '@/test/action-fixtures';
 import { ActionResultSchema, ActionSchema } from '@/features/copilot/actions/schemas';
+import { useSettledStore } from '@/stores/settled-actions-store';
 import { createTestQueryClient } from '@/test/render';
 
 jest.mock('@/features/copilot/api', () => ({ postAction: jest.fn() }));
@@ -116,4 +117,27 @@ test('the voice runner serialises a spoken and a tapped confirm and refreshes th
   await act(async () => release[1]());
   await expect(Promise.all([first, second])).resolves.toHaveLength(2);
   expect(invalidate).toHaveBeenCalledWith({ queryKey: alertsKeys.watches('h') });
+});
+
+test('a follow-up proposal in the result joins the answer once, after its card', async () => {
+  const { client, wrapper } = setup();
+  const next = { ...rawAction, id: 'follow' };
+  jest.mocked(postAction).mockResolvedValue(done('succeeded', { follow_up: next }));
+  const { result } = await renderHook(() => useActionMutations('h', 't', id), { wrapper });
+  await act(async () => result.current.confirm());
+  await act(async () => result.current.confirm());
+  await waitFor(() => expect(result.current.pending).toBeUndefined());
+  const [row] = client.getQueryData<Message[]>(copilotKeys.thread('h', 't'))!;
+  expect(row.role === 'assistant' && row.actions?.map((a) => a.id)).toEqual([id, 'follow']);
+});
+
+test('a card that went through is told to the pages behind the chat', async () => {
+  const { wrapper } = setup();
+  useSettledStore.getState().clear();
+  jest.mocked(postAction).mockResolvedValue(done('succeeded', { result: { watch_id: 'w1' } }));
+  const action = ActionSchema.parse(rawAction);
+  const { result } = await renderHook(() => useActionMutations('h', 't', id, action), { wrapper });
+  await act(async () => result.current.confirm());
+  await waitFor(() => expect(useSettledStore.getState().items).toHaveLength(1));
+  expect(useSettledStore.getState().items[0]).toMatchObject({ id, ref: 'w1', undone: false });
 });

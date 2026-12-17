@@ -102,7 +102,8 @@
     "watch": "Watch",
     "weather": "Weather at home",
     "links": "Explore your home",
-    "chart": "Query results"
+    "chart": "Query results",
+    "plan_progress": "Plan progress"
   },
   "widget": {
     "otherDevices_one": "{{count}} other device",
@@ -130,7 +131,20 @@
     "gt": "Alert above {{value}}",
     "lt": "Alert below {{value}}",
     "watchValue": "Current value {{value}}",
-    "until": "Watching until {{date}}"
+    "until": "Watching until {{date}}",
+    "planProgress": {
+      "title": "Savings plan",
+      "days": "{{measured}} days measured, {{left}} left",
+      "open": "Open the plan",
+      "saved": "Saved so far",
+      "money": "Money saved",
+      "goal": "Goal",
+      "verdict": {
+        "saving": "On track",
+        "more": "Needs more",
+        "early": "Too early to tell"
+      }
+    }
   },
   "links": {
     "bill": "Bill",
@@ -321,6 +335,10 @@
       "plan_exists": "A plan is already running.",
       "other": "This could not be done.",
       "request": "Couldn't send that. Check your connection and try again."
+    },
+    "hold": {
+      "idle": "Hold to stop the plan",
+      "holding": "Keep holding"
     }
   }
 }

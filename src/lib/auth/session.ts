@@ -14,6 +14,7 @@ import { queryClient } from '@/lib/query-client';
 import { useAuthStore } from '@/stores/auth-store';
 import { useCopilotThreadStore } from '@/stores/copilot-thread-store';
 import { usePushPromptStore } from '@/stores/push-prompt-store';
+import { useSettledStore } from '@/stores/settled-actions-store';
 
 const tokens = createTokenProvider({
   fetchToken: async () => {
@@ -39,6 +40,7 @@ export function clearUserScope(): void {
   queryClient.clear();
   usePushPromptStore.getState().reset();
   useCopilotThreadStore.getState().reset();
+  useSettledStore.getState().clear();
   pushDevice.reset();
 }
 

@@ -81,5 +81,9 @@
   "standbyComparison": "{{before}} → {{now}} W",
   "weatherBasis": "Có hiệu chỉnh thời tiết",
   "deviceBasis": "So với mức dùng thường lệ",
-  "standbyBasis": "So với lúc bắt đầu"
+  "standbyBasis": "So với lúc bắt đầu",
+  "settled": {
+    "starting": "Đang bắt đầu",
+    "stopping": "Đang dừng"
+  }
 }

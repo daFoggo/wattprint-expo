@@ -20,3 +20,14 @@ Plan: `wattprint-fastapi/docs/work/2026-12-17-wappi-actions/` (spec, plan T6, re
 - Voice confirm (T5).
 - No `setQueryData` for notification preferences (the result carries no preference row).
 - Device check on the Pixel 8a was not run: the screen was black/locked, `.env` points at the public API (creating proposals there would leave production data), and no local Keycloak user is available to the worker. The card flow is covered by the jest integration test in `src/screens/wappi/components/__tests__/workspace.test.tsx`. No screenshots were taken.
+
+## T9: Phase 2 action cards (2026-12-18)
+
+Lane M, tests first. `pnpm format:check && pnpm check` green (234 suites, 1758 tests).
+
+- **Cards:** `stop_plan` confirms only by a hold (`components/shared/hold-button.tsx`, 1.2 s, a tap does nothing, a screen reader's activate action confirms at once); it stays a hold after an `upstream` or request error. `alert_feedback` is a tap. The server `preview.note` ("cannot be undone") shows under the preview. `start_plan` keeps Undo while `undo` is set (existing card logic).
+- **Widget:** `plan_progress` (`widgets/plan-progress-widget.tsx`): an unknown `verdict` word gives no badge, null `saved_vnd` drops the money figure, null `band_kwh` is accepted, the link opens `/plan/[id]` only for a UUID id.
+- **follow_up:** `ActionResult.follow_up` (unreadable one is dropped) joins the answer once as its own card, after the confirmed one.
+- **Settled rows:** `stores/settled-actions-store.ts` (cleared on sign-out, listed in `STORES`). The chat card writes it (`settledFrom`, `features/copilot/actions/settled.ts`); Alerts `WatchList` shows a "Saving" row and hides an undone or cancelled watch; Plan shows `PlanSettled` (starting / stopping). An entry is dropped once the server list shows it.
+- **Strings:** vi and en, same keys (`wappi.action.hold`, `wappi.widget.planProgress`, `wappi.reply.plan_progress`, `alerts.watch.settling`, `plan.settled`).
+- **Not done:** voice-confirmed actions do not write the settled store (the voice runner has no card; its cache refresh still runs; voice files are T5's). Sdlc R1 review and the verifier were not run. Device check NOT RUN (no write account, same blocker as T6). The hold gesture and the new rows were only exercised in jest.

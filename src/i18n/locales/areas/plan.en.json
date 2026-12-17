@@ -81,5 +81,9 @@
   "standbyComparison": "{{before}} → {{now}} W",
   "weatherBasis": "Weather-adjusted",
   "deviceBasis": "Against usual use",
-  "standbyBasis": "Against plan start"
+  "standbyBasis": "Against plan start",
+  "settled": {
+    "starting": "Starting",
+    "stopping": "Stopping"
+  }
 }

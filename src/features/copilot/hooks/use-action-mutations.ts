@@ -17,12 +17,17 @@ export function useActionMutations(
   actionId: string,
   /** Refreshes what other features cache for the resources a result names. */
   refresh: (resources: readonly string[]) => Promise<void>,
+  /** Called with each result before the cache refresh (the pages behind the chat show it at once). */
+  onResult?: (result: ActionResult) => void,
 ) {
   const client = useQueryClient();
   const mutation = useMutation({
     scope: { id: `wappi-action-${actionId}` },
     mutationFn: (op: ActionOp) => postAction(actionId, op),
-    onSuccess: (result) => storeResult(client, homeId, threadId, result, refresh),
+    onSuccess: (result) => {
+      onResult?.(result);
+      return storeResult(client, homeId, threadId, result, refresh);
+    },
   });
   const { mutate } = mutation;
   return {
@@ -86,10 +91,14 @@ export function applyResult(action: Action, result: ActionResult): Action {
 
 function withResult(row: Extract<Message, { role: 'assistant' }>, result: ActionResult) {
   if (!row.actions?.some((action) => action.id === result.id)) return row;
+  const actions = row.actions.map((action) =>
+    action.id === result.id ? applyResult(action, result) : action,
+  );
+  const offer = result.follow_up;
+  // The proposal a result offers (a budget after a plan starts) is a card of its own, added once.
   return {
     ...row,
-    actions: row.actions.map((action) =>
-      action.id === result.id ? applyResult(action, result) : action,
-    ),
+    actions:
+      offer && !actions.some((action) => action.id === offer.id) ? [...actions, offer] : actions,
   };
 }

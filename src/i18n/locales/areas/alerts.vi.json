@@ -157,7 +157,8 @@
       "bad_device": "Phần điện chưa nhận ra thiết bị luôn bật, không có lần chạy nào để báo.",
       "home_read_only": "Nhà demo chỉ để xem: không lưu cảnh báo được.",
       "needs_hourly": "Bạn đang xem nhà này theo ngày nên không đặt được cảnh báo theo thời điểm."
-    }
+    },
+    "settling": "Đang lưu"
   },
   "add": {
     "title": "Thêm cảnh báo",

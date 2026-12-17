@@ -157,7 +157,8 @@
       "bad_device": "The unknown remainder is always on, so it has no runs to tell about.",
       "home_read_only": "Demo homes are read-only: alerts cannot be saved.",
       "needs_hourly": "You see this home by the day, so an alert on a moment cannot be saved."
-    }
+    },
+    "settling": "Saving"
   },
   "add": {
     "title": "Add alert",

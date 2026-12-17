@@ -39,6 +39,8 @@ const PreviewSchema = z.object({
   value_now_text: z.string().nullish(),
   /** create_watch: fires again each time (true) or once (false); absent on older messages. */
   repeat: z.boolean().nullish(),
+  /** The server's closing words for what cannot be taken back (stop a plan, mark an alert as fine). */
+  note: z.string().nullish(),
 });
 
 const UndoSchema = z.object({ until: timestamp });
@@ -68,6 +70,8 @@ export const ActionResultSchema = z.object({
   resources: z.array(z.string()).default([]),
   message: z.string().nullish(),
   error: z.string().nullish(),
+  /** A new proposal the result offers (after start_plan: a budget alert); one this client cannot read is dropped. */
+  follow_up: ActionSchema.nullish().catch(undefined),
 });
 export type ActionResult = z.infer<typeof ActionResultSchema>;
 

@@ -12,6 +12,7 @@ import { DevicesWidget } from './devices-widget';
 import { ForecastWidget } from './forecast-widget';
 import { LinksWidget } from './links-widget';
 import { PeersWidget } from './peers-widget';
+import { PlanProgressWidget } from './plan-progress-widget';
 import { PlanWidget } from './plan-widget';
 import { StandbyWidget } from './standby-widget';
 import { WatchWidget } from './watch-widget';
@@ -46,6 +47,9 @@ export function WidgetView({
       break;
     case 'plan':
       content = <PlanWidget widget={widget} />;
+      break;
+    case 'plan_progress':
+      content = <PlanProgressWidget widget={widget} />;
       break;
     case 'peers':
       content = <PeersWidget widget={widget} label={label} />;

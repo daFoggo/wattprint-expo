@@ -164,6 +164,7 @@ function AlertsInbox({
           refreshControl={refreshControl}
           cachedBanner={cachedBanner}
           visibleWatches={visibleWatches}
+          listedIds={(watches.data ?? []).map((item) => item.id)}
           setWatchId={setWatchId}
           addButton={addButton}
           canWrite={canWrite}

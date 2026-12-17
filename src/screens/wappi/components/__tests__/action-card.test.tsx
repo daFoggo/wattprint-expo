@@ -1,13 +1,13 @@
 import '@/test/wappi-mocks';
 
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { ActionSchema, type Action } from '@/features/copilot/actions/schemas';
 import { i18n } from '@/i18n';
 import labels from '@/i18n/locales/areas/wappi.en.json';
 import vi from '@/i18n/locales/areas/wappi.vi.json';
 import { ActionCard, type ActionCardProps } from '@/screens/wappi/components/action-card';
-import { rawAction } from '@/test/action-fixtures';
+import { id, rawAction } from '@/test/action-fixtures';
 import { renderWithProviders } from '@/test/render';
 
 beforeEach(() => i18n.changeLanguage('en'));
@@ -151,4 +151,65 @@ test('both languages carry the same action keys', () => {
       typeof v === 'object' ? keys(v, `${p}${k}.`) : [`${p}${k}`],
     );
   expect(keys(vi.action)).toEqual(keys(labels.action));
+});
+
+describe('plan and alert-feedback cards', () => {
+  const note = 'This cannot be undone.';
+  const stop = () =>
+    make({
+      kind: 'stop_plan',
+      preview: { ...rawAction.preview, title: 'Stop the plan', note },
+      target: { key: 'plan', params: {} },
+    });
+
+  test('stop_plan shows the server note and confirms only by a hold, never a tap', async () => {
+    jest.useFakeTimers();
+    try {
+      const h = await show(stop());
+      expect(screen.getByText(note)).toBeTruthy();
+      expect(screen.queryByRole('button', { name: labels.action.confirm })).toBeNull();
+      const hold = button(labels.action.hold.idle);
+      await fireEvent.press(hold);
+      expect(h.onConfirm).not.toHaveBeenCalled();
+      await fireEvent(hold, 'pressIn');
+      await act(async () => jest.advanceTimersByTime(1300));
+      expect(h.onConfirm).toHaveBeenCalledTimes(1);
+      await fireEvent.press(button(labels.action.cancel));
+      expect(h.onCancel).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test('stop_plan cannot be held while the answer is still streaming', async () => {
+    await show(stop(), { streaming: true });
+    expect(button(labels.action.hold.idle).props.accessibilityState).toMatchObject({
+      disabled: true,
+    });
+  });
+
+  test('alert_feedback is a tap, with its note shown', async () => {
+    const h = await show(make({ kind: 'alert_feedback', preview: { ...rawAction.preview, note } }));
+    expect(screen.getByText(note)).toBeTruthy();
+    await fireEvent.press(button(labels.action.confirm));
+    expect(h.onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  test('start_plan keeps Undo while undo is set and opens the plan record', async () => {
+    const h = await show(
+      make({
+        kind: 'start_plan',
+        status: 'succeeded',
+        undo: { until: '2026-12-18T10:09:00+07:00' },
+        target: { key: 'plan.record', params: { id: id } },
+      }),
+    );
+    await fireEvent.press(button(labels.action.undo));
+    expect(h.onUndo).toHaveBeenCalledTimes(1);
+    expect(button('Open Savings plan')).toBeTruthy();
+  });
+
+  test('both languages carry the same hold keys', () => {
+    expect(Object.keys(vi.action.hold)).toEqual(Object.keys(labels.action.hold));
+  });
 });

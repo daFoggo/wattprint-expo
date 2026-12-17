@@ -29,6 +29,7 @@ function ActionItem({
     meta.home.id,
     id,
     action.id,
+    action,
   );
   return (
     <ActionCard
