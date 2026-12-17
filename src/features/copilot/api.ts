@@ -137,3 +137,26 @@ export const postAction = (id: string, op: ActionOp, signal?: AbortSignal) =>
     schema: ActionResultSchema,
     signal,
   });
+
+export const verdictSchema = z
+  .object({
+    label: z.enum(['confirm', 'cancel', 'modify', 'unclear', 'needs_tap']),
+    confidence: z.number(),
+    modify_hint: z.string().nullish(),
+  })
+  .transform(({ modify_hint, ...rest }) => ({ ...rest, modifyHint: modify_hint }));
+
+/** What a spoken reply means for one pending card. The server runs nothing; the client acts. */
+export const classifyReply = (
+  transcript: string,
+  actionId: string,
+  locale: Language,
+  signal: AbortSignal,
+) =>
+  apiClient.request('/copilot/voice/classify-reply', {
+    method: 'POST',
+    body: { transcript, action_id: actionId, locale },
+    schema: verdictSchema,
+    signal,
+    timeoutMs: 25_000,
+  });

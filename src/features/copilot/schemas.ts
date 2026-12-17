@@ -93,7 +93,7 @@ export const WidgetSchema = z.discriminatedUnion('kind', [
     kind: z.literal('links'),
     links: z.array(
       z.object({
-        key: z.enum(['devices', 'bill', 'statistics', 'settings']),
+        key: z.enum(['devices', 'bill', 'statistics', 'settings', 'alerts']),
         href: z.string(),
       }),
     ),

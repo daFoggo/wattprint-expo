@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
 import Animated, {
@@ -48,12 +48,15 @@ function buttonLabelKey(
   if (phase === 'starting') return 'wappi.voice.labels.starting';
   if (phase === 'listening') return 'wappi.voice.labels.listening';
   if (phase === 'thinking') return 'wappi.voice.labels.thinking';
+  if (phase === 'confirming') return 'wappi.voice.labels.confirming';
   return 'wappi.voice.labels.speaking';
 }
 
 function stageMood(phase: VoicePhase, issue: VoiceIssue | undefined, mood: string | undefined) {
   if (phase === 'speaking') return MOODS.speaking;
-  if (phase === 'listening' || phase === 'starting') return MOODS.listening;
+  if (phase === 'listening' || phase === 'starting' || phase === 'confirming') {
+    return MOODS.listening;
+  }
   if (phase === 'thinking') return mood ?? MOODS.transcribing;
   if (issue) return MOODS.failed;
   return MOODS.idle;
@@ -70,6 +73,7 @@ export function VoiceMode({
   level,
   toggle,
   endSession,
+  card,
 }: {
   phase: VoicePhase;
   line: string;
@@ -82,6 +86,8 @@ export function VoiceMode({
   level: SharedValue<number>;
   toggle: () => void;
   endSession: () => void;
+  /** The proposal Wappi is asking about, under the avatar. */
+  card?: ReactNode;
 }) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
@@ -229,6 +235,7 @@ export function VoiceMode({
       </View>
 
       <View className="items-center gap-3">
+        {card}
         <View className="flex-row items-center gap-2">
           <Button
             variant={primary ? 'default' : 'outline'}
@@ -245,7 +252,7 @@ export function VoiceMode({
               )
             ) : phase === 'listening' ? (
               <ButtonIcon as={ArrowUpIcon} />
-            ) : phase === 'speaking' ? (
+            ) : phase === 'speaking' || phase === 'confirming' ? (
               <ActionIcon action="stop" />
             ) : (
               <ButtonSpinner />

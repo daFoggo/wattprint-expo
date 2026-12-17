@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import { postAction } from '@/features/copilot/api';
-import { useActionMutations } from '@/screens/wappi/use-action-mutations';
+import { useActionMutations, useActionRunner } from '@/screens/wappi/use-action-mutations';
 import { alertsKeys } from '@/features/alerts/queries';
 import { copilotKeys } from '@/features/copilot/queries';
 import type { Message } from '@/features/copilot/schemas';
@@ -90,4 +90,30 @@ test('a refused confirm keeps the card and exposes the error', async () => {
   await waitFor(() => expect(result.current.error).toBeTruthy());
   const [row] = client.getQueryData<Message[]>(copilotKeys.thread('h', 't'))!;
   expect(row.role === 'assistant' && row.actions?.[0].status).toBe('proposed');
+});
+
+test('the voice runner serialises a spoken and a tapped confirm and refreshes the alerts', async () => {
+  const { wrapper, invalidate } = setup();
+  const order: string[] = [];
+  const release: (() => void)[] = [];
+  jest.mocked(postAction).mockImplementation(
+    (_id, op) =>
+      new Promise((resolve) => {
+        order.push(`start ${op}`);
+        release.push(() => resolve(done('succeeded')));
+      }),
+  );
+  const { result } = await renderHook(() => useActionRunner('h'), { wrapper });
+  let first: Promise<unknown> | undefined;
+  let second: Promise<unknown> | undefined;
+  await act(async () => {
+    first = result.current.run(id, 't', 'confirm');
+    second = result.current.run(id, 't', 'confirm');
+  });
+  expect(order).toEqual(['start confirm']);
+  await act(async () => release[0]());
+  await waitFor(() => expect(order).toEqual(['start confirm', 'start confirm']));
+  await act(async () => release[1]());
+  await expect(Promise.all([first, second])).resolves.toHaveLength(2);
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: alertsKeys.watches('h') });
 });

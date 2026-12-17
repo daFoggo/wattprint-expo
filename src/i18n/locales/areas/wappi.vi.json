@@ -249,7 +249,8 @@
       "end": "Kết thúc",
       "retry": "Thử lại",
       "permission": "Cho phép micro",
-      "noSpeech": "Chưa nghe thấy"
+      "noSpeech": "Chưa nghe thấy",
+      "confirming": "Huỷ"
     },
     "errors": {
       "permission": "Micro đang tắt. Hãy cho phép truy cập trong cài đặt thiết bị.",
@@ -261,6 +262,16 @@
       "network": "Mất kết nối. Hãy thử lại khi có mạng.",
       "empty": "Wappi chưa nghe được câu hỏi. Hãy thử lại.",
       "questionTooLong": "Câu hỏi quá dài. Hãy thử nói câu ngắn hơn."
+    },
+    "confirm": {
+      "ask": "{{title}}. Nói Xác nhận hoặc Huỷ.",
+      "askAgain": "Mình chưa nghe rõ. Xác nhận hay huỷ?",
+      "tap": "Việc này cần bạn bấm. Hãy bấm Xác nhận trên thẻ.",
+      "leave": "Bạn bấm vào thẻ để xác nhận hoặc huỷ.",
+      "done": "Xong rồi.",
+      "cancelled": "Đã huỷ.",
+      "failed": "Chưa làm được. Bạn thử lại bằng nút trên thẻ.",
+      "tapAsk": "{{title}}. Hãy bấm Xác nhận trên thẻ để làm việc này."
     }
   },
   "action": {

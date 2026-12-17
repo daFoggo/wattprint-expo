@@ -249,7 +249,8 @@
       "end": "End",
       "retry": "Try again",
       "permission": "Allow the microphone",
-      "noSpeech": "Didn’t hear you"
+      "noSpeech": "Didn’t hear you",
+      "confirming": "Cancel"
     },
     "errors": {
       "permission": "Microphone access is off. Allow it in your device settings.",
@@ -261,6 +262,16 @@
       "network": "Connection lost. Try again when you’re online.",
       "empty": "Wappi didn’t hear a question. Try again.",
       "questionTooLong": "That question is too long. Try a shorter one."
+    },
+    "confirm": {
+      "ask": "{{title}}. Say confirm or cancel.",
+      "askAgain": "I didn't catch that. Confirm or cancel?",
+      "tap": "This one needs a tap. Press Confirm on the card.",
+      "leave": "Tap the card to confirm or cancel.",
+      "done": "Done.",
+      "cancelled": "Okay, cancelled.",
+      "failed": "That didn't work. You can try the card.",
+      "tapAsk": "{{title}}. Press Confirm on the card to do this."
     }
   },
   "action": {

@@ -115,7 +115,11 @@ export type SpeechSample = {
   level: number;
 };
 
-export function createSpeechDetector() {
+/** A short reply window (a confirmation) passes its own limits. */
+export function createSpeechDetector({
+  waitMs = WAIT_FOR_SPEECH_MS,
+  maxTurnMs = MAX_TURN_MS,
+}: { waitMs?: number; maxTurnMs?: number } = {}) {
   let floorMin = Infinity;
   let consecutiveSpeech = 0;
   let heardSpeech = false;
@@ -161,8 +165,8 @@ export function createSpeechDetector() {
 
       let decision: 'submit' | 'discard' | undefined;
       if (lastSpeechAt === undefined) {
-        if (elapsed >= WAIT_FOR_SPEECH_MS) decision = 'discard';
-      } else if (elapsed >= MAX_TURN_MS || elapsed - lastSpeechAt >= SILENCE_SUBMIT_MS) {
+        if (elapsed >= waitMs) decision = 'discard';
+      } else if (elapsed >= maxTurnMs || elapsed - lastSpeechAt >= SILENCE_SUBMIT_MS) {
         decision = 'submit';
       }
 

@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import type { Action, ActionOp, ActionResult } from '@/features/copilot/actions/schemas';
 import { postAction } from '@/features/copilot/api';
@@ -22,14 +22,7 @@ export function useActionMutations(
   const mutation = useMutation({
     scope: { id: `wappi-action-${actionId}` },
     mutationFn: (op: ActionOp) => postAction(actionId, op),
-    onSuccess: async (result) => {
-      client.setQueryData<Message[]>(copilotKeys.thread(homeId, threadId), (rows) =>
-        rows?.map((row) => (row.role === 'assistant' ? withResult(row, result) : row)),
-      );
-      await refresh(result.resources);
-      // The thread holds the stored status: refetch so a reload shows the same card.
-      void client.invalidateQueries({ queryKey: copilotKeys.thread(homeId, threadId) });
-    },
+    onSuccess: (result) => storeResult(client, homeId, threadId, result, refresh),
   });
   const { mutate } = mutation;
   return {
@@ -41,6 +34,41 @@ export function useActionMutations(
     error: mutation.error,
     /** The newest result, so a card is right before the thread refetch lands. */
     result: mutation.data,
+  };
+}
+
+async function storeResult(
+  client: QueryClient,
+  homeId: string,
+  threadId: string | null,
+  result: ActionResult,
+  refresh: (resources: readonly string[]) => Promise<void>,
+) {
+  client.setQueryData<Message[]>(copilotKeys.thread(homeId, threadId), (rows) =>
+    rows?.map((row) => (row.role === 'assistant' ? withResult(row, result) : row)),
+  );
+  await refresh(result.resources);
+  // The thread holds the stored status: refetch so a reload shows the same card.
+  void client.invalidateQueries({ queryKey: copilotKeys.thread(homeId, threadId) });
+}
+
+/**
+ * The same requests for a caller that has no card to bind to (the voice screen: the proposal
+ * arrives mid-conversation). One scope for all of them: a spoken and a tapped confirm run in turn.
+ */
+export function useActionRunner(
+  homeId: string,
+  refresh: (resources: readonly string[]) => Promise<void>,
+) {
+  const client = useQueryClient();
+  const { mutateAsync } = useMutation({
+    scope: { id: 'wappi-action-voice' },
+    mutationFn: ({ id, op }: { id: string; threadId: string | null; op: ActionOp }) =>
+      postAction(id, op),
+    onSuccess: (result, { threadId }) => storeResult(client, homeId, threadId, result, refresh),
+  });
+  return {
+    run: (id: string, threadId: string | null, op: ActionOp) => mutateAsync({ id, threadId, op }),
   };
 }
 

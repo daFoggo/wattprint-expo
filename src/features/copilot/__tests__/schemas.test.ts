@@ -14,3 +14,11 @@ test('reads the backend watch widget shape', () => {
   const { ends_at, ...rest } = raw;
   expect(WidgetSchema.parse(raw)).toEqual({ ...rest, endsAt: ends_at });
 });
+
+test('keeps a links widget with the alerts key', () => {
+  const widget = WidgetSchema.parse({
+    kind: 'links',
+    links: [{ key: 'alerts', href: '/dashboard/alerts' }],
+  });
+  expect(widget).toEqual({ kind: 'links', links: [{ key: 'alerts', href: '/dashboard/alerts' }] });
+});

@@ -1,22 +1,40 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSharedValue } from 'react-native-reanimated';
 
-import { streamChat, transcribe } from '@/features/copilot/api';
+import type { Action, ActionOp, ActionResult } from '@/features/copilot/actions/schemas';
+import { classifyReply, speakPart, streamChat, transcribe } from '@/features/copilot/api';
 import { answerState } from '@/features/copilot/chat/moods';
 import { redactPersonalData } from '@/features/copilot/chat/privacy';
 import { applyEvent } from '@/features/copilot/chat/stream';
 import { copilotKeys } from '@/features/copilot/queries';
 import type { AssistantMessage, ChatEvent } from '@/features/copilot/schemas';
-import { ensureRecordingPermission, recordAudio } from '@/features/copilot/voice/audio';
+import { ensureRecordingPermission, playMp3, recordAudio } from '@/features/copilot/voice/audio';
+import {
+  confirmByVoice,
+  REPLY_MAX_MS,
+  REPLY_WINDOW_MS,
+} from '@/features/copilot/voice/confirm-by-voice';
 import { createSpeechDetector } from '@/features/copilot/voice/live-speech';
 import { useVoiceTask } from '@/features/copilot/voice/use-voice-task';
 import { VoiceError, type VoiceIssue } from '@/features/copilot/voice/voice-errors';
+import { applyResult } from '@/features/copilot/hooks/use-action-mutations';
 import { selectCopilotActiveId, useCopilotThreadStore } from '@/stores/copilot-thread-store';
 
 import { createAnswerPlayback } from './answer-playback';
 
-export type VoicePhase = 'idle' | 'starting' | 'listening' | 'thinking' | 'speaking';
+export type VoicePhase = 'idle' | 'starting' | 'listening' | 'thinking' | 'speaking' | 'confirming';
+
+/** What the session needs to run a card: the app wires the request and the cache refresh. */
+export type RunAction = (
+  id: string,
+  threadId: string | null,
+  op: ActionOp,
+) => Promise<ActionResult>;
+
+/** Voice can render a card, so it tells the server it can (spec D8). */
+const CAPABILITIES = ['actions_v1'] as const;
 
 const MAX_EMPTY_RETRIES = 3;
 const ECHO_COOLDOWN_MS = 350;
@@ -83,7 +101,9 @@ export function useVoiceSession(
   initialId: string | undefined,
   lang: 'en' | 'vi',
   requestConsent: () => void,
+  runAction: RunAction,
 ) {
+  const { t } = useTranslation();
   const client = useQueryClient();
   const voice = useVoiceTask();
   const [phase, setPhase] = useState<VoicePhase>('idle');
@@ -92,6 +112,9 @@ export function useVoiceSession(
   const [waiting, setWaiting] = useState(false);
   const [issue, setIssue] = useState<VoiceIssue>();
   const [mood, setMood] = useState<string>();
+  const [proposal, setProposal] = useState<Action>();
+  const [cardBusy, setCardBusy] = useState<ActionOp>();
+  const [cardFailed, setCardFailed] = useState(false);
   const level = useSharedValue(0);
   const phaseRef = useRef<VoicePhase>('idle');
   const requestConsentRef = useRef(requestConsent);
@@ -106,6 +129,11 @@ export function useVoiceSession(
   const speaking = useRef<AbortController | null>(null);
   const turnInterruptRef = useRef<AbortController | null>(null);
   const interrupted = useRef(false);
+  const confirmCtl = useRef<{ interrupt: AbortController; tapped: AbortController } | null>(null);
+  const runActionRef = useRef(runAction);
+  useEffect(() => {
+    runActionRef.current = runAction;
+  }, [runAction]);
 
   const setPhaseState = useCallback((next: VoicePhase) => {
     phaseRef.current = next;
@@ -113,7 +141,7 @@ export function useVoiceSession(
   }, []);
 
   const speakTurn = useCallback(
-    async (question: string, signal: AbortSignal) => {
+    async (question: string, signal: AbortSignal): Promise<Action | undefined> => {
       const speech = new AbortController();
       const turnInterrupt = new AbortController();
       interrupted.current = false;
@@ -128,6 +156,7 @@ export function useVoiceSession(
       let text = '';
       let messageId: string | undefined;
       let answer = emptyAnswer;
+      let proposed: Action | undefined;
 
       const recordMeta = (conversationId: string) => {
         if (conversation.current === null) {
@@ -162,20 +191,23 @@ export function useVoiceSession(
       };
 
       try {
-        const events = await streamChat(question, conversation.current, lang, signal);
+        const events = await streamChat(question, conversation.current, lang, signal, CAPABILITIES);
         const iterator = events[Symbol.asyncIterator]();
         while (true) {
           const pending = iterator.next();
           const result = await nextOrInterrupt(pending, turnInterrupt.signal);
-          if (signal.aborted) return;
+          if (signal.aborted) return undefined;
           if (result === 'interrupted') {
             drainInterrupted(pending, iterator);
-            return;
+            return undefined;
           }
           if (result.done) break;
           const event = result.value;
           answer = applyEvent(answer, event);
           setMood(event.event === 'done' ? 'happy' : answerState(answer));
+          // The card shows as soon as it is known, while Wappi is still talking.
+          proposed = answer.actions?.find((action) => action.status === 'proposed') ?? proposed;
+          if (proposed) setProposal(proposed);
           switch (event.event) {
             case 'meta':
               recordMeta(event.data.conversationId);
@@ -210,6 +242,8 @@ export function useVoiceSession(
             signal.removeEventListener('abort', stopWhole);
           }
         }
+        // Only a card still waiting for its answer is read out; an interrupted answer leaves it to taps.
+        return interrupted.current || signal.aborted ? undefined : proposed;
       } finally {
         stopSpeech();
         signal.removeEventListener('abort', stopSpeech);
@@ -218,6 +252,65 @@ export function useVoiceSession(
       }
     },
     [client, homeId, lang, setPhaseState],
+  );
+
+  /** Reads the card out and takes one spoken answer (spec D2, D3, D4b); see `confirmByVoice`. */
+  const converse = useCallback(
+    async (action: Action, signal: AbortSignal) => {
+      const ctl = { interrupt: new AbortController(), tapped: new AbortController() };
+      confirmCtl.current = ctl;
+      try {
+        return await confirmByVoice(
+          action,
+          {
+            say: async (key, title, speech) => {
+              const text = t(`wappi.voice.confirm.${key}`, { title });
+              setLine(text);
+              setSpokenChunk(text);
+              await playMp3(await speakPart(text, lang, speech), speech);
+              setSpokenChunk('');
+            },
+            hear: async (listenSignal) => {
+              // The echo of the sentence just played must not reach the microphone.
+              await waitAbortable(ECHO_COOLDOWN_MS, listenSignal);
+              if (listenSignal.aborted) return undefined;
+              const detector = createSpeechDetector({
+                waitMs: REPLY_WINDOW_MS,
+                maxTurnMs: REPLY_MAX_MS,
+              });
+              level.set(0);
+              try {
+                return await recordAudio(
+                  listenSignal,
+                  (status, elapsed) => {
+                    const sample = detector.sample(status.metering, elapsed);
+                    level.set(sample.level);
+                    return sample.decision;
+                  },
+                  undefined,
+                  { permissionChecked: true },
+                );
+              } finally {
+                level.set(0);
+              }
+            },
+            transcribe: (audio, reply) => transcribe(audio, lang, reply),
+            mask: (text) => redactPersonalData(text, lang),
+            classify: (text, reply) => classifyReply(text, action.id, lang, reply),
+            run: async (op) => {
+              const result = await runActionRef.current(action.id, conversation.current, op);
+              setProposal((now) => (now?.id === action.id ? applyResult(now, result) : now));
+              return result;
+            },
+            setPhase: setPhaseState,
+          },
+          { signal, interrupt: ctl.interrupt.signal, tapped: ctl.tapped.signal },
+        );
+      } finally {
+        if (confirmCtl.current === ctl) confirmCtl.current = null;
+      }
+    },
+    [lang, level, setPhaseState, t],
   );
 
   const listen = useCallback(() => {
@@ -278,7 +371,25 @@ export function useVoiceSession(
           const masked = redactPersonalData(question, lang);
           setLine(masked);
           setMood(answerState({ ...emptyAnswer, phase: 'thinking' }));
-          await speakTurn(masked, signal);
+          setProposal(undefined);
+          setCardFailed(false);
+          let next: string | undefined = masked;
+          while (next) {
+            const card = await speakTurn(next, signal);
+            next = undefined;
+            if (card && !signal.aborted) {
+              const outcome = await converse(card, signal).catch(() => undefined);
+              if (outcome?.kind === 'modify' && !signal.aborted) {
+                // The new proposal replaces this one, so the old card must not stay confirmable.
+                await runActionRef
+                  .current(card.id, conversation.current, 'cancel')
+                  .catch(() => undefined);
+                setProposal(undefined);
+                setLine(outcome.text);
+                next = outcome.text;
+              }
+            }
+          }
           coolDownAfterSpeak = !interrupted.current;
         }
       },
@@ -293,7 +404,7 @@ export function useVoiceSession(
       },
       () => setWaiting(true),
     );
-  }, [lang, level, setPhaseState, speakTurn, voice]);
+  }, [converse, lang, level, setPhaseState, speakTurn, voice]);
 
   const submit = useCallback(() => {
     submitNow.current = true;
@@ -301,6 +412,8 @@ export function useVoiceSession(
 
   const interrupt = useCallback(() => {
     interrupted.current = true;
+    // While a card is being confirmed, Interrupt is Cancel (the flow runs the cancel).
+    confirmCtl.current?.interrupt.abort();
     turnInterruptRef.current?.abort();
     speaking.current?.abort();
   }, []);
@@ -309,11 +422,35 @@ export function useVoiceSession(
     const current = phaseRef.current;
     if (current === 'idle') listen();
     else if (current === 'listening') submit();
-    else if (current === 'speaking') interrupt();
+    else if (current === 'speaking' || current === 'confirming') interrupt();
     else voice.stop();
   }, [interrupt, listen, submit, voice]);
 
+  /** A tap on the card: it ends the spoken flow and runs the same request. */
+  const actOnCard = useCallback(
+    async (op: ActionOp) => {
+      const action = proposal;
+      if (!action) return;
+      confirmCtl.current?.tapped.abort();
+      setCardBusy(op);
+      setCardFailed(false);
+      try {
+        const result = await runActionRef.current(action.id, conversation.current, op);
+        setProposal((now) => (now?.id === action.id ? applyResult(now, result) : now));
+      } catch {
+        setCardFailed(true);
+      } finally {
+        setCardBusy(undefined);
+      }
+    },
+    [proposal],
+  );
+
   return {
+    proposal,
+    cardBusy,
+    cardFailed,
+    actOnCard,
     phase,
     line,
     spokenChunk,

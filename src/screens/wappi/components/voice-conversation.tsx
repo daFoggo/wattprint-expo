@@ -12,6 +12,9 @@ import { consentsQuery } from '@/features/privacy/queries';
 import { useOnline } from '@/hooks/use-online';
 import { useLocale } from '@/i18n/use-locale';
 import { VoiceMode } from '@/screens/wappi/components/voice-mode';
+import { useActionRunner } from '@/screens/wappi/use-action-mutations';
+
+import { VoiceActionCard } from './voice-action-card';
 
 export function VoiceConversation({ homeId, initialId }: { homeId: string; initialId?: string }) {
   const { t } = useTranslation();
@@ -20,8 +23,23 @@ export function VoiceConversation({ homeId, initialId }: { homeId: string; initi
   const consents = useQuery(consentsQuery());
   const [showConsent, setShowConsent] = useState(false);
   const autoStarted = useRef(false);
-  const { phase, line, spokenChunk, issue, waiting, mood, level, listen, toggle, stop } =
-    useVoiceSession(homeId, initialId, lang, () => setShowConsent(true));
+  const { run } = useActionRunner(homeId);
+  const {
+    phase,
+    line,
+    spokenChunk,
+    issue,
+    waiting,
+    mood,
+    level,
+    listen,
+    toggle,
+    stop,
+    proposal,
+    cardBusy,
+    cardFailed,
+    actOnCard,
+  } = useVoiceSession(homeId, initialId, lang, () => setShowConsent(true), run);
 
   const consented = hasWappiConsent(consents.data);
 
@@ -64,6 +82,16 @@ export function VoiceConversation({ homeId, initialId }: { homeId: string; initi
           level={level}
           toggle={handleToggle}
           endSession={stop}
+          card={
+            proposal ? (
+              <VoiceActionCard
+                action={proposal}
+                busy={cardBusy}
+                failed={cardFailed}
+                act={(op) => void actOnCard(op)}
+              />
+            ) : undefined
+          }
         />
       )}
       {showConsent ? (

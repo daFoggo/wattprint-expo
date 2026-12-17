@@ -193,3 +193,13 @@ test('asks once more for a part that failed, so the rest of the answer is not si
   expect(played).toEqual([first, second]);
   expect(control.signal.aborted).toBe(false);
 });
+
+test('a reply window discards after its own wait and submits at its own turn cap', () => {
+  const quiet = createSpeechDetector({ waitMs: 4_000, maxTurnMs: 10_000 });
+  expect(quiet.sample(-60, 3_999).decision).toBeUndefined();
+  expect(quiet.sample(-60, 4_000).decision).toBe('discard');
+  const long = createSpeechDetector({ waitMs: 4_000, maxTurnMs: 10_000 });
+  for (const t of [50, 100, 150]) long.sample(-20, t);
+  expect(long.sample(-20, 9_999).decision).toBeUndefined();
+  expect(long.sample(-20, 10_000).decision).toBe('submit');
+});

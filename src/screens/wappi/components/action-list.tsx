@@ -1,5 +1,4 @@
 import { router, type Href } from 'expo-router';
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -7,23 +6,11 @@ import { Button, ButtonText } from '@/components/ui/button';
 import type { Action } from '@/features/copilot/actions/schemas';
 import { targetHref, targetPage } from '@/features/copilot/actions/targets';
 import type { AssistantMessage } from '@/features/copilot/schemas';
+import { useNow } from '@/screens/wappi/use-now';
 import { applyResult, useActionMutations } from '@/screens/wappi/use-action-mutations';
 
 import { ActionCard } from './action-card';
 import { useWappiActions, useWappiState } from './wappi-context';
-
-const TICK_MS = 30_000;
-
-/** The clock of the cards' time left; it ticks only while a proposal can still run out. */
-function useNow(active: boolean) {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    if (!active) return;
-    const timer = setInterval(() => setNow(Date.now()), TICK_MS);
-    return () => clearInterval(timer);
-  }, [active]);
-  return now;
-}
 
 function ActionItem({
   action,
