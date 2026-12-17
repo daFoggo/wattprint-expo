@@ -232,8 +232,8 @@ test('when both action_result stream and refetch fail, clears pending and surfac
   jest.mocked(fetchMessages).mockRejectedValueOnce(new NetworkError('still offline'));
   const { result } = await renderHook(() => useActionMutations('h', 't', id), { wrapper });
   await act(async () => result.current.confirm());
-  await waitFor(() => expect(result.current.pending).toBeUndefined());
-  expect(result.current.error).toBeInstanceOf(NetworkError);
+  await waitFor(() => expect(result.current.error).toBeInstanceOf(NetworkError));
+  expect(result.current.pending).toBeUndefined();
 });
 
 test('a non-running 409 error does not open the action_result stream', async () => {
