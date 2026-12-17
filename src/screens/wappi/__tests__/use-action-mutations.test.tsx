@@ -141,3 +141,26 @@ test('a card that went through is told to the pages behind the chat', async () =
   await waitFor(() => expect(useSettledStore.getState().items).toHaveLength(1));
   expect(useSettledStore.getState().items[0]).toMatchObject({ id, ref: 'w1', undone: false });
 });
+
+test('a voice confirm settles the card like a tap, and its undo removes the row', async () => {
+  const { wrapper } = setup();
+  useSettledStore.getState().clear();
+  jest
+    .mocked(postAction)
+    .mockResolvedValueOnce(done('succeeded', { result: { watch_id: 'w1' } }))
+    .mockResolvedValueOnce(done('undone', { result: { watch_id: 'w1' } }));
+  const { result } = await renderHook(() => useActionRunner('h'), { wrapper });
+  await act(async () => void (await result.current.run(id, 't', 'confirm')));
+  expect(useSettledStore.getState().items[0]).toMatchObject({ id, ref: 'w1', undone: false });
+  await act(async () => void (await result.current.run(id, 't', 'undo')));
+  expect(useSettledStore.getState().items[0]).toMatchObject({ id, ref: 'w1', undone: true });
+});
+
+test('a voice run for a card the thread does not hold settles nothing', async () => {
+  const { wrapper } = setup();
+  useSettledStore.getState().clear();
+  jest.mocked(postAction).mockResolvedValue(done('succeeded', { result: { watch_id: 'w1' } }));
+  const { result } = await renderHook(() => useActionRunner('h'), { wrapper });
+  await act(async () => void (await result.current.run(id, 'other-thread', 'confirm')));
+  expect(useSettledStore.getState().items).toEqual([]);
+});

@@ -30,4 +30,5 @@ Lane M, tests first. `pnpm format:check && pnpm check` green (234 suites, 1758 t
 - **follow_up:** `ActionResult.follow_up` (unreadable one is dropped) joins the answer once as its own card, after the confirmed one.
 - **Settled rows:** `stores/settled-actions-store.ts` (cleared on sign-out, listed in `STORES`). The chat card writes it (`settledFrom`, `features/copilot/actions/settled.ts`); Alerts `WatchList` shows a "Saving" row and hides an undone or cancelled watch; Plan shows `PlanSettled` (starting / stopping). An entry is dropped once the server list shows it.
 - **Strings:** vi and en, same keys (`wappi.action.hold`, `wappi.widget.planProgress`, `wappi.reply.plan_progress`, `alerts.watch.settling`, `plan.settled`).
-- **Not done:** voice-confirmed actions do not write the settled store (the voice runner has no card; its cache refresh still runs; voice files are T5's). Sdlc R1 review and the verifier were not run. Device check NOT RUN (no write account, same blocker as T6). The hold gesture and the new rows were only exercised in jest.
+- **Voice:** the voice runner finds the card in the thread cache and writes the settled store like a tap (confirm, cancel, undo).
+- **Not done:** Sdlc R1 review and the verifier were not run. Device check NOT RUN (no write account, same blocker as T6). The hold gesture and the new rows were only exercised in jest.

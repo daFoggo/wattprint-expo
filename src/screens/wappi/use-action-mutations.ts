@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 
-import type { Action } from '@/features/copilot/actions/schemas';
+import type { Action, ActionResult } from '@/features/copilot/actions/schemas';
 import { settledFrom } from '@/features/copilot/actions/settled';
 import { useSettledStore } from '@/stores/settled-actions-store';
 import {
@@ -15,6 +15,11 @@ export { applyResult } from '@/features/copilot/hooks/use-action-mutations';
  * Confirm, cancel and undo of one proposal with the app's cache refresh wired in. The chat card
  * and the voice screen both use it, so a watch set by either shows in Alerts at once.
  */
+function settle(action: Action | undefined, result: ActionResult) {
+  const entry = action ? settledFrom(action, result) : null;
+  if (entry) useSettledStore.getState().settle(entry);
+}
+
 export function useActionMutations(
   homeId: string,
   threadId: string | null,
@@ -28,15 +33,16 @@ export function useActionMutations(
     threadId,
     actionId,
     (resources) => invalidateResources(client, homeId, resources),
-    (result) => {
-      const entry = action ? settledFrom(action, result) : null;
-      if (entry) useSettledStore.getState().settle(entry);
-    },
+    (result) => settle(action, result),
   );
 }
 
 /** Confirm and cancel by id, for the voice screen (one proposal at a time, no card hook). */
 export function useActionRunner(homeId: string) {
   const client = useQueryClient();
-  return useProposalRunner(homeId, (resources) => invalidateResources(client, homeId, resources));
+  return useProposalRunner(
+    homeId,
+    (resources) => invalidateResources(client, homeId, resources),
+    (result, action) => settle(action, result),
+  );
 }

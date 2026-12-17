@@ -64,17 +64,29 @@ async function storeResult(
 export function useActionRunner(
   homeId: string,
   refresh: (resources: readonly string[]) => Promise<void>,
+  /** Called with each result and the card it belongs to (when the thread holds it) before the refresh. */
+  onResult?: (result: ActionResult, action: Action | undefined) => void,
 ) {
   const client = useQueryClient();
   const { mutateAsync } = useMutation({
     scope: { id: 'wappi-action-voice' },
     mutationFn: ({ id, op }: { id: string; threadId: string | null; op: ActionOp }) =>
       postAction(id, op),
-    onSuccess: (result, { threadId }) => storeResult(client, homeId, threadId, result, refresh),
+    onSuccess: (result, { threadId }) => {
+      onResult?.(result, findAction(client, homeId, threadId, result.id));
+      return storeResult(client, homeId, threadId, result, refresh);
+    },
   });
   return {
     run: (id: string, threadId: string | null, op: ActionOp) => mutateAsync({ id, threadId, op }),
   };
+}
+
+function findAction(client: QueryClient, homeId: string, threadId: string | null, id: string) {
+  return client
+    .getQueryData<Message[]>(copilotKeys.thread(homeId, threadId))
+    ?.flatMap((row) => (row.role === 'assistant' ? (row.actions ?? []) : []))
+    .find((action) => action.id === id);
 }
 
 /** An action with the newest state the server reported for it. */
