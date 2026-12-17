@@ -197,6 +197,7 @@ it('opens the wappi conversation when a wappi push notification is tapped', asyn
           categoryIdentifier: null,
           sound: null,
           threadIdentifier: null,
+          image: null,
         },
         trigger: { type: 'push' },
       },

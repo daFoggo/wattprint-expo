@@ -33,6 +33,7 @@ function makeResponse(
           categoryIdentifier: null,
           sound: null,
           threadIdentifier: null,
+          image: null,
         },
         trigger: remoteData
           ? {
