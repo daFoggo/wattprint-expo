@@ -248,3 +248,10 @@ describe('system proposals', () => {
     expect(screen.queryByRole('button', { name: labels.action.cancel })).toBeNull();
   });
 });
+
+test('cancel also waits for the stream: the server stores the proposal just before done', async () => {
+  const h = await show(make(), { streaming: true });
+  expect(button(labels.action.cancel).props.accessibilityState).toMatchObject({ disabled: true });
+  await fireEvent.press(button(labels.action.cancel));
+  expect(h.onCancel).not.toHaveBeenCalled();
+});

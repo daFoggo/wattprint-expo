@@ -36,6 +36,7 @@ export function VoiceConversation({ homeId, initialId }: { homeId: string; initi
     toggle,
     stop,
     proposal,
+    cardReady,
     cardBusy,
     cardFailed,
     actOnCard,
@@ -88,6 +89,7 @@ export function VoiceConversation({ homeId, initialId }: { homeId: string; initi
                 action={proposal}
                 busy={cardBusy}
                 failed={cardFailed}
+                ready={cardReady}
                 act={(op) => void actOnCard(op)}
               />
             ) : undefined

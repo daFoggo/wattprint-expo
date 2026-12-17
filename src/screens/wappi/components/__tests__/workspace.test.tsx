@@ -20,6 +20,7 @@ import { home } from '@/test/fixtures/household';
 import { homeQuery } from '@/features/household/queries';
 import labels from '@/i18n/locales/areas/wappi.en.json';
 import { apiClient } from '@/lib/auth/session';
+import { ApiError } from '@/lib/errors';
 import * as widgets from '@/screens/wappi/components/widgets/widget-view';
 import { usePreferencesStore } from '@/stores/preferences-store';
 import { useSnackbarStore } from '@/stores/snackbar-store';
@@ -241,6 +242,41 @@ test('a proposal becomes a card; confirm runs after done and refreshes the alert
     expect.objectContaining({ method: 'POST' }),
   );
   expect(await screen.findByText(labels.action.status.succeeded)).toBeTruthy();
+});
+
+test('a refused confirm shows the server reason, not "did not reach the server"', async () => {
+  const proposal = { ...rawAction, expires_at: new Date(Date.now() + 600_000).toISOString() };
+  const { reply, messages } = useServerThread();
+  Object.assign(messages[1], { reply: { ...reply, actions: [proposal] } });
+  jest.mocked(apiClient.stream).mockReset();
+  const stream = streamEvents(
+    [
+      ['meta', { conversation_id: 'thread', message_id: 'answer' }],
+      ['action_proposal', proposal],
+    ],
+    true,
+  );
+  await openWappi({ granted: true });
+  await sendQuestion(question);
+  await screen.findByRole('button', { name: labels.action.confirm });
+  await act(async () => {
+    stream.push('done', {
+      message_id: 'answer',
+      reply: { ...reply, actions: [proposal], ui_commands: [] },
+    });
+    stream.close();
+  });
+  jest
+    .mocked(apiClient.request)
+    .mockRejectedValueOnce(new ApiError(409, 'gone', { code: 'action_conflict' }));
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: labels.action.confirm }).props.accessibilityState,
+    ).not.toMatchObject({ disabled: true }),
+  );
+  await press(labels.action.confirm);
+  expect(await screen.findByText(labels.action.errors.action_conflict)).toBeTruthy();
+  expect(screen.queryByText(labels.action.errors.request)).toBeNull();
 });
 
 test('a ui_command switches the theme after done and offers undo', async () => {

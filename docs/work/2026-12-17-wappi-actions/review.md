@@ -68,3 +68,26 @@ Screen 1080x2400. Before confirm: Hủy centre (300, 1435), Xác nhận (780, 14
 - Voice acoustic cases (confirm, cancel, modify, unclear, noise, traps 3, 9, 20): NOT RUN. The owner wears headphones, so nothing can be played next to the phone mic; the PC has English voices only. The only evidence is the typed-text classifier eval (19/19, 0 confirm errors), which does not cover speech recognition or latency.
 - Caption: status line seen on the phone ("Đang nghe", one plain weight, light, vi). Spoken-chunk caption and dark/en screenshots NOT RUN: need Wappi to speak, which needs a spoken turn. Covered by `voice-mode.test.tsx` only.
 - Lock/unlock with a card open, phone call, TalkBack: NOT RUN (lock risks a PIN the agent must not type; call and TalkBack need phone changes).
+
+## Opus R1 fix pass (base ce7ade1, 2026-12-18)
+
+Each item got a test that failed first (the item 3 test passed on first run only because it was written with the fix; it asserts the old behaviour is gone).
+
+| # | Finding | Fix | Test |
+|---|---|---|---|
+| 1 MUST | Voice ignored `ui_commands`: `set_theme` and `set_language` never applied | `speakTurn` applies them once `done` arrives; `navigate` is still skipped (D11) | `use-voice-session.test.tsx` "a device-only command ... applies after done; navigate never does" |
+| 2 MUST | Interrupt cancelled the proposal while Wappi was still reading it | Interrupt is Cancel only while Wappi listens for the reply (`hear`); during `say` it stops the speech and returns `left`, the card stays | `confirm-by-voice.test.ts` (read-aloud case rewritten) |
+| 3 MUST | Undo of a language change did nothing when the stored language was `undefined` | undo sets `language: before` through `setState`, so "follow the device" comes back | `ui-command.test.ts` |
+| 4 SHOULD | A failed spoken cancel was announced as cancelled | A cancel that did not run says the failed line and returns `left`; same for the Interrupt cancel | `confirm-by-voice.test.ts` (two cases) |
+| 5 MINOR | Any mutation error showed "did not reach the server" | `errorCode(error)` becomes the card's reason (`wappi.action.errors.*`; added `action_conflict`, `action_running`, `action_forbidden`, `action_not_found`, `undo_expired`, `undo_failed`, vi and en); `failed` only without a code | `workspace.test.tsx` |
+| 6 MINOR | Settled entries that hide a watch were never dismissed | Dismissed once the list no longer shows the watch | `watch-list.test.tsx` |
+
+### Check: does the server accept a confirm before `done`? No.
+
+`services/copilot/copilot_service/services/chat.py` yields `action_proposal` while streaming, but stores the message and its `ai_action` rows (`s.add_all(actions.row(...))`, then `s.commit()`) only after the stream, and then yields `done`. `actions._locked` looks the row up by id and raises `ActionNotFoundError` (404 `action_not_found`) when it is missing. A confirm or cancel sent between `action_proposal` and `done` therefore finds nothing.
+
+The chat card was already right (`streaming` disables Confirm). Two gaps fixed with tests: Cancel was still enabled while streaming (`action-card.test.tsx`), and the voice card passed `streaming={false}` (`use-voice-session` now returns `cardReady`, set at `done`; `VoiceActionCard` takes `ready`; test "the card can be confirmed only after done"). The spoken flow itself starts only after `speakTurn` returns, so it was never early.
+
+### Not run
+
+Device check of these changes (no write account, phone settings off limits); R2 review.

@@ -48,8 +48,9 @@ export const isGarbage = (text: string) => !/[\p{L}\p{N}]/u.test(text);
  * ask once more if it was unclear, then leave the card for a tap. Nothing here decides alone: a
  * spoken `confirm` runs only for an undoable kind at or above `CONFIRM_AT`.
  *
- * `signal` stops the session; `interrupt` is the Interrupt button (cancels the proposal); `tapped`
- * means the user took over on the card.
+ * `signal` stops the session; `interrupt` is the Interrupt button (Cancel while Wappi listens for
+ * the reply, only a stop of the speech while she is still reading the card); `tapped` means the
+ * user took over on the card.
  */
 export async function confirmByVoice(
   action: Action,
@@ -75,60 +76,79 @@ async function converse(
   signal: AbortSignal,
 ): Promise<ConfirmOutcome> {
   const title = action.preview.title;
-  /** What an abort means, in priority order; `undefined` while the flow may go on. */
-  const ended = async (): Promise<ConfirmOutcome | undefined> => {
-    if (ctl.signal.aborted) return { kind: 'stopped' };
-    if (ctl.interrupt.aborted) {
-      await deps.run('cancel').catch(() => undefined);
-      return { kind: 'cancelled' };
-    }
-    if (ctl.tapped.aborted) return { kind: 'left' };
+  // Interrupt means Cancel only once the card has been read and Wappi is listening.
+  let stage: 'say' | 'hear' | 'other' = 'other';
+  let cancelOnInterrupt = false;
+  const markInterrupt = () => {
+    cancelOnInterrupt = stage === 'hear';
   };
-  const say = async (key: Say) => {
-    deps.setPhase('speaking');
-    await deps.say(key, title, signal).catch(() => undefined);
-  };
-  const leave = async (key: Say): Promise<ConfirmOutcome> => {
-    await say(key);
-    return (await ended()) ?? { kind: 'left' };
-  };
-
-  if (!VOICE_UNDOABLE.has(action.kind)) return leave('tapAsk');
-
-  for (let attempt = 0; attempt < 2; attempt++) {
-    await say(attempt ? 'askAgain' : 'ask');
-    let out = await ended();
-    if (out) return out;
-
-    // Recording starts only now, after the sentence has fully ended: whatever was said over
-    // Wappi ("ok", "ừ") was never recorded, so it cannot answer the card.
-    deps.setPhase('confirming');
-    const audio = await deps.hear(signal);
-    out = await ended();
-    if (out) return out;
-
-    let verdict: Verdict | undefined;
-    if (audio) {
-      deps.setPhase('thinking');
-      try {
-        const heard = (await deps.transcribe(audio, signal)).trim();
-        if (!isGarbage(heard)) {
-          const text = deps.mask(heard);
-          verdict = await deps.classify(text, signal);
-          out = await ended();
-          if (out) return out;
-          const result = await act(verdict, text, deps, say);
-          if (result) return result;
-        }
-      } catch {
-        out = await ended();
-        return out ?? leave('leave');
-      }
-    }
-    out = await ended();
-    if (out) return out;
+  ctl.interrupt.addEventListener('abort', markInterrupt, { once: true });
+  try {
+    return await run();
+  } finally {
+    ctl.interrupt.removeEventListener('abort', markInterrupt);
   }
-  return leave('leave');
+
+  async function run(): Promise<ConfirmOutcome> {
+    /** What an abort means, in priority order; `undefined` while the flow may go on. */
+    const ended = async (): Promise<ConfirmOutcome | undefined> => {
+      if (ctl.signal.aborted) return { kind: 'stopped' };
+      if (ctl.interrupt.aborted) {
+        if (!cancelOnInterrupt) return { kind: 'left' };
+        const result = await deps.run('cancel').catch(() => undefined);
+        return { kind: result ? 'cancelled' : 'left' };
+      }
+      if (ctl.tapped.aborted) return { kind: 'left' };
+    };
+    const say = async (key: Say) => {
+      deps.setPhase('speaking');
+      stage = 'say';
+      await deps.say(key, title, signal).catch(() => undefined);
+      stage = 'other';
+    };
+    const leave = async (key: Say): Promise<ConfirmOutcome> => {
+      await say(key);
+      return (await ended()) ?? { kind: 'left' };
+    };
+
+    if (!VOICE_UNDOABLE.has(action.kind)) return leave('tapAsk');
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await say(attempt ? 'askAgain' : 'ask');
+      let out = await ended();
+      if (out) return out;
+
+      // Recording starts only now, after the sentence has fully ended: whatever was said over
+      // Wappi ("ok", "ừ") was never recorded, so it cannot answer the card.
+      deps.setPhase('confirming');
+      stage = 'hear';
+      const audio = await deps.hear(signal).finally(() => (stage = 'other'));
+      out = await ended();
+      if (out) return out;
+
+      let verdict: Verdict | undefined;
+      if (audio) {
+        deps.setPhase('thinking');
+        try {
+          const heard = (await deps.transcribe(audio, signal)).trim();
+          if (!isGarbage(heard)) {
+            const text = deps.mask(heard);
+            verdict = await deps.classify(text, signal);
+            out = await ended();
+            if (out) return out;
+            const result = await act(verdict, text, deps, say);
+            if (result) return result;
+          }
+        } catch {
+          out = await ended();
+          return out ?? leave('leave');
+        }
+      }
+      out = await ended();
+      if (out) return out;
+    }
+    return leave('leave');
+  }
 }
 
 /** The outcome for a label that settles the card, or `undefined` for unclear (ask again). */
@@ -152,9 +172,12 @@ async function act(
     }
     case 'cancel':
       deps.setPhase('thinking');
-      await deps.run('cancel').catch(() => undefined);
-      await say('cancelled');
-      return { kind: 'cancelled' };
+      if (await deps.run('cancel').catch(() => undefined)) {
+        await say('cancelled');
+        return { kind: 'cancelled' };
+      }
+      await say('failed');
+      return { kind: 'left' };
     case 'modify':
       return { kind: 'modify', text };
     case 'needs_tap':

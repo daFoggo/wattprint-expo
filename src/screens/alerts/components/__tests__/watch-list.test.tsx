@@ -99,3 +99,28 @@ test('only a pending alert still replaces the empty state', async () => {
   expect(screen.queryByText(alerts.emptyWatches)).toBeNull();
   expect(screen.getByText('Saved by Wappi')).toBeTruthy();
 });
+
+test('an entry that hides a watch is dropped once the list no longer shows it', async () => {
+  useSettledStore.getState().settle(entry({ id: 'c', kind: 'cancel_watch', ref: W1 }));
+  const view = await show();
+  expect(useSettledStore.getState().items).toHaveLength(1);
+  const element = (watches: ReturnType<typeof watch>[]) => (
+    <GluestackUIProvider>
+      <WatchList
+        refreshControl={<></>}
+        cachedBanner={null}
+        visibleWatches={watches}
+        listedIds={watches.map((w) => w.id)}
+        setWatchId={jest.fn()}
+        addButton={null}
+        canWrite
+        price={null}
+      />
+    </GluestackUIProvider>
+  );
+  await act(async () => view.rerender(element([])));
+  expect(useSettledStore.getState().items).toEqual([]);
+  // A later alert with the same id (never happens for a cancelled one) would not stay hidden.
+  await act(async () => view.rerender(element([watch(W1, 'Existing')])));
+  expect(screen.getByText('Existing')).toBeTruthy();
+});

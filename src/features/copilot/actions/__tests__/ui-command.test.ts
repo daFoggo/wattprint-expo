@@ -43,3 +43,11 @@ test('auto navigates only for a single navigate command flagged auto', () => {
   ).toBeUndefined();
   expect(autoNavigate([{ ...nav, target: { key: 'nope', params: {} } }])).toBeUndefined();
 });
+
+test('undoing a language change restores "follow the device" when none was stored', () => {
+  usePreferencesStore.setState({ theme: 'system', language: undefined });
+  const undo = applyUiCommand({ id, kind: 'set_language', value: 'en', auto: false }, t);
+  expect(usePreferencesStore.getState().language).toBe('en');
+  undo?.();
+  expect(usePreferencesStore.getState().language).toBeUndefined();
+});

@@ -148,7 +148,7 @@ export function ActionCard({
               size="lg"
               variant="outline"
               className="flex-1"
-              isDisabled={busy}
+              isDisabled={busy || streaming}
               accessibilityLabel={t('wappi.action.cancel')}
               onPress={onCancel}
             >

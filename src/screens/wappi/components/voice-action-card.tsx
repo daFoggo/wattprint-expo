@@ -15,11 +15,14 @@ export function VoiceActionCard({
   action,
   busy,
   failed,
+  ready,
   act,
 }: {
   action: Action;
   busy?: ActionOp;
   failed: boolean;
+  /** The answer is complete: only then does the server hold the proposal. */
+  ready: boolean;
   act: (op: ActionOp) => void;
 }) {
   const now = useNow(action.status === 'proposed');
@@ -28,7 +31,7 @@ export function VoiceActionCard({
       <ActionCard
         action={action}
         now={now}
-        streaming={false}
+        streaming={!ready}
         pending={busy}
         failed={failed}
         onConfirm={() => act('confirm')}

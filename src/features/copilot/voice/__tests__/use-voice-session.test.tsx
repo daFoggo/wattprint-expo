@@ -7,6 +7,7 @@ import { classifyReply, speakPart, streamChat, transcribe } from '@/features/cop
 import { recordAudio } from '@/features/copilot/voice/audio';
 import { useVoiceSession } from '@/features/copilot/voice/use-voice-session';
 import { i18n } from '@/i18n';
+import { usePreferencesStore } from '@/stores/preferences-store';
 import { rawAction } from '@/test/action-fixtures';
 import { createTestQueryClient } from '@/test/render';
 
@@ -48,6 +49,8 @@ jest.mock('@/features/copilot/voice/use-voice-task', () => {
 const action = ActionSchema.parse({ ...rawAction, expires_at: '2099-01-01T00:00:00Z' });
 const audio = new Uint8Array(new ArrayBuffer(1));
 
+let uiCommands: unknown[] = [];
+
 function events(kind = 'create_watch', repeat?: boolean) {
   const preview = repeat === undefined ? rawAction.preview : { ...rawAction.preview, repeat };
   const proposal = { ...rawAction, kind, preview, expires_at: '2099-01-01T00:00:00Z' };
@@ -58,7 +61,12 @@ function events(kind = 'create_watch', repeat?: boolean) {
       event: 'done',
       data: {
         messageId: 'm1',
-        reply: { text: 'Shall I set it?', steps: [], actions: [ActionSchema.parse(proposal)] },
+        reply: {
+          text: 'Shall I set it?',
+          steps: [],
+          actions: [ActionSchema.parse(proposal)],
+          ui_commands: uiCommands,
+        },
       },
     };
   })();
@@ -99,6 +107,7 @@ beforeAll(() => i18n.changeLanguage('en'));
 
 beforeEach(() => {
   jest.clearAllMocks();
+  uiCommands = [];
   jest.mocked(transcribe).mockResolvedValueOnce('báo tôi khi hoá đơn vượt 1 triệu');
 });
 
@@ -193,4 +202,44 @@ test('Interrupt while the reply window is open cancels the proposal', async () =
   await waitFor(() => expect(run).toHaveBeenCalledWith(action.id, 'c1', 'cancel'));
   expect(classifyReply).not.toHaveBeenCalled();
   await act(async () => result.current.stop());
+});
+
+test('a device-only command of the answer applies after done; navigate never does (D11)', async () => {
+  uiCommands = [
+    { id: 'u1', kind: 'set_theme', value: 'dark', auto: false },
+    { id: 'u2', kind: 'set_language', value: 'vi', auto: false },
+    { id: 'u3', kind: 'navigate', target: { key: 'plan', params: {} }, auto: true },
+  ];
+  usePreferencesStore.setState({ theme: 'light', language: 'en' });
+  record();
+  const { result } = await start('create_watch');
+  await act(async () => result.current.listen());
+  await waitFor(() => expect(usePreferencesStore.getState().theme).toBe('dark'));
+  expect(usePreferencesStore.getState().language).toBe('vi');
+  // Let the flow finish (nobody answers) so it cannot leak into the next test.
+  await waitFor(() => expect(result.current.waiting).toBe(true), { timeout: 4000 });
+  await i18n.changeLanguage('en');
+  usePreferencesStore.setState({ theme: 'system', language: undefined });
+});
+
+test('the card can be confirmed only after done: the server stores the proposal just before it', async () => {
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  record();
+  const { result } = await start('create_watch');
+  jest.mocked(streamChat).mockImplementation(
+    async () =>
+      (async function* () {
+        for await (const event of events('create_watch')) {
+          if (event.event === 'done') await gate;
+          yield event;
+        }
+      })() as never,
+  );
+  await act(async () => result.current.listen());
+  await waitFor(() => expect(result.current.proposal).toBeTruthy());
+  expect(result.current.cardReady).toBe(false);
+  await act(async () => release());
+  await waitFor(() => expect(result.current.cardReady).toBe(true));
+  await waitFor(() => expect(result.current.waiting).toBe(true), { timeout: 4000 });
 });

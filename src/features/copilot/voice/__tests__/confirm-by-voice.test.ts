@@ -205,7 +205,7 @@ describe('confirmByVoice', () => {
     expect(deps.transcribe).not.toHaveBeenCalled();
   });
 
-  it('Interrupt while the card is being read cancels it', async () => {
+  it('Interrupt while the card is being read stops the speech and leaves the card', async () => {
     const interrupt = new AbortController();
     const { deps } = setup({
       say: jest.fn((key: string, _t: string, signal: AbortSignal) => {
@@ -214,9 +214,35 @@ describe('confirmByVoice', () => {
       }),
     });
     const out = await confirmByVoice(action(), deps, { ...live(), interrupt: interrupt.signal });
-    expect(out.kind).toBe('cancelled');
-    expect(deps.run).toHaveBeenCalledWith('cancel');
+    expect(out.kind).toBe('left');
+    expect(deps.run).not.toHaveBeenCalled();
     expect(deps.hear).not.toHaveBeenCalled();
+  });
+
+  it('a spoken cancel that fails says so and keeps the card', async () => {
+    const { deps, said } = setup({
+      classify: jest.fn(() => Promise.resolve(verdict('cancel'))),
+      run: jest.fn(() => Promise.reject(new Error('409'))),
+    });
+    const out = await confirmByVoice(action(), deps, live());
+    expect(out.kind).toBe('left');
+    expect(said).toEqual(['ask', 'failed']);
+  });
+
+  it('an Interrupt cancel that fails leaves the card instead of reporting it cancelled', async () => {
+    const interrupt = new AbortController();
+    const { deps } = setup({
+      hear: jest.fn((signal: AbortSignal) => {
+        interrupt.abort();
+        return new Promise<undefined>((resolve) => {
+          if (signal.aborted) resolve(undefined);
+          signal.addEventListener('abort', () => resolve(undefined));
+        });
+      }),
+      run: jest.fn(() => Promise.reject(new Error('409'))),
+    });
+    const out = await confirmByVoice(action(), deps, { ...live(), interrupt: interrupt.signal });
+    expect(out.kind).toBe('left');
   });
 
   it('a tap on the card ends the voice flow without running anything itself', async () => {

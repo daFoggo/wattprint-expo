@@ -5,6 +5,7 @@ import { useSharedValue } from 'react-native-reanimated';
 
 import type { Action, ActionOp, ActionResult } from '@/features/copilot/actions/schemas';
 import { classifyReply, speakPart, streamChat, transcribe } from '@/features/copilot/api';
+import { applyUiCommand } from '@/features/copilot/actions/ui-command';
 import { answerState } from '@/features/copilot/chat/moods';
 import { redactPersonalData } from '@/features/copilot/chat/privacy';
 import { applyEvent } from '@/features/copilot/chat/stream';
@@ -114,6 +115,8 @@ export function useVoiceSession(
   const [mood, setMood] = useState<string>();
   const [proposal, setProposal] = useState<Action>();
   const [cardBusy, setCardBusy] = useState<ActionOp>();
+  // The server stores a proposal just before `done`: a confirm or cancel sent earlier finds nothing.
+  const [cardReady, setCardReady] = useState(false);
   const [cardFailed, setCardFailed] = useState(false);
   const level = useSharedValue(0);
   const phaseRef = useRef<VoicePhase>('idle');
@@ -201,13 +204,22 @@ export function useVoiceSession(
             drainInterrupted(pending, iterator);
             return undefined;
           }
-          if (result.done) break;
+          if (result.done) {
+            // Device-only changes apply once the answer is complete. Voice never changes page (D11).
+            for (const command of answer.uiCommands ?? [])
+              if (command.kind === 'set_theme' || command.kind === 'set_language')
+                applyUiCommand(command, t);
+            break;
+          }
           const event = result.value;
           answer = applyEvent(answer, event);
           setMood(event.event === 'done' ? 'happy' : answerState(answer));
           // The card shows as soon as it is known, while Wappi is still talking.
           proposed = answer.actions?.find((action) => action.status === 'proposed') ?? proposed;
-          if (proposed) setProposal(proposed);
+          if (proposed) {
+            setProposal(proposed);
+            if (event.event === 'action_proposal') setCardReady(false);
+          }
           switch (event.event) {
             case 'meta':
               recordMeta(event.data.conversationId);
@@ -218,6 +230,7 @@ export function useVoiceSession(
               playback.feed(text);
               break;
             case 'done':
+              setCardReady(true);
               messageId = event.data.messageId;
               invalidateDone();
               setLine(event.data.reply.text);
@@ -251,7 +264,7 @@ export function useVoiceSession(
         if (turnInterruptRef.current === turnInterrupt) turnInterruptRef.current = null;
       }
     },
-    [client, homeId, lang, setPhaseState],
+    [client, homeId, lang, setPhaseState, t],
   );
 
   /** Reads the card out and takes one spoken answer (spec D2, D3, D4b); see `confirmByVoice`. */
@@ -453,6 +466,7 @@ export function useVoiceSession(
 
   return {
     proposal,
+    cardReady,
     cardBusy,
     cardFailed,
     actOnCard,

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 import type { ReactElement, ReactNode } from 'react';
@@ -38,13 +38,17 @@ export function WatchList({
   // What Wappi just did shows before the list is re-read: its new alert, and not the one it removed.
   const settled = useSettledStore((state) => state.items);
   const dismiss = useSettledStore((state) => state.dismiss);
-  const gone = new Set(
-    settled.flatMap((entry) =>
-      entry.ref &&
-      (entry.kind === 'cancel_watch' || (entry.kind === 'create_watch' && entry.undone))
-        ? [entry.ref]
-        : [],
-    ),
+  const gone = useMemo(
+    () =>
+      new Set(
+        settled.flatMap((entry) =>
+          entry.ref &&
+          (entry.kind === 'cancel_watch' || (entry.kind === 'create_watch' && entry.undone))
+            ? [entry.ref]
+            : [],
+        ),
+      ),
+    [settled],
   );
   const rows = visibleWatches.filter((item) => !gone.has(item.id));
   const saving = settled.filter(
@@ -66,6 +70,12 @@ export function WatchList({
       )
         dismiss(entry.id);
   }, [settled, listedIds, dismiss]);
+  // An entry that hides a watch has done its work once the list no longer shows that watch.
+  useEffect(() => {
+    for (const entry of settled)
+      if (entry.ref && gone.has(entry.ref) && !visibleWatches.some((item) => item.id === entry.ref))
+        dismiss(entry.id);
+  }, [settled, visibleWatches, gone, dismiss]);
   return (
     <ScrollView contentContainerClassName="grow gap-3 px-4 pb-8" refreshControl={refreshControl}>
       {cachedBanner}

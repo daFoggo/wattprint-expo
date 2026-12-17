@@ -28,9 +28,8 @@ export function applyUiCommand(command: UiCommand, t: Translate): (() => void) |
   ) {
     const before = store.language;
     store.setLanguage(command.value as 'vi' | 'en');
-    undo = () => {
-      if (before) usePreferencesStore.getState().setLanguage(before);
-    };
+    // `undefined` means follow the device; the setter takes a language only, so set the field.
+    undo = () => usePreferencesStore.setState({ language: before });
   }
   if (undo)
     showSnackbar(t('wappi.action.uiDone'), { label: t('wappi.action.undo'), onPress: undo });

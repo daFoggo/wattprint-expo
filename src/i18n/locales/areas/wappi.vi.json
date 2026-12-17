@@ -338,7 +338,13 @@
       "conflict": "Không làm được việc này nữa.",
       "plan_exists": "Đã có một kế hoạch đang chạy.",
       "other": "Chưa làm được việc này.",
-      "request": "Chưa gửi được. Kiểm tra kết nối rồi thử lại."
+      "request": "Chưa gửi được. Kiểm tra kết nối rồi thử lại.",
+      "action_conflict": "Không thể thực hiện việc này nữa.",
+      "action_running": "Việc này vẫn đang chạy. Thử lại sau giây lát.",
+      "action_forbidden": "Bạn không còn quyền làm việc này.",
+      "action_not_found": "Đề xuất này không còn nữa. Hãy hỏi Wappi lại.",
+      "undo_expired": "Đã quá hạn để hoàn tác.",
+      "undo_failed": "Không hoàn tác được."
     },
     "hold": {
       "idle": "Giữ để dừng kế hoạch",

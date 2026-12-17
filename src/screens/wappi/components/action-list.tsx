@@ -6,6 +6,7 @@ import { Button, ButtonText } from '@/components/ui/button';
 import type { Action } from '@/features/copilot/actions/schemas';
 import { targetHref, targetPage } from '@/features/copilot/actions/targets';
 import type { AssistantMessage } from '@/features/copilot/schemas';
+import { errorCode } from '@/lib/errors';
 import { useNow } from '@/screens/wappi/use-now';
 import { applyResult, useActionMutations } from '@/screens/wappi/use-action-mutations';
 
@@ -31,13 +32,17 @@ function ActionItem({
     action.id,
     action,
   );
+  // A refusal the server explained (409 undo_expired...) shows its reason; only a request that
+  // never got an answer says it did not reach the server.
+  const code = errorCode(error);
+  const shown = result ? applyResult(action, result) : action;
   return (
     <ActionCard
-      action={result ? applyResult(action, result) : action}
+      action={code ? { ...shown, error: code } : shown}
       now={now}
       streaming={streaming}
       pending={pending}
-      failed={error != null}
+      failed={error != null && !code}
       onConfirm={confirm}
       onCancel={cancel}
       onUndo={undo}

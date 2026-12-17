@@ -338,7 +338,13 @@
       "conflict": "This can no longer be done.",
       "plan_exists": "A plan is already running.",
       "other": "This could not be done.",
-      "request": "Couldn't send that. Check your connection and try again."
+      "request": "Couldn't send that. Check your connection and try again.",
+      "action_conflict": "This can no longer be done.",
+      "action_running": "This is still running. Try again in a moment.",
+      "action_forbidden": "You may no longer do this.",
+      "action_not_found": "This proposal no longer exists. Ask Wappi again.",
+      "undo_expired": "It is too late to undo this.",
+      "undo_failed": "Could not undo this."
     },
     "hold": {
       "idle": "Hold to stop the plan",
