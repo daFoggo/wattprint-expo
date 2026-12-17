@@ -284,6 +284,8 @@
     "adjust": "Open page to adjust",
     "timeLeft_one": "{{count}} min left",
     "timeLeft_other": "{{count}} min left",
+    "repeat": "Repeats every time",
+    "once": "Fires once",
     "now": "Now: {{value}}",
     "uiDone": "Done",
     "open": "Open {{page}}",

@@ -284,6 +284,8 @@
     "adjust": "Mở trang để chỉnh",
     "timeLeft_one": "Còn {{count}} phút",
     "timeLeft_other": "Còn {{count}} phút",
+    "repeat": "Báo lại mỗi lần xảy ra",
+    "once": "Chỉ báo một lần",
     "now": "Hiện tại: {{value}}",
     "uiDone": "Đã xong",
     "open": "Mở {{page}}",

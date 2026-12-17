@@ -48,8 +48,9 @@ jest.mock('@/features/copilot/voice/use-voice-task', () => {
 const action = ActionSchema.parse({ ...rawAction, expires_at: '2099-01-01T00:00:00Z' });
 const audio = new Uint8Array(new ArrayBuffer(1));
 
-function events(kind = 'create_watch') {
-  const proposal = { ...rawAction, kind, expires_at: '2099-01-01T00:00:00Z' };
+function events(kind = 'create_watch', repeat?: boolean) {
+  const preview = repeat === undefined ? rawAction.preview : { ...rawAction.preview, repeat };
+  const proposal = { ...rawAction, kind, preview, expires_at: '2099-01-01T00:00:00Z' };
   return (async function* () {
     yield { event: 'meta', data: { conversationId: 'c1', messageId: 'm1' } };
     yield { event: 'action_proposal', data: ActionSchema.parse(proposal) };
@@ -63,8 +64,8 @@ function events(kind = 'create_watch') {
   })();
 }
 
-function setup(kind?: string) {
-  jest.mocked(streamChat).mockImplementation(async () => events(kind) as never);
+function setup(kind?: string, repeat?: boolean) {
+  jest.mocked(streamChat).mockImplementation(async () => events(kind, repeat) as never);
   jest.mocked(speakPart).mockResolvedValue(new Uint8Array([1]));
   const run = jest.fn(
     async (_id: string, _thread: string | null, op: string): Promise<ActionResult> => ({
@@ -86,8 +87,8 @@ function record(...replies: (Uint8Array<ArrayBuffer> | undefined)[]) {
   jest.mocked(recordAudio).mockImplementation(async () => queue.shift());
 }
 
-async function start(kind?: string) {
-  const { run, wrapper } = setup(kind);
+async function start(kind?: string, repeat?: boolean) {
+  const { run, wrapper } = setup(kind, repeat);
   const { result } = await renderHook(() => useVoiceSession('h', undefined, 'en', jest.fn(), run), {
     wrapper,
   });
@@ -113,6 +114,23 @@ test('asks for the card capability, shows the card, and confirms a spoken yes', 
   expect(jest.mocked(streamChat).mock.lastCall?.[4]).toEqual(['actions_v1']);
   expect(classifyReply).toHaveBeenCalledWith('xác nhận', action.id, 'en', expect.anything());
   await waitFor(() => expect(result.current.proposal?.status).toBe('succeeded'));
+});
+
+test.each([
+  [true, 'Repeats every time'],
+  [false, 'Fires once'],
+  [undefined, undefined],
+])('the spoken question says whether the alert repeats (repeat=%s)', async (repeat, phrase) => {
+  record();
+  const { result } = await start('create_watch', repeat);
+  await act(async () => result.current.listen());
+  // Let the flow finish (nobody answers twice) so it cannot leak into the next test.
+  await waitFor(() => expect(result.current.waiting).toBe(true), { timeout: 4000 });
+  const said = jest.mocked(speakPart).mock.calls.map((c) => c[0]);
+  const ask = said.find((text) => text.startsWith('Set an alert.')) ?? '';
+  expect(ask).toContain('Say confirm or cancel.');
+  if (phrase) expect(ask).toContain(phrase);
+  else expect(ask).not.toMatch(/Repeats|Fires once/);
 });
 
 test('a tap-only kind is never confirmed by voice', async () => {

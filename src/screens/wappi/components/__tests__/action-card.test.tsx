@@ -44,6 +44,19 @@ test('a proposal shows before and after, the current value, time left and both b
   expect(h.onCancel).toHaveBeenCalledTimes(1);
 });
 
+test.each([
+  [true, 'Repeats every time'],
+  [false, 'Fires once'],
+])('a watch proposal says whether it repeats (repeat=%s)', async (repeat, text) => {
+  await show(make({ preview: { ...rawAction.preview, repeat } }));
+  expect(screen.getByText(text)).toBeTruthy();
+});
+
+test('an older proposal without the repeat field shows no repeat line', async () => {
+  await show(make());
+  expect(screen.queryByText(/Repeats every time|Fires once/)).toBeNull();
+});
+
 test('confirm stays disabled until the stream is done', async () => {
   const h = await show(make(), { streaming: true });
   expect(button(labels.action.confirm).props.accessibilityState).toMatchObject({ disabled: true });

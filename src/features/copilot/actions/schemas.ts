@@ -37,6 +37,8 @@ const PreviewSchema = z.object({
   before: z.string().nullish(),
   after: z.string().nullish(),
   value_now_text: z.string().nullish(),
+  /** create_watch: fires again each time (true) or once (false); absent on older messages. */
+  repeat: z.boolean().nullish(),
 });
 
 const UndoSchema = z.object({ until: timestamp });

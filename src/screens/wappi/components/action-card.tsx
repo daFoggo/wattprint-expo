@@ -93,6 +93,11 @@ export function ActionCard({
             </Text>
           ) : null}
         </View>
+        {typeof preview.repeat === 'boolean' ? (
+          <Text size="sm" className="text-muted-foreground">
+            {t(preview.repeat ? 'wappi.action.repeat' : 'wappi.action.once')}
+          </Text>
+        ) : null}
         {preview.value_now_text ? (
           <Text size="sm" className="text-muted-foreground">
             {t('wappi.action.now', { value: preview.value_now_text })}

@@ -264,7 +264,12 @@ export function useVoiceSession(
           action,
           {
             say: async (key, title, speech) => {
-              const text = t(`wappi.voice.confirm.${key}`, { title });
+              const repeat = action.preview.repeat;
+              const said =
+                (key === 'ask' || key === 'tapAsk') && typeof repeat === 'boolean'
+                  ? `${title}. ${t(repeat ? 'wappi.action.repeat' : 'wappi.action.once')}`
+                  : title;
+              const text = t(`wappi.voice.confirm.${key}`, { title: said });
               setLine(text);
               setSpokenChunk(text);
               await playMp3(await speakPart(text, lang, speech), speech);
