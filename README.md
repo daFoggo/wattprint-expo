@@ -25,7 +25,7 @@ home without an account. See the [feature inventory](docs/architecture.md#curren
 ## Requirements
 
 - Node >= 22.13 (`.nvmrc`: 22.23.3)
-- pnpm 12 (`packageManager`: pnpm@12.14.0)
+- pnpm 12 (`packageManager`: pnpm@12.29.0)
 - JDK 17
 - Android SDK, `ANDROID_HOME` set, and a device for the dev build: the physical phone (Pixel 8a, USB debugging, adb serial
   `3C081JEKB17021`) is the verification device; the emulator `Medium_Phone_API_37.0` is an optional fallback
@@ -237,7 +237,7 @@ run; it is informational output, not a warning.
   later runs. Not a build/test warning.
 
 **EAS and identifiers.** `eas.json` has `development` / `preview` / `production` profiles, each setting
-`EXPO_PUBLIC_APP_ENV` and pinning `node` (22.23.3, equals `.nvmrc`) and `pnpm` (12.14.0, equals `packageManager`);
+`EXPO_PUBLIC_APP_ENV` and pinning `node` (22.23.3, equals `.nvmrc`) and `pnpm` (12.29.0, equals `packageManager`);
 both are documented build-profile fields (docs.expo.dev/eas/json). No build has been run and no credentials
 exist. `eas.json` assertions live in `tests/guards/app-identity.test.ts`.
 
@@ -267,8 +267,8 @@ wrote `owner` (`dafoggo`, matches `eas whoami`) to `app.json`. `eas config --pla
 resolves for all three profiles. The display name changes the native app label on prebuild.
 `vi` is the second locale (`supportedLocales: en, vi`).
 
-**CI.** `.github/workflows/ci.yml` (checkout@v7, setup-node@v7, pnpm/action-setup@v6) runs `pnpm format:check`, `pnpm check` and
-`npx expo-doctor` on push and pull request.
+**CI.** `.github/workflows/ci.yml` (checkout@v7, setup-node@v7, pnpm/action-setup@v6) runs `pnpm format:check`, `pnpm exec expo customize tsconfig.json`, `pnpm check` and
+`npx --yes expo-doctor@1.21.9` on push and pull request.
 
 Sign-in stays OIDC code + PKCE in the system browser: no native password form and no native Google SDK (native Google needs
 Keycloak 26.6 or later). Reasons: [research](docs/work/2026-12-05-mobile-native-auth/research.md).
@@ -281,7 +281,7 @@ drawn by `scripts/brand-icons.py` into `assets/images/`. Rerun the script after 
 Open items (persistence spike, per-tab ErrorBoundary, production-env build check,
 first-frame theme flash, design-system findings, victory-native 43 upgrade) are listed in `docs/superpowers/backlog/`. The backlog note `2026-10-25-auth-session-store.md` is out of date: auth is done.
 
-Accepted without action (owner decision): `vi` stays as the second locale; pnpm 12.14.0 support on EAS build images stays
+Accepted without action (owner decision): `vi` stays as the second locale; pnpm 12.29.0 support on EAS build images stays
 unverified until the first `eas build`.
 
 Resolved: license is `UNLICENSED` (private); choose a licence if the repo becomes public. No LICENSE file.

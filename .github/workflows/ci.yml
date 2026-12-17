@@ -23,5 +23,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
+      # Generate gitignored expo-env.d.ts before `pnpm lint` (`projectService: true`) runs in `pnpm check`.
+      - run: pnpm exec expo customize tsconfig.json
       - run: pnpm check
-      - run: npx expo-doctor
+      - run: npx --yes expo-doctor@1.21.9
