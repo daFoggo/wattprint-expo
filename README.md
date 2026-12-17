@@ -12,9 +12,8 @@ Vietnamese and English. expo-dev-client is used for Android development builds a
 The app uses the production WattPrint API and covers the web dashboard's main features. **Now** shows today's overview and recent
 activity. **Stats** shows usage by period, standby power, rooms and peer comparisons. **Money** shows bills, forecasts and savings
 plans. **Devices** shows usage, runs and forecasts. Device and room costs use the current bill's amount divided by its own kWh.
-The alerts inbox supports watches and feedback. Android receives anomaly alerts, price tier changes and weekly summaries through
-Firebase Cloud Messaging (FCM). The in-app notification list tracks read state. **Wappi** streams chat over SSE and supports voice
-recording, read-aloud and hands-free conversation. When a screen needs more data, `PreviewState` shows a labeled sample.
+The alerts inbox supports watches and feedback. Android receives anomaly alerts, price tier changes, weekly summaries, plan check-ins (`plan_checkin`) and Wappi suggestions (`wappi`) through
+Firebase Cloud Messaging (FCM). Tapping a `wappi` notification opens its conversation (`conversation_id`). The in-app notification list tracks read state. **Wappi** streams chat over SSE with in-app actions (`actions_v1`: Propose, Confirm, Execute, Verify; confirm, cancel, undo, `action_result` SSE, device-only UI commands and `plan_progress` widgets) and supports voice recording, read-aloud, hands-free conversation with turn interrupt, fixed-weight colour-highlighted captions and spoken confirmation through the reply classifier. When a screen needs more data, `PreviewState` shows a labeled sample.
 
 Sign in with Google or email through Keycloak, or reset your password from the app. Native account settings cover profile,
 email, password, sessions, two-factor authentication, Google linking and account deletion. Sensitive actions require step-up
@@ -98,21 +97,21 @@ Resolved from `pnpm-lock.yaml` (`pnpm list --depth 0`).
 
 | Package                        | Version | Package                    | Version          |
 | ------------------------------ | ------- | -------------------------- | ---------------- |
-| expo                           | 58.1.2  | uniwind                    | 1.13.0           |
+| expo                           | 58.1.4  | uniwind                    | 1.13.0           |
 | react-native                   | 0.88.2  | tailwindcss                | 4.3.3            |
 | react                          | 19.3.0  | @gluestack-ui/core         | 5.0.16           |
-| expo-router                    | 58.0.35 | @gluestack-ui/utils        | 5.0.6            |
-| expo-dev-client                | 58.0.22 | @tanstack/react-query      | 5.104.5          |
+| expo-router                    | 58.1.1  | @gluestack-ui/utils        | 5.0.6            |
+| expo-dev-client                | 58.0.23 | @tanstack/react-query      | 5.104.5          |
 | react-native-reanimated        | 4.7.1   | zustand                    | 5.0.16           |
-| react-native-worklets          | 0.13.0  | react-native-mmkv          | 4.3.2            |
+| react-native-worklets          | 0.13.3  | react-native-mmkv          | 4.3.2            |
 | react-native-gesture-handler   | 3.3.0   | react-native-nitro-modules | 0.37.1           |
 | react-native-screens           | 4.31.0  | @shopify/flash-list        | 2.3.2            |
-| react-native-safe-area-context | 5.11.1  | expo-notifications         | 58.1.11          |
+| react-native-safe-area-context | 5.11.1  | expo-notifications         | 58.1.12          |
 | react-native-svg               | 15.16.0 | expo-secure-store          | 58.0.4           |
 | zod                            | 4.6.7   | expo-localization          | 58.0.5           |
 | i18next                        | 26.5.6  | react-i18next              | 17.1.4           |
 | typescript                     | 6.0.3   | eslint                     | 9.39.5           |
-| prettier                       | 3.9.10  | jest / jest-expo           | 30.5.2 / 58.0.16 |
+| prettier                       | 3.9.10  | jest / jest-expo           | 30.5.2 / 58.0.17 |
 | @testing-library/react-native  | 14.1.0  | husky / lint-staged        | 9.1.7 / 17.6.0   |
 | @commitlint/cli                | 21.2.4  | eas-cli (global)           | 25.3.0           |
 | @shopify/react-native-skia     | 2.14.0  | victory-native             | 42.0.1           |
@@ -189,9 +188,7 @@ for 40 dp visible / 48 dp touch-target buttons) from `@/components/ui/skin/<part
 Upgrading a vendored part is a re-copy plus replacing the inline `tva` blocks with the `@/components/ui/skin/<part>` import.
 
 **Web packages.** `react-native-web` and `react-dom` are direct dependencies only because they are required
-peers (
-eact-native-web: gluestack core/utils;
-eact-dom: react-native-web) and `npx expo-doctor` flags
+peers (`react-native-web`: gluestack core and utils; `react-dom`: `react-native-web`) and `npx expo-doctor` flags
 them otherwise. Recorded exception: they are never imported under `src/` (guarded by
 `tests/guards/config-guard.test.ts`) and there is no web config, script or output.
 

@@ -1,7 +1,7 @@
 # Architecture
 
 How the code is laid out and which layer may import which. Written 2026-10-25, rewritten 2026-12-15 against Expo SDK 58
-(`expo` 58.1.2), React Native 0.88.2 and `expo-router` 58.0.35 (verified: `README.md` "Pinned versions"). Related:
+(`expo` 58.1.4), React Native 0.88.2 and `expo-router` 58.1.1 (verified: `README.md` "Pinned versions"). Related:
 [components.md](components.md) (composition, shared pieces), [data-fetching.md](data-fetching.md),
 [client-state.md](client-state.md), [design-system.md](design-system.md), [performance.md](performance.md).
 
@@ -44,8 +44,8 @@ tests/
 plugins/                     config plugins, each with its test
 ```
 
-Create only the folders a domain needs. A large feature groups its pure modules in subfolders: `copilot` has `actions/` (proposal cards: confirm, cancel, undo, deep-link map, cache refresh), `chat/`,
-`voice/` and `widgets/` (verified: `src/features/copilot`).
+Create only the folders a domain needs. A large feature groups its pure modules in subfolders: `copilot` has `actions/` (proposal cards, confirm, cancel, undo, `action_result` SSE, settled-action rows, deep-link allowlist, device-only UI commands), `chat/`,
+`voice/` (hands-free voice loop, spoken confirmation via `classify-reply`) and `widgets/` (verified: `src/features/copilot`).
 
 ## Dependency direction
 
@@ -189,11 +189,11 @@ Feature data comes from FastAPI. A screen without enough data can show a labeled
 | `alerts` | Alert inbox, watches and feedback |
 | `auth` | Sign-in, guest and password reset hooks. The Keycloak flow is in `src/lib/auth/service.ts` |
 | `billing` | Current and past bills, tariff tiers and forecasts |
-| `copilot` | Chat over SSE, in-app actions (`actions_v1`), voice and widget data |
+| `copilot` | Chat over SSE, in-app actions (`actions_v1`: confirm, cancel, undo, `action_result` SSE, UI commands, `follow_up`, system proposals), hands-free voice loop with spoken confirmation, and widget data (including `plan_progress`) |
 | `devices` | Device list, power, runs and forecasts |
 | `energy` | Live meter, usage by range, standby, rooms, peers and activity |
 | `household` | Home profile, members, roles, invites and demo homes |
-| `notifications` | Notification inbox, read state and preferences. Device registration is in `src/lib/push-device.ts` |
+| `notifications` | Notification inbox, read state, preferences and push routing (`wappi` with `conversation_id`, `plan_checkin`). Device registration is in `src/lib/push-device.ts` |
 | `plan` | Savings plan, history and records. Queries are scoped by the active home |
 | `privacy` | Consents, sent-outside log, retention, export and deletion |
 | `profile` | Account settings, sessions and step-up verification |

@@ -2,7 +2,7 @@
 
 Where each kind of state lives in this app and how to build a Zustand store. Written 2026-10-25 against
 Zustand 5.0.16, react-native-mmkv 4.3.2 (with `react-native-nitro-modules` 0.37.1), `@tanstack/react-query` 5.104.5,
-expo-router 58.0.26, expo-secure-store 58.0.2, React 19.3.0. Related: [architecture.md](architecture.md) (where store files go),
+expo-router 58.1.1, expo-secure-store 58.0.4, React 19.3.0. Related: [architecture.md](architecture.md) (where store files go),
 [data-fetching.md](data-fetching.md) (server data), [components.md](components.md) (context vs store for compound
 components), [design-system.md](design-system.md) (the theme preference), [performance.md](performance.md).
 
@@ -19,7 +19,7 @@ Pick the first row that fits.
 | Data read from FastAPI                                           | TanStack Query cache                 | profile and device data (verified: `src/features/profile/queries.ts`, `src/features/devices/queries.ts`) |
 | Which item or filter a screen shows, and must survive a deep link | Route params, `useLocalSearchParams` | route parameters read in `src/app` |
 | Draft or toggle used by one component tree                        | `useState` / `useReducer`            | sheet visibility (verified: `src/screens/alerts/alerts-screen.tsx`)  |
-| App-wide transient state shared across screens                    | Non-persisted Zustand store          | auth status, push prompt, chat drafts, snackbar (verified: `src/stores/`) |
+| App-wide transient state shared across screens                    | Non-persisted Zustand store          | auth status, push prompt, chat drafts, settled Wappi actions, snackbar (verified: `src/stores/`) |
 | Client preference that must survive app restarts, read by several screens | Zustand + MMKV              | `src/stores/preferences-store.ts` (theme, language, `watchPushPrompt`)        |
 | Secret or device token (refresh token, API key, FCM token)        | `expo-secure-store`                  | Keycloak refresh token, guest flag and Android FCM token (verified: `src/lib/auth/client.ts`, `src/lib/auth/session.ts`) |
 
@@ -223,16 +223,16 @@ Sign-out is `signOutAndClear` (`src/lib/auth/session.ts`): on Android it first d
 (`DELETE /notifications/devices`, each Firebase and API step capped at 5 s, aborting any queued `PUT`; if the delete fails, it revokes the
 device token locally with `unregisterForNotificationsAsync()` and removes `wattprint.fcm-token`) and clears the
 Android notification tray while the access token is still valid. Then `endSession` runs `clearUserScope()` (dropping
-the cached JWT, clearing the query cache, and resetting `usePushPromptStore`, `copilotThreads` and `pushDevice`), sets `signedOut`, and
+the cached JWT, clearing the query cache, and resetting `usePushPromptStore`, `useCopilotThreadStore`, `useSettledStore` and `pushDevice`), sets `signedOut`, and
 runs the service sign-out (best-effort Keycloak `logout` with the refresh token; the stored refresh token is always
 removed) (verified: `session.test.ts`, `push-device.test.ts`). When a session expires
 (`handleSessionExpired`) or hits a non-network refresh error on Android, it also revokes the local FCM token with
 `unregisterForNotificationsAsync()` and clears the tray, since the server can no longer accept an authenticated
 `DELETE`. `beforeAccountDeletion` unregisters the device before `DELETE /users/me` and restores it if account
 deletion fails while still signed in. `useSessionGate` repeats `clearUserScope()` when a signed-in session ends or
-its user changes. User-scoped stores are `auth-store` (reset by `setSignedOut`), `push-prompt-store` and
-`copilot-thread-store` (a vanilla store keyed by home: active thread and drafts), both reset by `clearUserScope()`
-(verified: `src/lib/auth/session.ts`). `snackbar-store` holds only a message that hides itself. The rule for any store
+its user changes. User-scoped stores are `auth-store` (reset by `setSignedOut`), `push-prompt-store`,
+`copilot-thread-store` (keyed by home: active thread and drafts) and `settled-actions-store` (up to 10 recent settled Wappi actions for optimistic Alerts and Plan rows until server lists include them), the last three cleared by `clearUserScope()`
+(verified: `src/lib/auth/session.ts`, `src/stores/settled-actions-store.ts`). `snackbar-store` holds only a message that hides itself. The rule for any store
 added later: list it in `STORES` in `tests/guards/structure.test.ts` (session, device, transient, or the reset call
 that `clearUserScope()` must make), or the guard fails.
 

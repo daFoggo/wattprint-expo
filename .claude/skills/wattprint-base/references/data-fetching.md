@@ -29,4 +29,4 @@ Use for any request to the FastAPI backend, query keys, cache timing, or a data 
 
 Query persistence is open in
 [docs/superpowers/backlog](../../../../docs/superpowers/backlog/README.md).
-Wappi streams SSE through `src/features/copilot/api.ts`. The chat hook aborts when the thread changes and refreshes the affected queries after a reply.
+Wappi streams SSE through `src/features/copilot/api.ts` (passing `capabilities: ['actions_v1']`). The chat hook aborts when the thread changes and refreshes the affected queries after a reply. Action mutations (`confirm`, `cancel`, `undo`) wait on `GET /copilot/actions/{id}/events` (`action_result` SSE) on 409 `action_running`, patch the thread cache, record settled rows in `settled-actions-store`, and refresh named resources; spoken confirmation calls `/copilot/voice/classify-reply` with an undoable-kind and confidence gate.

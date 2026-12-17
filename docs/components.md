@@ -1,6 +1,6 @@
 # Components and composition
 
-How we build and use components. Written 2026-10-25 against React 19.3.0, React Native 0.88.0, Uniwind 1.13.0,
+How we build and use components. Written 2026-10-25 against React 19.3.0, React Native 0.88.2, Uniwind 1.13.0,
 `@gluestack-ui/core` 5.0.16, `@gluestack-ui/utils` 5.0.6, `tailwind-variants` (the library under `tva`) as
 installed in `node_modules`. Related: [architecture.md](architecture.md) (where components live),
 [design-system.md](design-system.md) (tokens, sizes, touch targets), [client-state.md](client-state.md) (state that
@@ -237,6 +237,7 @@ Check this list before you write a new one.
 | Bottom sheet with title, close, confirm | `BottomSheet`                        | `src/components/shared/bottom-sheet.tsx`         |
 | Error / offline / loading of one query | `QueryState`                         | `src/components/states/query-state.tsx`          |
 | Pushed screen with its header          | `DetailScreen`                       | `src/components/layout/detail-screen.tsx`        |
+| Press-and-hold confirmation            | `HoldButton`                         | `src/components/shared/hold-button.tsx`          |
 | Minus / value / plus                   | `NumberStepper`                      | `src/components/shared/number-stepper.tsx`       |
 | High / medium / low confidence         | `ConfidenceBadge`                    | `src/components/shared/confidence-badge.tsx`     |
 | Image or SF/Material symbol with class | `StyledImage`, `StyledSymbol`        | `src/components/shared/styled-image.tsx`, `styled-symbol.tsx` |

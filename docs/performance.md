@@ -1,8 +1,8 @@
 # Performance
 
 What the official docs say, our rules, and the review checklist for lists, images, startup and bundle size.
-Written 2026-10-25 against Expo SDK 58.0.19, React Native 0.88.0 (Hermes), React 19.3.0, `@shopify/flash-list` 2.3.2,
-`expo-image` 58.0.17, `@tanstack/react-query` 5.104.5, Uniwind 1.13.0. Related:
+Written 2026-10-25 against Expo SDK 58.1.4, React Native 0.88.2 (Hermes), React 19.3.0, `@shopify/flash-list` 2.3.2,
+`expo-image` 58.0.19, `@tanstack/react-query` 5.104.5, Uniwind 1.13.0. Related:
 [data-fetching.md](data-fetching.md) (cache and request rules), [architecture.md](architecture.md),
 [components.md](components.md) (list rows), [client-state.md](client-state.md), [design-system.md](design-system.md).
 

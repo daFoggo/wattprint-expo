@@ -1,7 +1,7 @@
 # Design system
 
 Tokens, type, spacing, Android rules, component usage and accessibility for this app. Written 2026-10-25 against
-Expo SDK 58.0.19, React Native 0.88.0, React 19.3.0, Uniwind 1.13.0, Tailwind CSS 4.3.3, `@gluestack-ui/core` 5.0.16,
+Expo SDK 58.1.4, React Native 0.88.2, React 19.3.0, Uniwind 1.13.0, Tailwind CSS 4.3.3, `@gluestack-ui/core` 5.0.16,
 `react-native-reanimated` 4.7.1. Related: [components.md](components.md) (composition and variants),
 [architecture.md](architecture.md), [client-state.md](client-state.md) (the theme preference store),
 [performance.md](performance.md). Theme changed 2026-10-26: Sense-style tonal surfaces (grey page, white flat cards, no
@@ -379,6 +379,7 @@ Sheets, steppers and confidence badges: [components.md](components.md#shared-bui
 | `RadioRow` | `title`, `subtitle?`, `selected`, `onPress` | Full-row selectable radio option with trailing radio indicator. |
 | `SwitchRow` | `title`, `subtitle?`, `value`, `onValueChange`, `disabled?` | Full-row accessible switch (`accessibilityRole="switch"`, `min-h-12`). |
 | `ConfirmDialog` | `title`, `body`, `confirmLabel`, `tone?: 'default' \| 'danger'`, `onConfirm`, `onCancel` | Short confirmation built on `Modal`; required before destructive actions. |
+| `HoldButton` | `label`, `holdingLabel`, `onConfirm`, `isDisabled?`, `busy?`, `holdMs?` (default 1200) | Press-and-hold destructive confirmation (`h-12`, `bg-destructive`) for irreversible actions such as `stop_plan`; a tap does nothing, and a screen reader's `activate` action confirms at once (`src/components/shared/hold-button.tsx`). |
 | `SnackbarHost` / `showSnackbar` | `showSnackbar(text, action?)` (`useSnackbarStore`; `action` is one `{label, onPress}` button such as Undo), `SnackbarHost` (`aboveTabBar?`) | Polite live-region toast (`bg-foreground`, `text-background`, `rounded-xl`) auto-hiding after 4 s; mounted in `(app)` and `(auth)` layouts above the tab bar or bottom safe area. |
 
 ### Dashboard components
