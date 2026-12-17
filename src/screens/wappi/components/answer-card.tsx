@@ -21,6 +21,7 @@ import { StreamingText } from '@/screens/wappi/components/streaming-text';
 import { WidgetView } from '@/screens/wappi/components/widgets/widget-view';
 import { useLocale } from '@/i18n/use-locale';
 
+import { ActionList } from './action-list';
 import { actionsEnter, ElapsedTimer, followUpEnter, widgetEnter } from './answer-parts';
 
 export type AnswerSheet = 'steps' | 'source' | 'sent' | 'sql' | 'feedback';
@@ -46,6 +47,8 @@ export const AnswerCard = memo(function AnswerCard({
   read,
   newTurn,
   notify,
+  question,
+  ask,
 }: {
   message: AssistantMessage;
   live?: LiveAnswer;
@@ -62,6 +65,10 @@ export const AnswerCard = memo(function AnswerCard({
   reading: boolean;
   read?: (id: string, text: string) => void;
   notify: (message: string) => void;
+  /** The user's question this answer follows. */
+  question?: string;
+  /** Sends a question; absent while the chat cannot send. */
+  ask?: (text: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const locale = useLocale();
@@ -172,6 +179,7 @@ export const AnswerCard = memo(function AnswerCard({
           />
         </Animated.View>
       ))}
+      <ActionList message={message} question={question} ask={ask} />
       {phase === 'error' ? (
         <>
           <Banner tone="error">{t(i18n.exists(errorKey) ? errorKey : 'wappi.errors.other')}</Banner>

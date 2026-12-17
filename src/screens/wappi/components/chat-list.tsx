@@ -12,6 +12,10 @@ import { useWappiActions, useWappiState } from './wappi-provider';
 
 // Position keys: a local question takes its server ID after the reply, and a new key would lose the scroll anchor.
 const messageKey = (message: Message, index: number) => `${message.role}-${index}`;
+const questionBefore = (messages: Message[], index: number) => {
+  const before = messages[index - 1];
+  return before?.role === 'user' ? before.text : undefined;
+};
 const messageType = (message: Message) => message.role;
 
 export function ChatList() {
@@ -76,13 +80,15 @@ export function ChatList() {
             feedback={rate}
             retry={index === last && failedQuestion && online ? retryLast : undefined}
             newTurn={acceptedFailedQuestion}
-            followUp={index === last && !cannotSend ? followUp : undefined}
+            followUp={!cannotSend && index === last ? followUp : undefined}
             ended={ended}
             detail={meta.home.detail}
             ratingPending={ratingPending}
             reading={reading === item.id}
             read={item.phase === 'done' && item.text ? read : undefined}
             notify={notify}
+            question={questionBefore(messages, index)}
+            ask={cannotSend ? undefined : followUp}
           />
         )}
       </View>
@@ -106,6 +112,7 @@ export function ChatList() {
       reading,
       read,
       notify,
+      messages,
     ],
   );
 

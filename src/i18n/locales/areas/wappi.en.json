@@ -262,5 +262,52 @@
       "empty": "Wappi didn’t hear a question. Try again.",
       "questionTooLong": "That question is too long. Try a shorter one."
     }
+  },
+  "action": {
+    "proposal": "Proposed change",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "undo": "Undo",
+    "askAgain": "Ask again",
+    "adjust": "Open page to adjust",
+    "timeLeft_one": "{{count}} min left",
+    "timeLeft_other": "{{count}} min left",
+    "now": "Now: {{value}}",
+    "uiDone": "Done",
+    "open": "Open {{page}}",
+    "waitDone": "Available when the answer is complete",
+    "status": {
+      "executing": "Working…",
+      "succeeded": "Done",
+      "failed": "Not done",
+      "cancelled": "Dismissed",
+      "expired": "Expired",
+      "undone": "Undone"
+    },
+    "pages": {
+      "alerts": "Alerts",
+      "device": "Device",
+      "devices": "Devices",
+      "bill": "Bill",
+      "stats": "Statistics",
+      "plan": "Savings plan",
+      "notifications": "Notifications",
+      "settings": "Settings"
+    },
+    "errors": {
+      "upstream": "Couldn't reach the service. Confirm again.",
+      "forbidden": "You may no longer do this.",
+      "needs_hourly": "Needs hourly detail (Settings > Privacy).",
+      "already_crossed": "The value is already past this level.",
+      "duplicate": "This alert already exists.",
+      "too_many": "You have the most alerts allowed.",
+      "not_found": "This alert no longer exists.",
+      "invalid_args": "This proposal changed. Ask Wappi again.",
+      "conflict": "This can no longer be done.",
+      "plan_exists": "A plan is already running.",
+      "other": "This could not be done.",
+      "request": "Couldn't send that. Check your connection and try again."
+    }
   }
 }

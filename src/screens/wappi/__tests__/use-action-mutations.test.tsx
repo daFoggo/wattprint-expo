@@ -1,0 +1,93 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
+
+import { postAction } from '@/features/copilot/api';
+import { useActionMutations } from '@/screens/wappi/use-action-mutations';
+import { alertsKeys } from '@/features/alerts/queries';
+import { copilotKeys } from '@/features/copilot/queries';
+import type { Message } from '@/features/copilot/schemas';
+import { id, rawAction } from '@/test/action-fixtures';
+import { ActionResultSchema, ActionSchema } from '@/features/copilot/actions/schemas';
+import { createTestQueryClient } from '@/test/render';
+
+jest.mock('@/features/copilot/api', () => ({ postAction: jest.fn() }));
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
+
+const done = (status: string, extra = {}) =>
+  ActionResultSchema.parse({ id, status, resources: ['watches'], message: 'ok', ...extra });
+
+function setup() {
+  const client = createTestQueryClient();
+  const thread: Message[] = [
+    {
+      id: 'a',
+      role: 'assistant',
+      phase: 'done',
+      text: '',
+      steps: [],
+      feedback: null,
+      actions: [ActionSchema.parse(rawAction)],
+    },
+  ];
+  client.setQueryData(copilotKeys.thread('h', 't'), thread);
+  const invalidate = jest.spyOn(client, 'invalidateQueries').mockResolvedValue();
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  return { client, invalidate, wrapper };
+}
+
+test('a double tap runs the requests one after the other', async () => {
+  const { wrapper } = setup();
+  const order: string[] = [];
+  const release: (() => void)[] = [];
+  jest.mocked(postAction).mockImplementation(
+    (_id, op) =>
+      new Promise((resolve) => {
+        order.push(`start ${op}`);
+        release.push(() => {
+          order.push(`end ${op}`);
+          resolve(done('succeeded'));
+        });
+      }),
+  );
+  const { result } = await renderHook(() => useActionMutations('h', 't', id), { wrapper });
+  await act(async () => {
+    result.current.confirm();
+    result.current.confirm();
+  });
+  expect(order).toEqual(['start confirm']);
+  await act(async () => release[0]());
+  await waitFor(() => expect(order).toEqual(['start confirm', 'end confirm', 'start confirm']));
+  await act(async () => release[1]());
+});
+
+test('sets the stored card first, then refreshes what the result names', async () => {
+  const { client, invalidate, wrapper } = setup();
+  jest.mocked(postAction).mockResolvedValue(
+    done('succeeded', {
+      undo: { until: '2026-12-19T10:00:00+07:00' },
+      target: { key: 'alerts', params: { watch: id } },
+    }),
+  );
+  const { result } = await renderHook(() => useActionMutations('h', 't', id), { wrapper });
+  await act(async () => result.current.confirm());
+  await waitFor(() => expect(invalidate).toHaveBeenCalled());
+  const [row] = client.getQueryData<Message[]>(copilotKeys.thread('h', 't'))!;
+  expect(row.role === 'assistant' && row.actions?.[0]).toMatchObject({
+    status: 'succeeded',
+    undo: { until: Date.parse('2026-12-19T10:00:00+07:00') },
+  });
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: alertsKeys.watches('h') });
+});
+
+test('a refused confirm keeps the card and exposes the error', async () => {
+  const { client, wrapper } = setup();
+  jest.mocked(postAction).mockRejectedValue(new Error('boom'));
+  const { result } = await renderHook(() => useActionMutations('h', 't', id), { wrapper });
+  await act(async () => result.current.confirm());
+  await waitFor(() => expect(result.current.error).toBeTruthy());
+  const [row] = client.getQueryData<Message[]>(copilotKeys.thread('h', 't'))!;
+  expect(row.role === 'assistant' && row.actions?.[0].status).toBe('proposed');
+});

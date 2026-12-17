@@ -4,6 +4,7 @@ import { apiClient } from '@/lib/auth/session';
 import { ContractError } from '@/lib/errors';
 import { readChatEvents } from '@/features/copilot/chat/stream';
 import { maxAudio, VoiceError } from '@/features/copilot/voice/voice-errors';
+import { ActionResultSchema, type ActionOp } from '@/features/copilot/actions/schemas';
 
 import {
   conversationReadSchema,
@@ -62,10 +63,12 @@ export async function streamChat(
   id: string | null,
   lang: 'en' | 'vi',
   signal: AbortSignal,
+  /** What this screen can show beyond text; without `actions_v1` Wappi never proposes a change. */
+  capabilities: readonly string[] = [],
 ) {
   const response = await apiClient.stream('/copilot/chat', {
     method: 'POST',
-    body: { question, conversation_id: id, lang },
+    body: { question, conversation_id: id, lang, capabilities },
     headers: { Accept: 'text/event-stream' },
     signal,
   });
@@ -126,3 +129,11 @@ export async function readAnswer(id: string, lang: Language, signal: AbortSignal
     }),
   );
 }
+
+/** Confirm, cancel or undo a proposal: the server answers with the action's new state. */
+export const postAction = (id: string, op: ActionOp, signal?: AbortSignal) =>
+  apiClient.request(`/copilot/actions/${encodeURIComponent(id)}/${op}`, {
+    method: 'POST',
+    schema: ActionResultSchema,
+    signal,
+  });

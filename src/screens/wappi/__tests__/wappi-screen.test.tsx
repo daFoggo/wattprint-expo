@@ -30,7 +30,7 @@ test('shows the invitation instead of the chat until Wappi is allowed, then send
     expect(apiClient.stream).toHaveBeenCalledWith(
       '/copilot/chat',
       expect.objectContaining({
-        body: { question, conversation_id: null, lang: 'en' },
+        body: { question, conversation_id: null, lang: 'en', capabilities: ['actions_v1'] },
       }),
     ),
   );
@@ -72,7 +72,12 @@ test('holds personal details until the user sends them masked', async () => {
   expect(apiClient.stream).toHaveBeenCalledWith(
     '/copilot/chat',
     expect.objectContaining({
-      body: { question: 'Email me at [email]', conversation_id: null, lang: 'en' },
+      body: {
+        question: 'Email me at [email]',
+        conversation_id: null,
+        lang: 'en',
+        capabilities: ['actions_v1'],
+      },
     }),
   );
 });

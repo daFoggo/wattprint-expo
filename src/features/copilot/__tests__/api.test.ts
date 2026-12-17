@@ -1,6 +1,6 @@
 import { apiClient } from '@/lib/auth/session';
 import { ContractError } from '@/lib/errors';
-import { readAnswer, speakPart } from '@/features/copilot/api';
+import { readAnswer, speakPart, streamChat } from '@/features/copilot/api';
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { stream: jest.fn() } }));
 
@@ -21,4 +21,16 @@ test.each([
   );
   await expect(readAnswer('answer', 'vi', signal)).rejects.toThrow(new ContractError(message, []));
   expect(cancel).toHaveBeenCalledTimes(type === 'audio/mpeg' ? 0 : 2);
+});
+
+test('streamChat sends the capabilities it was given', async () => {
+  const stream = jest.mocked(apiClient.stream).mockResolvedValue({
+    headers: new Headers({ 'Content-Type': 'text/event-stream' }),
+    body: new ReadableStream(),
+  } as unknown as Awaited<ReturnType<typeof apiClient.stream>>);
+  const signal = new AbortController().signal;
+  await streamChat('hi', null, 'en', signal, ['actions_v1']);
+  expect(stream.mock.lastCall?.[1]?.body).toMatchObject({ capabilities: ['actions_v1'] });
+  await streamChat('hi', null, 'en', signal);
+  expect(stream.mock.lastCall?.[1]?.body).toMatchObject({ capabilities: [] });
 });

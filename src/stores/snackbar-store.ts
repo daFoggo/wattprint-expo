@@ -2,9 +2,13 @@ import { create } from 'zustand';
 
 const AUTO_HIDE_MS = 4000;
 
+export type SnackbarAction = { label: string; onPress: () => void };
+
 type SnackbarState = {
   message: string | null;
-  show: (text: string) => void;
+  /** One tap that reverses what the message reports; the snackbar hides when it is used. */
+  action: SnackbarAction | null;
+  show: (text: string, action?: SnackbarAction) => void;
   hide: () => void;
 };
 
@@ -19,20 +23,21 @@ function clearHideTimer() {
 
 export const useSnackbarStore = create<SnackbarState>()((set) => ({
   message: null,
-  show: (text) => {
+  action: null,
+  show: (text, action) => {
     clearHideTimer();
-    set({ message: text });
+    set({ message: text, action: action ?? null });
     hideTimer = setTimeout(() => {
       hideTimer = null;
-      set({ message: null });
+      set({ message: null, action: null });
     }, AUTO_HIDE_MS);
   },
   hide: () => {
     clearHideTimer();
-    set({ message: null });
+    set({ message: null, action: null });
   },
 }));
 
-export function showSnackbar(text: string): void {
-  useSnackbarStore.getState().show(text);
+export function showSnackbar(text: string, action?: SnackbarAction): void {
+  useSnackbarStore.getState().show(text, action);
 }

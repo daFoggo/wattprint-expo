@@ -262,5 +262,52 @@
       "empty": "Wappi chưa nghe được câu hỏi. Hãy thử lại.",
       "questionTooLong": "Câu hỏi quá dài. Hãy thử nói câu ngắn hơn."
     }
+  },
+  "action": {
+    "proposal": "Đề xuất thay đổi",
+    "confirm": "Xác nhận",
+    "cancel": "Hủy",
+    "retry": "Thử lại",
+    "undo": "Hoàn tác",
+    "askAgain": "Hỏi lại",
+    "adjust": "Mở trang để chỉnh",
+    "timeLeft_one": "Còn {{count}} phút",
+    "timeLeft_other": "Còn {{count}} phút",
+    "now": "Hiện tại: {{value}}",
+    "uiDone": "Đã xong",
+    "open": "Mở {{page}}",
+    "waitDone": "Dùng được khi câu trả lời xong",
+    "status": {
+      "executing": "Đang làm…",
+      "succeeded": "Đã xong",
+      "failed": "Chưa được",
+      "cancelled": "Đã bỏ qua",
+      "expired": "Hết hạn",
+      "undone": "Đã hoàn tác"
+    },
+    "pages": {
+      "alerts": "Cảnh báo",
+      "device": "Thiết bị",
+      "devices": "Thiết bị",
+      "bill": "Hóa đơn",
+      "stats": "Thống kê",
+      "plan": "Kế hoạch tiết kiệm",
+      "notifications": "Thông báo",
+      "settings": "Cài đặt"
+    },
+    "errors": {
+      "upstream": "Chưa kết nối được. Hãy bấm xác nhận lại.",
+      "forbidden": "Bạn không còn quyền làm việc này.",
+      "needs_hourly": "Cần mức chi tiết theo giờ (Cài đặt > Quyền riêng tư).",
+      "already_crossed": "Con số đã vượt mức này rồi.",
+      "duplicate": "Cảnh báo này đã có.",
+      "too_many": "Đã đủ số cảnh báo tối đa.",
+      "not_found": "Không còn cảnh báo này.",
+      "invalid_args": "Đề xuất đã thay đổi. Hãy hỏi lại Wappi.",
+      "conflict": "Không làm được việc này nữa.",
+      "plan_exists": "Đã có một kế hoạch đang chạy.",
+      "other": "Chưa làm được việc này.",
+      "request": "Chưa gửi được. Kiểm tra kết nối rồi thử lại."
+    }
   }
 }

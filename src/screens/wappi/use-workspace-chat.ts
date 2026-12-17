@@ -1,8 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
-import { alertsKeys, watchesQuery } from '@/features/alerts/queries';
+import { watchesQuery } from '@/features/alerts/queries';
 import { isWatched } from '@/features/alerts/schemas';
+import { applyUiCommand, autoNavigate } from '@/features/copilot/actions/ui-command';
 import { useChat } from '@/features/copilot/chat/use-chat';
 import type { Home } from '@/features/household/schemas';
 import { hasWappiConsent } from '@/features/privacy/consent';
@@ -14,10 +17,9 @@ import {
   useCopilotThreadStore,
 } from '@/stores/copilot-thread-store';
 
-const WATCH_TOOLS = new Set(['create_watch', 'cancel_watch']);
-
 export function useWorkspaceChat(home: Home) {
   const client = useQueryClient();
+  const { t } = useTranslation();
   // Shared with the hands-free screen; drafts are kept per chat (the new chat under '').
   const id = useCopilotThreadStore(selectCopilotActiveId(home.id));
   const draft = useCopilotThreadStore(selectCopilotDraft(home.id, id));
@@ -58,13 +60,12 @@ export function useWorkspaceChat(home: Home) {
         );
         setConsentDismissed(false);
       },
-      done: (answer) => {
-        if (
-          answer.steps.some((step) => WATCH_TOOLS.has(step.tool ?? '')) ||
-          answer.reply?.widgets.some((widget) => widget.kind === 'watch')
-        ) {
-          void client.invalidateQueries({ queryKey: alertsKeys.watches(home.id) });
-        }
+      done: ({ uiCommands = [] }) => {
+        // Device-only changes (theme, language) apply once the answer is complete; so does a lone
+        // `navigate` the model flagged `auto`. A reopened chat never re-applies them.
+        uiCommands.forEach((command) => applyUiCommand(command, t));
+        const href = autoNavigate(uiCommands);
+        if (href) router.push(href);
       },
     },
     consent === 'granted',

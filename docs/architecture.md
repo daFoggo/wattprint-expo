@@ -44,7 +44,7 @@ tests/
 plugins/                     config plugins, each with its test
 ```
 
-Create only the folders a domain needs. A large feature groups its pure modules in subfolders: `copilot` has `chat/`,
+Create only the folders a domain needs. A large feature groups its pure modules in subfolders: `copilot` has `actions/` (proposal cards: confirm, cancel, undo, deep-link map, cache refresh), `chat/`,
 `voice/` and `widgets/` (verified: `src/features/copilot`).
 
 ## Dependency direction
@@ -189,7 +189,7 @@ Feature data comes from FastAPI. A screen without enough data can show a labeled
 | `alerts` | Alert inbox, watches and feedback |
 | `auth` | Sign-in, guest and password reset hooks. The Keycloak flow is in `src/lib/auth/service.ts` |
 | `billing` | Current and past bills, tariff tiers and forecasts |
-| `copilot` | Chat over SSE, voice and widget data |
+| `copilot` | Chat over SSE, in-app actions (`actions_v1`), voice and widget data |
 | `devices` | Device list, power, runs and forecasts |
 | `energy` | Live meter, usage by range, standby, rooms, peers and activity |
 | `household` | Home profile, members, roles, invites and demo homes |

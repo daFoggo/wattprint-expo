@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { showSnackbar, useSnackbarStore } from '@/stores/snackbar-store';
 import { SnackbarHost } from '@/screens/layout/snackbar-host';
@@ -52,4 +52,15 @@ test('positions above tab bar when aboveTabBar is true, else uses bottom safe-ar
 
   await render(<SnackbarHost />);
   expect(screen.getByTestId('snackbar-host').props.style).toEqual({ bottom: 24 });
+});
+
+test('an action button runs its handler and hides the snackbar', async () => {
+  const onPress = jest.fn();
+  await render(<SnackbarHost />);
+  await act(async () => {
+    showSnackbar('Done', { label: 'Undo', onPress });
+  });
+  await fireEvent.press(screen.getByText('Undo'));
+  expect(onPress).toHaveBeenCalledTimes(1);
+  expect(useSnackbarStore.getState().message).toBeNull();
 });

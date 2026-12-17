@@ -130,7 +130,7 @@ export function useChat(
     };
 
     try {
-      const events = await streamChat(text, threadId, lang, controller.signal);
+      const events = await streamChat(text, threadId, lang, controller.signal, ['actions_v1']);
       for await (const event of events) {
         if (active.current !== controller) return;
         if (event.event === 'meta') {

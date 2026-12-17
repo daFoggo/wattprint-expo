@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+import {
+  ActionSchema,
+  tolerantList,
+  UiCommandSchema,
+  type Action,
+  type UiCommand,
+} from '@/features/copilot/actions/schemas';
+
 export const transcriptSchema = z.object({
   text: z.string(),
   language: z.string().nullable(),
@@ -122,14 +130,7 @@ export const WidgetSchema = z.discriminatedUnion('kind', [
 ]);
 export type Widget = z.infer<typeof WidgetSchema>;
 
-/** Widgets one by one: one the client cannot read is dropped, never the whole answer. */
-const WidgetsSchema = z.array(z.unknown()).transform((items) =>
-  items.flatMap((item) => {
-    const parsed = WidgetSchema.safeParse(item);
-    if (parsed.success) return [parsed.data];
-    return [];
-  }),
-);
+const WidgetsSchema = tolerantList(WidgetSchema);
 
 /** What left WattPrint for one answer: party and data ids, and how fine the home's figures were. */
 const SentSchema = z.object({
@@ -151,6 +152,10 @@ const ReplySchema = z.object({
   followUps: z.array(z.string()),
   /** Absent on answers stored before the backend recorded it. */
   sent: SentSchema.nullish(),
+  /** Proposals Wappi made in this answer, with their latest status; absent before the feature. */
+  actions: tolerantList(ActionSchema).default([]),
+  /** The device-only changes of this answer (kept in the backend's snake case). */
+  ui_commands: tolerantList(UiCommandSchema).default([]),
 });
 export type Reply = z.infer<typeof ReplySchema>;
 
@@ -195,6 +200,8 @@ export const chatEventSchema = z.discriminatedUnion('event', [
       .object({ message_id: z.string(), reply: ReplySchema })
       .transform(({ message_id, ...rest }) => ({ ...rest, messageId: message_id })),
   }),
+  z.object({ event: z.literal('action_proposal'), data: ActionSchema }),
+  z.object({ event: z.literal('ui_command'), data: UiCommandSchema }),
   z.object({
     event: z.literal('error'),
     data: z.object({
@@ -214,6 +221,9 @@ export type AssistantMessage = {
   phase: 'thinking' | 'working' | 'streaming' | 'done' | 'stopped' | 'error';
   text: string;
   steps: Step[];
+  /** Proposals, from `action_proposal` events while streaming and from the stored reply after. */
+  actions?: Action[];
+  uiCommands?: UiCommand[];
   reply?: Reply;
   feedback: Rating;
   error?: string;
@@ -243,6 +253,8 @@ export function toMessages(read: z.infer<typeof conversationReadSchema>): Messag
           phase: 'done',
           text: message.content,
           steps: message.reply?.steps ?? [],
+          actions: message.reply?.actions,
+          uiCommands: message.reply?.ui_commands,
           reply: message.reply ?? undefined,
           feedback: message.feedback,
         },

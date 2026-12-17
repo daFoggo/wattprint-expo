@@ -379,7 +379,7 @@ Sheets, steppers and confidence badges: [components.md](components.md#shared-bui
 | `RadioRow` | `title`, `subtitle?`, `selected`, `onPress` | Full-row selectable radio option with trailing radio indicator. |
 | `SwitchRow` | `title`, `subtitle?`, `value`, `onValueChange`, `disabled?` | Full-row accessible switch (`accessibilityRole="switch"`, `min-h-12`). |
 | `ConfirmDialog` | `title`, `body`, `confirmLabel`, `tone?: 'default' \| 'danger'`, `onConfirm`, `onCancel` | Short confirmation built on `Modal`; required before destructive actions. |
-| `SnackbarHost` / `showSnackbar` | `showSnackbar(text)` (`useSnackbarStore`), `SnackbarHost` (`aboveTabBar?`) | Polite live-region toast (`bg-foreground`, `text-background`, `rounded-xl`) auto-hiding after 4 s; mounted in `(app)` and `(auth)` layouts above the tab bar or bottom safe area. |
+| `SnackbarHost` / `showSnackbar` | `showSnackbar(text, action?)` (`useSnackbarStore`; `action` is one `{label, onPress}` button such as Undo), `SnackbarHost` (`aboveTabBar?`) | Polite live-region toast (`bg-foreground`, `text-background`, `rounded-xl`) auto-hiding after 4 s; mounted in `(app)` and `(auth)` layouts above the tab bar or bottom safe area. |
 
 ### Dashboard components
 

@@ -1,12 +1,23 @@
 import { ContractError, NetworkError } from '@/lib/errors';
-import { readSseEvents } from '@/lib/sse';
+import { readSseEvents, type RawSseEvent } from '@/lib/sse';
 import { chatEventSchema, type AssistantMessage, type ChatEvent } from '@/features/copilot/schemas';
+
+const coreEvents = new Set(['meta', 'step', 'token', 'done', 'error']);
+
+/** An event of a kind this app does not know (or an optional one it cannot read) is skipped. */
+function parseEvent(raw: RawSseEvent) {
+  const parsed = chatEventSchema.safeParse(raw);
+  if (parsed.success) return parsed.data;
+  if (coreEvents.has(raw.event)) throw parsed.error;
+  return undefined;
+}
 
 export async function* readChatEvents(
   body: ReadableStream<Uint8Array>,
 ): AsyncGenerator<ChatEvent, void> {
   try {
-    for await (const event of readSseEvents(body, (raw) => chatEventSchema.parse(raw))) {
+    for await (const event of readSseEvents(body, parseEvent)) {
+      if (!event) continue;
       yield event;
       if (event.event === 'done' || event.event === 'error') return;
     }
@@ -49,7 +60,13 @@ export function applyEvent(
         text: event.data.reply.text,
         steps: event.data.reply.steps,
         reply: event.data.reply,
+        actions: event.data.reply.actions,
+        uiCommands: event.data.reply.ui_commands,
       };
+    case 'action_proposal':
+      return { ...message, actions: [...(message.actions ?? []), event.data] };
+    case 'ui_command':
+      return { ...message, uiCommands: [...(message.uiCommands ?? []), event.data] };
     case 'error':
       return {
         ...message,
