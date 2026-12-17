@@ -48,3 +48,11 @@ for `read_only` plus a test), plus a link to what the viewer can do. Handed to t
 - R1 review round, live write flow and real-mic checks (reasons above).
 - `ui_commands` (theme, language) are not applied in voice.
 - Audio-focus and call interruption not tested.
+
+## Device checks and follow-ups (2026-12-18)
+
+- `6a7dfa8`: ActionCard and spoken question show `preview.repeat`; tolerant of a missing field.
+- Voice caption: one size and weight for caption and status; the spoken chunk differs by colour only; fixed caption height (`h-40`). Test in `voice-mode.test.tsx`. `shortcut:` colour switches at once (nested Text cannot animate; Uniwind Pro not installed).
+- Device (Pixel 8a, owner's logged-in account): NOT RUN: ActionCard flow (Telex keyboard blocks typing), voice confirm, voice-reply-cases, VAD noise, latency (room noise; PC speaker not picked up; PC has English voices only), light/dark x vi/en screenshots, TalkBack (phone setting).
+- Seen: voice opened with "Hello." auto-turn; reply said "confirm on the card" but a savings-plan widget arrived with no action card (backend/prompt). Nothing created or confirmed; my one conversation deleted.
+- Original settings: theme Sáng (Light), language Tiếng Việt. Language was switched to English for one session and restored.
