@@ -56,3 +56,15 @@ for `read_only` plus a test), plus a link to what the viewer can do. Handed to t
 - Device (Pixel 8a, owner's logged-in account): NOT RUN: ActionCard flow (Telex keyboard blocks typing), voice confirm, voice-reply-cases, VAD noise, latency (room noise; PC speaker not picked up; PC has English voices only), light/dark x vi/en screenshots, TalkBack (phone setting).
 - Seen: voice opened with "Hello." auto-turn; reply said "confirm on the card" but a savings-plan widget arrived with no action card (backend/prompt). Nothing created or confirmed; my one conversation deleted.
 - Original settings: theme Sáng (Light), language Tiếng Việt. Language was switched to English for one session and restored.
+
+### Finding: tap after confirm landed on Hoàn tác (device, 2026-12-18, unconfirmed cause)
+
+Screen 1080x2400. Before confirm: Hủy centre (300, 1435), Xác nhận (780, 1435). Screenshot right after confirm: Mở Cảnh báo centre (205, 1362), Hoàn tác (460, 1362). A tap at (205, 1362) three seconds later left the card at Đã hoàn tác. So the buttons sit near the same place but the row moved up about 70 px and the card shrank (bottom 1530 to 1445), and the layout may have moved again after my screenshot. Not reproduced yet; re-test with a screenshot taken immediately before the tap.
+
+### Device re-run (2026-12-18, second card)
+
+- PASS tap flow: card (Xác nhận at 780,1498) -> Đã xong -> two screenshots 3 s apart identical (Mở Cảnh báo 205,1425; Hoàn tác 460,1425) -> Mở Cảnh báo opened Cảnh báo > Đang theo dõi with "Tiền điện kỳ này, Báo khi vượt 1.000.000 đ" -> Hoàn tác -> Đã hoàn tác -> Đang theo dõi shows Chưa có cảnh báo nào. Nothing of mine left.
+- Layout-shift finding: not reproduced with a stable layout. Buttons are at the same place before and after the 3 s wait, so the earlier mis-tap is most likely a hot reload while another worker was editing `action-card.tsx` and `action-list.tsx` (uncommitted, Metro running). Not proven.
+- Voice acoustic cases (confirm, cancel, modify, unclear, noise, traps 3, 9, 20): NOT RUN. The owner wears headphones, so nothing can be played next to the phone mic; the PC has English voices only. The only evidence is the typed-text classifier eval (19/19, 0 confirm errors), which does not cover speech recognition or latency.
+- Caption: status line seen on the phone ("Đang nghe", one plain weight, light, vi). Spoken-chunk caption and dark/en screenshots NOT RUN: need Wappi to speak, which needs a spoken turn. Covered by `voice-mode.test.tsx` only.
+- Lock/unlock with a card open, phone call, TalkBack: NOT RUN (lock risks a PIN the agent must not type; call and TalkBack need phone changes).
