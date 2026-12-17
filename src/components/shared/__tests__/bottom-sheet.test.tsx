@@ -38,19 +38,33 @@ test('renders compound header, body, and wires close via context and confirm act
   expect(onConfirm).toHaveBeenCalledTimes(1);
 });
 
-test('supports explicit onClose override on BottomSheetHeader for multi-step sheets', async () => {
+test('supports explicit onClose override and back icon on BottomSheetHeader for multi-step sheets', async () => {
   const onClose = jest.fn();
   const onStepBack = jest.fn();
-  await render(
+  const view = (leadingIcon?: 'close' | 'back') => (
     <GluestackUIProvider>
       <BottomSheet open onClose={onClose}>
-        <BottomSheetHeader title="Step 2" closeLabel="Back" onClose={onStepBack} />
+        <BottomSheetHeader
+          title="Step 2"
+          closeLabel="Back"
+          leadingIcon={leadingIcon}
+          onClose={onStepBack}
+        />
         <BottomSheetScrollBody>
           <Text>Details</Text>
         </BottomSheetScrollBody>
       </BottomSheet>
-    </GluestackUIProvider>,
+    </GluestackUIProvider>
   );
+  const { rerender } = await render(view());
+  const closeTree = JSON.stringify(screen.toJSON());
+  expect(closeTree).toContain('M18 6L6 18');
+  expect(closeTree).not.toContain('M15 18L9 12L15 6');
+
+  await rerender(view('back'));
+  const backTree = JSON.stringify(screen.toJSON());
+  expect(backTree).toContain('M15 18L9 12L15 6');
+  expect(backTree).not.toContain('M18 6L6 18');
 
   expect(screen.getByTestId('sheet-header-spacer')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Back' }));

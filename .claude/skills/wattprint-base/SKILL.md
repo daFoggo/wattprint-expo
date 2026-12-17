@@ -30,7 +30,7 @@ Read the digest for the pattern, then the doc section for the rule and the reaso
 | Third-party component needs `className` | `withUniwind` once in one file | [digest][ds] / [doc][comp-extract] |
 | Touch targets, labels, live regions | 48 dp minimum; roles and labels; `min-h-*` on text | [digest][ds] / [doc][ds-android] |
 | Screen actions and icons | Follow the project rules before using the shared Expo design-system skill | [doc][ds-actions] |
-| Animation, reduced motion | Opacity and transform; reduced motion unverified | [digest][ds] / [doc][ds-motion] |
+| Animation, reduced motion | Opacity/transform and `ActionsheetContent` `SlideInDown`/`LinearTransition` (`ReduceMotion.System`); reduced motion unverified | [digest][ds] / [doc][ds-motion] |
 | Where state lives | First fitting home; query data is never a store | [digest][state] / [doc][state-homes] |
 | New Zustand store, persist, logout | `src/stores/<name>-store.ts`; `version`, `migrate` | [digest][state] / [doc][state-persist] |
 | Long list, images, startup, bundle size | FlashList from hundreds of rows; `recyclingKey` | [digest][perf] / [doc][perf-lists] |

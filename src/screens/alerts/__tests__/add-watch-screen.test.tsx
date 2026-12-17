@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 
 import { billingKeys } from '@/features/billing/queries';
 import { devicesKeys } from '@/features/devices/queries';
-import { energyKeys, overviewQuery } from '@/features/energy/queries';
+import { energyKeys, overviewQuery, powerRangesQuery } from '@/features/energy/queries';
 import { householdKeys } from '@/features/household/queries';
 import { i18n } from '@/i18n';
 import { apiClient } from '@/lib/auth/session';
@@ -134,4 +134,73 @@ it('sends a viewer who follows a link to the alerts page instead of the form', a
   client.setQueryData(devicesKeys.list, [device]);
   await renderWithProviders(<AddWatchScreen />, client);
   expect(screen.getByText('redirect /alerts')).toBeTruthy();
+});
+
+it('reuses the warm stats week power cache without requesting /energy/series', async () => {
+  request.mockImplementation(async (path, options) => {
+    if (path.startsWith('/energy/series')) {
+      const maxPoints = new URLSearchParams(path.split('?')[1]).get('max_points');
+      return options.schema.parse(
+        maxPoints === '168'
+          ? [
+              {
+                ts: '2026-12-01T01:00:00Z',
+                avg_w: 300,
+                min_w: 300,
+                energy_wh: 300,
+                coarsened: false,
+              },
+              {
+                ts: '2026-12-01T02:00:00Z',
+                avg_w: 600,
+                min_w: 600,
+                energy_wh: 600,
+                coarsened: false,
+              },
+            ]
+          : [],
+      );
+    }
+    if (path.startsWith('/expected')) return options.schema.parse([]);
+    throw new Error(`Unexpected path: ${path}`);
+  });
+  const client = makeClient();
+  await client.query(powerRangesQuery(home.id));
+  request.mockClear();
+
+  client.setQueryData(householdKeys.home, home);
+  client.setQueryData(energyKeys.daily(home.id, false), { days: [] });
+  client.setQueryData(billingKeys.current, null);
+  client.setQueryData(billingKeys.past, []);
+  client.setQueryData(devicesKeys.list, []);
+
+  await renderWithProviders(<AddWatchScreen />, client);
+
+  expect(screen.getByText('Whole-home power goes over')).toBeOnTheScreen();
+  expect(request).not.toHaveBeenCalled();
+});
+
+it('fetches only the week power series on a cold open without stats cache', async () => {
+  request.mockImplementation(async (path, options) => {
+    if (path.startsWith('/energy/series')) return options.schema.parse([]);
+    if (path === '/energy/overview')
+      return options.schema.parse({
+        live: { ts: '2026-12-01T02:00:00Z', watts: 500 },
+        today: null,
+      });
+    throw new Error(`Unexpected path: ${path}`);
+  });
+  const client = makeClient();
+  client.setQueryData(householdKeys.home, home);
+  client.setQueryData(energyKeys.daily(home.id, false), { days: [] });
+  client.setQueryData(billingKeys.current, null);
+  client.setQueryData(billingKeys.past, []);
+  client.setQueryData(devicesKeys.list, []);
+
+  await renderWithProviders(<AddWatchScreen />, client);
+
+  expect(await screen.findByText('Whole-home power goes over')).toBeOnTheScreen();
+  const seriesCalls = request.mock.calls.filter(([path]) => path.startsWith('/energy/series'));
+  expect(seriesCalls).toHaveLength(1);
+  expect(new URLSearchParams(seriesCalls[0]![0].split('?')[1]).get('max_points')).toBe('168');
 });

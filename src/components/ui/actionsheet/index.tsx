@@ -12,7 +12,15 @@ import {
   View,
   VirtualizedList,
 } from 'react-native';
-import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+  ReduceMotion,
+  SlideInDown,
+  SlideOutDown,
+} from 'react-native-reanimated';
 import { withUniwind } from 'uniwind';
 
 import {
@@ -41,6 +49,19 @@ type SheetMotionProps = {
 
 const AnimatedPanel = withUniwind(Animated.createAnimatedComponent(View));
 
+const SHEET_EASING = Easing.bezier(0.32, 0.72, 0, 1);
+const SHEET_ENTER = SlideInDown.duration(280)
+  .easing(SHEET_EASING)
+  .reduceMotion(ReduceMotion.System);
+const SHEET_EXIT = SlideOutDown.duration(220)
+  .easing(SHEET_EASING)
+  .reduceMotion(ReduceMotion.System);
+const SHEET_LAYOUT = LinearTransition.duration(220)
+  .easing(SHEET_EASING)
+  .reduceMotion(ReduceMotion.System);
+const BACKDROP_ENTER = FadeIn.duration(200).reduceMotion(ReduceMotion.System);
+const BACKDROP_EXIT = FadeOut.duration(200).reduceMotion(ReduceMotion.System);
+
 // The creator supplies Legend Motion props. Position the panel at the bottom and let the creator
 // keep its drag transform on the parent.
 function SheetPanel({
@@ -51,11 +72,7 @@ function SheetPanel({
   ...props
 }: React.ComponentProps<typeof AnimatedPanel> & SheetMotionProps) {
   return (
-    <AnimatedPanel
-      entering={SlideInDown.duration(280)}
-      exiting={SlideOutDown.duration(220)}
-      {...props}
-    />
+    <AnimatedPanel entering={SHEET_ENTER} exiting={SHEET_EXIT} layout={SHEET_LAYOUT} {...props} />
   );
 }
 
@@ -231,8 +248,8 @@ const ActionsheetBackdrop = React.forwardRef<
 >(function ActionsheetBackdrop({ className, ...props }, ref) {
   return (
     <UIActionsheet.Backdrop
-      entering={FadeIn.duration(200)}
-      exiting={FadeOut.duration(200)}
+      entering={BACKDROP_ENTER}
+      exiting={BACKDROP_EXIT}
       {...props}
       className={actionsheetBackdropStyle({
         class: className,

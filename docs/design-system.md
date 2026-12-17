@@ -294,6 +294,9 @@ For a sheet with a title, close and confirm use `BottomSheet`
 Give content an accessibility label and put each action in an `ActionsheetItem` (56 dp tall) with `ActionsheetItemText`.
 Use `ActionsheetScrollView` for a list that exceeds the panel height
 (verified: `src/components/ui/skin/actionsheet.ts` and `actionsheet.test.tsx`).
+`ActionsheetContent` animates height changes with Reanimated `LinearTransition` (`220 ms`, `ReduceMotion.System`) in
+`src/components/ui/actionsheet/index.tsx` so multi-step or dynamic sheets resize smoothly without per-sheet
+animation boilerplate.
 
 ### Icon
 
@@ -371,7 +374,7 @@ Sheets, steppers and confidence badges: [components.md](components.md#shared-bui
 | `Avatar` | `initials`, `tone?: 'default' \| 'me'` | 40 dp circle (`bg-muted` default; `me` uses tinted primary). |
 | `Banner` | `tone: 'info' \| 'success' \| 'warning' \| 'error'`, `icon?`, `children` | Inline status strip (`rounded-2xl`). `error` uses solid `bg-destructive` and `role="alert"`; other tones use `accessibilityLiveRegion="polite"`. |
 | `FormField` | `label?`, `error?`, `hint?`, `children` | Wraps `Input` with label above and `selectable` `text-destructive` error (or `hint`) below, linking the error `nativeID` via `accessibilityHint`. |
-| `BottomSheetHeader` | `title`, `closeLabel`, `onClose?`, `trailing?` | Header part of `BottomSheet`; pass `BottomSheetConfirmAction` as `trailing` for a confirm action. |
+| `BottomSheetHeader` | `title`, `closeLabel`, `onClose?`, `leadingIcon?`, `trailing?` | Header part of `BottomSheet`; `leadingIcon="back"` swaps close for a back chevron on multi-step sheets, and `BottomSheetConfirmAction` is passed as `trailing`. |
 | `ChoiceGroup` / `ChoiceItem` | `icon?`, `selected` | Mutually exclusive choice tiles; selected uses tinted primary fill + check, never a border. |
 | `RadioRow` | `title`, `subtitle?`, `selected`, `onPress` | Full-row selectable radio option with trailing radio indicator. |
 | `SwitchRow` | `title`, `subtitle?`, `value`, `onValueChange`, `disabled?` | Full-row accessible switch (`accessibilityRole="switch"`, `min-h-12`). |
@@ -402,6 +405,11 @@ A control that has a design-system part (segmented, switch, choice, list row, sh
 
 - Reanimated 4.7.1 is installed and used in the gluestack Modal (`FadeIn`/`FadeOut` backdrop, `ZoomIn`/`FadeOut`
   content, 200 ms) (verified: `modal/index.tsx`).
+- Actionsheet (`src/components/ui/actionsheet/index.tsx`) uses Reanimated `SlideInDown` (280 ms) / `SlideOutDown`
+  (220 ms) and `LinearTransition` (220 ms) with `Easing.bezier(0.32, 0.72, 0, 1)` on the sheet panel plus
+  `FadeIn`/`FadeOut` (200 ms) on the backdrop, each with `.reduceMotion(ReduceMotion.System)` (verified:
+  `src/components/ui/actionsheet/index.tsx`). **Not verified:** toggling system "Remove animations" on Android
+  with an animated sheet.
 - Reanimated animations default to `ReduceMotion.System`; with reduced motion on, `withTiming`/`withSpring` jump to the
   end value, and entering/keyframe/layout animations jump to their end state while exiting ones are skipped. For
   layout animations the page says to set it per animation (for example `BounceIn.reduceMotion(ReduceMotion.System)`).

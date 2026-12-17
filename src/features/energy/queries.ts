@@ -11,6 +11,7 @@ import {
   fetchPowerSeries,
 } from './api';
 import type { PowerRange } from './expected';
+import type { PowerSeriesData } from './schemas';
 
 export const energyKeys = {
   all: ['energy'] as const,
@@ -51,10 +52,12 @@ export const powerSeriesQuery = (homeId: string, range: PowerRange) =>
     queryFn: ({ signal }) => fetchPowerSeries(range, Date.now(), signal),
   });
 
+type PowerRanges = Record<PowerRange, PowerSeriesData>;
+
 export const powerRangesQuery = (homeId: string) =>
   queryOptions({
     queryKey: energyKeys.powerRanges(homeId),
-    queryFn: async ({ signal }) => {
+    queryFn: async ({ client, signal }): Promise<PowerRanges> => {
       const now = Date.now();
       const [day, week, month, quarter] = await Promise.all([
         fetchPowerSeries('day', now, signal),
@@ -62,7 +65,14 @@ export const powerRangesQuery = (homeId: string) =>
         fetchPowerSeries('month', now, signal),
         fetchPowerSeries('quarter', now, signal),
       ]);
-      return { day, week, month, quarter };
+      const ranges: PowerRanges = { day, week, month, quarter };
+      // Seed single-range entries so callers like add-watch reuse warm stats data without fetching all four on a cold open.
+      if (!signal.aborted) {
+        for (const range of ['day', 'week', 'month', 'quarter'] as const) {
+          client.setQueryData(energyKeys.power(homeId, range), ranges[range]);
+        }
+      }
+      return ranges;
     },
   });
 

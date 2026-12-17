@@ -54,7 +54,7 @@ jest.mock('react-native-reanimated', () => {
       return Math.min(Math.max(raw, low), high);
     },
     Extrapolation: { CLAMP: 'clamp' },
-    Easing: { linear: 'linear' },
+    Easing: { linear: 'linear', bezier: () => 'bezier' },
     FadeIn: chain,
     FadeOut: chain,
     SlideInDown: chain,

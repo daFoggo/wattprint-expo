@@ -31,7 +31,7 @@ import { homeQuery } from '@/features/household/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber, formatVnTime } from '@/lib/format';
-import { pricePerKwh } from '@/lib/domain/pricing';
+import { cyclePrice, pricePerKwh } from '@/lib/domain/pricing';
 import { DeviceAlertOptions } from '@/screens/devices/components/device-alert-options';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { useLocale } from '@/i18n/use-locale';
@@ -62,7 +62,6 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
   const canWrite = Boolean(home.data && home.data.role !== 'viewer');
   // Daily-only access still gets daily kWh/cost watches; on/off events need live readings (web Watches tile).
   const canWatchDevice = Boolean(canWrite && detail.data && !isUnmatchedDevice(detail.data));
-  const canSetEvents = canWatchDevice && detail.data?.on != null && home.data?.detail !== 'daily';
   const anomaly = useQuery({
     ...deviceAlertsQuery(home.data?.id ?? '', deviceId),
     enabled: enabled && Boolean(detail.data),
@@ -200,10 +199,7 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
                   ? undefined
                   : t('alerts.device.active', { count: activeWatches })
               }
-              onPress={() => {
-                if (canSetEvents) setAlertSheetOpen(true);
-                else router.push({ pathname: '/add-watch', params: { deviceId: device.id } });
-              }}
+              onPress={() => setAlertSheetOpen(true)}
             />
           </ListGroup>
         ) : null}
@@ -278,16 +274,14 @@ export function DeviceDetailScreen({ deviceId }: DeviceDetailScreenProps) {
           </Button>
         </DeviceTipCard>
       </ScrollView>
-      {canSetEvents && alertSheetOpen ? (
+      {canWatchDevice && alertSheetOpen ? (
         <DeviceAlertOptions
           home={home.data}
           device={device}
           watches={watches.data}
+          price={cyclePrice(bill.data)}
+          billPending={bill.isPending}
           onClose={() => setAlertSheetOpen(false)}
-          onAdd={() => {
-            setAlertSheetOpen(false);
-            router.push({ pathname: '/add-watch', params: { deviceId: device.id } });
-          }}
         />
       ) : null}
     </DetailScreen>

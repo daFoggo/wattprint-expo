@@ -4,7 +4,7 @@ import { ApiError } from '@/lib/errors';
 import { apiClient } from '@/lib/auth/session';
 import { createTestQueryClient } from '@/test/render';
 import { fetchCohort, fetchDailyStats, fetchPowerSeries } from '@/features/energy/api';
-import { powerRangesQuery } from '@/features/energy/queries';
+import { energyKeys, powerRangesQuery } from '@/features/energy/queries';
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
 const request = apiClient.request as jest.Mock;
@@ -186,11 +186,15 @@ describe('fetchCohort', () => {
 test('powerRangesQuery loads all four ranges at one reading time', async () => {
   jest.spyOn(Date, 'now').mockReturnValueOnce(Date.parse('2026-11-21T04:30:00Z'));
   request.mockImplementation((path: string, options: { schema: z.ZodType }) => reply([], options));
-  const data = await createTestQueryClient().query(powerRangesQuery('h'));
+  const client = createTestQueryClient();
+  const data = await client.query(powerRangesQuery('h'));
   expect(Object.keys(data)).toEqual(['day', 'week', 'month', 'quarter']);
   const untils = request.mock.calls
     .map(([path]: [string]) => path)
     .filter((path) => path.startsWith('/energy/series?'))
     .map((path) => new URLSearchParams(path.split('?')[1]).get('until'));
   expect(untils).toEqual(Array(4).fill('2026-11-21T04:30:00.000Z'));
+  for (const range of ['day', 'week', 'month', 'quarter'] as const) {
+    expect(client.getQueryData(energyKeys.power('h', range))).toBe(data[range]);
+  }
 });

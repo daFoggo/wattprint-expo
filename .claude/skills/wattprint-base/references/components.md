@@ -5,18 +5,19 @@ Use when writing or changing a component, a variant, a ref, or anything under `s
 
 ## Decision matrix
 
-| Need                                     | Pattern                                                                                                                                                                         |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spinner, icon or second line in a Button | Child parts (`ButtonSpinner`, `ButtonIcon`, `ButtonText`), never `loading`, `icon`, `subtitle` props                                                                            |
-| A different look                         | A `variant` or `size` in `tva` (and in every part that reads it), or a separate named component                                                                                 |
-| Layout the caller owns                   | `className` with layout only (`flex-1`, `w-full`, margins), never height, padding, text size or colour                                                                          |
-| Variable UI inside a component           | `children` or slots; render props only where data flows back (list rows, form fields)                                                                                           |
-| A ref to a TextInput or Pressable        | `ref` is a regular prop: `function Field({ ref, ...props }: Props & { ref?: React.Ref<TextInput> })`                                                                            |
-| Reading context                          | `use(Context)`, not `useContext`                                                                                                                                                |
-| Several parts share state                | A provider owns it (`useState`, a store or a query); parts read `{ state, actions, meta }`. A controlled component like `SegmentedControl` takes the value and reports changes. |
-| A data chart                             | Container with an `accessibilityLabel` summary; axis labels use RN `Text`. See `src/components/charts/bar-chart.tsx` and `src/screens/money/components/tier-ladder.tsx`.        |
-| A wrapper over a third-party component   | `withUniwind` once in one file                                                                                                                                                  |
-| Memoisation                              | None by habit: React Compiler is on                                                                                                                                             |
+| Need                                     | Pattern                                                                                                                                                                                                 |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spinner, icon or second line in a Button | Child parts (`ButtonSpinner`, `ButtonIcon`, `ButtonText`), never `loading`, `icon`, `subtitle` props                                                                                                    |
+| A different look                         | A `variant` or `size` in `tva` (and in every part that reads it), or a separate named component                                                                                                         |
+| Layout the caller owns                   | `className` with layout only (`flex-1`, `w-full`, margins), never height, padding, text size or colour                                                                                                  |
+| Variable UI inside a component           | `children` or slots; render props only where data flows back (list rows, form fields)                                                                                                                   |
+| A ref to a TextInput or Pressable        | `ref` is a regular prop: `function Field({ ref, ...props }: Props & { ref?: React.Ref<TextInput> })`                                                                                                    |
+| Reading context                          | `use(Context)`, not `useContext`                                                                                                                                                                        |
+| Several parts share state                | A provider owns it (`useState`, a store or a query); parts read `{ state, actions, meta }`. A controlled component like `SegmentedControl` takes the value and reports changes.                         |
+| A data chart                             | Container with an `accessibilityLabel` summary; axis labels use RN `Text`. See `src/components/charts/bar-chart.tsx` and `src/screens/money/components/tier-ladder.tsx`.                                |
+| A wrapper over a third-party component   | `withUniwind` once in one file                                                                                                                                                                          |
+| Multi-step sheet or sheet motion         | `BottomSheet` compound (`BottomSheetHeader` supports `leadingIcon="back"` and `onClose` override); `ActionsheetContent` handles resize animation centrally (`src/components/ui/actionsheet/index.tsx`). |
+| Memoisation                              | None by habit: React Compiler is on                                                                                                                                                                     |
 
 ## Vendored exception
 

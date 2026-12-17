@@ -8,6 +8,7 @@ import { alertsKeys } from '@/features/alerts/queries';
 import { toWatch, watchReadSchema, type Alert } from '@/features/alerts/schemas';
 import { billingKeys } from '@/features/billing/queries';
 import { devicesKeys } from '@/features/devices/queries';
+import type { DeviceDetail } from '@/features/devices/schemas';
 import { overviewQuery, energyKeys } from '@/features/energy/queries';
 import { devices } from '@/test/fixtures/devices';
 import { dailyHome, home, viewerHome } from '@/test/fixtures/household';
@@ -138,6 +139,18 @@ it('keeps the loaded inbox and retries a failed next page from its footer', asyn
 });
 
 const device = { ...devices[0], id: '01234567-89ab-4def-a123-456789abcdef' };
+const deviceDetail: DeviceDetail = {
+  ...device,
+  catalogType: 'ac',
+  typicalW: null,
+  tip: null,
+  avgOnW: 0,
+  peakW: 0,
+  homeShare: 0,
+  days: [],
+  power: [],
+  cycles: [],
+};
 const request = jest.mocked(apiClient.request);
 const watchRow = {
   id: device.id,
@@ -289,10 +302,10 @@ it('enables a device event switch with the server default end date', async () =>
   await openSheet(
     <DeviceAlertOptions
       home={home}
-      device={device}
+      device={deviceDetail}
       watches={[]}
+      price={null}
       onClose={jest.fn()}
-      onAdd={jest.fn()}
     />,
   );
   await fireEvent.press(screen.getByRole('switch', { name: 'Alert when it turns on' }));
@@ -314,10 +327,10 @@ it('explains that the home is read-only when stopping an event is forbidden', as
   await openSheet(
     <DeviceAlertOptions
       home={home}
-      device={device}
+      device={deviceDetail}
       watches={[watch]}
+      price={null}
       onClose={jest.fn()}
-      onAdd={jest.fn()}
     />,
   );
   await fireEvent.press(screen.getByRole('switch', { name: 'Alert when it turns on' }));

@@ -126,7 +126,7 @@ describe('DeviceDetailScreen (5.11)', () => {
     expect(screen.getByText('Cần ít nhất 7 ngày đủ số đo để dự báo.')).toBeTruthy();
   });
 
-  test('lets a daily member set a daily watch but not on/off events', async () => {
+  test('lets a daily member set a daily watch in the sheet without navigating away', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, dailyHome);
     client.setQueryData(devicesKeys.list, sampleDevices);
@@ -141,10 +141,13 @@ describe('DeviceDetailScreen (5.11)', () => {
 
     await wrap(<DeviceDetailScreen deviceId="ac-id" />, client);
 
-    expect(screen.getByText(i18n.t('alerts.device.title'))).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: i18n.t('alerts.device.title') }));
+    expect(router.push).not.toHaveBeenCalled();
+    expect(screen.getByText(i18n.t('alerts.add.templates.device_kwh_today.title'))).toBeTruthy();
+    expect(screen.queryByRole('switch')).toBeNull();
   });
 
-  test('opens the on/off switches from the alerts row under the device card', async () => {
+  test('opens on/off switches and threshold setup inside the sheet without navigating away', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);
     client.setQueryData(devicesKeys.list, sampleDevices);
@@ -156,6 +159,9 @@ describe('DeviceDetailScreen (5.11)', () => {
     await fireEvent.press(screen.getByRole('button', { name: i18n.t('alerts.device.title') }));
 
     expect(screen.getByText(i18n.t('alerts.device.on'))).toBeTruthy();
+    await fireEvent.press(screen.getByText(i18n.t('alerts.add.templates.device_run_min.title')));
+    expect(router.push).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: i18n.t('alerts.add.save') })).toBeTruthy();
   });
 
   test('lists every anomaly of this device, cleared ones included, with mark-seen on open ones', async () => {

@@ -44,7 +44,7 @@ Rules from the official FlashList performance page (verified: <https://shopify.g
 - Provide `getItemType` when row types differ a lot, so each type gets its own recycling pool.
 - Keep per-row work cheap; memoize or remove heavy calculations in the row render path.
 
-The inbox, Wappi thread and picker lists use FlashList, and a few row and card components are wrapped in `memo`.
+The activity feed, alert and notification inboxes, and Wappi thread and conversation list use FlashList, and a few row and card components are wrapped in `memo`.
 **Not measured:** whether those wrappers or the React Compiler (section 6) avoid row re-renders; compiled output was not
 checked either. Do not add more manual memoization without a measurement; for a new long list, hoist `keyExtractor`,
 pass a stable `renderItem` and measure (opinion).

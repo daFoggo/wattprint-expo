@@ -200,8 +200,10 @@ them otherwise. Recorded exception: they are never imported under `src/` (guarde
 **Wappi and sheets.** Static Wappi PNGs are rendered from the web avatar by the
 [render script](docs/work/2026-12-05-mobile-full-mock/render-wappi.mjs). The Wappi tab uses the original image colours
 (verified: `src/screens/layout/floating-tab-bar.tsx`). In-screen sheets use `BottomSheet`
-(`src/components/shared/bottom-sheet.tsx`) over the hand-copied gluestack Actionsheet. The panel anchors to the bottom and uses the
-existing Reanimated fade-in. Gluestack core handles the overlay and drag. The copy reuses `StyledUIIcon` and uses
+(`src/components/shared/bottom-sheet.tsx`) over the hand-copied gluestack Actionsheet. The panel anchors to the bottom, uses
+Reanimated `SlideInDown`/`SlideOutDown` and `LinearTransition` (`220 ms`, `Easing.bezier(0.32, 0.72, 0, 1)`,
+`ReduceMotion.System`) so every `BottomSheet` animates height changes smoothly, and uses `FadeIn`/`FadeOut`
+(`ReduceMotion.System`) on the backdrop. Gluestack core handles the overlay and drag. The copy reuses `StyledUIIcon` and uses
 semantic panel and overlay tokens. It drops web-only states and palette highlighting, and adds safe-area padding and
 48 dp action targets. [Upstream Uniwind template](https://github.com/gluestack/gluestack-ui/blob/main/apps/starter-kit-expo-uniwind/components/ui/actionsheet/index.tsx).
 `Progress` adds `size="lg"` (12 dp thick). The default `md` is still 8 dp.

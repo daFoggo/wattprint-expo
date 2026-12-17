@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/actionsheet';
 import { Button, ButtonSpinner } from '@/components/ui/button';
 import { Heading } from '@/components/ui/heading';
-import { CheckIcon, CloseIcon, Icon } from '@/components/ui/icon';
+import { CheckIcon, ChevronLeftIcon, CloseIcon, Icon } from '@/components/ui/icon';
 
 type BottomSheetContextValue = {
   onClose: () => void;
@@ -67,6 +67,7 @@ export type BottomSheetHeaderProps = {
   closeLabel: string;
   /** Overrides BottomSheet's onClose when navigating back a step instead of dismissing. */
   onClose?: () => void;
+  leadingIcon?: 'close' | 'back';
   trailing?: ReactNode;
   ref?: Ref<ComponentRef<typeof View>>;
 };
@@ -75,6 +76,7 @@ export function BottomSheetHeader({
   title,
   closeLabel,
   onClose,
+  leadingIcon = 'close',
   trailing,
   ref,
 }: BottomSheetHeaderProps) {
@@ -85,7 +87,7 @@ export function BottomSheetHeader({
     <View ref={ref} className="w-full flex-row items-center gap-2 px-3 pb-2">
       <RoundIconButton accessibilityLabel={closeLabel} onPress={handleClose}>
         <View className="bg-muted h-10 w-10 items-center justify-center rounded-full">
-          <Icon as={CloseIcon} size="lg" />
+          <Icon as={leadingIcon === 'back' ? ChevronLeftIcon : CloseIcon} size="lg" />
         </View>
       </RoundIconButton>
       <Heading size="md" accessibilityRole="header" className="flex-1 text-center font-semibold">

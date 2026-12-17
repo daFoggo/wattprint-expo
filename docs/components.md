@@ -248,7 +248,7 @@ Check this list before you write a new one.
 | One value of a route param             | `firstParam`                         | `src/lib/route-params.ts`                        |
 
 `BottomSheet` is a compound: add `BottomSheetHeader` as a child (and `BottomSheetConfirmAction` as its `trailing`);
-its `onClose` replaces the close action for a step back (verified: file). `QueryState` shows `ErrorState` on error,
+its `onClose` and `leadingIcon="back"` replace the close action for a step back (verified: file). `QueryState` shows `ErrorState` on error,
 `OfflineState` when a paused query has no data yet, else the `skeleton` prop (verified: file).
 
 ### Shared chart, badge and refresh building blocks

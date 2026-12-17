@@ -124,7 +124,7 @@ Read one primitive per call: `usePreferencesStore((s) => s.theme)` (verified: `_
 Selecting an object or array that is rebuilt on every call (`(s) => ({ a: s.a, b: s.b })`) returns a new reference each time,
 so wrap it in `useShallow` from `zustand/react/shallow` (verified: exported by `node_modules/zustand/react/shallow.d.ts`,
 signature `useShallow(selector)`). Do not subscribe to the whole store (`usePreferencesStore()`) in a component that
-needs one field. No component in `src` uses `useShallow` today, because no selector builds an object.
+needs one field. No component in `src` uses `useShallow` today, because no selector builds an object (verified: `grep useShallow src`).
 Outside React (a module that runs before render), use `useXStore.getState()`, as `src/app/_layout.tsx` does to call
 `Uniwind.setTheme(usePreferencesStore.getState().theme)` before the first render (verified).
 
