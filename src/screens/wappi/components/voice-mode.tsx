@@ -31,6 +31,10 @@ import { VoiceStageField } from './voice-stage-field';
 const STAGE_SIZE = 240;
 const AVATAR_SIZE = 136;
 const SLOW_START_MS = 350;
+// One size and one weight for the whole caption and status, so a chunk change never reflows the text;
+// the spoken chunk differs by colour only. shortcut: the colour switches at once (nested Text cannot
+// animate and Uniwind Pro is not installed), upgrade when a transition is wanted.
+const CAPTION = 'text-center text-sm leading-5';
 
 function buttonLabelKey(
   phase: VoicePhase,
@@ -180,7 +184,7 @@ export function VoiceMode({
           </Animated.View>
         </Pressable>
 
-        <View className="min-h-14 w-full max-w-sm items-center justify-center">
+        <View className="h-40 w-full max-w-sm items-center justify-center">
           {line ? (
             <ScrollView
               ref={scrollRef}
@@ -202,31 +206,36 @@ export function VoiceMode({
               }}
             >
               {chunkIndex >= 0 ? (
-                <Text selectable className="text-center text-sm leading-5">
+                <Text selectable testID="voice-caption-text" className={CAPTION}>
                   {chunkIndex > 0 ? (
-                    <Text className="text-muted-foreground">{line.slice(0, chunkIndex)}</Text>
+                    <Text testID="voice-spoken-before" className="text-muted-foreground">
+                      {line.slice(0, chunkIndex)}
+                    </Text>
                   ) : null}
-                  <Text testID="voice-spoken-chunk" className="text-foreground font-semibold">
+                  <Text testID="voice-spoken-chunk" className="text-foreground">
                     {spokenChunk}
                   </Text>
                   {chunkIndex + spokenChunk.length < line.length ? (
-                    <Text className="text-muted-foreground">
+                    <Text testID="voice-spoken-after" className="text-foreground/50">
                       {line.slice(chunkIndex + spokenChunk.length)}
                     </Text>
                   ) : null}
                 </Text>
               ) : (
-                <Text selectable className="text-foreground text-center text-sm leading-5">
+                <Text
+                  selectable
+                  testID="voice-caption-text"
+                  className={`${CAPTION} text-foreground`}
+                >
                   {line}
                 </Text>
               )}
             </ScrollView>
           ) : statusText ? (
             <Text
-              size="md"
-              bold
+              testID="voice-status"
               accessibilityLiveRegion="polite"
-              className="text-foreground text-center"
+              className={`${CAPTION} text-foreground`}
             >
               {statusText}
             </Text>
