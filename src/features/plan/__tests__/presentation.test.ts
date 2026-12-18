@@ -1,5 +1,6 @@
 import {
   planActionComparisons,
+  planAwayBands,
   planDeviceSeries,
   planDeviceWindow,
   planMetrics,
@@ -8,7 +9,7 @@ import {
   planWeeklyOutcomes,
   summarizePlanHistory,
 } from '@/features/plan/presentation';
-import type { Plan, PlanRecord } from '@/features/plan/schemas';
+import { planReadSchema, type Plan, type PlanRecord } from '@/features/plan/schemas';
 
 test('offers all eligible plan start dates in Vietnam', () => {
   const now = Date.parse('2026-12-10T18:00:00Z');
@@ -132,4 +133,69 @@ test('summarizes completed plans by year and preserves the measured usage target
   expect([...history.byYear.keys()]).toEqual(['2026', '2025']);
   expect(history.total).toBe(5);
   expect(history.worth).toBeNull();
+});
+
+test('parses PlanDay.away with missing or unknown values defaulting to false', () => {
+  const parsed = planReadSchema.parse({
+    id: 'd456fac8-48dc-4b71-ac23-dae3f7971280',
+    start_on: '2026-12-01',
+    end_on: '2026-12-10',
+    model_version: 'v3',
+    sigma: 1.5,
+    bias: 0,
+    forecast_kwh: 100,
+    actions: [],
+    status: 'active',
+    created_at: '2026-12-01T00:00:00+07:00',
+    days: [
+      { date: '2026-12-01', expected: 10, actual: 9 },
+      { date: '2026-12-02', expected: 10, actual: 2, away: true },
+      { date: '2026-12-03', expected: 10, actual: 8, away: 'unknown' },
+    ],
+  });
+  expect(parsed.days.map((d) => d.away)).toEqual([false, true, false]);
+});
+
+test('excludes away days from plan totals, weekly outcomes, device averages, and builds away bands', () => {
+  const withAway = [
+    ...days,
+    {
+      date: '2026-12-04',
+      expected: 10,
+      actual: 1,
+      devices: { heater: { expected: 3, actual: 0 } },
+      away: true,
+    },
+    {
+      date: '2026-12-05',
+      expected: 10,
+      actual: 1,
+      devices: {},
+      away: true,
+    },
+  ];
+  // The two away days (saved 9 kWh each) must NOT be added to progress, weekly sums, or outcome.
+  expect(planProgress(withAway, [{ kwh: 10 }])).toEqual({ saved: 5, target: 10, percent: 50 });
+  expect(planWeeklyOutcomes(withAway, '2026-12-01', 2)).toEqual([
+    { week: 1, saved: 6, band: 4 * Math.sqrt(2), outcome: 'saving' },
+    { week: 2, saved: -1, band: 4, outcome: 'early' },
+  ]);
+  const planWithAway: PlanRecord = {
+    ...active,
+    days: withAway,
+    status: 'stopped',
+    stoppedAt: null,
+    mine: true,
+  };
+  expect(planMetrics(planWithAway, planWithAway, '2026-12-31')).toMatchObject({
+    saved: 5,
+    actualDays: 3,
+    allowed: 8,
+    completed: { saved: 5 },
+  });
+  const rows = planActionComparisons(planWithAway, '2026-12-10');
+  expect(rows[0].vs).toEqual({ now: 2.5, before: 3, weather: true });
+
+  expect(planAwayBands(withAway, 'Away')).toEqual([{ start: 0.6, end: 1, label: 'Away' }]);
+  expect(planAwayBands(days, 'Away')).toEqual([]);
 });

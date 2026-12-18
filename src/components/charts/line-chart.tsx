@@ -14,8 +14,9 @@ import {
   type ChartDatum,
   type LineBandPoint,
 } from './line-chart-math';
+import { RangeBands, type ChartRangeBand } from './range-bands';
 
-export type { LineBandPoint };
+export type { ChartRangeBand, LineBandPoint };
 
 export type LineChartBand = {
   points: readonly LineBandPoint[];
@@ -42,6 +43,8 @@ export type LineChartProps = {
   comparison?: LineChartComparison;
   /** Optional shaded range band (typical range in `neutral`, forecast fan or device runs in `primary`). */
   band?: LineChartBand;
+  /** Optional vertical shaded time ranges drawn behind the line (e.g. away periods). */
+  rangeBands?: readonly ChartRangeBand[];
   /** Optional horizontal dashed reference line (e.g. EVN tier threshold). */
   reference?: LineChartReference;
   /** Optional x-axis labels rendered as React Native `Text` outside the Skia canvas. */
@@ -71,6 +74,7 @@ export function LineChart({
   projected,
   comparison,
   band,
+  rangeBands,
   reference,
   xLabels,
   formatY,
@@ -146,6 +150,7 @@ export function LineChart({
       {/* The plot takes the full width so it starts where the first x label does; scale labels sit inside it. */}
       <View>
         <View style={{ height }}>
+          <RangeBands bands={rangeBands} layer="fill" insetStyle={domainPadding} />
           <CartesianChart
             data={data}
             xKey="x"
@@ -239,6 +244,7 @@ export function LineChart({
               );
             }}
           </CartesianChart>
+          <RangeBands bands={rangeBands} layer="label" insetStyle={domainPadding} />
         </View>
         {formatY ? (
           // The top label sits in the padding above the highest point; a zero floor needs no label.

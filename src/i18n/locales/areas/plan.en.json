@@ -38,6 +38,7 @@
   "daysMet": "{{met}}/{{measured}} days on target",
   "unmeasured": "Unmeasured",
   "usage": "Energy used",
+  "away": "Away",
   "usageSummary": "Energy used {{view}}. Target {{target}} per day.",
   "targetUsage": "Target ~{{target}} per day",
   "deviceUsage": "Device use vs. expected",

@@ -6,17 +6,26 @@ import { BarChart } from '@/components/charts/bar-chart';
 import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { awayBandsForDays } from '@/features/energy/away';
 import { dayLabel, type DailyTrendData } from '@/features/energy/days';
+import type { AwayPeriod } from '@/features/energy/schemas';
 import { formatNumber } from '@/lib/format';
 
 type DailyPowerCardProps = {
   trend: DailyTrendData;
   locale: string;
+  awayPeriods?: readonly AwayPeriod[];
   status?: ReactNode;
 };
 
-export function DailyPowerCard({ trend, locale, status }: DailyPowerCardProps) {
+export function DailyPowerCard({ trend, locale, awayPeriods, status }: DailyPowerCardProps) {
   const { t } = useTranslation();
+  const awayLabel = t('stats.away.label');
+  const awayBands = awayBandsForDays(
+    awayPeriods,
+    trend.days[0]?.date,
+    trend.days[trend.days.length - 1]?.date,
+  ).map((band) => ({ ...band, label: awayLabel }));
 
   return (
     <Card>
@@ -39,6 +48,7 @@ export function DailyPowerCard({ trend, locale, status }: DailyPowerCardProps) {
               ? dayLabel(d.date, locale, { day: 'numeric', month: 'numeric' })
               : '',
         }))}
+        rangeBands={awayBands}
         accessibilityLabel={t('stats.power.dailyChartSummary', {
           count: trend.days.length,
           avg: formatNumber(trend.total / trend.days.length, locale, {
@@ -46,6 +56,11 @@ export function DailyPowerCard({ trend, locale, status }: DailyPowerCardProps) {
           }),
         })}
       />
+      {awayBands.length > 0 ? (
+        <Text size="xs" className="text-muted-foreground">
+          {t('stats.away.note')}
+        </Text>
+      ) : null}
     </Card>
   );
 }

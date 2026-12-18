@@ -7,7 +7,8 @@ import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
-import type { PowerSeriesData } from '@/features/energy/schemas';
+import { awayBandsForPoints } from '@/features/energy/away';
+import type { AwayPeriod, PowerSeriesData } from '@/features/energy/schemas';
 import {
   hasUnfinishedPowerBucket,
   type PowerPoint,
@@ -36,14 +37,20 @@ type PowerChartCardProps = {
   data: PowerSeriesData;
   range: PowerRange;
   locale: string;
+  awayPeriods?: readonly AwayPeriod[];
   status?: ReactNode;
 };
 
-export function PowerChartCard({ data, range, locale, status }: PowerChartCardProps) {
+export function PowerChartCard({ data, range, locale, awayPeriods, status }: PowerChartCardProps) {
   const { t } = useTranslation();
   const unfinished = hasUnfinishedPowerBucket(range, data.points, data.now);
   const values = data.points.map((point) => point.watts);
   const dashedTail = unfinished && values.length > 1;
+  const awayLabel = t('stats.away.label');
+  const awayBands = awayBandsForPoints(awayPeriods, data.points).map((band) => ({
+    ...band,
+    label: awayLabel,
+  }));
 
   return (
     <Card>
@@ -74,6 +81,7 @@ export function PowerChartCard({ data, range, locale, status }: PowerChartCardPr
             : undefined
         }
         comparison={data.usual ? { values: data.usual, style: 'dashed' } : undefined}
+        rangeBands={awayBands}
         formatY={(v) => `${formatNumber(Math.round(v), locale)} W`}
         xLabels={formatPowerXLabels(data.points, range, locale)}
         highlightIndex={data.points.length - 1}
@@ -99,6 +107,12 @@ export function PowerChartCard({ data, range, locale, status }: PowerChartCardPr
           </View>
         ) : null}
       </View>
+
+      {awayBands.length > 0 ? (
+        <Text size="xs" className="text-muted-foreground">
+          {t('stats.away.note')}
+        </Text>
+      ) : null}
 
       {data.coarsened && range === 'day' ? (
         <Text size="xs" className="text-muted-foreground">

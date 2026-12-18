@@ -104,14 +104,15 @@ export function outcomeOf(p: {
   endOn: string;
   sigma: number | null;
   stoppedAt: string | null;
-  days: { expected: number; actual: number }[];
+  days: { expected: number; actual: number; away?: boolean }[];
 }) {
-  const saved = p.days.reduce((s, d) => s + d.expected - d.actual, 0);
+  const counted = p.days.filter((d) => !d.away);
+  const saved = counted.reduce((s, d) => s + d.expected - d.actual, 0);
   const stoppedOn = p.stoppedAt ? localDate(Date.parse(p.stoppedAt)) : null;
   return {
     saved,
-    verdict: verdict(saved, p.sigma, p.days.length),
-    band: p.sigma === null ? null : 2 * p.sigma * Math.sqrt(p.days.length),
+    verdict: verdict(saved, p.sigma, counted.length),
+    band: p.sigma === null ? null : 2 * p.sigma * Math.sqrt(counted.length),
     whole: stoppedOn === null || stoppedOn > p.endOn,
     ranDays: stoppedOn ? Math.round((Date.parse(stoppedOn) - Date.parse(p.startOn)) / DAY_MS) : 0,
   };
@@ -135,6 +136,7 @@ export function deviceVs(
   planDays: {
     date: string;
     devices: Record<string, { expected: number; actual: number }>;
+    away?: boolean;
   }[],
   deviceId: string,
   usual: { date: string; kwh: number }[],
@@ -143,6 +145,7 @@ export function deviceVs(
   to: string,
 ) {
   const frozen = planDays.flatMap((d) => {
+    if (d.away) return [];
     const v = d.date >= from && d.date < to ? d.devices[deviceId] : undefined;
     return v ? [v] : [];
   });

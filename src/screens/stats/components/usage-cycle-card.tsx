@@ -5,12 +5,28 @@ import { LineChart } from '@/components/charts/line-chart';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { awayBandsForDays } from '@/features/energy/away';
 import { dayLabel, type CycleComparison } from '@/features/energy/days';
+import type { AwayPeriod } from '@/features/energy/schemas';
 import { formatNumber } from '@/lib/format';
 
-export function UsageCycleCard({ cycle, locale }: { cycle: CycleComparison; locale: string }) {
+export function UsageCycleCard({
+  cycle,
+  locale,
+  awayPeriods,
+}: {
+  cycle: CycleComparison;
+  locale: string;
+  awayPeriods?: readonly AwayPeriod[];
+}) {
   const { t } = useTranslation();
   const totalNow = cycle.current[cycle.current.length - 1] ?? 0;
+  const awayLabel = t('stats.away.label');
+  const awayBands = awayBandsForDays(
+    awayPeriods,
+    cycle.dates[0],
+    cycle.dates[cycle.dates.length - 1],
+  ).map((band) => ({ ...band, label: awayLabel }));
   const midIndex = Math.floor((cycle.dates.length - 1) / 2);
   const xLabels =
     cycle.dates.length >= 3
@@ -49,6 +65,7 @@ export function UsageCycleCard({ cycle, locale }: { cycle: CycleComparison; loca
       <LineChart
         series={cycle.current}
         comparison={{ values: cycle.previous, style: 'dashed' }}
+        rangeBands={awayBands}
         formatY={(v) => `${formatNumber(v, locale, { maximumFractionDigits: 0 })} kWh`}
         xLabels={xLabels}
         highlightIndex={cycle.current.length - 1}
@@ -70,6 +87,11 @@ export function UsageCycleCard({ cycle, locale }: { cycle: CycleComparison; loca
           </Text>
         </View>
       </View>
+      {awayBands.length > 0 ? (
+        <Text size="xs" className="text-muted-foreground">
+          {t('stats.away.note')}
+        </Text>
+      ) : null}
     </Card>
   );
 }

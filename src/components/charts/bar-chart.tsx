@@ -3,12 +3,17 @@ import { View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
 
+import { RangeBands, type ChartRangeBand } from './range-bands';
+
+export type { ChartRangeBand };
+
 export type Bar = {
   key: string;
   value: number;
   label?: string;
   projected?: boolean;
   current?: boolean;
+  muted?: boolean;
   used?: number;
 };
 
@@ -18,9 +23,17 @@ export type BarChartProps = {
   variant?: 'default' | 'actual';
   /** Optional horizontal dashed reference line; non-selected bars exceeding it turn `warning`. */
   target?: number;
+  /** Optional vertical shaded time ranges drawn behind the bars (e.g. away periods). */
+  rangeBands?: readonly ChartRangeBand[];
 };
 
-export function BarChart({ bars, accessibilityLabel, variant = 'default', target }: BarChartProps) {
+export function BarChart({
+  bars,
+  accessibilityLabel,
+  variant = 'default',
+  target,
+  rangeBands,
+}: BarChartProps) {
   const { getMappingKey } = useMappingHelper();
   const chartBars = bars.filter(({ value }) => Number.isFinite(value));
   const barMax = Math.max(0, ...chartBars.map(({ value }) => value));
@@ -39,8 +52,9 @@ export function BarChart({ bars, accessibilityLabel, variant = 'default', target
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
       <View className={`relative h-32 flex-row items-end ${gap}`}>
-        {chartBars.map(({ key, value, projected, current, used }, index) => {
-          const overTarget = finiteTarget !== undefined && value > finiteTarget;
+        <RangeBands bands={rangeBands} layer="fill" />
+        {chartBars.map(({ key, value, projected, current, muted, used }, index) => {
+          const overTarget = !muted && finiteTarget !== undefined && value > finiteTarget;
           return (
             <View
               key={getMappingKey(key, index)}
@@ -48,11 +62,13 @@ export function BarChart({ bars, accessibilityLabel, variant = 'default', target
               className={`flex-1 ${chartBars.length > 12 ? 'rounded-sm' : 'rounded-lg'} ${
                 projected
                   ? 'border-primary-strong border-2 border-dashed'
-                  : current
-                    ? 'bg-primary-strong'
-                    : overTarget
-                      ? 'bg-warning'
-                      : actualFill
+                  : muted
+                    ? 'bg-neutral/35'
+                    : current
+                      ? 'bg-primary-strong'
+                      : overTarget
+                        ? 'bg-warning'
+                        : actualFill
               }`}
               style={{ height: `${(Math.max(0, value) / max) * 100}%` }}
             >
@@ -81,6 +97,7 @@ export function BarChart({ bars, accessibilityLabel, variant = 'default', target
             <View className="border-foreground/45 h-2 border-2 border-dashed" />
           </View>
         ) : null}
+        <RangeBands bands={rangeBands} layer="label" />
       </View>
       {showLabels ? (
         <View className={`mt-2 flex-row ${gap}`}>

@@ -4,7 +4,12 @@ import { View } from 'react-native';
 
 import { PlanVerdict } from '@/features/plan/components/plan-verdict';
 import type { DeviceDay } from '@/features/devices/schemas';
-import { planActionComparisons, planDeviceSeries, planMetrics } from '@/features/plan/presentation';
+import {
+  planActionComparisons,
+  planAwayBands,
+  planDeviceSeries,
+  planMetrics,
+} from '@/features/plan/presentation';
 import { BarChart } from '@/components/charts/bar-chart';
 import { LineChart } from '@/components/charts/line-chart';
 import { ActionRow, InfoRow, ListGroup } from '@/components/shared/list-group';
@@ -57,6 +62,7 @@ export function PlanProgress(
   const number = (value: number) => formatNumber(value, locale, { maximumFractionDigits: 1 });
   const kwh = (value: number) => t('plan.kwh', { kwh: number(value) });
   const series = plan.days;
+  const awayBands = planAwayBands(series, t('plan.away'));
   const deviceSeries = planDeviceSeries(plan, deviceId);
   const actions = planActionComparisons(plan, until, deviceDaysById);
 
@@ -129,13 +135,15 @@ export function PlanProgress(
           <BarChart
             variant="actual"
             target={allowed}
+            rangeBands={awayBands}
             accessibilityLabel={t('plan.usageSummary', {
               target: kwh(allowed),
               view: t(view === 'day' ? 'plan.byDay' : 'plan.byWeek'),
             })}
-            bars={series.map(({ date, actual }, index) => ({
+            bars={series.map(({ date, actual, away }, index) => ({
               key: date,
               value: actual,
+              muted: Boolean(away),
               label:
                 index === 0 || index === series.length - 1
                   ? formatVnDayLabel(date, locale)
@@ -203,6 +211,7 @@ export function PlanProgress(
               values: deviceSeries.map((point) => point?.expected ?? null),
               style: 'dashed',
             }}
+            rangeBands={awayBands}
             xLabels={[
               formatVnDayLabel(plan.days[0].date, locale),
               formatVnDayLabel(plan.days[plan.days.length - 1].date, locale),

@@ -4,6 +4,10 @@
   "refreshFailed": "Couldn't refresh",
   "noHome": "No home yet",
   "dailyNote": "This home shares daily totals only.",
+  "away": {
+    "label": "Away",
+    "note": "Home ran on standby; excluded from your usual usage."
+  },
   "ranges": {
     "day": "24h",
     "week": "7d",

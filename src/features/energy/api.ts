@@ -15,6 +15,7 @@ import {
 } from './expected';
 import {
   activityReadSchema,
+  awayPeriodReadSchema,
   cohortReadSchema,
   expectedHourReadSchema,
   expectedReadSchema,
@@ -22,8 +23,10 @@ import {
   seriesPointReadSchema,
   statsOverviewReadSchema,
   toActivity,
+  toAwayPeriod,
   toCohort,
   toExpectedHour,
+  type AwayPeriod,
   type Cohort,
   type DailyStatsData,
   type PowerSeriesData,
@@ -176,4 +179,19 @@ export async function fetchCohort(signal?: AbortSignal): Promise<Cohort | null> 
     }
     throw error;
   }
+}
+
+export async function fetchAwayPeriods(
+  now = Date.now(),
+  signal?: AbortSignal,
+): Promise<AwayPeriod[]> {
+  const query = new URLSearchParams({
+    since: new Date(now - 90 * DAY).toISOString(),
+    until: new Date(now).toISOString(),
+  });
+  const rows = await apiClient.request(`/energy/away?${query.toString()}`, {
+    schema: z.array(awayPeriodReadSchema),
+    signal,
+  });
+  return rows.map(toAwayPeriod);
 }

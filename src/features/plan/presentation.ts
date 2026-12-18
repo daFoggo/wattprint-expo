@@ -17,6 +17,7 @@ export function planStartOptions(earliest: string, end: string, now: number) {
 export function planWeeklyOutcomes(days: PlanDay[], start: string, sigma: number | null) {
   const weeks = new Map<number, { saved: number; count: number }>();
   for (const day of days) {
+    if (day.away) continue;
     const week = weekOf(start, day.date) + 1;
     const group = weeks.get(week) ?? { saved: 0, count: 0 };
     group.saved += day.expected - day.actual;
@@ -32,7 +33,8 @@ export function planWeeklyOutcomes(days: PlanDay[], start: string, sigma: number
 }
 
 export function planProgress(days: PlanDay[], actions: { kwh: number }[], tariff?: Tariff) {
-  const saved = days.reduce((sum, day) => sum + day.expected - day.actual, 0);
+  const counted = days.filter((day) => !day.away);
+  const saved = counted.reduce((sum, day) => sum + day.expected - day.actual, 0);
   const target = actions.reduce((sum, action) => sum + action.kwh, 0);
   const percent = (actual: number, goal: number) =>
     goal > 0 ? Math.max(0, Math.min(100, (actual / goal) * 100)) : 0;
@@ -93,11 +95,12 @@ export function planMetrics(
       duration - Math.round((Date.parse(plan.endOn) - Date.parse(today)) / DAY_MS),
     ),
   );
-  const actualDays = plan.days.length;
+  const countedDays = plan.days.filter((d) => !d.away);
+  const actualDays = countedDays.length;
   const allowed = actualDays
     ? Math.max(
         0,
-        plan.days.reduce((sum, data) => sum + data.expected, 0) / actualDays -
+        countedDays.reduce((sum, data) => sum + data.expected, 0) / actualDays -
           progress.target / duration,
       )
     : 0;
@@ -152,4 +155,27 @@ export function summarizePlanHistory(records: PlanRecord[], bill?: PlanBill | nu
     ? plans.reduce((sum, { plan }) => sum + (progressForPlan(plan, bill).savedAmount ?? 0), 0)
     : null;
   return { plans, byYear, total, worth };
+}
+
+/** Normalized [0, 1] shaded range bands for contiguous away days in a plan's day sequence. */
+export function planAwayBands(
+  days: readonly PlanDay[],
+  label: string,
+): { start: number; end: number; label: string }[] {
+  const count = days.length;
+  if (count === 0) return [];
+  const bands: { start: number; end: number; label: string }[] = [];
+  let runStart: number | null = null;
+  for (let i = 0; i < count; i++) {
+    if (days[i].away) {
+      runStart ??= i;
+    } else if (runStart !== null) {
+      bands.push({ start: runStart / count, end: i / count, label });
+      runStart = null;
+    }
+  }
+  if (runStart !== null) {
+    bands.push({ start: runStart / count, end: 1, label });
+  }
+  return bands;
 }

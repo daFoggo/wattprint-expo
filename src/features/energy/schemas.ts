@@ -66,6 +66,27 @@ export const cohortReadSchema = z.object({
   kwh: z.number().nullable(),
 });
 
+export const awayPeriodReadSchema = z.object({
+  start: timestamp,
+  end: timestamp,
+  kind: z.literal('away').default('away'),
+  confidence: z.number().min(0).max(1),
+});
+
+export type AwayPeriod = {
+  start: number;
+  end: number;
+  kind: 'away';
+  confidence: number;
+};
+
+export const toAwayPeriod = (read: z.infer<typeof awayPeriodReadSchema>): AwayPeriod => ({
+  start: Date.parse(read.start),
+  end: Date.parse(read.end),
+  kind: read.kind,
+  confidence: read.confidence,
+});
+
 export type Cohort = {
   cohortKey: string;
   period: string;

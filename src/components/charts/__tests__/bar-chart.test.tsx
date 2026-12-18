@@ -101,3 +101,23 @@ test('gives date labels the full axis width on a dense chart', async () => {
   expect(screen.getByText('1/11').props.className).toContain('text-left');
   expect(screen.getByText('30/11').props.className).toContain('text-right');
 });
+
+test('renders shaded range bands and labels behind bars', async () => {
+  await render(
+    <BarChart
+      accessibilityLabel="Daily usage"
+      bars={[
+        { key: 'd1', value: 10 },
+        { key: 'd2', value: 4 },
+        { key: 'd3', value: 12 },
+      ]}
+      rangeBands={[{ start: 0.2, end: 0.6, label: 'Vắng nhà' }]}
+    />,
+  );
+
+  const bands = screen.getAllByTestId('chart-range-band');
+  expect(bands).toHaveLength(1);
+  expect(bands[0].props.className).toContain('bg-muted');
+  expect(bands[0]).toHaveStyle({ left: '20%', width: '40%' });
+  expect(screen.getByText('Vắng nhà')).toBeOnTheScreen();
+});

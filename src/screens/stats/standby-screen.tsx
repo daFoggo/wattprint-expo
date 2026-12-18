@@ -17,8 +17,10 @@ import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { currentBillQuery } from '@/features/billing/queries';
 import { homeQuery } from '@/features/household/queries';
+import { awayBandsForDays } from '@/features/energy/away';
 import { backgroundLoad, dayLabel, type BaselineDay } from '@/features/energy/days';
-import { dailyStatsQuery } from '@/features/energy/queries';
+import { awayPeriodsQuery, dailyStatsQuery } from '@/features/energy/queries';
+import type { AwayPeriod } from '@/features/energy/schemas';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, vnDayKey } from '@/lib/format';
@@ -34,12 +36,17 @@ type StandbyCardProps = {
   watts: number;
   price: number | null;
   locale: string;
+  awayPeriods?: readonly AwayPeriod[];
 };
 
-function StandbyCard({ days, watts, price, locale }: StandbyCardProps) {
+function StandbyCard({ days, watts, price, locale, awayPeriods }: StandbyCardProps) {
   const { t } = useTranslation();
   const { thirtyDayCost, yearCost, yearKwh } = standbyEstimates(watts, price);
   const roundedWatts = formatNumber(Math.round(watts), locale);
+  const awayLabel = t('stats.away.label');
+  const awayBands = awayBandsForDays(awayPeriods, days[0]?.date, days[days.length - 1]?.date).map(
+    (band) => ({ ...band, label: awayLabel }),
+  );
   const subtitleParts = [
     thirtyDayCost !== null
       ? t('stats.standby.per30Days', { money: formatCurrency(thirtyDayCost, locale, 'VND') })
@@ -71,11 +78,17 @@ function StandbyCard({ days, watts, price, locale }: StandbyCardProps) {
               : '',
         }))}
         target={watts}
+        rangeBands={awayBands}
         accessibilityLabel={t('stats.standby.chartSummary', {
           count: days.length,
           watts: roundedWatts,
         })}
       />
+      {awayBands.length > 0 ? (
+        <Text size="xs" className="text-muted-foreground">
+          {t('stats.away.note')}
+        </Text>
+      ) : null}
     </Card>
   );
 }
@@ -133,10 +146,20 @@ export function StatsStandbyScreen() {
     ...dailyStatsQuery(home.data?.id ?? '', daily),
     enabled: hasHome && !daily,
   });
+  const away = useQuery({
+    ...awayPeriodsQuery(home.data?.id ?? '', daily),
+    enabled: hasHome && !daily,
+  });
   const bill = useQuery({ ...currentBillQuery(), enabled: hasHome && !daily });
 
   const { refreshing, onRefresh } = usePullRefresh(
-    daily ? [() => home.refetch()] : [() => dailyStats.refetch(), () => bill.refetch()],
+    daily
+      ? [() => home.refetch()]
+      : [
+          () => dailyStats.refetch(),
+          () => bill.refetch(),
+          () => away.refetch().then(() => undefined),
+        ],
     { onError: () => showSnackbar(t('stats.refreshFailed')) },
   );
 
@@ -201,6 +224,7 @@ export function StatsStandbyScreen() {
               watts={watts}
               price={cyclePrice(bill.data)}
               locale={locale}
+              awayPeriods={away.data}
             />
 
             <StandbyTip />

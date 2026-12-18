@@ -20,7 +20,12 @@ import { homeQuery } from '@/features/household/queries';
 import { peerSummary } from '@/features/energy/cohort';
 import { backgroundLoad, buildDailyTrend } from '@/features/energy/days';
 import { startRange, type PowerRange } from '@/features/energy/expected';
-import { cohortQuery, dailyStatsQuery, powerRangesQuery } from '@/features/energy/queries';
+import {
+  awayPeriodsQuery,
+  cohortQuery,
+  dailyStatsQuery,
+  powerRangesQuery,
+} from '@/features/energy/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { errorMessage } from '@/lib/errors';
@@ -49,6 +54,7 @@ function StatsContent() {
   const power = useQuery({ ...powerRangesQuery(home.data?.id ?? ''), enabled: hasHome && !daily });
   const dailyStats = useQuery({ ...dailyStatsQuery(home.data?.id ?? '', daily), enabled: hasHome });
   const cohort = useQuery({ ...cohortQuery(home.data?.id ?? ''), enabled: hasHome });
+  const away = useQuery({ ...awayPeriodsQuery(home.data?.id ?? '', daily), enabled: hasHome });
   const devices = useQuery({ ...devicesQuery(), select: selectRoomDevices, enabled: hasHome });
   // The link is named after what the screen it opens will list: rooms when two devices share one.
   const byRoom = sharesRoom(devices.data ?? []);
@@ -57,6 +63,7 @@ function StatsContent() {
     () => home.refetch(),
     () => dailyStats.refetch(),
     () => cohort.refetch(),
+    () => away.refetch().then(() => undefined),
     () => devices.refetch(),
     ...(daily ? [] : [() => power.refetch()]),
   ];
@@ -160,6 +167,7 @@ function StatsContent() {
               data={powerData}
               range={powerRange}
               locale={locale}
+              awayPeriods={away.data}
               status={renderPrimaryState()}
             />
           ) : powerData ? (
@@ -186,7 +194,12 @@ function StatsContent() {
           )}
         </>
       ) : dailyTrend && dailyTrend.days.length > 0 ? (
-        <DailyPowerCard trend={dailyTrend} locale={locale} status={renderPrimaryState()} />
+        <DailyPowerCard
+          trend={dailyTrend}
+          locale={locale}
+          awayPeriods={away.data}
+          status={renderPrimaryState()}
+        />
       ) : dailyStats.data ? (
         <>
           {renderPrimaryState()}

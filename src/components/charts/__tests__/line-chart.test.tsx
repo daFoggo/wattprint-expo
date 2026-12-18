@@ -162,3 +162,33 @@ test('marks the projected point when the highlighted slot is only on the dashed 
   );
   expect(screen.getAllByTestId('victory-scatter')).toHaveLength(3);
 });
+
+test('renders vertical range bands with semantic tokens and right-aligned edge labels', async () => {
+  await render(
+    <LineChart
+      series={[100, 120, 80, 90]}
+      rangeBands={[
+        { start: 0.7, end: 0.9, label: 'Away' },
+        { start: 0.75, end: 0.85, label: 'Away' },
+      ]}
+      accessibilityLabel="Power with away band"
+    />,
+  );
+
+  const bands = screen.getAllByTestId('chart-range-band');
+  expect(bands).toHaveLength(2);
+  expect(bands[0].props.className).toContain('bg-muted');
+  expect(bands[0]).toHaveStyle({ left: '70%', width: '20%' });
+
+  // Second label is suppressed because its start is within 0.25 of the first.
+  const labels = screen.getAllByTestId('chart-range-band-label');
+  expect(labels).toHaveLength(1);
+  expect(labels[0]).toHaveStyle({ right: '10%' });
+  expect(screen.getByText('Away')).toBeOnTheScreen();
+});
+
+test('omits range bands when none are provided', async () => {
+  await render(<LineChart series={[100, 120]} rangeBands={[]} accessibilityLabel="No away" />);
+  expect(screen.queryByTestId('chart-range-band')).toBeNull();
+  expect(screen.queryByTestId('chart-range-band-label')).toBeNull();
+});

@@ -1,18 +1,33 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { periodDelta } from '@/features/energy/days';
+import { awayBandsForDays } from '@/features/energy/away';
+import { dayLabel, periodDelta, type DailyTrendData } from '@/features/energy/days';
+import type { AwayPeriod } from '@/features/energy/schemas';
 import { LineChart } from '@/components/charts/line-chart';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
-import { dayLabel, type DailyTrendData } from '@/features/energy/days';
 import { formatNumber, formatSignedPercent } from '@/lib/format';
 
-export function UsageDayCard({ trend, locale }: { trend: DailyTrendData; locale: string }) {
+export function UsageDayCard({
+  trend,
+  locale,
+  awayPeriods,
+}: {
+  trend: DailyTrendData;
+  locale: string;
+  awayPeriods?: readonly AwayPeriod[];
+}) {
   const { t } = useTranslation();
   const avg = trend.total / trend.days.length;
   const delta = periodDelta(trend.total, trend.previousTotal);
+  const awayLabel = t('stats.away.label');
+  const awayBands = awayBandsForDays(
+    awayPeriods,
+    trend.days[0]?.date,
+    trend.days[trend.days.length - 1]?.date,
+  ).map((band) => ({ ...band, label: awayLabel }));
 
   return (
     <Card>
@@ -34,6 +49,7 @@ export function UsageDayCard({ trend, locale }: { trend: DailyTrendData; locale:
       <LineChart
         series={trend.days.map((d) => d.value)}
         comparison={{ values: trend.rollingAverage, style: 'dashed' }}
+        rangeBands={awayBands}
         xLabels={[trend.days[0], trend.days[trend.days.length - 1]].map(({ date }) =>
           dayLabel(date, locale, { day: 'numeric', month: 'numeric' }),
         )}
@@ -45,6 +61,11 @@ export function UsageDayCard({ trend, locale }: { trend: DailyTrendData; locale:
       <Text size="xs" className="text-muted-foreground">
         {t('stats.usage.rollingAverage')}
       </Text>
+      {awayBands.length > 0 ? (
+        <Text size="xs" className="text-muted-foreground">
+          {t('stats.away.note')}
+        </Text>
+      ) : null}
     </Card>
   );
 }

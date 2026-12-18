@@ -4,6 +4,10 @@
   "refreshFailed": "Chưa tải lại được",
   "noHome": "Chưa có nhà",
   "dailyNote": "Nhà này chỉ chia sẻ số theo ngày.",
+  "away": {
+    "label": "Vắng nhà",
+    "note": "Nhà chạy ở mức chờ, không tính vào mức dùng thường lệ."
+  },
   "ranges": {
     "day": "24h",
     "week": "7 ngày",

@@ -8,6 +8,7 @@ import { householdKeys } from '@/features/household/queries';
 import { energyKeys } from '@/features/energy/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
+import { vnDayKey } from '@/lib/format';
 import { apiClient } from '@/lib/auth/session';
 import { powerRangeFixtures } from '@/test/fixtures/energy';
 import { useSnackbarStore } from '@/stores/snackbar-store';
@@ -313,5 +314,58 @@ describe('StatsScreen', () => {
 
     expect(await screen.findByText('0% so với thường lệ')).toBeTruthy();
     expect(screen.queryByText('−0% so với thường lệ')).toBeNull();
+  });
+
+  test('shows away band and note when an away period overlaps the visible range, and ignores away failures', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(energyKeys.powerRanges(home.id), {
+      ...powerRangeFixtures,
+      day: powerDay,
+      week: powerWeek,
+    });
+    client.setQueryData(energyKeys.daily(home.id, false), dailyData);
+    client.setQueryData(energyKeys.cohort(home.id), sampleCohort);
+    client.setQueryData(energyKeys.away(home.id, false, vnDayKey(Date.now())), [
+      {
+        start: Date.parse('2026-11-17T00:00:00Z'),
+        end: Date.parse('2026-11-19T00:00:00Z'),
+        kind: 'away',
+        confidence: 0.9,
+      },
+    ]);
+
+    await renderWithClient(<StatsScreen />, client);
+
+    // Day range (Nov 20-21) does not overlap Nov 17-19 -> no away band or note.
+    expect(await screen.findByText('610 W')).toBeTruthy();
+    expect(screen.queryByTestId('chart-range-band')).toBeNull();
+    expect(screen.queryByText(i18n.t('stats.away.note'))).toBeNull();
+
+    // Week range (Nov 15-21) overlaps Nov 17-19 -> band, label, and note appear.
+    await fireEvent.press(screen.getByRole('tab', { name: '7 ngày' }));
+    expect(await screen.findByText('500 W')).toBeTruthy();
+    expect(screen.getAllByTestId('chart-range-band')).toHaveLength(1);
+    expect(screen.getByText('Vắng nhà')).toBeTruthy();
+    expect(screen.getByText(i18n.t('stats.away.note'))).toBeTruthy();
+  });
+
+  test('keeps the chart healthy with no away band when /energy/away fails', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(energyKeys.powerRanges(home.id), {
+      ...powerRangeFixtures,
+      day: powerDay,
+      week: powerWeek,
+    });
+    client.setQueryData(energyKeys.daily(home.id, false), dailyData);
+    client.setQueryData(energyKeys.cohort(home.id), sampleCohort);
+    jest.mocked(apiClient.request).mockRejectedValue(new ApiError(500, 'away down', null));
+
+    await renderWithClient(<StatsScreen />, client);
+
+    expect(await screen.findByText('610 W')).toBeTruthy();
+    expect(screen.queryByTestId('chart-range-band')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Thử lại' })).toBeNull();
   });
 });

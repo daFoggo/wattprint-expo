@@ -23,7 +23,7 @@ import { PreviewState } from '@/components/states/preview-state';
 import { Text } from '@/components/ui/text';
 import { currentBillQuery } from '@/features/billing/queries';
 import { homeQuery } from '@/features/household/queries';
-import { dailyStatsQuery } from '@/features/energy/queries';
+import { awayPeriodsQuery, dailyStatsQuery } from '@/features/energy/queries';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber, formatSignedPercent } from '@/lib/format';
@@ -52,10 +52,11 @@ export function StatsUsageScreen() {
   const hasHome = Boolean(home.data);
   const daily = home.data?.detail === 'daily';
   const dailyStats = useQuery({ ...dailyStatsQuery(home.data?.id ?? '', daily), enabled: hasHome });
+  const away = useQuery({ ...awayPeriodsQuery(home.data?.id ?? '', daily), enabled: hasHome });
   const bill = useQuery({ ...currentBillQuery(), enabled: hasHome });
 
   const { refreshing, onRefresh } = usePullRefresh(
-    [() => dailyStats.refetch(), () => bill.refetch()],
+    [() => dailyStats.refetch(), () => bill.refetch(), () => away.refetch().then(() => undefined)],
     { onError: () => showSnackbar(t('stats.refreshFailed')) },
   );
 
@@ -92,7 +93,7 @@ export function StatsUsageScreen() {
 
         return (
           <>
-            <UsageDayCard trend={trend} locale={locale} />
+            <UsageDayCard trend={trend} locale={locale} awayPeriods={away.data} />
 
             <View className="gap-2">
               <Text size="sm" className="text-muted-foreground px-2 font-semibold">
@@ -146,6 +147,7 @@ export function StatsUsageScreen() {
               pairs={pairs}
               comparison={weekly ? 'fourWeeks' : 'week'}
               locale={locale}
+              awayPeriods={away.data}
             />
 
             <View className="gap-2">
@@ -199,7 +201,7 @@ export function StatsUsageScreen() {
       return (
         <>
           {bill.isError ? <Banner tone="error">{errorMessage(bill.error, t)}</Banner> : null}
-          <UsageCycleCard cycle={cycle} locale={locale} />
+          <UsageCycleCard cycle={cycle} locale={locale} awayPeriods={away.data} />
         </>
       );
     };

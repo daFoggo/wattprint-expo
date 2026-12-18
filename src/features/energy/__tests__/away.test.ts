@@ -1,0 +1,192 @@
+import { apiClient } from '@/lib/auth/session';
+import { ApiError } from '@/lib/errors';
+import { DAY_MS, vnMidnight } from '@/lib/time';
+import { fetchAwayPeriods } from '@/features/energy/api';
+import { awayBandsForDays, awayBandsForPoints, awayBandsInRange } from '@/features/energy/away';
+import { awayPeriodReadSchema, toAwayPeriod, type AwayPeriod } from '@/features/energy/schemas';
+
+jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
+const request = jest.mocked(apiClient.request);
+
+beforeEach(() => request.mockReset());
+
+describe('awayPeriodReadSchema', () => {
+  test('parses valid away periods, defaults kind, and ignores unknown fields', () => {
+    const parsed = awayPeriodReadSchema.parse({
+      start: '2026-12-16T00:00:00+07:00',
+      end: '2026-12-18T00:00:00+07:00',
+      confidence: 0.92,
+      extra_field: 'ignored',
+    });
+
+    expect(parsed).toEqual({
+      start: '2026-12-16T00:00:00+07:00',
+      end: '2026-12-18T00:00:00+07:00',
+      kind: 'away',
+      confidence: 0.92,
+    });
+    expect(toAwayPeriod(parsed)).toEqual({
+      start: Date.parse('2026-12-16T00:00:00+07:00'),
+      end: Date.parse('2026-12-18T00:00:00+07:00'),
+      kind: 'away',
+      confidence: 0.92,
+    });
+  });
+
+  test('rejects naive timestamps and out-of-range confidence', () => {
+    expect(() =>
+      awayPeriodReadSchema.parse({
+        start: '2026-12-16T00:00:00',
+        end: '2026-12-18T00:00:00+07:00',
+        confidence: 0.9,
+      }),
+    ).toThrow();
+
+    expect(() =>
+      awayPeriodReadSchema.parse({
+        start: '2026-12-16T00:00:00+07:00',
+        end: '2026-12-18T00:00:00+07:00',
+        confidence: 1.2,
+      }),
+    ).toThrow();
+
+    expect(() =>
+      awayPeriodReadSchema.parse({
+        start: '2026-12-16T00:00:00+07:00',
+        end: '2026-12-18T00:00:00+07:00',
+        confidence: -0.1,
+      }),
+    ).toThrow();
+  });
+});
+
+describe('fetchAwayPeriods', () => {
+  const now = Date.parse('2026-12-18T03:00:00Z');
+
+  test('requests /energy/away with aware 90-day window and maps timestamps', async () => {
+    request.mockImplementation(async (_path, options) =>
+      options.schema.parse([
+        {
+          start: '2026-12-16T00:00:00+07:00',
+          end: '2026-12-18T00:00:00+07:00',
+          kind: 'away',
+          confidence: 0.85,
+          source: 'standby_model',
+        },
+      ]),
+    );
+
+    const periods = await fetchAwayPeriods(now);
+
+    expect(request).toHaveBeenCalledWith(
+      `/energy/away?since=${encodeURIComponent(new Date(now - 90 * DAY_MS).toISOString())}&until=${encodeURIComponent(new Date(now).toISOString())}`,
+      expect.objectContaining({ schema: expect.anything() }),
+    );
+    expect(periods).toEqual([
+      {
+        start: Date.parse('2026-12-16T00:00:00+07:00'),
+        end: Date.parse('2026-12-18T00:00:00+07:00'),
+        kind: 'away',
+        confidence: 0.85,
+      },
+    ]);
+  });
+
+  test('propagates API errors without returning fallback data', async () => {
+    request.mockRejectedValueOnce(new ApiError(503, 'unavailable', null));
+    await expect(fetchAwayPeriods(now)).rejects.toThrow(ApiError);
+  });
+});
+
+describe('awayBandsInRange', () => {
+  const rangeStart = vnMidnight('2026-12-10');
+  const rangeEnd = vnMidnight('2026-12-20'); // 10-day window
+
+  const period = (from: string, to: string): AwayPeriod => ({
+    start: vnMidnight(from),
+    end: vnMidnight(to),
+    kind: 'away',
+    confidence: 0.9,
+  });
+
+  test('returns empty array when periods are missing, empty, or outside range', () => {
+    expect(awayBandsInRange(undefined, rangeStart, rangeEnd)).toEqual([]);
+    expect(awayBandsInRange([], rangeStart, rangeEnd)).toEqual([]);
+    expect(awayBandsInRange([period('2026-12-01', '2026-12-10')], rangeStart, rangeEnd)).toEqual(
+      [],
+    );
+    expect(awayBandsInRange([period('2026-12-20', '2026-12-22')], rangeStart, rangeEnd)).toEqual(
+      [],
+    );
+  });
+
+  test('returns empty array for empty or inverted ranges and inverted periods', () => {
+    expect(awayBandsInRange([period('2026-12-12', '2026-12-14')], rangeEnd, rangeStart)).toEqual(
+      [],
+    );
+    expect(awayBandsInRange([period('2026-12-14', '2026-12-12')], rangeStart, rangeEnd)).toEqual(
+      [],
+    );
+  });
+
+  test('normalizes a period inside the range', () => {
+    expect(awayBandsInRange([period('2026-12-16', '2026-12-18')], rangeStart, rangeEnd)).toEqual([
+      { start: 0.6, end: 0.8 },
+    ]);
+  });
+
+  test('clips periods partly outside the left, right, or both edges', () => {
+    expect(awayBandsInRange([period('2026-12-08', '2026-12-12')], rangeStart, rangeEnd)).toEqual([
+      { start: 0, end: 0.2 },
+    ]);
+    expect(awayBandsInRange([period('2026-12-18', '2026-12-23')], rangeStart, rangeEnd)).toEqual([
+      { start: 0.8, end: 1 },
+    ]);
+    expect(awayBandsInRange([period('2026-12-01', '2026-12-25')], rangeStart, rangeEnd)).toEqual([
+      { start: 0, end: 1 },
+    ]);
+  });
+
+  test('sorts disjoint periods and merges overlapping or touching periods', () => {
+    const bands = awayBandsInRange(
+      [
+        period('2026-12-16', '2026-12-18'),
+        period('2026-12-11', '2026-12-13'),
+        period('2026-12-13', '2026-12-14'),
+      ],
+      rangeStart,
+      rangeEnd,
+    );
+    expect(bands).toEqual([
+      { start: 0.1, end: 0.4 },
+      { start: 0.6, end: 0.8 },
+    ]);
+  });
+});
+
+describe('awayBandsForDays and awayBandsForPoints', () => {
+  const dec16To17: AwayPeriod = {
+    start: vnMidnight('2026-12-16'),
+    end: vnMidnight('2026-12-18'),
+    kind: 'away',
+    confidence: 0.9,
+  };
+
+  test('awayBandsForDays includes an away period ending on the last displayed day', () => {
+    // 4 days: Dec 14, 15, 16, 17 -> span is Dec 14 00:00 to Dec 18 00:00
+    expect(awayBandsForDays([dec16To17], '2026-12-14', '2026-12-17')).toEqual([
+      { start: 0.5, end: 1 },
+    ]);
+    expect(awayBandsForDays([dec16To17], undefined, '2026-12-17')).toEqual([]);
+  });
+
+  test('awayBandsForPoints clips to point timestamps and returns empty for < 2 points', () => {
+    const points = [
+      { ts: vnMidnight('2026-12-15') },
+      { ts: vnMidnight('2026-12-17') },
+      { ts: vnMidnight('2026-12-19') },
+    ];
+    expect(awayBandsForPoints([dec16To17], points)).toEqual([{ start: 0.25, end: 0.75 }]);
+    expect(awayBandsForPoints([dec16To17], [{ ts: vnMidnight('2026-12-16') }])).toEqual([]);
+  });
+});

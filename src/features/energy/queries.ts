@@ -4,6 +4,7 @@ import { vnDayKey } from '@/lib/format';
 
 import {
   fetchActivity,
+  fetchAwayPeriods,
   fetchOverview,
   fetchTodayUsual,
   fetchCohort,
@@ -25,6 +26,8 @@ export const energyKeys = {
   powerRanges: (homeId: string) => [...energyKeys.home(homeId), 'power-ranges'] as const,
   daily: (homeId: string, byDay: boolean) => [...energyKeys.home(homeId), 'daily', byDay] as const,
   cohort: (homeId: string) => [...energyKeys.home(homeId), 'cohort'] as const,
+  away: (homeId: string, daily: boolean, day: string) =>
+    [...energyKeys.home(homeId), 'away', daily, day] as const,
 };
 
 // Partition by granularity and Vietnam day so permission changes and midnight refresh cached readings.
@@ -86,4 +89,10 @@ export const cohortQuery = (homeId: string) =>
   queryOptions({
     queryKey: energyKeys.cohort(homeId),
     queryFn: ({ signal }) => fetchCohort(signal),
+  });
+
+export const awayPeriodsQuery = (homeId: string, daily = false, day = vnDayKey(Date.now())) =>
+  queryOptions({
+    queryKey: energyKeys.away(homeId, daily, day),
+    queryFn: ({ signal }) => fetchAwayPeriods(Date.now(), signal),
   });

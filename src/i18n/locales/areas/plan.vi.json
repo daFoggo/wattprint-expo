@@ -38,6 +38,7 @@
   "daysMet": "{{met}}/{{measured}} ngày đạt",
   "unmeasured": "Chưa đo được",
   "usage": "Điện đã dùng",
+  "away": "Vắng nhà",
   "usageSummary": "Điện đã dùng {{view}}. Mục tiêu {{target}} mỗi ngày.",
   "targetUsage": "Mục tiêu ~{{target}} mỗi ngày",
   "deviceUsage": "Điện thiết bị so với dự kiến",

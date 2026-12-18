@@ -1,0 +1,78 @@
+import { DAY_MS, vnMidnight } from '@/lib/time';
+
+import type { AwayPeriod } from './schemas';
+
+export type AwayBandSpan = {
+  /** Normalized start position in [0, 1]. */
+  start: number;
+  /** Normalized end position in [0, 1]. */
+  end: number;
+};
+
+/**
+ * Clips away periods to `[rangeStart, rangeEnd]` (epoch ms) and returns sorted, merged
+ * normalized spans in `[0, 1]`. Returns `[]` when the range is empty or nothing overlaps.
+ */
+export function awayBandsInRange(
+  periods: readonly AwayPeriod[] | undefined,
+  rangeStart: number,
+  rangeEnd: number,
+): AwayBandSpan[] {
+  if (!periods || periods.length === 0) return [];
+  if (!Number.isFinite(rangeStart) || !Number.isFinite(rangeEnd) || rangeEnd <= rangeStart) {
+    return [];
+  }
+
+  const span = rangeEnd - rangeStart;
+  const clipped: AwayBandSpan[] = [];
+  for (const period of periods) {
+    if (
+      !Number.isFinite(period.start) ||
+      !Number.isFinite(period.end) ||
+      period.end <= period.start
+    ) {
+      continue;
+    }
+    const start = Math.max(period.start, rangeStart);
+    const end = Math.min(period.end, rangeEnd);
+    if (end <= start) continue;
+    clipped.push({
+      start: (start - rangeStart) / span,
+      end: (end - rangeStart) / span,
+    });
+  }
+
+  if (clipped.length <= 1) return clipped;
+  clipped.sort((a, b) => a.start - b.start || a.end - b.end);
+
+  const merged: AwayBandSpan[] = [clipped[0]];
+  for (let i = 1; i < clipped.length; i++) {
+    const prev = merged[merged.length - 1];
+    const next = clipped[i];
+    if (next.start <= prev.end) {
+      prev.end = Math.max(prev.end, next.end);
+    } else {
+      merged.push(next);
+    }
+  }
+  return merged;
+}
+
+/** Away spans over a day-based chart spanning `firstDate` through `lastDate` inclusive (VN local days). */
+export function awayBandsForDays(
+  periods: readonly AwayPeriod[] | undefined,
+  firstDate: string | undefined,
+  lastDate: string | undefined,
+): AwayBandSpan[] {
+  if (!firstDate || !lastDate) return [];
+  return awayBandsInRange(periods, vnMidnight(firstDate), vnMidnight(lastDate) + DAY_MS);
+}
+
+/** Away spans over a timestamped series chart (requires at least 2 points). */
+export function awayBandsForPoints(
+  periods: readonly AwayPeriod[] | undefined,
+  points: readonly { ts: number }[],
+): AwayBandSpan[] {
+  if (points.length < 2) return [];
+  return awayBandsInRange(periods, points[0].ts, points[points.length - 1].ts);
+}
