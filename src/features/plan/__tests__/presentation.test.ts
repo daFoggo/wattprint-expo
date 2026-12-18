@@ -23,9 +23,21 @@ test('offers all eligible plan start dates in Vietnam', () => {
 });
 
 const days: import('@/features/plan/schemas').PlanDay[] = [
-  { date: '2026-12-01', expected: 10, actual: 9, devices: { heater: { expected: 3, actual: 2 } } },
-  { date: '2026-12-03', expected: 10, actual: 5, devices: { heater: { expected: 3, actual: 3 } } },
-  { date: '2026-12-08', expected: 10, actual: 11, devices: {} },
+  {
+    date: '2026-12-01',
+    expected: 10,
+    actual: 9,
+    devices: { heater: { expected: 3, actual: 2 } },
+    away: false,
+  },
+  {
+    date: '2026-12-03',
+    expected: 10,
+    actual: 5,
+    devices: { heater: { expected: 3, actual: 3 } },
+    away: false,
+  },
+  { date: '2026-12-08', expected: 10, actual: 11, devices: {}, away: false },
 ];
 
 test('totals measured weekly savings and derives noise from the number of readings', () => {
@@ -135,8 +147,8 @@ test('summarizes completed plans by year and preserves the measured usage target
   expect(history.worth).toBeNull();
 });
 
-test('parses PlanDay.away with missing or unknown values defaulting to false', () => {
-  const parsed = planReadSchema.parse({
+test('defaults a missing PlanDay.away to false and rejects a non-boolean one', () => {
+  const base = {
     id: 'd456fac8-48dc-4b71-ac23-dae3f7971280',
     start_on: '2026-12-01',
     end_on: '2026-12-10',
@@ -147,13 +159,21 @@ test('parses PlanDay.away with missing or unknown values defaulting to false', (
     actions: [],
     status: 'active',
     created_at: '2026-12-01T00:00:00+07:00',
+  };
+  const parsed = planReadSchema.parse({
+    ...base,
     days: [
       { date: '2026-12-01', expected: 10, actual: 9 },
       { date: '2026-12-02', expected: 10, actual: 2, away: true },
-      { date: '2026-12-03', expected: 10, actual: 8, away: 'unknown' },
     ],
   });
-  expect(parsed.days.map((d) => d.away)).toEqual([false, true, false]);
+  expect(parsed.days.map((d) => d.away)).toEqual([false, true]);
+  expect(() =>
+    planReadSchema.parse({
+      ...base,
+      days: [{ date: '2026-12-03', expected: 10, actual: 8, away: 'unknown' }],
+    }),
+  ).toThrow();
 });
 
 test('excludes away days from plan totals, weekly outcomes, device averages, and builds away bands', () => {

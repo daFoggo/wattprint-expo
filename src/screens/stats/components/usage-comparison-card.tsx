@@ -29,6 +29,7 @@ export function UsageComparisonCard({
     awayPeriods,
     pairs[0]?.first,
     pairs[pairs.length - 1]?.last,
+    'line',
   ).map((band) => ({ ...band, label: awayLabel }));
 
   return (
@@ -64,7 +65,7 @@ export function UsageComparisonCard({
       </Text>
       {awayBands.length > 0 ? (
         <Text size="xs" className="text-muted-foreground">
-          {t('stats.away.note')}
+          {t('stats.away.standby')}
         </Text>
       ) : null}
     </Card>

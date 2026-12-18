@@ -86,7 +86,7 @@ function StandbyCard({ days, watts, price, locale, awayPeriods }: StandbyCardPro
       />
       {awayBands.length > 0 ? (
         <Text size="xs" className="text-muted-foreground">
-          {t('stats.away.note')}
+          {t('stats.away.standby')}
         </Text>
       ) : null}
     </Card>

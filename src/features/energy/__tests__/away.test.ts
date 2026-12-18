@@ -196,6 +196,38 @@ describe('awayBandsForDays and awayBandsForPoints', () => {
   });
 });
 
+describe('awayBandsForDays line layout', () => {
+  const period = (from: string, to: string): AwayPeriod => ({
+    start: vnMidnight(from),
+    end: vnMidnight(to),
+    kind: 'away',
+    confidence: 0.9,
+  });
+
+  test('centres each day on its point i/(n-1) and clips at the plot edges', () => {
+    // 5 days (Dec 14-18); away on Dec 16 only = point 2 of 4 => [1.5/4, 2.5/4].
+    expect(
+      awayBandsForDays([period('2026-12-16', '2026-12-17')], '2026-12-14', '2026-12-18', 'line'),
+    ).toEqual([{ start: 0.375, end: 0.625 }]);
+    // first and last day are clipped to the plot.
+    expect(
+      awayBandsForDays([period('2026-12-14', '2026-12-15')], '2026-12-14', '2026-12-18', 'line'),
+    ).toEqual([{ start: 0, end: 0.125 }]);
+    expect(
+      awayBandsForDays([period('2026-12-18', '2026-12-19')], '2026-12-14', '2026-12-18', 'line'),
+    ).toEqual([{ start: 0.875, end: 1 }]);
+  });
+
+  test('keeps bar slots as before and returns none for a single-day line', () => {
+    expect(
+      awayBandsForDays([period('2026-12-16', '2026-12-17')], '2026-12-14', '2026-12-18'),
+    ).toEqual([{ start: 0.4, end: 0.6 }]);
+    expect(
+      awayBandsForDays([period('2026-12-16', '2026-12-17')], '2026-12-16', '2026-12-16', 'line'),
+    ).toEqual([]);
+  });
+});
+
 describe('isMostlyAway', () => {
   test('is true only when merged bands cover at least half the range', () => {
     expect(isMostlyAway([])).toBe(false);

@@ -27,6 +27,7 @@ export function UsageDayCard({
     awayPeriods,
     trend.days[0]?.date,
     trend.days[trend.days.length - 1]?.date,
+    'line',
   ).map((band) => ({ ...band, label: awayLabel }));
 
   return (
@@ -63,7 +64,7 @@ export function UsageDayCard({
       </Text>
       {awayBands.length > 0 ? (
         <Text size="xs" className="text-muted-foreground">
-          {t('stats.away.note')}
+          {t('stats.away.standby')}
         </Text>
       ) : null}
     </Card>

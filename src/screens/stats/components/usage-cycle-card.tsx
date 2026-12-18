@@ -26,6 +26,7 @@ export function UsageCycleCard({
     awayPeriods,
     cycle.dates[0],
     cycle.dates[cycle.dates.length - 1],
+    'line',
   ).map((band) => ({ ...band, label: awayLabel }));
   const midIndex = Math.floor((cycle.dates.length - 1) / 2);
   const xLabels =
@@ -89,7 +90,7 @@ export function UsageCycleCard({
       </View>
       {awayBands.length > 0 ? (
         <Text size="xs" className="text-muted-foreground">
-          {t('stats.away.note')}
+          {t('stats.away.standby')}
         </Text>
       ) : null}
     </Card>

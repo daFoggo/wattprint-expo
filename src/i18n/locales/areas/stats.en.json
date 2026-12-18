@@ -6,7 +6,8 @@
   "dailyNote": "This home shares daily totals only.",
   "away": {
     "label": "Away",
-    "note": "Home ran on standby; excluded from your usual usage."
+    "note": "Home ran on standby; excluded from your usual usage.",
+    "standby": "Home ran on standby."
   },
   "ranges": {
     "day": "24h",

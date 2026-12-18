@@ -374,8 +374,8 @@ const runningPlan: Plan = {
     },
   ],
   days: [
-    { date: '2026-12-01', expected: 10, actual: 7, devices: {} },
-    { date: '2026-12-02', expected: 10, actual: 7, devices: {} },
+    { date: '2026-12-01', expected: 10, actual: 7, devices: {}, away: false },
+    { date: '2026-12-02', expected: 10, actual: 7, devices: {}, away: false },
   ],
   status: 'active',
 };

@@ -58,7 +58,7 @@ export function DailyPowerCard({ trend, locale, awayPeriods, status }: DailyPowe
       />
       {awayBands.length > 0 ? (
         <Text size="xs" className="text-muted-foreground">
-          {t('stats.away.note')}
+          {t('stats.away.standby')}
         </Text>
       ) : null}
     </Card>

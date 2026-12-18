@@ -29,7 +29,7 @@ const daySchema = z.object({
   expected: z.number(),
   actual: z.number(),
   devices: z.record(z.uuid(), z.object({ expected: z.number(), actual: z.number() })).default({}),
-  away: z.boolean().default(false).catch(false),
+  away: z.boolean().default(false),
 });
 
 export const planReadSchema = z.object({
@@ -67,7 +67,7 @@ export const toPlan = (read: z.infer<typeof planReadSchema>) => ({
   sigma: read.sigma,
   forecastKwh: read.forecast_kwh,
   actions: read.actions.map(({ device_id, ...action }) => ({ ...action, deviceId: device_id })),
-  days: read.days as PlanDay[],
+  days: read.days,
   status: read.status,
 });
 
@@ -87,6 +87,6 @@ export const toPlanBasis = (read: z.infer<typeof planBasisReadSchema>) => ({
 export type Plan = ReturnType<typeof toPlan>;
 export type PlanRecord = ReturnType<typeof toPlanRecord>;
 export type PlanBasis = ReturnType<typeof toPlanBasis>;
-export type PlanDay = Omit<z.infer<typeof daySchema>, 'away'> & { away?: boolean };
+export type PlanDay = z.infer<typeof daySchema>;
 export type PlanCreate = z.infer<typeof planCreateSchema>;
 export type PlanActionInput = z.infer<typeof actionSchema>;

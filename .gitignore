@@ -56,3 +56,5 @@ claude-config-summary.md
 
 # Firebase client config, local only
 google-services.json
+.tmp-metro.log
+.tmp-shots/

@@ -58,14 +58,28 @@ export function awayBandsInRange(
   return merged;
 }
 
-/** Away spans over a day-based chart spanning `firstDate` through `lastDate` inclusive (VN local days). */
+/**
+ * Away spans over a day-based chart spanning `firstDate` through `lastDate` inclusive (VN local days).
+ * `bars` gives each day an equal slot; `line` plots day i at i/(n-1), so a day is centred on its point.
+ */
 export function awayBandsForDays(
   periods: readonly AwayPeriod[] | undefined,
   firstDate: string | undefined,
   lastDate: string | undefined,
+  layout: 'bars' | 'line' = 'bars',
 ): AwayBandSpan[] {
   if (!firstDate || !lastDate) return [];
-  return awayBandsInRange(periods, vnMidnight(firstDate), vnMidnight(lastDate) + DAY_MS);
+  const first = vnMidnight(firstDate);
+  const slots = awayBandsInRange(periods, first, vnMidnight(lastDate) + DAY_MS);
+  if (layout === 'bars') return slots;
+  const days = Math.round((vnMidnight(lastDate) - first) / DAY_MS) + 1;
+  if (days < 2) return [];
+  return slots
+    .map(({ start, end }) => ({
+      start: Math.max(0, (start * days - 0.5) / (days - 1)),
+      end: Math.min(1, (end * days - 0.5) / (days - 1)),
+    }))
+    .filter((band) => band.end > band.start);
 }
 
 /** Away spans over a timestamped series chart (requires at least 2 points). */
