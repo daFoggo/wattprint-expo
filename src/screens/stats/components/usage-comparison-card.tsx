@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { awayBandsForDays } from '@/features/energy/away';
+import { awayBandsForPeriodPoints } from '@/features/energy/away';
 import { dayLabel, usagePeriodSummary, type PeriodPair } from '@/features/energy/days';
 import type { AwayPeriod } from '@/features/energy/schemas';
 import { LineChart } from '@/components/charts/line-chart';
@@ -25,12 +25,10 @@ export function UsageComparisonCard({
   const weekly = comparison === 'fourWeeks';
   const { average, delta } = usagePeriodSummary(pairs);
   const awayLabel = t('stats.away.label');
-  const awayBands = awayBandsForDays(
-    awayPeriods,
-    pairs[0]?.first,
-    pairs[pairs.length - 1]?.last,
-    'line',
-  ).map((band) => ({ ...band, label: awayLabel }));
+  const awayBands = awayBandsForPeriodPoints(awayPeriods, pairs).map((band) => ({
+    ...band,
+    label: awayLabel,
+  }));
 
   return (
     <Card>

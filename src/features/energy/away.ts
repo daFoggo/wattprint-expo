@@ -82,6 +82,31 @@ export function awayBandsForDays(
     .filter((band) => band.end > band.start);
 }
 
+/**
+ * Away spans over a line chart with one point per period (a day or a week, `first`..`last` local dates).
+ * A point is away when any day of its period is; runs of away points become one band centred on i/(n-1).
+ */
+export function awayBandsForPeriodPoints(
+  periods: readonly AwayPeriod[] | undefined,
+  points: readonly { first: string; last: string }[],
+): AwayBandSpan[] {
+  const n = points.length;
+  if (n < 2) return [];
+  const flags = points.map(
+    ({ first, last }) =>
+      awayBandsInRange(periods, vnMidnight(first), vnMidnight(last) + DAY_MS).length > 0,
+  );
+  const bands: AwayBandSpan[] = [];
+  for (let i = 0; i < n; i++) {
+    if (!flags[i]) continue;
+    let j = i;
+    while (j + 1 < n && flags[j + 1]) j++;
+    bands.push({ start: Math.max(0, (i - 0.5) / (n - 1)), end: Math.min(1, (j + 0.5) / (n - 1)) });
+    i = j;
+  }
+  return bands;
+}
+
 /** Away spans over a timestamped series chart (requires at least 2 points). */
 export function awayBandsForPoints(
   periods: readonly AwayPeriod[] | undefined,

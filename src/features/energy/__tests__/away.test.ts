@@ -4,6 +4,7 @@ import { DAY_MS, vnMidnight } from '@/lib/time';
 import { fetchAwayPeriods } from '@/features/energy/api';
 import {
   awayBandsForDays,
+  awayBandsForPeriodPoints,
   awayBandsForPoints,
   awayBandsInRange,
   isMostlyAway,
@@ -225,6 +226,42 @@ describe('awayBandsForDays line layout', () => {
     expect(
       awayBandsForDays([period('2026-12-16', '2026-12-17')], '2026-12-16', '2026-12-16', 'line'),
     ).toEqual([]);
+  });
+});
+
+describe('awayBandsForPeriodPoints', () => {
+  // Four weekly points: Dec 1-7, 8-14, 15-21, 22-28.
+  const weeks = [
+    { first: '2026-12-01', last: '2026-12-07' },
+    { first: '2026-12-08', last: '2026-12-14' },
+    { first: '2026-12-15', last: '2026-12-21' },
+    { first: '2026-12-22', last: '2026-12-28' },
+  ];
+  const away = (from: string, to: string): AwayPeriod => ({
+    start: vnMidnight(from),
+    end: vnMidnight(to),
+    kind: 'away',
+    confidence: 0.9,
+  });
+
+  test('marks every point whose period has an away day, centred on i/(n-1)', () => {
+    // One away day in week 2 (index 1): band around point 1 of 3.
+    expect(awayBandsForPeriodPoints([away('2026-12-10', '2026-12-11')], weeks)).toEqual([
+      { start: 0.5 / 3, end: 1.5 / 3 },
+    ]);
+  });
+
+  test('merges neighbouring points, clips at the edges, and returns none without away or points', () => {
+    expect(awayBandsForPeriodPoints([away('2026-12-05', '2026-12-16')], weeks)).toEqual([
+      { start: 0, end: 2.5 / 3 },
+    ]);
+    expect(awayBandsForPeriodPoints([away('2026-12-26', '2026-12-27')], weeks)).toEqual([
+      { start: 2.5 / 3, end: 1 },
+    ]);
+    expect(awayBandsForPeriodPoints([], weeks)).toEqual([]);
+    expect(awayBandsForPeriodPoints([away('2026-12-10', '2026-12-11')], weeks.slice(0, 1))).toEqual(
+      [],
+    );
   });
 });
 
