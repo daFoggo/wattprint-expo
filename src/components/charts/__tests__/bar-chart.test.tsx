@@ -119,5 +119,5 @@ test('renders shaded range bands and labels behind bars', async () => {
   expect(bands).toHaveLength(1);
   expect(bands[0].props.className).toContain('bg-muted');
   expect(bands[0]).toHaveStyle({ left: '20%', width: '40%' });
-  expect(screen.getByText('Vắng nhà')).toBeOnTheScreen();
+  expect(screen.getByText('Vắng nhà', { includeHiddenElements: true })).toBeOnTheScreen();
 });

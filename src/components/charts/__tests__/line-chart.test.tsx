@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { LineChart } from '@/components/charts/line-chart';
 
@@ -163,6 +163,8 @@ test('marks the projected point when the highlighted slot is only on the dashed 
   expect(screen.getAllByTestId('victory-scatter')).toHaveLength(3);
 });
 
+const HIDDEN = { includeHiddenElements: true };
+
 test('renders vertical range bands with semantic tokens and right-aligned edge labels', async () => {
   await render(
     <LineChart
@@ -181,10 +183,39 @@ test('renders vertical range bands with semantic tokens and right-aligned edge l
   expect(bands[0]).toHaveStyle({ left: '70%', width: '20%' });
 
   // Second label is suppressed because its start is within 0.25 of the first.
-  const labels = screen.getAllByTestId('chart-range-band-label');
+  const labels = screen.getAllByTestId('chart-range-band-label', HIDDEN);
   expect(labels).toHaveLength(1);
   expect(labels[0]).toHaveStyle({ right: '10%' });
-  expect(screen.getByText('Away')).toBeOnTheScreen();
+  expect(screen.getByText('Away', HIDDEN)).toBeOnTheScreen();
+});
+
+describe('away label fit', () => {
+  const layout = (width: number) => ({ nativeEvent: { layout: { width, height: 10 } } });
+
+  async function renderBand(plotWidth: number, textWidth: number) {
+    await render(
+      <LineChart
+        series={[100, 120, 80, 90]}
+        rangeBands={[{ start: 0.4, end: 0.5, label: 'Away' }]}
+        accessibilityLabel="Power with away band"
+      />,
+    );
+    const label = screen.getByTestId('chart-range-band-label', HIDDEN);
+    await fireEvent(label.parent!, 'layout', layout(plotWidth));
+    await fireEvent(screen.getByText('Away', HIDDEN), 'layout', layout(textWidth));
+    return screen.getByTestId('chart-range-band-label', HIDDEN);
+  }
+
+  test('shows the label when the band is wider than the text', async () => {
+    // band = 0.1 * 300 = 30px; text 20 + 8 padding fits.
+    expect(await renderBand(300, 20)).toHaveStyle({ opacity: 1 });
+  });
+
+  test('hides the label, keeping the band, when the band is narrower than the text', async () => {
+    // band = 0.1 * 200 = 20px; text 20 + 8 padding does not fit.
+    expect(await renderBand(200, 20)).toHaveStyle({ opacity: 0 });
+    expect(screen.getByTestId('chart-range-band')).toBeOnTheScreen();
+  });
 });
 
 test('omits range bands when none are provided', async () => {

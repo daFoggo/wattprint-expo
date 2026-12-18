@@ -1,4 +1,5 @@
 import { useMappingHelper } from '@shopify/flash-list';
+import { useState } from 'react';
 import { View, type ViewStyle } from 'react-native';
 
 import { Text } from '@/components/ui/text';
@@ -73,18 +74,57 @@ export function RangeBands({ bands, layer, insetStyle }: RangeBandsProps) {
 
   if (labeled.length === 0) return null;
 
+  return <BandLabels bands={labeled} insetStyle={insetStyle} />;
+}
+
+// Label padding (px-1 = 4 each side) must fit inside the band, else the text is hidden, never cut.
+const LABEL_PAD = 8;
+
+function BandLabels({
+  bands,
+  insetStyle,
+}: {
+  bands: { start: number; end: number; label: string }[];
+  insetStyle?: ViewStyle;
+}) {
+  const { getMappingKey } = useMappingHelper();
+  const [width, setWidth] = useState(0);
+  const [textWidths, setTextWidths] = useState<Record<string, number>>({});
+
   return (
-    <View pointerEvents="none" className="absolute inset-0" style={insetStyle}>
-      {labeled.map((band, index) => {
+    <View
+      pointerEvents="none"
+      className="absolute inset-0"
+      style={insetStyle}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+    >
+      {bands.map((band, index) => {
+        const key = `label-${band.start}-${band.end}`;
+        const textWidth = textWidths[key] ?? 0;
+        // Hidden until both the plot and the text are measured.
+        const fits = textWidth > 0 && textWidth + LABEL_PAD <= (band.end - band.start) * width;
         const alignRight = band.start > RIGHT_ALIGN_THRESHOLD;
         return (
           <View
-            key={getMappingKey(`label-${band.start}-${band.end}`, index)}
+            key={getMappingKey(key, index)}
             testID="chart-range-band-label"
             className="bg-muted/90 absolute top-1 rounded-sm px-1"
-            style={alignRight ? { right: pct(1 - band.end) } : { left: pct(band.start) }}
+            style={[
+              alignRight ? { right: pct(1 - band.end) } : { left: pct(band.start) },
+              { opacity: fits ? 1 : 0 },
+            ]}
+            accessibilityElementsHidden={!fits}
+            importantForAccessibility={fits ? 'auto' : 'no-hide-descendants'}
           >
-            <Text size="2xs" numberOfLines={1} className="text-muted-foreground font-medium">
+            <Text
+              size="2xs"
+              numberOfLines={1}
+              className="text-muted-foreground font-medium"
+              onLayout={(e) => {
+                const w = Math.ceil(e.nativeEvent.layout.width);
+                setTextWidths((prev) => (prev[key] === w ? prev : { ...prev, [key]: w }));
+              }}
+            >
               {band.label}
             </Text>
           </View>

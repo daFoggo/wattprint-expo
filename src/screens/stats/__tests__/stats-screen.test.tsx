@@ -346,7 +346,7 @@ describe('StatsScreen', () => {
     await fireEvent.press(screen.getByRole('tab', { name: '7 ngày' }));
     expect(await screen.findByText('500 W')).toBeTruthy();
     expect(screen.getAllByTestId('chart-range-band')).toHaveLength(1);
-    expect(screen.getByText('Vắng nhà')).toBeTruthy();
+    expect(screen.getByText('Vắng nhà', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByText(i18n.t('stats.away.note'))).toBeTruthy();
   });
 
