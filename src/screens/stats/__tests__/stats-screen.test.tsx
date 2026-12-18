@@ -350,6 +350,34 @@ describe('StatsScreen', () => {
     expect(screen.getByText(i18n.t('stats.away.note'))).toBeTruthy();
   });
 
+  test('replaces the vs-usual chip with a neutral away chip when the range is mostly away', async () => {
+    const client = makeClient();
+    client.setQueryData(householdKeys.home, home);
+    client.setQueryData(energyKeys.powerRanges(home.id), {
+      ...powerRangeFixtures,
+      day: { ...powerDay, deltaVsUsual: -0.88 },
+      week: powerWeek,
+    });
+    client.setQueryData(energyKeys.daily(home.id, false), dailyData);
+    client.setQueryData(energyKeys.cohort(home.id), sampleCohort);
+    client.setQueryData(energyKeys.away(home.id, false, vnDayKey(Date.now())), [
+      {
+        start: Date.parse('2026-01-01T00:00:00Z'),
+        end: Date.parse('2027-01-01T00:00:00Z'),
+        kind: 'away',
+        confidence: 0.9,
+      },
+    ]);
+
+    await renderWithClient(<StatsScreen />, client);
+
+    expect(await screen.findByText('610 W')).toBeTruthy();
+    expect(screen.getAllByText('Vắng nhà', { includeHiddenElements: true }).length).toBeGreaterThan(
+      1,
+    );
+    expect(screen.queryByText(/so với thường lệ/)).toBeNull();
+  });
+
   test('keeps the chart healthy with no away band when /energy/away fails', async () => {
     const client = makeClient();
     client.setQueryData(householdKeys.home, home);

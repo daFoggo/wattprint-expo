@@ -2,7 +2,12 @@ import { apiClient } from '@/lib/auth/session';
 import { ApiError } from '@/lib/errors';
 import { DAY_MS, vnMidnight } from '@/lib/time';
 import { fetchAwayPeriods } from '@/features/energy/api';
-import { awayBandsForDays, awayBandsForPoints, awayBandsInRange } from '@/features/energy/away';
+import {
+  awayBandsForDays,
+  awayBandsForPoints,
+  awayBandsInRange,
+  isMostlyAway,
+} from '@/features/energy/away';
 import { awayPeriodReadSchema, toAwayPeriod, type AwayPeriod } from '@/features/energy/schemas';
 
 jest.mock('@/lib/auth/session', () => ({ apiClient: { request: jest.fn() } }));
@@ -188,5 +193,20 @@ describe('awayBandsForDays and awayBandsForPoints', () => {
     ];
     expect(awayBandsForPoints([dec16To17], points)).toEqual([{ start: 0.25, end: 0.75 }]);
     expect(awayBandsForPoints([dec16To17], [{ ts: vnMidnight('2026-12-16') }])).toEqual([]);
+  });
+});
+
+describe('isMostlyAway', () => {
+  test('is true only when merged bands cover at least half the range', () => {
+    expect(isMostlyAway([])).toBe(false);
+    expect(isMostlyAway([{ start: 0.1, end: 0.4 }])).toBe(false);
+    expect(isMostlyAway([{ start: 0.5, end: 1 }])).toBe(true);
+    expect(
+      isMostlyAway([
+        { start: 0, end: 0.3 },
+        { start: 0.5, end: 0.7 },
+      ]),
+    ).toBe(true);
+    expect(isMostlyAway([{ start: 0, end: 1 }])).toBe(true);
   });
 });

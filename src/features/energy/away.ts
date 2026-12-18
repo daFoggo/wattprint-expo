@@ -76,3 +76,7 @@ export function awayBandsForPoints(
   if (points.length < 2) return [];
   return awayBandsInRange(periods, points[0].ts, points[points.length - 1].ts);
 }
+
+/** True when away spans (already merged) cover at least half of the visible range. */
+export const isMostlyAway = (bands: readonly AwayBandSpan[]) =>
+  bands.reduce((sum, band) => sum + (band.end - band.start), 0) >= 0.5 - 1e-9;

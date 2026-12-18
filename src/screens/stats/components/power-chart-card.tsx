@@ -7,7 +7,7 @@ import { Bone, Skeleton } from '@/components/states/skeleton';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
-import { awayBandsForPoints } from '@/features/energy/away';
+import { awayBandsForPoints, isMostlyAway } from '@/features/energy/away';
 import type { AwayPeriod, PowerSeriesData } from '@/features/energy/schemas';
 import {
   hasUnfinishedPowerBucket,
@@ -47,10 +47,9 @@ export function PowerChartCard({ data, range, locale, awayPeriods, status }: Pow
   const values = data.points.map((point) => point.watts);
   const dashedTail = unfinished && values.length > 1;
   const awayLabel = t('stats.away.label');
-  const awayBands = awayBandsForPoints(awayPeriods, data.points).map((band) => ({
-    ...band,
-    label: awayLabel,
-  }));
+  const spans = awayBandsForPoints(awayPeriods, data.points);
+  const mostlyAway = isMostlyAway(spans);
+  const awayBands = spans.map((band) => ({ ...band, label: awayLabel }));
 
   return (
     <Card>
@@ -62,7 +61,11 @@ export function PowerChartCard({ data, range, locale, awayPeriods, status }: Pow
         <Text size="3xl" bold className="text-primary-strong tabular-nums">
           {`${formatNumber(Math.round(data.averageWatts ?? 0), locale)} W`}
         </Text>
-        {data.deltaVsUsual !== null ? (
+        {mostlyAway ? (
+          <Badge variant="default">
+            <BadgeText>{awayLabel}</BadgeText>
+          </Badge>
+        ) : data.deltaVsUsual !== null ? (
           <Badge variant={data.deltaVsUsual > 0 ? 'warning' : 'success'}>
             <BadgeText>
               {t('stats.power.vsUsual', {
