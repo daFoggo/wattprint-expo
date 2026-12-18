@@ -35,7 +35,7 @@ function WatchSettingsGroup({ showEnds }: { showEnds: boolean }) {
         <ActionRow
           title={t('alerts.add.device')}
           value={state.selectedDevice?.name}
-          onPress={state.canChooseDevice ? () => actions.setChooser('device') : undefined}
+          onPress={() => actions.setChooser('device')}
         />
       ) : null}
       {state.template.group !== 'device' ? (
@@ -61,7 +61,7 @@ function ThresholdPreviewChart({
   needsDevicePreview,
 }: {
   history: number[];
-  needsDevicePreview: boolean;
+  needsDevicePreview?: boolean;
 }) {
   const { t } = useTranslation();
   const { state, meta } = useAddWatchFlow();
@@ -161,10 +161,7 @@ export function ThresholdWatchConfig() {
         increaseLabel={t('alerts.add.increase')}
         onChange={actions.setValue}
       />
-      <ThresholdPreviewChart
-        history={state.template.history}
-        needsDevicePreview={Boolean(state.level)}
-      />
+      <ThresholdPreviewChart history={state.template.history} />
       <WatchSettingsGroup showEnds />
     </>
   );

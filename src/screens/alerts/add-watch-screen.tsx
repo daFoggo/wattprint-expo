@@ -95,12 +95,12 @@ function AddWatchBody() {
   );
 }
 
-export function AddWatchScreen({ deviceId }: { deviceId?: string }) {
+export function AddWatchScreen() {
   // A link can open this route directly; a viewer cannot save an alert.
   const role = useQuery(homeQuery()).data?.role;
   if (role === 'viewer') return <Redirect href="/alerts" />;
   return (
-    <AddWatchProvider deviceId={deviceId}>
+    <AddWatchProvider>
       <AddWatchBody />
     </AddWatchProvider>
   );

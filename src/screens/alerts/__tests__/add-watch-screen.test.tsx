@@ -60,33 +60,6 @@ beforeEach(async () => {
   useSnackbarStore.getState().hide();
 });
 
-it('saves a daily device watch and navigates back with snackbar and push prompt', async () => {
-  request.mockImplementationOnce(async (_path, options) => options.schema.parse(watchRow));
-  const client = makeClient();
-  client.setQueryData(householdKeys.home, dailyHome);
-  client.setQueryData(devicesKeys.list, [device]);
-  client.setQueryData(billingKeys.current, { amountTotal: 300_000, kwh: 100 });
-  client.setQueryData(devicesKeys.detail(device.id), {
-    ...device,
-    days: [
-      { date: '2026-12-01', kwh: 2, longestMin: 15, peakW: 500 },
-      { date: '2026-12-02', kwh: 4, longestMin: 20, peakW: 800 },
-      { date: '2026-12-03', kwh: 0.5, longestMin: 10, peakW: 500 },
-    ],
-  });
-
-  await renderWithProviders(<AddWatchScreen deviceId={device.id} />, client);
-
-  expect(screen.queryByText('A device draws too much power')).toBeNull();
-  expect(screen.queryByText('A device turns on')).toBeNull();
-  await fireEvent.press(screen.getByText('A device’s daily usage goes over'));
-  await fireEvent.press(screen.getByRole('button', { name: 'Save alert' }));
-
-  await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
-  expect(usePushPromptStore.getState().pending).toBe(true);
-  expect(useSnackbarStore.getState().message).toBe('Alert saved');
-});
-
 it('does not dismiss while a save mutation is in flight', async () => {
   let resolveSave!: (value: unknown) => void;
   request.mockImplementationOnce(
@@ -117,15 +90,8 @@ it('does not dismiss while a save mutation is in flight', async () => {
   expect(router.back).not.toHaveBeenCalled();
   resolveSave({ ...watchRow, metric: 'power_w', device_id: null });
   await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
-});
-
-it('handles cold device cache without crashing', async () => {
-  request.mockImplementation(() => new Promise(() => {}));
-  const client = makeClient();
-  client.setQueryData(householdKeys.home, home);
-
-  await renderWithProviders(<AddWatchScreen deviceId="cold-device" />, client);
-  expect(screen.getByRole('header', { name: 'Add alert' })).toBeOnTheScreen();
+  expect(usePushPromptStore.getState().pending).toBe(true);
+  expect(useSnackbarStore.getState().message).toBe('Alert saved');
 });
 
 it('sends a viewer who follows a link to the alerts page instead of the form', async () => {

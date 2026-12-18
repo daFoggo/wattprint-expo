@@ -185,48 +185,6 @@ async function openSheet(sheet: React.ReactElement, seed?: (client: QueryClient)
   );
 }
 
-it('keeps daily device watches available to daily members and omits the default expiry', async () => {
-  request.mockImplementationOnce(async (_path, options) =>
-    options.schema.parse({ ...watchRow, metric: 'device_kwh_today', value_now: null }),
-  );
-  await openSheet(<AddWatchScreen deviceId={device.id} />, (client) => {
-    client.setQueryData(householdKeys.home, dailyHome);
-    client.setQueryData(devicesKeys.list, [device]);
-    client.setQueryData(billingKeys.current, { amountTotal: 300_000, kwh: 100 });
-    client.setQueryData(devicesKeys.detail(device.id), {
-      ...device,
-      days: [
-        { kwh: 2, longestMin: 15, peakW: 500 },
-        { kwh: 4, longestMin: 20, peakW: 800 },
-        { kwh: 0.5, longestMin: 10, peakW: 500 },
-      ],
-    });
-  });
-  expect(screen.queryByText('A device draws too much power')).toBeNull();
-  expect(screen.queryByText('A device turns on')).toBeNull();
-  await fireEvent.press(screen.getByText('A device’s daily usage goes over'));
-  await fireEvent.press(screen.getByRole('button', { name: 'Save alert' }));
-  await waitFor(() => expect(router.back).toHaveBeenCalled());
-  expect(request.mock.calls[0]?.[1].body).toEqual({
-    metric: 'device_kwh_today',
-    device_id: device.id,
-    op: 'gt',
-    label: `${device.name} daily usage`,
-    threshold: 2,
-    repeat: true,
-  });
-});
-
-it('offers only daily watches for a device with no live reading in a live home', async () => {
-  await openSheet(<AddWatchScreen deviceId={device.id} />, (client) => {
-    client.setQueryData(householdKeys.home, home);
-    client.setQueryData(devicesKeys.list, [{ ...device, on: null }]);
-    client.setQueryData(billingKeys.current, null);
-  });
-  expect(screen.getByText('A device’s daily usage goes over')).toBeOnTheScreen();
-  expect(screen.queryByText('A device turns on')).toBeNull();
-});
-
 it('suggests live watts when the week has only one averaged reading', async () => {
   await openSheet(<AddWatchScreen />, (client) => {
     client.setQueryData(householdKeys.home, home);
@@ -273,10 +231,14 @@ it.each(['on', 'off'])(
       if (options.method === 'POST') return options.schema.parse({ ...row, value_now: null });
       return options.schema.parse([row]);
     });
-    await openSheet(<AddWatchScreen deviceId={device.id} />, (client) => {
+    await openSheet(<AddWatchScreen />, (client) => {
       client.setQueryData(householdKeys.home, home);
+      client.setQueryData(energyKeys.daily(home.id, false), { days: [] });
+      client.setQueryData(energyKeys.power(home.id, 'week'), {
+        points: [{ watts: 300 }, { watts: 400 }],
+      });
+      client.setQueryData(billingKeys.past, []);
       client.setQueryData(devicesKeys.list, [device]);
-      client.setQueryData(billingKeys.current, null);
     });
     await fireEvent.press(screen.getByText(`A device turns ${event}`));
     await fireEvent.press(screen.getByRole('button', { name: 'Save alert' }));
