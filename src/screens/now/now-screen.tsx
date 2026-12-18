@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
+import { awayBandsInRange, isMostlyAway } from '@/features/energy/away';
 import { nowMeasurements } from '@/features/energy/now-measurements';
 import { Banner } from '@/components/shared/banner';
 import { Headline, HeadlineEm } from '@/components/shared/headline';
@@ -18,7 +19,12 @@ import { recentAlertsQuery } from '@/features/alerts/queries';
 import { useVietnamDay } from '@/hooks/use-vietnam-day';
 import { billingKeys, currentBillQuery } from '@/features/billing/queries';
 import { devicesKeys, devicesQuery } from '@/features/devices/queries';
-import { activityQuery, overviewQuery, todayUsualQuery } from '@/features/energy/queries';
+import {
+  activityQuery,
+  awayPeriodsQuery,
+  overviewQuery,
+  todayUsualQuery,
+} from '@/features/energy/queries';
 import { usualDelta } from '@/features/energy/usual';
 import { isHomeStillLoading } from '@/features/household/home-loading';
 import { homeQuery } from '@/features/household/queries';
@@ -29,6 +35,7 @@ import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { errorMessage } from '@/lib/errors';
 import { formatCurrency, formatNumber, vnDayKey } from '@/lib/format';
 import { cyclePrice } from '@/lib/domain/pricing';
+import { vnMidnight } from '@/lib/time';
 import { AppHeader } from '@/screens/layout/app-header';
 import { showSnackbar } from '@/stores/snackbar-store';
 import { ActivityList } from '@/screens/now/components/activity-list';
@@ -79,6 +86,7 @@ function NowContent() {
   const devices = useQuery({ ...devicesQuery(), enabled });
   const overview = useQuery({ ...overviewQuery(id, daily, day), enabled });
   const usual = useQuery({ ...todayUsualQuery(id, day), enabled: enabled && !daily });
+  const away = useQuery({ ...awayPeriodsQuery(id, daily, day), enabled: enabled && !daily });
   const activity = useQuery({ ...activityQuery(id), enabled: enabled && !daily });
   const alerts = useQuery({ ...recentAlertsQuery(id, daily), enabled });
   // The weather and the plan are read by their own sections: here only their keys, for a pull.
@@ -93,12 +101,12 @@ function NowContent() {
     enabled
       ? [
           ...queries.map((query) => query.refetch),
-          // Weather, the plan and the usual-usage model are extras: their failure is not a failed refresh.
+          // Weather, the plan, away periods and the usual-usage model are extras: their failure is not a failed refresh.
           async () => {
             await Promise.all([
               queryClient.refetchQueries({ queryKey: weather.queryKey, exact: true }),
               queryClient.refetchQueries({ queryKey: planQuery(id).queryKey, exact: true }),
-              ...(daily ? [] : [usual.refetch()]),
+              ...(daily ? [] : [usual.refetch(), away.refetch()]),
             ]);
           },
         ]
@@ -142,6 +150,10 @@ function NowContent() {
 
   const withCost = cost !== null;
   const delta = usualDelta(daily || usual.isError ? null : usual.data, cyclePrice(runningBill));
+  // Since midnight up to the reading compared: a day mostly spent away says so instead of "vs usual".
+  const mostlyAway = isMostlyAway(
+    awayBandsInRange(away.data, vnMidnight(day), usual.dataUpdatedAt),
+  );
   const latest = alerts.data?.recent[0];
   const latestCopy = latest ? alertCopy(latest, t, locale, daily, runningBill) : null;
   const readingsReady = usage !== null;
@@ -177,7 +189,11 @@ function NowContent() {
               <View className="-mt-2">{weatherPill}</View>
             </View>
             <View className="flex-row flex-wrap items-center gap-2">
-              {delta ? (
+              {mostlyAway ? (
+                <Badge variant="default">
+                  <BadgeText>{t('stats.away.label')}</BadgeText>
+                </Badge>
+              ) : delta && !away.isLoading ? (
                 <Badge variant={delta.kind === 'higher' ? 'warning' : 'success'}>
                   <BadgeText>
                     {delta.kind === 'asUsual'

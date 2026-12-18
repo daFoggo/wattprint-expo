@@ -10,7 +10,12 @@ import { billingKeys } from '@/features/billing/queries';
 import type { RunningBill } from '@/features/billing/schemas';
 import { dailyDevices, devices } from '@/test/fixtures/devices';
 import { devicesKeys } from '@/features/devices/queries';
-import { activityQuery, overviewQuery, todayUsualQuery } from '@/features/energy/queries';
+import {
+  activityQuery,
+  awayPeriodsQuery,
+  overviewQuery,
+  todayUsualQuery,
+} from '@/features/energy/queries';
 import { dailyHome, home, viewerHome } from '@/test/fixtures/household';
 import { householdKeys } from '@/features/household/queries';
 import { planQuery } from '@/features/plan/queries';
@@ -19,6 +24,8 @@ import { profileKeys } from '@/features/profile/queries';
 import { weatherQuery } from '@/features/weather/queries';
 import { i18n } from '@/i18n';
 import { ApiError } from '@/lib/errors';
+import { vnDayKey } from '@/lib/format';
+import { vnMidnight } from '@/lib/time';
 import { apiClient } from '@/lib/auth/session';
 import type { DeviceMix } from '@/screens/now/components/device-mix';
 import { NowScreen } from '@/screens/now/now-screen';
@@ -89,6 +96,7 @@ async function mount({
   weatherUnset = false,
   usualReading = { actual: 11.2, expected: 10 },
   seededAt,
+  away = [],
 }: {
   selected?: typeof home;
   empty?: boolean;
@@ -105,6 +113,7 @@ async function mount({
   usualReading?: { actual: number; expected: number };
   /** When the bill and device rows were cached; another Vietnam day means they are yesterday's. */
   seededAt?: number;
+  away?: { start: number; end: number; kind: 'away'; confidence: number }[] | null;
 } = {}) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
@@ -115,6 +124,7 @@ async function mount({
     full_name: 'Test User',
   });
   const daily = selected.detail === 'daily';
+  if (away) client.setQueryData(awayPeriodsQuery(selected.id, daily).queryKey, away);
   client.setQueryData(householdKeys.home, noHome ? null : selected);
   if (!missing)
     client.setQueryData(
@@ -216,6 +226,32 @@ test('offers the owner a way to set the province', async () => {
 test('does not offer a viewer the province shortcut', async () => {
   await mount({ selected: viewerHome, weatherUnset: true });
   expect(screen.queryByRole('button', { name: 'Set province for weather' })).toBeNull();
+});
+
+test.each([
+  ['most of today', 0, true],
+  ['a small part of today', 0.9, false],
+])(
+  'away for %s decides whether the usual chip gives way to the away note',
+  async (_, from, gone) => {
+    const now = Date.now();
+    const midnight = vnMidnight(vnDayKey(now));
+    const start = midnight + (now - midnight) * from;
+    await mount({ away: [{ start, end: now, kind: 'away', confidence: 1 }] });
+    expect(screen.queryByText('Away') !== null).toBe(gone);
+    expect(screen.queryByText(/vs usual/) === null).toBe(gone);
+  },
+);
+
+test('holds the usual chip back until the away periods are read', async () => {
+  const request = jest.mocked(apiClient.request).mockReturnValue(new Promise(() => {}));
+  try {
+    await mount({ away: null });
+    expect(screen.getByRole('header', { name: /Today’s use/ })).toBeOnTheScreen();
+    expect(screen.queryByText(/vs usual/)).toBeNull();
+  } finally {
+    request.mockReset();
+  }
 });
 
 test('small model deltas read as usual', async () => {
